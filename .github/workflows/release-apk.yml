@@ -1,10 +1,19 @@
-name: Release APK
+name: Build & Release APK
 
-# Automático: cada push a main compila, sube el versionCode solo y publica
-# un release nuevo. Obtainium en el teléfono lo detecta y actualiza.
+# Automático: cada push a main CON cambios de código compila, sube el versionCode
+# solo y publica un release con título descriptivo. Los pushes de solo docs/config
+# no generan release (paths-ignore).
+run-name: "APK release #${{ github.run_number }}"
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'specs/**'
+      - 'docs/**'
+      - '.gitignore'
+      - '.github/**'
+      - '*.xlsx'
   workflow_dispatch:
 
 permissions:
@@ -45,6 +54,8 @@ jobs:
 
       - name: Compute next version
         id: ver
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           latest=$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
           if [ -z "$latest" ]; then
@@ -54,8 +65,11 @@ jobs:
             v=${latest#v}; major=$(echo "$v" | cut -d. -f1); minor=$(echo "$v" | cut -d. -f2); patch=$(echo "$v" | cut -d. -f3)
           fi
           next="${major}.${minor}.$((patch+1))"
+          title=$(printf '%s' "${COMMIT_MSG:-}" | head -n1 | cut -c1-80)
+          if [ -z "$title" ]; then title="release"; fi
           echo "next=$next" >> "$GITHUB_OUTPUT"
-          echo "Next version: v$next"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+          echo "Next version: v$next — $title"
 
       - name: Install dependencies
         run: flutter pub get
@@ -70,7 +84,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.next }}
-          name: "v${{ steps.ver.outputs.next }}"
+          name: "v${{ steps.ver.outputs.next }} — ${{ steps.ver.outputs.title }}"
           files: build/app/outputs/flutter-apk/app-release.apk
           generate_release_notes: true
           fail_on_unmatched_files: true

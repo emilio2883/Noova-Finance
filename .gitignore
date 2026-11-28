@@ -47,3 +47,10 @@ app.*.map.json
 # Isar test binary (downloaded on demand by initializeIsarCore)
 isar.dll
 isar-*.dll
+
+# --- Noova: higiene (no versionar datos temporales ni ruido local) ---
+*.xlsx
+.ruff_cache/
+.hermes/
+Key Feature/
+Logo Noova/

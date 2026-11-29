@@ -25,9 +25,10 @@ final isarProvider = FutureProvider<Isar>((ref) async {
 /// Repositories
 final categoryRepoProvider = FutureProvider<CategoryRepository>((ref) async {
   final isar = await ref.watch(isarProvider.future);
-  final repo = CategoryRepository(isar);
-  await repo.seedDefaults(); // seed 26 categories on first launch
-  return repo;
+  // No auto-seed: a fresh install / after 'Borrar todos los datos' the app
+  // starts truly empty. Categories come from the imported Excel (suggested)
+  // or are created manually by the user.
+  return CategoryRepository(isar);
 });
 
 final transactionRepoProvider = FutureProvider<TransactionRepository>((ref) async {

@@ -10,11 +10,15 @@ import 'package:share_plus/share_plus.dart';
 
 
 import '../../core/theme_provider.dart';
+import '../../core/app_flags.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
+import '../../data/models/import_record.dart';
+import '../../data/models/savings_contribution.dart';
+import '../../data/models/savings_goal.dart';
 import '../../data/providers.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../../shared/widgets/main_nav_bar.dart';
@@ -140,7 +144,7 @@ class SettingsScreen extends ConsumerWidget {
             context,
             icon: Icons.delete_forever,
             title: 'Borrar todos los datos',
-            subtitle: 'Elimina transacciones y reinicia categorías',
+            subtitle: 'Deja la app en cero: datos, categorías, metas y nombre',
             color: context.app.colors.expense,
             onTap: () => _resetData(context, ref),
           ),
@@ -204,7 +208,7 @@ class SettingsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Borrar todos los datos'),
         content: const Text(
-            'Se eliminarán TODAS las transacciones, presupuestos y el historial importado. Las categorías se reinician. Esta acción no se puede deshacer.'),
+            'Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -223,15 +227,30 @@ class SettingsScreen extends ConsumerWidget {
       await isar.transactions.clear();
       await isar.budgets.clear();
       await isar.recurringRules.clear();
+      await isar.savingsContributions.clear();
+      await isar.savingsGoals.clear();
+      await isar.importRecords.clear();
       await isar.categorys.clear();
     });
-    final catRepo = await ref.read(categoryRepoProvider.future);
-    await catRepo.seedDefaults();
+    // Reset profile/preferences so the app behaves like a brand-new install.
+    final settingsRepo = await ref.read(settingsRepoProvider.future);
+    final settings = await settingsRepo.get();
+    settings.userName = null;
+    settings.isImported = false;
+    settings.onboardingDone = false;
+    await settingsRepo.update(settings);
+    AppFlags.onboardingDone = false;
+
     ref.invalidate(categoryRepoProvider);
+    ref.invalidate(transactionRepoProvider);
+    ref.invalidate(budgetRepoProvider);
+    ref.invalidate(recurringRepoProvider);
+    ref.invalidate(savingsGoalRepoProvider);
     ref.invalidate(dashboardProvider);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Datos borrados y categorías reiniciadas')),
+        const SnackBar(
+            content: Text('App restablecida: todos los datos fueron eliminados')),
       );
     }
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import '../../theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/category.dart';
@@ -36,6 +37,7 @@ class QuincenalScreen extends ConsumerStatefulWidget {
 class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
   int _view = 0; // 0=quincena, 1=mes, 2=año
   DateTime _anchor = DateTime.now();
+  int _movFilter = 0; // 0 todos · 1 fijos · 2 variables · 3 recurrentes
 
   Future<_Data> _load() async {
     final txnRepo = await ref.read(transactionRepoProvider.future);
@@ -45,13 +47,29 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
     return _Data(txns, {for (final c in cats) c.id: c});
   }
 
-  (DateTime, DateTime) get _range {
+  (DateTime, DateTime) _rangeFor(DateTime a) {
     if (_view == 0) {
-      return (QuincenaUtils.quincenaStart(_anchor), QuincenaUtils.quincenaEnd(_anchor));
+      return (QuincenaUtils.quincenaStart(a), QuincenaUtils.quincenaEnd(a));
     } else if (_view == 1) {
-      return (QuincenaUtils.monthStart(_anchor), QuincenaUtils.monthEnd(_anchor));
+      return (QuincenaUtils.monthStart(a), QuincenaUtils.monthEnd(a));
     }
-    return (QuincenaUtils.yearStart(_anchor), QuincenaUtils.yearEnd(_anchor));
+    return (QuincenaUtils.yearStart(a), QuincenaUtils.yearEnd(a));
+  }
+
+  (DateTime, DateTime) get _range => _rangeFor(_anchor);
+
+  (DateTime, DateTime) get _prevRange {
+    DateTime prev;
+    if (_view == 0) {
+      prev = _anchor.day <= 15
+          ? DateTime(_anchor.year, _anchor.month - 1, 16)
+          : DateTime(_anchor.year, _anchor.month, 1);
+    } else if (_view == 1) {
+      prev = DateTime(_anchor.year, _anchor.month - 1, 1);
+    } else {
+      prev = DateTime(_anchor.year - 1, 1, 1);
+    }
+    return _rangeFor(prev);
   }
 
   String get _label {
@@ -176,6 +194,13 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
           final byCat = SaldoCalculator.gastosPorCategoria(data.txns, start, end);
           final ingByCat =
               SaldoCalculator.ingresosPorCategoria(data.txns, start, end);
+          final prevRange = _prevRange;
+          final prevGastos =
+              SaldoCalculator.gastos(data.txns, prevRange.$1, prevRange.$2);
+          final prevByCat =
+              SaldoCalculator.gastosPorCategoria(data.txns, prevRange.$1, prevRange.$2);
+          final curGroups = _groupExpenses(byCat, data.categories);
+          final prevGroups = _groupExpenses(prevByCat, data.categories);
 
           final movs = data.txns
               .where((t) => !t.date.isBefore(start) && !t.date.isAfter(end))
@@ -238,6 +263,14 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              _RitmoCard(gastos: gastos, ingresos: ingresos, start: start, end: end),
+              const SizedBox(height: 12),
+              _CompareCard(
+                  curGastos: gastos,
+                  prevGastos: prevGastos,
+                  curGroups: curGroups,
+                  prevGroups: prevGroups),
+              const SizedBox(height: 16),
               _sectionTitle('INGRESOS POR CATEGORÍA', c),
               const SizedBox(height: 8),
               _CategoryBreakdown(
@@ -255,44 +288,20 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                   total: gastos,
                   color: c.expense),
               const SizedBox(height: 16),
-              _sectionTitle('MOVIMIENTOS (${movs.length})', c),
-              const SizedBox(height: 4),
-              if (movs.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: Text('Sin movimientos en este periodo')),
-                )
-              else
-                for (final t in movs)
-                  Builder(builder: (context) {
-                    final cat = data.categories[t.categoryId];
-                    final isIncome = t.type == TransactionType.income;
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                          isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                          color: isIncome ? c.income : c.expense,
-                          size: 20),
-                      title: Text(cat?.name ?? 'Sin categoría'),
-                      subtitle: Text('${t.date.day}/${t.date.month}/${t.date.year}'
-                          '${t.isRecurring ? ' · recurrente' : ''}'),
-                      trailing: Text(
-                        (isIncome ? '+' : '-') + MoneyFormat.format(t.amount),
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: isIncome ? c.income : c.expense),
-                      ),
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) =>
-                                  TransactionDetailScreen(transaction: t)),
-                        );
-                        setState(() {});
-                      },
-                    );
-                  }),
+              _MovementsSection(
+                movs: movs,
+                categories: data.categories,
+                filter: _movFilter,
+                onFilter: (f) => setState(() => _movFilter = f),
+                onTap: (t) async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => TransactionDetailScreen(transaction: t)),
+                  );
+                  setState(() {});
+                },
+              ),
             ],
           );
         },
@@ -485,6 +494,262 @@ class _GroupedExpenses extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+String _mm(double v) => MoneyFormat.format(Decimal.parse(v.toStringAsFixed(2)));
+
+class _RitmoCard extends StatelessWidget {
+  final Decimal gastos;
+  final Decimal ingresos;
+  final DateTime start;
+  final DateTime end;
+  const _RitmoCard(
+      {required this.gastos, required this.ingresos, required this.start, required this.end});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.app.colors;
+    final today = DateTime.now();
+    final totalDays = end.difference(start).inDays + 1;
+    int elapsed;
+    if (today.isBefore(start)) {
+      elapsed = 0;
+    } else if (today.isAfter(end)) {
+      elapsed = totalDays;
+    } else {
+      elapsed = today.difference(start).inDays + 1;
+    }
+    final avgDaily = elapsed > 0 ? gastos.toDouble() / elapsed : 0.0;
+    final proj = totalDays > 0 ? avgDaily * totalDays : 0.0;
+    final remainingDays = today.isBefore(start)
+        ? totalDays
+        : (today.isAfter(end) ? 0 : totalDays - elapsed);
+    final net = ingresos.toDouble() - gastos.toDouble();
+    final dispPerDay = remainingDays > 0 ? net / remainingDays : 0.0;
+
+    Widget row(String k, String v, Color col) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(k, style: TextStyle(fontSize: 12, color: c.textSecondary)),
+              Text(v,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: col)),
+            ],
+          ),
+        );
+
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(context.app.spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('RITMO DEL PERÍODO',
+                style: TextStyle(
+                    color: c.textSecondary, fontSize: 11, letterSpacing: 1.2)),
+            SizedBox(height: context.app.spacing.xs),
+            row('Día $elapsed de $totalDays', 'Gastado ${_mm(gastos.toDouble())}', c.expense),
+            row('Promedio diario', '${_mm(avgDaily)}/día', c.textSecondary),
+            row('Proyección al cierre', _mm(proj),
+                proj > ingresos.toDouble() ? c.expense : c.income),
+            row('Disponible/día restante', _mm(dispPerDay),
+                dispPerDay < 0 ? c.expense : c.income),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CompareCard extends StatelessWidget {
+  final Decimal curGastos;
+  final Decimal prevGastos;
+  final List<_GroupTotal> curGroups;
+  final List<_GroupTotal> prevGroups;
+  const _CompareCard(
+      {required this.curGastos,
+      required this.prevGastos,
+      required this.curGroups,
+      required this.prevGroups});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.app.colors;
+    final prevById = {for (final g in prevGroups) g.parent.id: g.total};
+    final incs = <(String, Decimal, double)>[];
+    for (final g in curGroups) {
+      final pv = prevById[g.parent.id] ?? Decimal.zero;
+      final d = g.total - pv;
+      if (d > Decimal.zero) {
+        final pct = pv == Decimal.zero ? 100.0 : d.toDouble() / pv.toDouble() * 100;
+        incs.add((g.parent.name, d, pct));
+      }
+    }
+    incs.sort((a, b) => b.$2.compareTo(a.$2));
+    final overallPct = prevGastos == Decimal.zero
+        ? (curGastos > Decimal.zero ? 100.0 : 0.0)
+        : (curGastos.toDouble() - prevGastos.toDouble()) / prevGastos.toDouble() * 100;
+
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(context.app.spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('VS PERÍODO ANTERIOR',
+                style: TextStyle(
+                    color: c.textSecondary, fontSize: 11, letterSpacing: 1.2)),
+            SizedBox(height: context.app.spacing.xs),
+            Text(
+              'Gastos ${_mm(curGastos.toDouble())} vs ${_mm(prevGastos.toDouble())} '
+              '(${overallPct >= 0 ? '+' : ''}${overallPct.toStringAsFixed(0)}%)',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+            if (incs.isEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: context.app.spacing.xs),
+                child: Text('Sin aumentos vs el periodo anterior',
+                    style: TextStyle(fontSize: 11, color: c.textSecondary)),
+              )
+            else ...[
+              SizedBox(height: context.app.spacing.xs),
+              for (final e in incs.take(3))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Icon(Icons.arrow_upward, size: 14, color: c.expense),
+                      SizedBox(width: context.app.spacing.xs),
+                      Expanded(child: Text(e.$1, style: const TextStyle(fontSize: 12))),
+                      Text('+${_mm(e.$2.toDouble())} (+${e.$3.toStringAsFixed(0)}%)',
+                          style: TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w600, color: c.expense)),
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MovementsSection extends StatelessWidget {
+  final List<Transaction> movs;
+  final Map<int, Category> categories;
+  final int filter;
+  final ValueChanged<int> onFilter;
+  final Future<void> Function(Transaction) onTap;
+  const _MovementsSection({
+    required this.movs,
+    required this.categories,
+    required this.filter,
+    required this.onFilter,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.app.colors;
+    final filtered = movs.where((t) {
+      if (filter == 1) return categories[t.categoryId]?.isVariable != true;
+      if (filter == 2) return categories[t.categoryId]?.isVariable == true;
+      if (filter == 3) return t.isRecurring;
+      return true;
+    }).toList();
+
+    final byDay = <DateTime, List<Transaction>>{};
+    for (final t in filtered) {
+      final key = DateTime(t.date.year, t.date.month, t.date.day);
+      byDay.putIfAbsent(key, () => []).add(t);
+    }
+    final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: context.app.spacing.sm),
+        Text('MOVIMIENTOS (${filtered.length})',
+            style: TextStyle(color: c.textSecondary, fontSize: 12, letterSpacing: 1.5)),
+        SizedBox(height: context.app.spacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            _chip('Todos', 0, c),
+            SizedBox(width: context.app.spacing.xs),
+            _chip('Fijos', 1, c),
+            SizedBox(width: context.app.spacing.xs),
+            _chip('Variables', 2, c),
+            SizedBox(width: context.app.spacing.xs),
+            _chip('Recurrentes', 3, c),
+          ]),
+        ),
+        SizedBox(height: context.app.spacing.xs),
+        if (filtered.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: Text('Sin movimientos con este filtro')),
+          )
+        else
+          for (final day in days) ...[
+            Padding(
+              padding: EdgeInsets.only(top: context.app.spacing.sm, bottom: 2),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('${day.day}/${day.month}/${day.year}',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: c.textSecondary)),
+                  Text(_dayNet(byDay[day]!),
+                      style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                ],
+              ),
+            ),
+            for (final t in byDay[day]!) _tile(context, t, c),
+          ],
+      ],
+    );
+  }
+
+  Widget _chip(String label, int value, AppColors c) => ChoiceChip(
+        label: Text(label),
+        selected: filter == value,
+        onSelected: (_) => onFilter(value),
+      );
+
+  String _dayNet(List<Transaction> list) {
+    var net = Decimal.zero;
+    for (final t in list) {
+      net += t.type == TransactionType.income ? t.amount : -t.amount;
+    }
+    return 'Neto ${MoneyFormat.format(net)}';
+  }
+
+  Widget _tile(BuildContext context, Transaction t, AppColors c) {
+    final cat = categories[t.categoryId];
+    final isIncome = t.type == TransactionType.income;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      leading: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+          color: isIncome ? c.income : c.expense, size: 18),
+      title: Text(cat?.name ?? 'Sin categoría'),
+      subtitle: (t.description ?? '').isEmpty
+          ? null
+          : Text(t.description!, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: Text(
+        '${isIncome ? '+' : '-'}${MoneyFormat.format(t.amount)}',
+        style: TextStyle(
+            fontWeight: FontWeight.bold, color: isIncome ? c.income : c.expense),
+      ),
+      onTap: () => onTap(t),
     );
   }
 }

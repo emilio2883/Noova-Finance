@@ -69,7 +69,13 @@ class DashboardScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
-                SaldoCard(saldoFormatted: MoneyFormat.format(d.saldo)),
+                SaldoCard(
+                  disponibleFormatted: MoneyFormat.format(d.disponible),
+                  saldoFormatted: MoneyFormat.format(d.saldo),
+                  pendingFormatted: MoneyFormat.format(d.pendingQuincena),
+                  deltaFormatted: MoneyFormat.format(d.saldoDelta.abs()),
+                  deltaPositive: d.saldoDelta >= Decimal.zero,
+                ),
                 UtilidadCard(
                   ingresos: MoneyFormat.compact(d.ingresosAnio),
                   gastos: MoneyFormat.compact(d.gastosAnio),
@@ -77,6 +83,7 @@ class DashboardScreen extends ConsumerWidget {
                   utilidadPositiva: d.utilidadTotalAnio >= Decimal.zero,
                 ),
                 _InsightsSection(insights: buildInsights(d)),
+                _UpcomingPaymentsCard(upcoming: d.upcoming7),
                 if (d.globalBudget > Decimal.zero) _GlobalBudgetCard(data: d),
                 const _GoalsSummary(),
                 Padding(
@@ -365,6 +372,61 @@ class _GoalsSummary extends ConsumerWidget {
         );
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+
+class _UpcomingPaymentsCard extends StatelessWidget {
+  final List<UpcomingPayment> upcoming;
+  const _UpcomingPaymentsCard({required this.upcoming});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    if (upcoming.isEmpty) return const SizedBox.shrink();
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Padding(
+        padding: EdgeInsets.all(app.spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('PRÓXIMOS PAGOS (7 DÍAS)',
+                style: TextStyle(
+                    color: app.colors.textSecondary,
+                    fontSize: 11,
+                    letterSpacing: 1.2)),
+            SizedBox(height: app.spacing.xs),
+            for (final p in upcoming.take(5))
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 46,
+                      child: Text('${p.date.day}/${p.date.month}',
+                          style: TextStyle(
+                              fontSize: 11, color: app.colors.textSecondary)),
+                    ),
+                    Expanded(
+                      child: Text(p.label,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                    Text(
+                      '${p.isIncome ? '+' : '-'}${MoneyFormat.format(p.amount)}',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: p.isIncome
+                              ? app.colors.income
+                              : app.colors.expense),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

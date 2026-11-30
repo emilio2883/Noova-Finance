@@ -5,6 +5,7 @@ import 'package:isar/isar.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../data/models/budget.dart';
 import '../../../data/models/category.dart';
+import '../../../data/models/recurring_rule.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/providers.dart';
@@ -54,6 +55,15 @@ class CategorySpend {
   bool get hasBudget => budget > Decimal.zero;
 }
 
+/// A scheduled recurring/subscription payment in the next days.
+class UpcomingPayment {
+  final DateTime date;
+  final String label;
+  final Decimal amount;
+  final bool isIncome;
+  UpcomingPayment(this.date, this.label, this.amount, this.isIncome);
+}
+
 /// A budget whose threshold was reached this quincena.
 class BudgetAlert {
   final String name;
@@ -79,6 +89,10 @@ class DashboardData {
   final Decimal globalBudget;
   final Decimal globalSpent; // spent within budgeted categories this quincena
   final List<Transaction> recent;
+  final Decimal disponible;
+  final Decimal pendingQuincena;
+  final Decimal saldoDelta;
+  final List<UpcomingPayment> upcoming7;
 
   DashboardData({
     required this.saldo,
@@ -95,6 +109,10 @@ class DashboardData {
     required this.globalBudget,
     required this.globalSpent,
     required this.recent,
+    required this.disponible,
+    required this.pendingQuincena,
+    required this.saldoDelta,
+    required this.upcoming7,
   });
 }
 
@@ -106,6 +124,7 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
 
   final now = DateTime.now();
   final all = await txnRepo.getAll();
+  final saldoNow = SaldoCalculator.saldo(all, now);
   final monthStart = QuincenaUtils.monthStart(now);
   final monthEnd = QuincenaUtils.monthEnd(now);
   final yStart = QuincenaUtils.yearStart(now);
@@ -188,6 +207,34 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   final ahorroMetasAnio = DecimalUtils.fromBps(
       yearContribs.fold<int>(0, (a, c) => a + c.amountBps));
 
+  // Pending commitments for current quincena + next-7-days agenda.
+  final activeRules =
+      await isar.recurringRules.filter().isActiveEqualTo(true).findAll();
+  final today = DateTime(now.year, now.month, now.day);
+  final qEndDay = QuincenaUtils.quincenaEnd(now);
+  var pending = Decimal.zero;
+  for (final r in activeRules) {
+    if (r.type != TransactionType.expense) continue;
+    pending += r.amount * Decimal.fromInt(_ruleOccurrences(r, today, qEndDay).length);
+  }
+  final disponible = saldoNow - pending;
+  final prevQEnd =
+      QuincenaUtils.quincenaStart(now).subtract(const Duration(days: 1));
+  final saldoDelta = saldoNow - SaldoCalculator.saldo(all, prevQEnd);
+  final in7 = today.add(const Duration(days: 7));
+  final upcoming = <UpcomingPayment>[];
+  for (final r in activeRules) {
+    for (final d in _ruleOccurrences(r, today, in7)) {
+      upcoming.add(UpcomingPayment(
+        d,
+        r.label ?? nameById[r.categoryId] ?? 'Recurrente',
+        r.amount,
+        r.type == TransactionType.income,
+      ));
+    }
+  }
+  upcoming.sort((a, b) => a.date.compareTo(b.date));
+
   // Budget threshold alerts — compare spend for the budget's own period.
   final budgetAlerts = <BudgetAlert>[];
   for (final b in budgets) {
@@ -208,7 +255,7 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   final recent = await txnRepo.getRecent(limit: 15);
 
   return DashboardData(
-    saldo: SaldoCalculator.saldo(all, now),
+    saldo: saldoNow,
     ingresosMes: SaldoCalculator.ingresos(all, monthStart, monthEnd),
     gastosMes: SaldoCalculator.gastos(all, monthStart, monthEnd),
     utilidadMes: SaldoCalculator.utilidad(all, monthStart, monthEnd),
@@ -222,10 +269,33 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
     globalBudget: globalBudget,
     globalSpent: globalSpent,
     recent: recent,
+    disponible: disponible,
+    pendingQuincena: pending,
+    saldoDelta: saldoDelta,
+    upcoming7: upcoming,
   );
 });
 
 /// Invalidate the dashboard after any mutation.
 void refreshDashboard(Ref ref) {
   ref.invalidate(dashboardProvider);
+}
+
+
+/// Occurrences of [r] within [from, to] (day granularity).
+List<DateTime> _ruleOccurrences(RecurringRule r, DateTime from, DateTime to) {
+  if (!r.isActive) return const [];
+  final res = <DateTime>[];
+  final fromDay = DateTime(from.year, from.month, from.day);
+  var cursor = DateTime(from.year, from.month, 1);
+  while (!cursor.isAfter(to)) {
+    final lastDay = DateTime(cursor.year, cursor.month + 1, 0).day;
+    final day = r.activationDay > lastDay ? lastDay : r.activationDay;
+    final d = DateTime(cursor.year, cursor.month, day);
+    final okStart = !d.isBefore(r.startDate) && !d.isBefore(fromDay);
+    final okEnd = !d.isAfter(to) && (r.endDate == null || !d.isAfter(r.endDate!));
+    if (okStart && okEnd) res.add(d);
+    cursor = DateTime(cursor.year, cursor.month + 1, 1);
+  }
+  return res;
 }

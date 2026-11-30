@@ -3,11 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:noova_finance/theme/app_radii.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
-/// Hero current-saldo card (navy gradient, reference look & feel).
+/// Hero card: "Disponible para gastar" (saldo − compromisos pendientes),
+/// with saldo total and delta vs previous quincena below.
 class SaldoCard extends StatelessWidget {
+  final String disponibleFormatted;
   final String saldoFormatted;
+  final String pendingFormatted;
+  final String deltaFormatted;
+  final bool deltaPositive;
 
-  const SaldoCard({super.key, required this.saldoFormatted});
+  const SaldoCard({
+    super.key,
+    required this.disponibleFormatted,
+    required this.saldoFormatted,
+    required this.pendingFormatted,
+    required this.deltaFormatted,
+    required this.deltaPositive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +43,7 @@ class SaldoCard extends StatelessWidget {
               Icon(Icons.account_balance_wallet_outlined,
                   size: 18, color: c.onHero.withValues(alpha: 0.85)),
               const SizedBox(width: 8),
-              Text('SALDO ACTUAL',
+              Text('DISPONIBLE PARA GASTAR',
                   style: TextStyle(
                       color: c.onHero.withValues(alpha: 0.85),
                       fontSize: 12,
@@ -40,7 +52,7 @@ class SaldoCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            saldoFormatted,
+            disponibleFormatted,
             style: TextStyle(
               color: c.onHero,
               fontSize: 40,
@@ -48,10 +60,41 @@ class SaldoCard extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Text('Saldo total: $saldoFormatted',
+                  style: TextStyle(
+                      color: c.onHero.withValues(alpha: 0.85), fontSize: 12)),
+              const SizedBox(width: 12),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: c.onHero.withValues(alpha: 0.14),
+                  borderRadius: AppRadii.standard.brPill,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                        deltaPositive
+                            ? Icons.arrow_upward
+                            : Icons.arrow_downward,
+                        size: 12,
+                        color: c.onHero),
+                    const SizedBox(width: 2),
+                    Text(deltaFormatted,
+                        style: TextStyle(color: c.onHero, fontSize: 11)),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 4),
-          Text('Disponible',
+          Text('Comprometido esta quincena: $pendingFormatted',
               style: TextStyle(
-                  color: c.onHero.withValues(alpha: 0.7), fontSize: 12)),
+                  color: c.onHero.withValues(alpha: 0.7), fontSize: 11)),
         ],
       ),
     );

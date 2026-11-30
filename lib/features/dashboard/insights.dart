@@ -46,5 +46,5 @@ List<Insight> buildInsights(DashboardData d) {
     if (out.length >= 4) break;
   }
 
-  return out.take(4).toList();
+  return out.take(3).toList();
 }

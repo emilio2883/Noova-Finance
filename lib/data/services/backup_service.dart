@@ -227,7 +227,7 @@ class BackupService {
           isActive: m['isActive'] as bool? ?? true,
           startDate: _pd(m['startDate']) ?? DateTime.now(),
           endDate: _pd(m['endDate']),
-          lastGenerated: _pd(m['lastGenerated']),
+          lastGenerated: _pd(m['lastGenerated']) ?? DateTime.now(),
           label: m['label'] as String?,
           isSubscription: m['isSubscription'] as bool? ?? false,
           reminderDaysBefore: m['reminderDaysBefore'] as int? ?? 0,

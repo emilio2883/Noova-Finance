@@ -26,7 +26,13 @@ class RecurringGenerator {
       final bounds = _periodBounds(rule, date);
       final existing = await _transactionRepo.getByDateRange(bounds.$1, bounds.$2);
       final alreadyThere = existing.any(
-        (t) => t.recurringRuleId == rule.id && t.isRecurring,
+        (t) =>
+            (t.recurringRuleId == rule.id && t.isRecurring) ||
+            // Safety net: an equal movement (category+type+amount) already
+            // exists in this period (e.g. manual entry or restored backup).
+            (t.categoryId == rule.categoryId &&
+                t.type == rule.type &&
+                t.amountBps == rule.amountBps),
       );
       if (alreadyThere) {
         rule.lastGenerated = date;

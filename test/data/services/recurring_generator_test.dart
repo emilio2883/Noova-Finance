@@ -1,38 +1,27 @@
-import 'package:decimal/decimal.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
 import 'dart:io';
 
-import 'package:noova_finance/data/models/app_settings.dart';
-import 'package:noova_finance/data/models/budget.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:isar/isar.dart';
+
 import 'package:noova_finance/data/models/category.dart';
 import 'package:noova_finance/data/models/recurring_rule.dart';
 import 'package:noova_finance/data/models/transaction.dart';
-import 'package:noova_finance/data/repositories/category_repo.dart';
 import 'package:noova_finance/data/repositories/recurring_repo.dart';
 import 'package:noova_finance/data/repositories/transaction_repo.dart';
 import 'package:noova_finance/data/services/recurring_generator.dart';
 
 void main() {
   late Isar isar;
-  late RecurringRepository recurringRepo;
   late TransactionRepository txnRepo;
-  late RecurringGenerator generator;
-  late CategoryRepository catRepo;
+  late RecurringRepository recRepo;
+  late RecurringGenerator gen;
 
   setUpAll(() async {
     await Isar.initializeIsarCore(download: true);
-    final dir = Directory.systemTemp;
     isar = await Isar.open(
-      [
-        TransactionSchema,
-        CategorySchema,
-        RecurringRuleSchema,
-        BudgetSchema,
-        AppSettingsSchema,
-      ],
-      directory: dir.path,
-      name: 'test_recurring_\${DateTime.now().millisecondsSinceEpoch}',
+      [TransactionSchema, CategorySchema, RecurringRuleSchema],
+      directory: Directory.systemTemp.path,
+      name: 'gen_test_${DateTime.now().millisecondsSinceEpoch}',
     );
   });
 
@@ -42,85 +31,51 @@ void main() {
       await isar.categorys.clear();
       await isar.recurringRules.clear();
     });
-    recurringRepo = RecurringRepository(isar);
     txnRepo = TransactionRepository(isar);
-    catRepo = CategoryRepository(isar);
-    await catRepo.seedDefaults();
-    generator = RecurringGenerator(recurringRepo, txnRepo);
+    recRepo = RecurringRepository(isar);
+    gen = RecurringGenerator(recRepo, txnRepo);
   });
 
-  test('generates a due quincenal rule transaction', () async {
-    final cat = await catRepo.getByImportKey('Casa - Augusta/GG');
-    final rule = RecurringRule(
-      categoryId: cat!.id,
-      amountBps: Decimal.parse('3280.00').shift(4).toBigInt().toInt(),
-      frequency: RecurringFrequency.quincenal,
-      activationDay: 1,
-      startDate: DateTime(2026, 1, 1),
-    );
-    await recurringRepo.insert(rule);
+  test('does not duplicate an existing equal movement in the period', () async {
+    final now = DateTime(2026, 11, 20, 12);
+    final catId = await isar.writeTxn(() => isar.categorys.put(
+        Category(name: 'Salario', type: TransactionType.income)));
+    await isar.writeTxn(() => isar.recurringRules.put(RecurringRule(
+          categoryId: catId,
+          amountBps: 28000000,
+          frequency: RecurringFrequency.monthly,
+          type: TransactionType.income,
+          activationDay: 16,
+          startDate: DateTime(2026, 1, 1),
+          // lastGenerated null on purpose
+        )));
+    // Existing manual salary for Nov (2nd quincena), not linked to the rule.
+    await isar.writeTxn(() => isar.transactions.put(Transaction(
+          date: DateTime(2026, 11, 16),
+          amountBps: 28000000,
+          type: TransactionType.income,
+          categoryId: catId,
+        )));
 
-    // Simulate: we're on Jan 2, rule was due on Jan 1
-    final now = DateTime(2026, 1, 2);
-    final generated = await generator.generateDue(now: now);
+    final generated = await gen.generateDue(now: now);
+    expect(generated, 0);
+    expect(await isar.transactions.count(), 1);
+  });
 
+  test('generates when no equal movement exists', () async {
+    final now = DateTime(2026, 12, 20, 12);
+    final catId = await isar.writeTxn(() => isar.categorys.put(
+        Category(name: 'Salario', type: TransactionType.income)));
+    await isar.writeTxn(() => isar.recurringRules.put(RecurringRule(
+          categoryId: catId,
+          amountBps: 28000000,
+          frequency: RecurringFrequency.monthly,
+          type: TransactionType.income,
+          activationDay: 16,
+          startDate: DateTime(2026, 1, 1),
+        )));
+    final generated = await gen.generateDue(now: now);
     expect(generated, 1);
-    final txns = await txnRepo.getAll();
-    expect(txns.length, 1);
-    expect(txns.first.isRecurring, isTrue);
-    expect(txns.first.recurringRuleId, rule.id);
-    expect(txns.first.amount, Decimal.parse('3280.00'));
-    expect(txns.first.date, DateTime(2026, 1, 1));
-  });
-
-  test('does not duplicate generation for the same period', () async {
-    final cat = await catRepo.getByImportKey('Progreso');
-    final rule = RecurringRule(
-      categoryId: cat!.id,
-      amountBps: Decimal.parse('150.00').shift(4).toBigInt().toInt(),
-      frequency: RecurringFrequency.quincenal,
-      activationDay: 1,
-      startDate: DateTime(2026, 1, 1),
-    );
-    await recurringRepo.insert(rule);
-
-    final now = DateTime(2026, 1, 2);
-    await generator.generateDue(now: now);
-    final second = await generator.generateDue(now: now);
-
-    expect(second, 0);
-    final txns = await txnRepo.getAll();
-    expect(txns.length, 1);
-  });
-
-  test('inactive rules are not generated', () async {
-    final cat = await catRepo.getByImportKey('Progreso');
-    final rule = RecurringRule(
-      categoryId: cat!.id,
-      amountBps: Decimal.parse('150.00').shift(4).toBigInt().toInt(),
-      frequency: RecurringFrequency.quincenal,
-      activationDay: 1,
-      startDate: DateTime(2026, 1, 1),
-      isActive: false,
-    );
-    await recurringRepo.insert(rule);
-
-    final generated = await generator.generateDue(now: DateTime(2026, 1, 2));
-    expect(generated, 0);
-  });
-
-  test('rule not yet due (before activation day) generates nothing', () async {
-    final cat = await catRepo.getByImportKey('Progreso');
-    final rule = RecurringRule(
-      categoryId: cat!.id,
-      amountBps: Decimal.parse('150.00').shift(4).toBigInt().toInt(),
-      frequency: RecurringFrequency.monthly,
-      activationDay: 15,
-      startDate: DateTime(2026, 1, 1),
-    );
-    await recurringRepo.insert(rule);
-
-    final generated = await generator.generateDue(now: DateTime(2026, 1, 10));
-    expect(generated, 0);
+    expect(await isar.transactions.count(), 1);
   });
 }

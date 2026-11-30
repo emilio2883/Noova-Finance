@@ -21,15 +21,18 @@ class RecurringGenerator {
       final date = _occurrenceDate(rule, today);
       if (date == null) continue;
 
-      // Avoid duplicates: same rule, same date already generated?
-      final existing = await _transactionRepo.getByDateRange(
-        DateTime(date.year, date.month, date.day),
-        DateTime(date.year, date.month, date.day, 23, 59, 59, 999),
-      );
+      // Avoid duplicates across the whole period (not just the exact day),
+      // so a restored backup never re-generates an existing occurrence.
+      final bounds = _periodBounds(rule, date);
+      final existing = await _transactionRepo.getByDateRange(bounds.$1, bounds.$2);
       final alreadyThere = existing.any(
         (t) => t.recurringRuleId == rule.id && t.isRecurring,
       );
-      if (alreadyThere) continue;
+      if (alreadyThere) {
+        rule.lastGenerated = date;
+        await _recurringRepo.update(rule);
+        continue;
+      }
 
       await _transactionRepo.insert(Transaction(
         date: date,
@@ -46,6 +49,26 @@ class RecurringGenerator {
       generated++;
     }
     return generated;
+  }
+
+  (DateTime, DateTime) _periodBounds(RecurringRule rule, DateTime date) {
+    if (rule.frequency == RecurringFrequency.monthly) {
+      return (
+        DateTime(date.year, date.month, 1),
+        DateTime(date.year, date.month + 1, 0, 23, 59, 59, 999),
+      );
+    }
+    // quincenal
+    if (date.day <= 15) {
+      return (
+        DateTime(date.year, date.month, 1),
+        DateTime(date.year, date.month, 15, 23, 59, 59, 999),
+      );
+    }
+    return (
+      DateTime(date.year, date.month, 16),
+      DateTime(date.year, date.month + 1, 0, 23, 59, 59, 999),
+    );
   }
 
   /// The occurrence date for [rule] in the current period, or null if

@@ -70,9 +70,18 @@ class SavingsGoalRepository {
           y++;
         }
       }
+      final existingContribs = await _isar.savingsContributions
+          .filter()
+          .goalIdEqualTo(g.id)
+          .findAll();
+      final haveMonths =
+          existingContribs.map((c) => c.date.year * 100 + c.date.month).toSet();
       while (y * 100 + m <= nowKey) {
-        await addContribution(g.id, monthlyBps, date: DateTime(y, m, 1));
-        count++;
+        if (!haveMonths.contains(y * 100 + m)) {
+          await addContribution(g.id, monthlyBps, date: DateTime(y, m, 1));
+          haveMonths.add(y * 100 + m);
+          count++;
+        }
         m++;
         if (m > 12) {
           m = 1;

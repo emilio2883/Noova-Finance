@@ -34,6 +34,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final app = context.app;
     return Scaffold(
+      backgroundColor: app.colors.hero,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(app.spacing.lg),
@@ -52,7 +53,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         return _stepColumn(
           key: 's0',
           app: app,
-          leading: const NoovaLogoImage(),
+          leading: const NoovaLogoImage(height: 44),
           icon: Icons.account_balance_wallet_outlined,
           title: 'Bienvenido a Noova Finance',
           body: 'Controla tus finanzas personales, 100% offline. '
@@ -92,6 +93,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   }),
                   icon: const Icon(Icons.edit_note),
                   label: const Text('Empezar de cero'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: app.colors.onHero,
+                    side: BorderSide(color: app.colors.onHero.withValues(alpha: 0.6)),
+                  ),
                 ),
               ),
             ],
@@ -127,15 +132,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Spacer(),
-        leading ?? Icon(icon, size: 72, color: app.colors.primary),
+        Center(child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
         SizedBox(height: app.spacing.lg),
         Text(title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: app.colors.onHero)),
         SizedBox(height: app.spacing.md),
         Text(body,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: app.colors.textSecondary)),
+            style: TextStyle(
+                fontSize: 14,
+                color: app.colors.onHero.withValues(alpha: 0.85))),
         const Spacer(),
         action,
         SizedBox(height: app.spacing.md),
@@ -150,8 +160,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: i == _step
-                      ? app.colors.primary
-                      : app.colors.divider,
+                      ? app.colors.onHero
+                      : app.colors.onHero.withValues(alpha: 0.3),
                 ),
               ),
           ],

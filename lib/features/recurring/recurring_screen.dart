@@ -154,7 +154,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                     onDelete: () => _delete(r),
                   ),
               SizedBox(height: app.spacing.lg),
-              Text('PRÓXIMOS PAGOS (90 días)',
+              Text('PRÓXIMOS PAGOS · vista 90 días',
                   style: TextStyle(
                       color: app.colors.textSecondary,
                       fontSize: 12,

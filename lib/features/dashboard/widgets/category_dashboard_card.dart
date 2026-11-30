@@ -15,11 +15,13 @@ import '../../../theme/app_radii.dart';
 class CategoryDashboardCard extends ConsumerWidget {
   final CategorySpend spend;
   final double maxTotal;
+  final double periodTotal;
 
   const CategoryDashboardCard({
     super.key,
     required this.spend,
     required this.maxTotal,
+    this.periodTotal = 0,
   });
 
   double get _fraction {
@@ -43,7 +45,10 @@ class CategoryDashboardCard extends ConsumerWidget {
   }
 
   Future<void> _openBudgets(BuildContext context) async {
-    final variable = spend.children.map((c) => c.category).toList();
+    final variable = spend.children
+        .map((c) => c.category)
+        .where((c) => c.isVariable)
+        .toList();
     if (variable.isEmpty) return;
     await showModalBottomSheet(
       context: context,
@@ -139,9 +144,21 @@ class CategoryDashboardCard extends ConsumerWidget {
                           style: const TextStyle(
                               fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
-                    Text(MoneyFormat.format(spend.total),
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.bold)),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(MoneyFormat.format(spend.total),
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.bold)),
+                        if (periodTotal > 0)
+                          Text(
+                            '${(spend.total.toDouble() / periodTotal * 100).toStringAsFixed(0)}% del mes',
+                            style: TextStyle(
+                                fontSize: 10,
+                                color: context.app.colors.textSecondary),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),

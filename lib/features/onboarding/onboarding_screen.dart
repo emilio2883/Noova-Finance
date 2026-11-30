@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import '../../shared/widgets/noova_logo.dart';
 import '../../theme/app_motion.dart';
 import '../../core/app_flags.dart';
 import '../../data/providers.dart';
@@ -51,6 +52,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         return _stepColumn(
           key: 's0',
           app: app,
+          leading: const NoovaLogoImage(),
           icon: Icons.account_balance_wallet_outlined,
           title: 'Bienvenido a Noova Finance',
           body: 'Controla tus finanzas personales, 100% offline. '
@@ -118,13 +120,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     required String title,
     required String body,
     required Widget action,
+    Widget? leading,
   }) {
     return Column(
       key: ValueKey(key),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Spacer(),
-        Icon(icon, size: 72, color: app.colors.primary),
+        leading ?? Icon(icon, size: 72, color: app.colors.primary),
         SizedBox(height: app.spacing.lg),
         Text(title,
             textAlign: TextAlign.center,

@@ -34,12 +34,20 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
   int? _categoryId;
   DateTime _date = DateTime.now();
   bool _recurring = false;
+  late final TextEditingController _descCtrl;
 
   @override
   void initState() {
     super.initState();
     _type = widget.initialType;
     _categoryId = widget.initialCategoryId;
+    _descCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _descCtrl.dispose();
+    super.dispose();
   }
 
   bool get _isValid {
@@ -50,11 +58,13 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
   Future<void> _save() async {
     if (!_isValid) return;
     final service = ref.read(transactionServiceProvider);
+    final desc = _descCtrl.text.trim();
     await service.insert(
       date: _date,
       amount: DecimalUtils.tryParse(_amountText)!,
       type: _type,
       categoryId: _categoryId!,
+      description: desc.isEmpty ? null : desc,
       isRecurring: _recurring,
       frequency: RecurringFrequency.monthly,
       activationDay: _date.day,
@@ -114,6 +124,18 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 onChanged: (id) => setState(() => _categoryId = id),
               ),
               const SizedBox(height: 16),
+
+              // Description (searchable)
+              TextField(
+                controller: _descCtrl,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Descripción (opcional)',
+                  hintText: 'Ej. Supermercado, farmacia…',
+                  prefixIcon: Icon(Icons.notes),
+                ),
+              ),
+              const SizedBox(height: 12),
 
               // Date
               DatePickerField(

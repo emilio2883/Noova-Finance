@@ -238,6 +238,8 @@ class SettingsScreen extends ConsumerWidget {
     settings.userName = null;
     settings.isImported = false;
     settings.onboardingDone = false;
+    settings.pinHash = null;
+    settings.biometricEnabled = false;
     await settingsRepo.update(settings);
     AppFlags.onboardingDone = false;
 

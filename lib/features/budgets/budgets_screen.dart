@@ -28,8 +28,16 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
   Future<void> _edit(BuildContext context, {Budget? budget}) async {
     final budgetRepo = await ref.read(budgetRepoProvider.future);
     final catRepo = await ref.read(categoryRepoProvider.future);
-    final leaves = await catRepo.getLeaves(TransactionType.expense);
+    final allLeaves = await catRepo.getLeaves(TransactionType.expense);
+    // Only subcategories marked "Variable (con presupuesto)" are budgetable.
+    final leaves = allLeaves.where((c) => c.isVariable).toList();
     if (!context.mounted) return;
+    if (leaves.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'No hay subcategorías variables. Marca "Variable (con presupuesto)" al crear una subcategoría.')));
+      return;
+    }
     final amountCtrl = TextEditingController(
         text: budget != null
             ? DecimalUtils.fromBps(budget.amountPerQuincenaBps).toStringAsFixed(2)

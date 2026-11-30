@@ -17,12 +17,14 @@ class Insight {
 List<Insight> buildInsights(DashboardData d) {
   final out = <Insight>[];
 
-  if (d.utilidadMes > Decimal.zero) {
+  if (d.utilidadTotalAnio > Decimal.zero) {
     out.add(Insight('Vas en positivo',
-        'Utilidad de ${MoneyFormat.format(d.utilidadMes)} este mes', InsightTone.positive));
-  } else if (d.utilidadMes < Decimal.zero) {
+        'Utilidad del año (incluye metas): ${MoneyFormat.format(d.utilidadTotalAnio)}',
+        InsightTone.positive));
+  } else if (d.utilidadTotalAnio < Decimal.zero) {
     out.add(Insight('Gastos por encima de ingresos',
-        'Déficit de ${MoneyFormat.format(d.utilidadMes.abs())} este mes', InsightTone.negative));
+        'Déficit del año (incluye metas): ${MoneyFormat.format(d.utilidadTotalAnio.abs())}',
+        InsightTone.negative));
   }
 
   final withSpend =

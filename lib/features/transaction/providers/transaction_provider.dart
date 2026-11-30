@@ -21,6 +21,7 @@ class TransactionService {
     bool isRecurring = false,
     RecurringFrequency frequency = RecurringFrequency.monthly,
     int? activationDay,
+    DateTime? endDate,
   }) async {
     final repo = await _ref.read(transactionRepoProvider.future);
     final amountBps = amount.shift(4).toBigInt().toInt();
@@ -34,6 +35,7 @@ class TransactionService {
         type: type,
         activationDay: activationDay ?? date.day,
         startDate: date,
+        endDate: endDate ?? DateTime(date.year, 12, 31),
         lastGenerated: date,
       ));
     }

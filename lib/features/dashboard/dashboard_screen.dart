@@ -110,7 +110,11 @@ class DashboardScreen extends ConsumerWidget {
                   )
                 else
                   for (final s in spends)
-                    CategoryDashboardCard(spend: s, maxTotal: maxTotal),
+                    CategoryDashboardCard(
+                        spend: s,
+                        maxTotal: maxTotal,
+                        periodTotal: d.gastosMes.toDouble(),
+                      ),
               ],
             ),
           );

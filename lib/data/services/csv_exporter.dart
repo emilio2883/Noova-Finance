@@ -56,11 +56,21 @@ class CsvExporter {
     return sb.toString();
   }
 
-  Future<String> exportCsvString() async =>
-      buildCsv(await _txnRepo.getAll(), await _catRepo.getAll());
+  Future<String> exportCsvString({DateTime? start, DateTime? end}) async {
+    var txns = await _txnRepo.getAll();
+    if (start != null || end != null) {
+      txns = txns.where((t) {
+        final afterStart = start == null || !t.date.isBefore(start);
+        final beforeEnd = end == null ||
+            !t.date.isAfter(DateTime(end.year, end.month, end.day, 23, 59, 59, 999));
+        return afterStart && beforeEnd;
+      }).toList();
+    }
+    return buildCsv(txns, await _catRepo.getAll());
+  }
 
-  Future<File> saveAndShare() async {
-    final csv = await exportCsvString();
+  Future<File> saveAndShare({DateTime? start, DateTime? end}) async {
+    final csv = await exportCsvString(start: start, end: end);
     final dir = await getApplicationDocumentsDirectory();
     final now = DateTime.now();
     final name =

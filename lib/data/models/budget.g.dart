@@ -42,8 +42,14 @@ const BudgetSchema = CollectionSchema(
       name: r'isActive',
       type: IsarType.bool,
     ),
-    r'updatedAt': PropertySchema(
+    r'period': PropertySchema(
       id: 5,
+      name: r'period',
+      type: IsarType.string,
+      enumMap: _BudgetperiodEnumValueMap,
+    ),
+    r'updatedAt': PropertySchema(
+      id: 6,
       name: r'updatedAt',
       type: IsarType.dateTime,
     )
@@ -68,6 +74,7 @@ int _budgetEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 + object.period.name.length * 3;
   return bytesCount;
 }
 
@@ -82,7 +89,8 @@ void _budgetSerialize(
   writer.writeLong(offsets[2], object.categoryId);
   writer.writeDateTime(offsets[3], object.createdAt);
   writer.writeBool(offsets[4], object.isActive);
-  writer.writeDateTime(offsets[5], object.updatedAt);
+  writer.writeString(offsets[5], object.period.name);
+  writer.writeDateTime(offsets[6], object.updatedAt);
 }
 
 Budget _budgetDeserialize(
@@ -97,9 +105,11 @@ Budget _budgetDeserialize(
     categoryId: reader.readLong(offsets[2]),
     createdAt: reader.readDateTimeOrNull(offsets[3]),
     isActive: reader.readBoolOrNull(offsets[4]) ?? true,
+    period: _BudgetperiodValueEnumMap[reader.readStringOrNull(offsets[5])] ??
+        BudgetPeriod.quincena,
   );
   object.id = id;
-  object.updatedAt = reader.readDateTimeOrNull(offsets[5]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[6]);
   return object;
 }
 
@@ -121,11 +131,25 @@ P _budgetDeserializeProp<P>(
     case 4:
       return (reader.readBoolOrNull(offset) ?? true) as P;
     case 5:
+      return (_BudgetperiodValueEnumMap[reader.readStringOrNull(offset)] ??
+          BudgetPeriod.quincena) as P;
+    case 6:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
 }
+
+const _BudgetperiodEnumValueMap = {
+  r'quincena': r'quincena',
+  r'mes': r'mes',
+  r'recurrente': r'recurrente',
+};
+const _BudgetperiodValueEnumMap = {
+  r'quincena': BudgetPeriod.quincena,
+  r'mes': BudgetPeriod.mes,
+  r'recurrente': BudgetPeriod.recurrente,
+};
 
 Id _budgetGetId(Budget object) {
   return object.id;
@@ -508,6 +532,136 @@ extension BudgetQueryFilter on QueryBuilder<Budget, Budget, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodEqualTo(
+    BudgetPeriod value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodGreaterThan(
+    BudgetPeriod value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodLessThan(
+    BudgetPeriod value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodBetween(
+    BudgetPeriod lower,
+    BudgetPeriod upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'period',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'period',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'period',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> periodIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'period',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Budget, Budget, QAfterFilterCondition> updatedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -643,6 +797,18 @@ extension BudgetQuerySortBy on QueryBuilder<Budget, Budget, QSortBy> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QAfterSortBy> sortByPeriod() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterSortBy> sortByPeriodDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.desc);
+    });
+  }
+
   QueryBuilder<Budget, Budget, QAfterSortBy> sortByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.asc);
@@ -729,6 +895,18 @@ extension BudgetQuerySortThenBy on QueryBuilder<Budget, Budget, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QAfterSortBy> thenByPeriod() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterSortBy> thenByPeriodDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.desc);
+    });
+  }
+
   QueryBuilder<Budget, Budget, QAfterSortBy> thenByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.asc);
@@ -773,6 +951,13 @@ extension BudgetQueryWhereDistinct on QueryBuilder<Budget, Budget, QDistinct> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QDistinct> distinctByPeriod(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'period', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Budget, Budget, QDistinct> distinctByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'updatedAt');
@@ -814,6 +999,12 @@ extension BudgetQueryProperty on QueryBuilder<Budget, Budget, QQueryProperty> {
   QueryBuilder<Budget, bool, QQueryOperations> isActiveProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isActive');
+    });
+  }
+
+  QueryBuilder<Budget, BudgetPeriod, QQueryOperations> periodProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'period');
     });
   }
 

@@ -44,6 +44,7 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
             : '');
     final limitCtrl = TextEditingController(text: (budget?.alertThreshold ?? 80).toString());
     int? selCat = budget?.categoryId;
+    var period = budget?.period ?? BudgetPeriod.quincena;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -63,12 +64,23 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                 onChanged: (v) => setSt(() => selCat = v),
               ),
               const SizedBox(height: 8),
+              DropdownButtonFormField<BudgetPeriod>(
+                value: period,
+                decoration: const InputDecoration(labelText: 'Periodo del presupuesto'),
+                items: const [
+                  DropdownMenuItem(value: BudgetPeriod.quincena, child: Text('Por quincena')),
+                  DropdownMenuItem(value: BudgetPeriod.mes, child: Text('Mensual')),
+                  DropdownMenuItem(value: BudgetPeriod.recurrente, child: Text('Recurrente (mensual)')),
+                ],
+                onChanged: (v) => setSt(() => period = v ?? BudgetPeriod.quincena),
+              ),
+              const SizedBox(height: 8),
               TextField(
                   controller: amountCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
-                      labelText: 'Presupuesto (por quincena)', prefixText: r'$ ')),
+                      labelText: 'Monto del presupuesto', prefixText: r'$ ')),
               const SizedBox(height: 8),
               TextField(
                   controller: limitCtrl,
@@ -97,7 +109,8 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
       budget
         ..amountPerQuincenaBps = bps
         ..alertThreshold = limit
-        ..categoryId = selCat!;
+        ..categoryId = selCat!
+        ..period = period;
       await budgetRepo.update(budget);
     } else {
       final existing = await budgetRepo.getByCategory(selCat!);
@@ -105,11 +118,15 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
         existing
           ..amountPerQuincenaBps = bps
           ..alertThreshold = limit
-          ..isActive = true;
+          ..isActive = true
+          ..period = period;
         await budgetRepo.update(existing);
       } else {
         await budgetRepo.insert(Budget(
-            categoryId: selCat!, amountPerQuincenaBps: bps, alertThreshold: limit));
+            categoryId: selCat!,
+            amountPerQuincenaBps: bps,
+            alertThreshold: limit,
+            period: period));
       }
     }
     ref.invalidate(dashboardProvider);

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 
 import '../../../core/utils/date_utils.dart';
+import '../../../data/models/budget.dart';
 import '../../../data/models/category.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/transaction.dart';
@@ -13,13 +14,19 @@ import '../../../data/services/saldo_calculator.dart';
 /// Spending + budget for a subcategory.
 class ChildSpend {
   final Category category;
-  final Decimal spent;
-  final Decimal budget; // 0 if none
-  ChildSpend({required this.category, required this.spent, required this.budget});
+  final Decimal spent; // month spend (display)
+  final Decimal budget; // amount set for its period; 0 if none
+  final Decimal spentForBudget; // spend in the budget's own period
+  ChildSpend({
+    required this.category,
+    required this.spent,
+    required this.budget,
+    required this.spentForBudget,
+  });
 
   int get percentUsed {
     if (budget == Decimal.zero) return 0;
-    return (spent.shift(4).toBigInt().toInt() * 100) ~/
+    return (spentForBudget.shift(4).toBigInt().toInt() * 100) ~/
         budget.shift(4).toBigInt().toInt();
   }
 }
@@ -105,13 +112,16 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   final yEnd = QuincenaUtils.yearEnd(now);
 
   final budgets = await budgetRepo.getActive();
-  final budgetByCat = <int, Decimal>{
-    for (final b in budgets) b.categoryId: b.amountPerQuincena
-  };
+  final budgetById = <int, Budget>{for (final b in budgets) b.categoryId: b};
 
-  // Expense totals per category for the current quincena.
-  // Inicio shows MONTH aggregation (quincena lives in Consumo).
+  // Expense totals per category: month (Inicio) and current quincena (budgets).
   final spentByCat = SaldoCalculator.gastosPorCategoria(all, monthStart, monthEnd);
+  final spentQuinByCat = SaldoCalculator.gastosPorCategoria(
+      all, QuincenaUtils.quincenaStart(now), QuincenaUtils.quincenaEnd(now));
+
+  Decimal spentFor(Budget b) => b.period == BudgetPeriod.quincena
+      ? (spentQuinByCat[b.categoryId] ?? Decimal.zero)
+      : (spentByCat[b.categoryId] ?? Decimal.zero);
 
   // Build principal rollups.
   final principals = await catRepo.getTopLevel(TransactionType.expense);
@@ -132,20 +142,30 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
 
     for (final child in children) {
       final spent = spentByCat[child.id] ?? Decimal.zero;
-      final budget = budgetByCat[child.id] ?? Decimal.zero;
-      childSpends.add(ChildSpend(category: child, spent: spent, budget: budget));
+      final b = budgetById[child.id];
+      final budget = b?.amountPerQuincena ?? Decimal.zero;
+      final spentForBudget = b == null ? Decimal.zero : spentFor(b);
+      childSpends.add(ChildSpend(
+        category: child,
+        spent: spent,
+        budget: budget,
+        spentForBudget: spentForBudget,
+      ));
       total += spent;
       budgetTotal += budget;
-      if (budget > Decimal.zero) {
-        globalBudget += budget;
+      if (b != null && budget > Decimal.zero) {
+        globalBudget += b.period == BudgetPeriod.quincena
+            ? budget * Decimal.fromInt(2)
+            : budget;
         globalSpent += spent;
       }
     }
-    // Budget can also be set directly on the principal
-    final parentBudget = budgetByCat[p.id] ?? Decimal.zero;
-    if (parentBudget > Decimal.zero) {
-      budgetTotal += parentBudget;
-      globalBudget += parentBudget;
+    final parentBudget = budgetById[p.id];
+    if (parentBudget != null && parentBudget.amountPerQuincena > Decimal.zero) {
+      budgetTotal += parentBudget.amountPerQuincena;
+      globalBudget += parentBudget.period == BudgetPeriod.quincena
+          ? parentBudget.amountPerQuincena * Decimal.fromInt(2)
+          : parentBudget.amountPerQuincena;
       globalSpent += spentByCat[p.id] ?? Decimal.zero;
     }
 
@@ -168,11 +188,11 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   final ahorroMetasAnio = DecimalUtils.fromBps(
       yearContribs.fold<int>(0, (a, c) => a + c.amountBps));
 
-  // Budget threshold alerts (manual alertThreshold per budget).
+  // Budget threshold alerts — compare spend for the budget's own period.
   final budgetAlerts = <BudgetAlert>[];
   for (final b in budgets) {
     if (b.amountPerQuincenaBps == 0) continue;
-    final spent = spentByCat[b.categoryId] ?? Decimal.zero;
+    final spent = spentFor(b);
     final pct =
         (spent.shift(4).toBigInt().toInt() * 100) ~/ b.amountPerQuincenaBps;
     if (pct >= b.alertThreshold && b.alertThreshold > 0) {

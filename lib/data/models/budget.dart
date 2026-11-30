@@ -5,6 +5,8 @@ import '../../core/utils/decimal_utils.dart';
 
 part 'budget.g.dart';
 
+enum BudgetPeriod { quincena, mes, recurrente }
+
 /// Spending limit for a variable expense category (spec FR-015..FR-017).
 @collection
 class Budget {
@@ -18,6 +20,10 @@ class Budget {
 
   /// Alert threshold percentage (default 80)
   int alertThreshold;
+
+  /// How the amount is defined: per quincena, per month, or recurring (monthly).
+  @Enumerated(EnumType.name)
+  BudgetPeriod period;
 
   bool isActive;
 
@@ -33,6 +39,7 @@ class Budget {
     required this.amountPerQuincenaBps,
     this.alertThreshold = 80,
     this.isActive = true,
+    this.period = BudgetPeriod.quincena,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 }

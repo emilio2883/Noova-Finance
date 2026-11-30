@@ -13,9 +13,17 @@ class ExcelExporter {
 
   ExcelExporter(this._transactionRepo, this._categoryRepo);
 
-  /// Build the workbook bytes for all transactions.
-  Future<List<int>> export() async {
-    final transactions = await _transactionRepo.getAll();
+  /// Build the workbook bytes. Optionally restrict to [start]..[end].
+  Future<List<int>> export({DateTime? start, DateTime? end}) async {
+    var transactions = await _transactionRepo.getAll();
+    if (start != null || end != null) {
+      transactions = transactions.where((t) {
+        final afterStart = start == null || !t.date.isBefore(start);
+        final beforeEnd = end == null ||
+            !t.date.isAfter(DateTime(end.year, end.month, end.day, 23, 59, 59, 999));
+        return afterStart && beforeEnd;
+      }).toList();
+    }
     final categories = await _categoryRepo.getAll();
     final byId = {for (final c in categories) c.id: c};
 

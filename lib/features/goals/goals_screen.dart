@@ -13,6 +13,7 @@ import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
+import '../../shared/widgets/date_picker_field.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../../theme/app_radii.dart';
 import '../dashboard/providers/dashboard_provider.dart';
@@ -28,6 +29,7 @@ class GoalsScreen extends ConsumerWidget {
     final monthsCtrl = TextEditingController(
         text: (goal?.periodMonths ?? 0) > 0 ? goal!.periodMonths.toString() : '');
     var recurring = goal?.isRecurring ?? false;
+    var deadline = goal?.deadline;
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -52,6 +54,10 @@ class GoalsScreen extends ConsumerWidget {
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                       labelText: 'Periodo en meses (opcional)')),
+              DatePickerField(
+                value: deadline ?? DateTime(DateTime.now().year + 1, 12, 31),
+                onChanged: (d) => setSt(() => deadline = d),
+              ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Aporte automático mensual'),
@@ -84,6 +90,7 @@ class GoalsScreen extends ConsumerWidget {
       periodMonths: months,
       isRecurring: recurring && months > 0,
       lastAutoMonth: goal?.lastAutoMonth ?? 0,
+      deadline: deadline,
     );
   }
 
@@ -104,7 +111,8 @@ class GoalsScreen extends ConsumerWidget {
       ..name = updated.name
       ..targetBps = updated.targetBps
       ..periodMonths = updated.periodMonths
-      ..isRecurring = updated.isRecurring;
+      ..isRecurring = updated.isRecurring
+      ..deadline = updated.deadline;
     await repo.update(goal);
     ref.invalidate(savingsGoalsProvider);
     ref.invalidate(dashboardProvider);

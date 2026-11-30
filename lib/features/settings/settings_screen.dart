@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -157,8 +158,10 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _export(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
+      final range = await _pickRange(context);
+      if (range == null) return;
       final exporter = await ref.read(excelExporterProvider.future);
-      final bytes = await exporter.export();
+      final bytes = await exporter.export(start: range.start, end: range.end);
 
       final dir = await getApplicationDocumentsDirectory();
       final now = DateTime.now();
@@ -262,11 +265,27 @@ class SettingsScreen extends ConsumerWidget {
     messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  Future<DateTimeRange?> _pickRange(BuildContext context) {
+    final now = DateTime.now();
+    return showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: DateTimeRange(
+        start: QuincenaUtils.monthStart(now),
+        end: QuincenaUtils.monthEnd(now),
+      ),
+      helpText: 'Elige el rango de meses a exportar',
+    );
+  }
+
   Future<void> _exportCsv(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
+      final range = await _pickRange(context);
+      if (range == null) return;
       final exp = await ref.read(csvExporterProvider.future);
-      final f = await exp.saveAndShare();
+      final f = await exp.saveAndShare(start: range.start, end: range.end);
       _snack(messenger, 'CSV generado: ${f.path.split(Platform.pathSeparator).last}');
     } catch (e) {
       _snack(messenger, 'Error al exportar CSV: $e');
@@ -276,12 +295,10 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _exportPdf(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final now = DateTime.now();
+      final range = await _pickRange(context);
+      if (range == null) return;
       final exp = await ref.read(pdfExporterProvider.future);
-      final f = await exp.exportAndShare(
-        start: QuincenaUtils.monthStart(now),
-        end: QuincenaUtils.monthEnd(now),
-      );
+      final f = await exp.exportAndShare(start: range.start, end: range.end);
       _snack(messenger, 'PDF generado: ${f.path.split(Platform.pathSeparator).last}');
     } catch (e) {
       _snack(messenger, 'Error al exportar PDF: $e');
@@ -303,12 +320,11 @@ class SettingsScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final picked = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['noova', 'json'],
-        withData: false,
+        type: FileType.any,
+        withData: true,
       );
-      if (picked == null || picked.files.single.path == null) return;
-      final path = picked.files.single.path!;
+      if (picked == null || picked.files.isEmpty) return;
+      final chosen = picked.files.single;
       if (!context.mounted) return;
       final ok = await showDialog<bool>(
         context: context,
@@ -324,7 +340,15 @@ class SettingsScreen extends ConsumerWidget {
       );
       if (ok != true) return;
       final svc = await ref.read(backupServiceProvider.future);
-      await svc.restoreFile(File(path));
+      final bytes = chosen.bytes;
+      if (bytes != null) {
+        await svc.restoreJson(utf8.decode(bytes));
+      } else if (chosen.path != null) {
+        await svc.restoreFile(File(chosen.path!));
+      } else {
+        _snack(messenger, 'No se pudo leer el archivo seleccionado');
+        return;
+      }
       ref.invalidate(categoryRepoProvider);
       ref.invalidate(transactionRepoProvider);
       ref.invalidate(dashboardProvider);

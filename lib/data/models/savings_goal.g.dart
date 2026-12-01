@@ -57,18 +57,24 @@ const SavingsGoalSchema = CollectionSchema(
       name: r'name',
       type: IsarType.string,
     ),
-    r'periodMonths': PropertySchema(
+    r'period': PropertySchema(
       id: 8,
+      name: r'period',
+      type: IsarType.string,
+      enumMap: _SavingsGoalperiodEnumValueMap,
+    ),
+    r'periodMonths': PropertySchema(
+      id: 9,
       name: r'periodMonths',
       type: IsarType.long,
     ),
     r'savedBps': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'savedBps',
       type: IsarType.long,
     ),
     r'targetBps': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'targetBps',
       type: IsarType.long,
     )
@@ -95,6 +101,7 @@ int _savingsGoalEstimateSize(
   var bytesCount = offsets.last;
   bytesCount += 3 + object.iconName.length * 3;
   bytesCount += 3 + object.name.length * 3;
+  bytesCount += 3 + object.period.name.length * 3;
   return bytesCount;
 }
 
@@ -112,9 +119,10 @@ void _savingsGoalSerialize(
   writer.writeBool(offsets[5], object.isRecurring);
   writer.writeLong(offsets[6], object.lastAutoMonth);
   writer.writeString(offsets[7], object.name);
-  writer.writeLong(offsets[8], object.periodMonths);
-  writer.writeLong(offsets[9], object.savedBps);
-  writer.writeLong(offsets[10], object.targetBps);
+  writer.writeString(offsets[8], object.period.name);
+  writer.writeLong(offsets[9], object.periodMonths);
+  writer.writeLong(offsets[10], object.savedBps);
+  writer.writeLong(offsets[11], object.targetBps);
 }
 
 SavingsGoal _savingsGoalDeserialize(
@@ -132,9 +140,12 @@ SavingsGoal _savingsGoalDeserialize(
     isRecurring: reader.readBoolOrNull(offsets[5]) ?? false,
     lastAutoMonth: reader.readLongOrNull(offsets[6]) ?? 0,
     name: reader.readString(offsets[7]),
-    periodMonths: reader.readLongOrNull(offsets[8]) ?? 0,
-    savedBps: reader.readLongOrNull(offsets[9]) ?? 0,
-    targetBps: reader.readLong(offsets[10]),
+    period:
+        _SavingsGoalperiodValueEnumMap[reader.readStringOrNull(offsets[8])] ??
+            GoalPeriod.mes,
+    periodMonths: reader.readLongOrNull(offsets[9]) ?? 0,
+    savedBps: reader.readLongOrNull(offsets[10]) ?? 0,
+    targetBps: reader.readLong(offsets[11]),
   );
   object.id = id;
   return object;
@@ -164,15 +175,31 @@ P _savingsGoalDeserializeProp<P>(
     case 7:
       return (reader.readString(offset)) as P;
     case 8:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (_SavingsGoalperiodValueEnumMap[reader.readStringOrNull(offset)] ??
+          GoalPeriod.mes) as P;
     case 9:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 10:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 11:
       return (reader.readLong(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
 }
+
+const _SavingsGoalperiodEnumValueMap = {
+  r'manual': r'manual',
+  r'quincena': r'quincena',
+  r'mes': r'mes',
+  r'recurrente': r'recurrente',
+};
+const _SavingsGoalperiodValueEnumMap = {
+  r'manual': GoalPeriod.manual,
+  r'quincena': GoalPeriod.quincena,
+  r'mes': GoalPeriod.mes,
+  r'recurrente': GoalPeriod.recurrente,
+};
 
 Id _savingsGoalGetId(SavingsGoal object) {
   return object.id;
@@ -865,6 +892,140 @@ extension SavingsGoalQueryFilter
     });
   }
 
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition> periodEqualTo(
+    GoalPeriod value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition>
+      periodGreaterThan(
+    GoalPeriod value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition> periodLessThan(
+    GoalPeriod value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition> periodBetween(
+    GoalPeriod lower,
+    GoalPeriod upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'period',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition>
+      periodStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition> periodEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition> periodContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'period',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition> periodMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'period',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition>
+      periodIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'period',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition>
+      periodIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'period',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<SavingsGoal, SavingsGoal, QAfterFilterCondition>
       periodMonthsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
@@ -1138,6 +1299,18 @@ extension SavingsGoalQuerySortBy
     });
   }
 
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterSortBy> sortByPeriod() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterSortBy> sortByPeriodDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.desc);
+    });
+  }
+
   QueryBuilder<SavingsGoal, SavingsGoal, QAfterSortBy> sortByPeriodMonths() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'periodMonths', Sort.asc);
@@ -1287,6 +1460,18 @@ extension SavingsGoalQuerySortThenBy
     });
   }
 
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterSortBy> thenByPeriod() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.asc);
+    });
+  }
+
+  QueryBuilder<SavingsGoal, SavingsGoal, QAfterSortBy> thenByPeriodDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'period', Sort.desc);
+    });
+  }
+
   QueryBuilder<SavingsGoal, SavingsGoal, QAfterSortBy> thenByPeriodMonths() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'periodMonths', Sort.asc);
@@ -1377,6 +1562,13 @@ extension SavingsGoalQueryWhereDistinct
     });
   }
 
+  QueryBuilder<SavingsGoal, SavingsGoal, QDistinct> distinctByPeriod(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'period', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<SavingsGoal, SavingsGoal, QDistinct> distinctByPeriodMonths() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'periodMonths');
@@ -1449,6 +1641,12 @@ extension SavingsGoalQueryProperty
   QueryBuilder<SavingsGoal, String, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
+    });
+  }
+
+  QueryBuilder<SavingsGoal, GoalPeriod, QQueryOperations> periodProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'period');
     });
   }
 

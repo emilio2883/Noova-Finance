@@ -100,6 +100,11 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     );
     if (ok == true) {
       final recRepo = await ref.read(recurringRepoProvider.future);
+      final txnRepo = await ref.read(transactionRepoProvider.future);
+      final all = await txnRepo.getAll();
+      for (final t in all.where((t) => t.recurringRuleId == r.id)) {
+        await txnRepo.delete(t.id);
+      }
       await recRepo.delete(r.id);
       ref.invalidate(dashboardProvider);
       _reload();

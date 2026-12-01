@@ -90,12 +90,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                       ],
                       onChanged: (v) => setDialogState(() => parentId = v),
                     ),
-                  if (!isGroup && type == TransactionType.expense)
-                    CheckboxListTile(
-                      title: const Text('Variable (con presupuesto)'),
-                      value: isVariable,
-                      onChanged: (v) => setDialogState(() => isVariable = v ?? false),
-                    ),
                 ],
               ),
             ),

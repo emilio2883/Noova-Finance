@@ -265,43 +265,68 @@ class _RuleCard extends StatelessWidget {
         ? 'Mensual · día ${rule.activationDay}'
         : 'Quincenal · día ${rule.activationDay}';
     final isIncome = rule.type == TransactionType.income;
-    final next = upcomingOccurrences(rule, DateTime.now(), DateTime.now().add(const Duration(days: 366)));
+    final next = upcomingOccurrences(
+        rule, DateTime.now(), DateTime.now().add(const Duration(days: 366)));
     final nextLabel = next.isEmpty
         ? 'Sin próxima fecha'
         : 'Próx: ${next.first.day}/${next.first.month}/${next.first.year}';
     return Card(
-      child: ListTile(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onEdit,
-        leading: Icon(
-          isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-          color: isIncome ? app.colors.income : app.colors.expense,
-        ),
-        title: Text(rule.label ?? categoryName,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('$categoryName · $freq · $nextLabel',
-            style: const TextStyle(fontSize: 12)),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(MoneyFormat.format(rule.amount),
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-            PopupMenuButton<String>(
-              onSelected: (v) {
-                if (v == 'dup') onDuplicate();
-                if (v == 'skip') onSkip();
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'dup', child: Text('Duplicar')),
-                PopupMenuItem(value: 'skip', child: Text('Omitir siguiente')),
-              ],
-            ),
-            Switch(value: rule.isActive, onChanged: onToggle),
-            IconButton(
-              icon: Icon(Icons.delete_outline, color: app.colors.expense),
-              onPressed: onDelete,
-              tooltip: 'Borrar',
-            ),
-          ],
+        child: Padding(
+          padding: EdgeInsets.all(app.spacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                      size: 18,
+                      color: isIncome ? app.colors.income : app.colors.expense),
+                  SizedBox(width: app.spacing.sm),
+                  Expanded(
+                    child: Text(rule.label ?? categoryName,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  Text(MoneyFormat.format(rule.amount),
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: isIncome ? app.colors.income : app.colors.expense)),
+                ],
+              ),
+              SizedBox(height: app.spacing.xs),
+              Text('$categoryName · $freq',
+                  style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              Text(nextLabel,
+                  style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              SizedBox(height: app.spacing.xs),
+              Row(
+                children: [
+                  Switch(value: rule.isActive, onChanged: onToggle),
+                  Text(rule.isActive ? 'Activa' : 'Pausada',
+                      style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+                  const Spacer(),
+                  PopupMenuButton<String>(
+                    onSelected: (v) {
+                      if (v == 'dup') onDuplicate();
+                      if (v == 'skip') onSkip();
+                      if (v == 'delete') onDelete();
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'dup', child: Text('Duplicar')),
+                      PopupMenuItem(value: 'skip', child: Text('Omitir siguiente')),
+                      PopupMenuItem(value: 'delete', child: Text('Borrar')),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

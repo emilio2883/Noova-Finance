@@ -2,6 +2,8 @@ import 'package:isar/isar.dart';
 
 part 'savings_goal.g.dart';
 
+enum GoalPeriod { manual, quincena, mes, recurrente }
+
 /// A savings goal (Monzo "Pots" style). Amounts stored in bps (1/10000).
 @collection
 class SavingsGoal {
@@ -24,8 +26,12 @@ class SavingsGoal {
   DateTime? deadline;
   bool isActive;
 
-  /// If true, monthly aportes are auto-generated from target/periodMonths.
+  /// If true, aportes are auto-generated from target/periodMonths.
   bool isRecurring;
+
+  /// Contribution period: manual, per quincena, monthly or recurring (monthly).
+  @Enumerated(EnumType.name)
+  GoalPeriod period;
 
   /// year*100+month of the last auto-generated contribution (0 = none).
   int lastAutoMonth;
@@ -41,6 +47,7 @@ class SavingsGoal {
     this.deadline,
     this.isActive = true,
     this.isRecurring = false,
+    this.period = GoalPeriod.mes,
     this.lastAutoMonth = 0,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();

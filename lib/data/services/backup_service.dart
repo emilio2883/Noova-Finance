@@ -117,6 +117,7 @@ class BackupService {
             'deadline': _d(g.deadline),
             'isActive': g.isActive,
             'isRecurring': g.isRecurring,
+            'period': g.period.name,
             'lastAutoMonth': g.lastAutoMonth,
             'createdAt': _d(g.createdAt),
           }
@@ -166,6 +167,19 @@ class BackupService {
 
   TransactionType _type(String s) =>
       s == 'income' ? TransactionType.income : TransactionType.expense;
+  GoalPeriod _goalPeriod(String? s) {
+    switch (s) {
+      case 'manual':
+        return GoalPeriod.manual;
+      case 'quincena':
+        return GoalPeriod.quincena;
+      case 'recurrente':
+        return GoalPeriod.recurrente;
+      default:
+        return GoalPeriod.mes;
+    }
+  }
+
   RecurringFrequency _freq(String s) =>
       s == 'quincenal' ? RecurringFrequency.quincenal : RecurringFrequency.monthly;
 
@@ -246,6 +260,7 @@ class BackupService {
           deadline: _pd(m['deadline']),
           isActive: m['isActive'] as bool? ?? true,
           isRecurring: m['isRecurring'] as bool? ?? false,
+          period: _goalPeriod(m['period'] as String?),
           lastAutoMonth: m['lastAutoMonth'] as int? ?? 0,
         ))
           ..id = m['id'] as int

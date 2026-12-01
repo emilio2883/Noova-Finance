@@ -40,7 +40,7 @@ class CategorySelector extends ConsumerWidget {
           }
           return DropdownButtonFormField<int>(
             value: categories.any((c) => c.id == selectedId) ? selectedId : null,
-            hint: const Text('Categoría'),
+            hint: const Text('Categorías'),
             dropdownColor: Theme.of(context).colorScheme.surface,
             items: categories
                 .map((c) => DropdownMenuItem(

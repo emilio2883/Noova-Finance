@@ -28,7 +28,8 @@ class GoalsScreen extends ConsumerWidget {
         text: goal != null ? DecimalUtils.fromBps(goal.targetBps).toString() : '');
     final monthsCtrl = TextEditingController(
         text: (goal?.periodMonths ?? 0) > 0 ? goal!.periodMonths.toString() : '');
-    var recurring = goal?.isRecurring ?? false;
+    var period = goal?.period ??
+        ((goal?.isRecurring ?? false) ? GoalPeriod.mes : GoalPeriod.manual);
     var deadline = goal?.deadline;
     final saved = await showDialog<bool>(
       context: context,
@@ -58,12 +59,16 @@ class GoalsScreen extends ConsumerWidget {
                 value: deadline ?? DateTime(DateTime.now().year + 1, 12, 31),
                 onChanged: (d) => setSt(() => deadline = d),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Aporte automático mensual'),
-                subtitle: const Text('Sí = se aporta solo cada mes · No = manual'),
-                value: recurring,
-                onChanged: (v) => setSt(() => recurring = v),
+              DropdownButtonFormField<GoalPeriod>(
+                value: period,
+                decoration: const InputDecoration(labelText: 'Periodo de aporte'),
+                items: const [
+                  DropdownMenuItem(value: GoalPeriod.manual, child: Text('Manual')),
+                  DropdownMenuItem(value: GoalPeriod.quincena, child: Text('Por quincena')),
+                  DropdownMenuItem(value: GoalPeriod.mes, child: Text('Mensual')),
+                  DropdownMenuItem(value: GoalPeriod.recurrente, child: Text('Recurrente (mensual)')),
+                ],
+                onChanged: (v) => setSt(() => period = v ?? GoalPeriod.manual),
               ),
             ],
           ),
@@ -88,7 +93,8 @@ class GoalsScreen extends ConsumerWidget {
       targetBps: DecimalUtils.toBps(target),
       savedBps: goal?.savedBps ?? 0,
       periodMonths: months,
-      isRecurring: recurring && months > 0,
+      isRecurring: period != GoalPeriod.manual && months > 0,
+      period: period,
       lastAutoMonth: goal?.lastAutoMonth ?? 0,
       deadline: deadline,
     );
@@ -112,6 +118,7 @@ class GoalsScreen extends ConsumerWidget {
       ..targetBps = updated.targetBps
       ..periodMonths = updated.periodMonths
       ..isRecurring = updated.isRecurring
+      ..period = updated.period
       ..deadline = updated.deadline;
     await repo.update(goal);
     ref.invalidate(savingsGoalsProvider);

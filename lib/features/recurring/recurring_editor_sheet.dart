@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../core/utils/decimal_utils.dart';
+import '../../data/models/category.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
@@ -101,6 +102,32 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     if (mounted) Navigator.pop(context, true);
   }
 
+  Future<void> _createCategory() async {
+    final ctrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nueva categoría'),
+        content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Nombre')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+              child: const Text('Crear')),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty) return;
+    final repo = await ref.read(categoryRepoProvider.future);
+    final id = await repo.insert(Category(name: name, type: _type, isVariable: true));
+    ref.invalidate(categoryRepoProvider);
+    setState(() => _categoryId = id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
@@ -149,6 +176,14 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
                 type: _type,
                 selectedId: _categoryId,
                 onChanged: (id) => setState(() => _categoryId = id),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _createCategory,
+                  icon: const Icon(Icons.add, size: 16),
+                  label: const Text('Nueva categoría'),
+                ),
               ),
               SizedBox(height: app.spacing.sm),
               SegmentedButton<RecurringFrequency>(

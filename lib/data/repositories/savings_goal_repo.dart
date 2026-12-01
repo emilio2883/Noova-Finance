@@ -47,7 +47,8 @@ class SavingsGoalRepository {
           .sortByDateDesc()
           .findAll();
 
-  /// Auto-generate monthly contributions for recurring goals up to [now].
+  /// Auto-generate contributions for recurring goals up to [now], honoring
+  /// the goal period (per quincena = 2/month, monthly/recurring = 1/month).
   Future<int> generateRecurring({DateTime? now}) async {
     final today = now ?? DateTime.now();
     final nowKey = today.year * 100 + today.month;
@@ -57,6 +58,21 @@ class SavingsGoalRepository {
       if (!g.isRecurring || g.periodMonths <= 0) continue;
       final monthlyBps = g.targetBps ~/ g.periodMonths;
       if (monthlyBps <= 0) continue;
+      final isQuin = g.period == GoalPeriod.quincena;
+      final perBps = isQuin ? (monthlyBps ~/ 2) : monthlyBps;
+      if (perBps <= 0) continue;
+
+      final existing = await _isar.savingsContributions
+          .filter()
+          .goalIdEqualTo(g.id)
+          .findAll();
+      int mkey(DateTime d, int half) => d.year * 10000 + d.month * 10 + half;
+      final have = <int>{};
+      for (final c in existing) {
+        final half = c.date.day <= 15 ? 1 : 2;
+        have.add(isQuin ? mkey(c.date, half) : c.date.year * 100 + c.date.month);
+      }
+
       var y = 0, m = 0;
       if (g.lastAutoMonth == 0) {
         y = today.year;
@@ -70,17 +86,23 @@ class SavingsGoalRepository {
           y++;
         }
       }
-      final existingContribs = await _isar.savingsContributions
-          .filter()
-          .goalIdEqualTo(g.id)
-          .findAll();
-      final haveMonths =
-          existingContribs.map((c) => c.date.year * 100 + c.date.month).toSet();
       while (y * 100 + m <= nowKey) {
-        if (!haveMonths.contains(y * 100 + m)) {
-          await addContribution(g.id, monthlyBps, date: DateTime(y, m, 1));
-          haveMonths.add(y * 100 + m);
-          count++;
+        if (isQuin) {
+          for (final slot in [1, 2]) {
+            final d = DateTime(y, m, slot == 1 ? 1 : 16);
+            if (d.isAfter(today)) continue;
+            if (!have.contains(mkey(d, slot))) {
+              await addContribution(g.id, perBps, date: d);
+              have.add(mkey(d, slot));
+              count++;
+            }
+          }
+        } else {
+          if (!have.contains(y * 100 + m)) {
+            await addContribution(g.id, perBps, date: DateTime(y, m, 1));
+            have.add(y * 100 + m);
+            count++;
+          }
         }
         m++;
         if (m > 12) {

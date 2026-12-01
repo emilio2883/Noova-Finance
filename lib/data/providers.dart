@@ -144,3 +144,8 @@ final portfolioProvider = FutureProvider<PortfolioSummary>((ref) async {
 
 final investmentsEnabledProvider =
     StateProvider<bool>((ref) => AppFlags.investmentsEnabled);
+
+final priceHistoryProvider = FutureProvider<List<PriceSnapshot>>((ref) async {
+  final repo = await ref.watch(priceSnapshotRepoProvider.future);
+  return repo.getAll();
+});

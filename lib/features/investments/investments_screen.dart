@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,11 @@ import '../../data/services/portfolio_calculator.dart';
 import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
+import '../../data/models/transaction.dart';
+import '../../data/models/category.dart';
+import '../../data/models/holding.dart';
+import '../dashboard/providers/dashboard_provider.dart';
+import 'portfolio_history.dart';
 import 'investment_editor_sheet.dart';
 
 class InvestmentsScreen extends ConsumerStatefulWidget {
@@ -85,6 +91,17 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       appBar: AppBar(
         title: const Text('Inversiones'),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Movimientos',
+            onSelected: (v) {
+              if (v == 'div') _registerDividend();
+              if (v == 'sale') _registerSale();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'div', child: Text('Registrar dividendo')),
+              PopupMenuItem(value: 'sale', child: Text('Registrar venta')),
+            ],
+          ),
           IconButton(
             tooltip: 'Refrescar precios',
             onPressed: _refreshing ? null : () => _refreshPrices(),
@@ -205,6 +222,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              const _HistoryCard(),
+              const SizedBox(height: 12),
               Text('POSICIONES (${p.valuations.length})',
                   style: TextStyle(
                       color: app.colors.textSecondary, fontSize: 12, letterSpacing: 1.2)),
@@ -241,6 +260,162 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
         },
       ),
     );
+  }
+
+  Future<int> _ensureCategory(String name, TransactionType type) async {
+    final repo = await ref.read(categoryRepoProvider.future);
+    final all = await repo.getAll();
+    final f = all.where((c) => c.type == type && c.name == name).firstOrNull;
+    if (f != null) return f.id;
+    final c = Category(name: name, type: type);
+    c
+      ..isGroup = false
+      ..isVariable = false
+      ..isActive = true;
+    return repo.insert(c);
+  }
+
+  Future<void> _registerDividend() async {
+    final amtCtrl = TextEditingController();
+    final tkrCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Registrar dividendo'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+              controller: tkrCtrl,
+              decoration: const InputDecoration(labelText: 'Ticker (opcional)')),
+          TextField(
+              controller: amtCtrl,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Monto', prefixText: r'$ ')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final amt = DecimalUtils.tryParse(amtCtrl.text);
+    if (amt == null || amt <= Decimal.zero) return;
+    final catId = await _ensureCategory('Dividendos', TransactionType.income);
+    final txnRepo = await ref.read(transactionRepoProvider.future);
+    final t = tkrCtrl.text.trim();
+    await txnRepo.insert(Transaction(
+      date: DateTime.now(),
+      amountBps: amt.shift(4).toBigInt().toInt(),
+      type: TransactionType.income,
+      categoryId: catId,
+      description: t.isEmpty ? 'Dividendo' : 'Dividendo $t',
+    ));
+    ref.invalidate(dashboardProvider);
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Dividendo registrado como ingreso')));
+    }
+  }
+
+  Future<void> _registerSale() async {
+    final holdings = await ref.read(holdingsProvider.future);
+    if (holdings.isEmpty) return;
+    if (!mounted) return;
+    int? hid = holdings.first.id;
+    final qtyCtrl = TextEditingController();
+    final priceCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: const Text('Registrar venta'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<int>(
+              value: hid,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Activo'),
+              items: [
+                for (final h in holdings)
+                  DropdownMenuItem(
+                      value: h.id,
+                      child: Text('${h.ticker} (${(h.quantityBps / 10000).toStringAsFixed(2)})')),
+              ],
+              onChanged: (v) => setSt(() => hid = v),
+            ),
+            TextField(
+                controller: qtyCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Cantidad a vender')),
+            TextField(
+                controller: priceCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Precio de venta', prefixText: r'$ ')),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Vender')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || hid == null) return;
+    final h = holdings.firstWhere((x) => x.id == hid);
+    final qty = DecimalUtils.tryParse(qtyCtrl.text);
+    final price = DecimalUtils.tryParse(priceCtrl.text);
+    if (qty == null || price == null || qty <= Decimal.zero) return;
+    final qtyBps = qty.shift(4).toBigInt().toInt();
+    final priceBps = price.shift(4).toBigInt().toInt();
+    final soldQty = qtyBps > h.quantityBps ? h.quantityBps : qtyBps;
+    if (soldQty <= 0) return;
+    final costSold = soldQty * h.avgCostBps ~/ 10000;
+    final proceeds = soldQty * priceBps ~/ 10000;
+    final gain = proceeds - costSold;
+    final hRepo = await ref.read(holdingRepoProvider.future);
+    h.quantityBps -= soldQty;
+    await hRepo.update(h);
+    final txnRepo = await ref.read(transactionRepoProvider.future);
+    final invCat = await _ensureCategory('Inversiones', TransactionType.expense);
+    if (costSold > 0) {
+      await txnRepo.insert(Transaction(
+        date: DateTime.now(),
+        amountBps: costSold,
+        type: TransactionType.income,
+        categoryId: invCat,
+        description: 'Venta ${h.ticker} (capital)',
+        isTransfer: true,
+        holdingId: h.id,
+      ));
+    }
+    if (gain > 0) {
+      final gc = await _ensureCategory('Ganancias de inversión', TransactionType.income);
+      await txnRepo.insert(Transaction(
+        date: DateTime.now(),
+        amountBps: gain,
+        type: TransactionType.income,
+        categoryId: gc,
+        description: 'Plusvalía ${h.ticker}',
+        holdingId: h.id,
+      ));
+    } else if (gain < 0) {
+      final lc = await _ensureCategory('Pérdidas de inversión', TransactionType.expense);
+      await txnRepo.insert(Transaction(
+        date: DateTime.now(),
+        amountBps: -gain,
+        type: TransactionType.expense,
+        categoryId: lc,
+        description: 'Pérdida ${h.ticker}',
+        holdingId: h.id,
+      ));
+    }
+    ref.invalidate(holdingsProvider);
+    ref.invalidate(portfolioProvider);
+    ref.invalidate(dashboardProvider);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(gain == 0
+              ? 'Venta registrada'
+              : 'Venta registrada · ${gain > 0 ? 'plusvalía' : 'pérdida'} ${(gain.abs() / 10000).toStringAsFixed(2)}')));
+    }
   }
 
   String _ago(DateTime d) {
@@ -308,6 +483,79 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
             ]),
           ),
       ],
+    );
+  }
+}
+
+class _HistoryCard extends ConsumerWidget {
+  const _HistoryCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = context.app;
+    final hist = ref.watch(priceHistoryProvider).asData?.value ??
+        const <PriceSnapshot>[];
+    final holdings =
+        ref.watch(holdingsProvider).asData?.value ?? const <Holding>[];
+    final pts = buildPortfolioHistory(holdings, hist);
+    if (pts.length < 2) return const SizedBox.shrink();
+    final ret = historyReturnPct(pts);
+    final maxV = pts.map((p) => p.valueBps).reduce((a, b) => a > b ? a : b);
+    final minV = pts.map((p) => p.valueBps).reduce((a, b) => a < b ? a : b);
+    final spots = [
+      for (var i = 0; i < pts.length; i++)
+        FlSpot(i.toDouble(), pts[i].valueBps.toDouble()),
+    ];
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(app.spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Histórico de valor',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                Text('${ret >= 0 ? '+' : ''}${ret.toStringAsFixed(1)}%',
+                    style: TextStyle(
+                        color: ret >= 0 ? app.colors.income : app.colors.expense,
+                        fontWeight: FontWeight.bold)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 120,
+              child: LineChart(
+                LineChartData(
+                  minY: minV * 0.98,
+                  maxY: maxV * 1.02 == minV * 0.98 ? minV + 1 : maxV * 1.02,
+                  titlesData: const FlTitlesData(show: false),
+                  gridData: const FlGridData(show: false),
+                  borderData: FlBorderData(show: false),
+                  lineTouchData: const LineTouchData(enabled: false),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      barWidth: 2,
+                      color: app.colors.primary,
+                      dotData: const FlDotData(show: false),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: app.colors.primary.withValues(alpha: 0.15),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text('Rentabilidad del periodo según precios guardados',
+                style: TextStyle(fontSize: 11, color: app.colors.textSecondary)),
+          ],
+        ),
+      ),
     );
   }
 }

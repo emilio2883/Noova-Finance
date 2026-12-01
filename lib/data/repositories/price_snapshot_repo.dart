@@ -6,6 +6,9 @@ class PriceSnapshotRepository {
   final Isar _isar;
   PriceSnapshotRepository(this._isar);
 
+  Future<List<PriceSnapshot>> getAll() =>
+      _isar.priceSnapshots.where().findAll();
+
   Future<void> insert(PriceSnapshot s) =>
       _isar.writeTxn(() => _isar.priceSnapshots.put(s));
 

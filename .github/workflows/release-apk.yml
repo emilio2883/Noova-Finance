@@ -79,6 +79,7 @@ jobs:
           flutter build apk --release
           --build-name=${{ steps.ver.outputs.next }}
           --build-number=${{ github.run_number }}
+          --dart-define=FINNHUB_API_KEY=${{ secrets.FINNHUB_API_KEY }}
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

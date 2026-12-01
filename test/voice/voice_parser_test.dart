@@ -1,0 +1,70 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noova_finance/data/models/category.dart';
+import 'package:noova_finance/data/models/transaction.dart';
+import 'package:noova_finance/features/voice/voice_parser.dart';
+
+List<Category> cats() {
+  Category c(int id, String name, TransactionType t) {
+    final x = Category(name: name, type: t);
+    x.id = id;
+    return x;
+  }
+  return [
+    c(1, 'Supermercado', TransactionType.expense),
+    c(2, 'Gasolina', TransactionType.expense),
+    c(3, 'Restaurante', TransactionType.expense),
+    c(4, 'Gastos Médicos', TransactionType.expense),
+    c(5, 'Salario', TransactionType.income),
+    c(6, 'PANAPASS', TransactionType.expense),
+    c(7, 'Otros Ingresos', TransactionType.income),
+  ];
+}
+
+void main() {
+  test('gasté 20.50 en supermercado', () {
+    final d = parseVoice('gasté 20.50 en supermercado', cats())!;
+    expect(d.type, TransactionType.expense);
+    expect(d.amountBps, 205000);
+    expect(d.categoryId, 1);
+  });
+
+  test('pagué 15 de gasolina ayer', () {
+    final d = parseVoice('pagué 15 de gasolina ayer', cats())!;
+    expect(d.type, TransactionType.expense);
+    expect(d.amountBps, 150000);
+    expect(d.categoryId, 2);
+    expect(d.date.day, DateTime.now().subtract(const Duration(days: 1)).day);
+  });
+
+  test('compré café por 3,75', () {
+    final d = parseVoice('compré café por 3,75', cats())!;
+    expect(d.type, TransactionType.expense);
+    expect(d.amountBps, 37500);
+    expect(d.categoryId, 3);
+  });
+
+  test('recibí 2400 de salario', () {
+    final d = parseVoice('recibí 2400 de salario', cats())!;
+    expect(d.type, TransactionType.income);
+    expect(d.amountBps, 24000000);
+    expect(d.categoryId, 5);
+  });
+
+  test('gasto 12 panapass', () {
+    final d = parseVoice('gasto 12 panapass', cats())!;
+    expect(d.type, TransactionType.expense);
+    expect(d.amountBps, 120000);
+    expect(d.categoryId, 6);
+  });
+
+  test('ingreso 500 freelance', () {
+    final d = parseVoice('ingreso 500 freelance', cats())!;
+    expect(d.type, TransactionType.income);
+    expect(d.amountBps, 5000000);
+    expect(d.categoryId, 7);
+  });
+
+  test('sin monto -> null', () {
+    expect(parseVoice('hola qué tal', cats()), isNull);
+  });
+}

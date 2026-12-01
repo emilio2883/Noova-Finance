@@ -44,6 +44,9 @@ class AppSettings {
   /// Remind to update fund unit values monthly.
   bool navReminderEnabled;
 
+  /// Opt-in: enable on-device voice transaction entry.
+  bool voiceEntryEnabled;
+
   DateTime? lastExportDate;
 
   /// When the last local backup (.noova) was created.
@@ -70,6 +73,7 @@ class AppSettings {
     this.onboardingDone = false,
     this.investmentsEnabled = false,
     this.navReminderEnabled = true,
+    this.voiceEntryEnabled = false,
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,

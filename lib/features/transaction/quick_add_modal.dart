@@ -18,10 +18,18 @@ import 'package:noova_finance/theme/app_theme.dart';
 class QuickAddModal extends ConsumerStatefulWidget {
   final TransactionType initialType;
   final int? initialCategoryId;
+  final int? initialAmountBps;
+  final DateTime? initialDate;
+  final String? initialDescription;
+  final String? bannerText;
   const QuickAddModal({
     super.key,
     this.initialType = TransactionType.expense,
     this.initialCategoryId,
+    this.initialAmountBps,
+    this.initialDate,
+    this.initialDescription,
+    this.bannerText,
   });
 
   @override
@@ -36,6 +44,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
   bool _recurring = false;
   bool _saveAndAnother = false;
   int _formKey = 0;
+  String? _initialAmount;
   late final TextEditingController _descCtrl;
 
   @override
@@ -43,7 +52,12 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
     super.initState();
     _type = widget.initialType;
     _categoryId = widget.initialCategoryId;
-    _descCtrl = TextEditingController();
+    _date = widget.initialDate ?? DateTime.now();
+    _initialAmount = widget.initialAmountBps != null
+        ? DecimalUtils.fromBps(widget.initialAmountBps!).toString()
+        : null;
+    _amountText = _initialAmount ?? '';
+    _descCtrl = TextEditingController(text: widget.initialDescription ?? '');
   }
 
   @override
@@ -75,6 +89,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
     if (_saveAndAnother) {
       setState(() {
         _amountText = '';
+        _initialAmount = null;
         _descCtrl.clear();
         _recurring = false;
         _formKey++;
@@ -101,6 +116,18 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.bannerText != null && widget.bannerText!.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: context.app.colors.primary.withValues(alpha: 0.12),
+                    borderRadius: AppRadii.standard.brMd,
+                  ),
+                  child: Text('Dijiste: "${widget.bannerText}"',
+                      style: TextStyle(
+                          fontSize: 12, color: context.app.colors.textSecondary)),
+                ),
               // Income/Expense toggle
               SegmentedButton<TransactionType>(
                 segments: const [
@@ -128,6 +155,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 ),
                 child: AmountInput(
                   key: ValueKey(_formKey),
+                  initialValue: _initialAmount,
                   onChanged: (v) => setState(() => _amountText = v),
                 ),
               ),

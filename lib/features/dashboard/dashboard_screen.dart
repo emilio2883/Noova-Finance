@@ -15,6 +15,7 @@ import '../../core/utils/money_format.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../../shared/widgets/noova_fab.dart';
 import '../transaction/quick_add_modal.dart';
+import '../voice/voice_entry_sheet.dart';
 import '../charts/comparatives_card.dart';
 import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
@@ -41,6 +42,12 @@ class DashboardScreen extends ConsumerWidget {
         titleSpacing: 14,
         title: const NoovaLogoImage(),
         actions: [
+          if (ref.watch(voiceEntryEnabledProvider))
+            IconButton(
+              tooltip: 'Registro por voz',
+              icon: const Icon(Icons.mic_none),
+              onPressed: () => startVoiceEntry(context, ref),
+            ),
           IconButton(
             tooltip: 'Ver análisis',
             icon: const Icon(Icons.insights_outlined),

@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 /// Returns the raw string; caller parses with DecimalUtils.
 class AmountInput extends StatefulWidget {
   final ValueChanged<String> onChanged;
+  final String? initialValue;
 
-  const AmountInput({super.key, required this.onChanged});
+  const AmountInput({super.key, required this.onChanged, this.initialValue});
 
   @override
   State<AmountInput> createState() => _AmountInputState();
@@ -19,7 +20,11 @@ class _AmountInputState extends State<AmountInput> {
   @override
   void initState() {
     super.initState();
-    _focusNode.requestFocus();
+    if (widget.initialValue != null && widget.initialValue!.isNotEmpty) {
+      _controller.text = widget.initialValue!;
+    } else {
+      _focusNode.requestFocus();
+    }
   }
 
   @override

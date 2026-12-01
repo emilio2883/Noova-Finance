@@ -42,19 +42,49 @@ const HoldingSchema = CollectionSchema(
       name: r'currency',
       type: IsarType.string,
     ),
-    r'name': PropertySchema(
+    r'investedBps': PropertySchema(
       id: 5,
+      name: r'investedBps',
+      type: IsarType.long,
+    ),
+    r'manualUpdatedAt': PropertySchema(
+      id: 6,
+      name: r'manualUpdatedAt',
+      type: IsarType.dateTime,
+    ),
+    r'manualValueBps': PropertySchema(
+      id: 7,
+      name: r'manualValueBps',
+      type: IsarType.long,
+    ),
+    r'name': PropertySchema(
+      id: 8,
       name: r'name',
       type: IsarType.string,
     ),
+    r'navBps': PropertySchema(
+      id: 9,
+      name: r'navBps',
+      type: IsarType.long,
+    ),
+    r'navUpdatedAt': PropertySchema(
+      id: 10,
+      name: r'navUpdatedAt',
+      type: IsarType.dateTime,
+    ),
     r'quantityBps': PropertySchema(
-      id: 6,
+      id: 11,
       name: r'quantityBps',
       type: IsarType.long,
     ),
     r'ticker': PropertySchema(
-      id: 7,
+      id: 12,
       name: r'ticker',
+      type: IsarType.string,
+    ),
+    r'valuationMode': PropertySchema(
+      id: 13,
+      name: r'valuationMode',
       type: IsarType.string,
     )
   },
@@ -88,6 +118,7 @@ int _holdingEstimateSize(
   bytesCount += 3 + object.currency.length * 3;
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.ticker.length * 3;
+  bytesCount += 3 + object.valuationMode.length * 3;
   return bytesCount;
 }
 
@@ -102,9 +133,15 @@ void _holdingSerialize(
   writer.writeString(offsets[2], object.broker);
   writer.writeDateTime(offsets[3], object.createdAt);
   writer.writeString(offsets[4], object.currency);
-  writer.writeString(offsets[5], object.name);
-  writer.writeLong(offsets[6], object.quantityBps);
-  writer.writeString(offsets[7], object.ticker);
+  writer.writeLong(offsets[5], object.investedBps);
+  writer.writeDateTime(offsets[6], object.manualUpdatedAt);
+  writer.writeLong(offsets[7], object.manualValueBps);
+  writer.writeString(offsets[8], object.name);
+  writer.writeLong(offsets[9], object.navBps);
+  writer.writeDateTime(offsets[10], object.navUpdatedAt);
+  writer.writeLong(offsets[11], object.quantityBps);
+  writer.writeString(offsets[12], object.ticker);
+  writer.writeString(offsets[13], object.valuationMode);
 }
 
 Holding _holdingDeserialize(
@@ -118,9 +155,15 @@ Holding _holdingDeserialize(
     avgCostBps: reader.readLongOrNull(offsets[1]) ?? 0,
     broker: reader.readStringOrNull(offsets[2]),
     currency: reader.readStringOrNull(offsets[4]) ?? 'USD',
-    name: reader.readStringOrNull(offsets[5]) ?? '',
-    quantityBps: reader.readLongOrNull(offsets[6]) ?? 0,
-    ticker: reader.readStringOrNull(offsets[7]) ?? '',
+    investedBps: reader.readLongOrNull(offsets[5]) ?? 0,
+    manualUpdatedAt: reader.readDateTimeOrNull(offsets[6]),
+    manualValueBps: reader.readLongOrNull(offsets[7]) ?? 0,
+    name: reader.readStringOrNull(offsets[8]) ?? '',
+    navBps: reader.readLongOrNull(offsets[9]) ?? 0,
+    navUpdatedAt: reader.readDateTimeOrNull(offsets[10]),
+    quantityBps: reader.readLongOrNull(offsets[11]) ?? 0,
+    ticker: reader.readStringOrNull(offsets[12]) ?? '',
+    valuationMode: reader.readStringOrNull(offsets[13]) ?? 'market',
   );
   object.createdAt = reader.readDateTime(offsets[3]);
   object.id = id;
@@ -145,11 +188,23 @@ P _holdingDeserializeProp<P>(
     case 4:
       return (reader.readStringOrNull(offset) ?? 'USD') as P;
     case 5:
-      return (reader.readStringOrNull(offset) ?? '') as P;
-    case 6:
       return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 6:
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 7:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 8:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 9:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 10:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 11:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 12:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 13:
+      return (reader.readStringOrNull(offset) ?? 'market') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -808,6 +863,185 @@ extension HoldingQueryFilter
     });
   }
 
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> investedBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'investedBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> investedBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'investedBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> investedBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'investedBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> investedBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'investedBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      manualUpdatedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'manualUpdatedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      manualUpdatedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'manualUpdatedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> manualUpdatedAtEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualUpdatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      manualUpdatedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'manualUpdatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> manualUpdatedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'manualUpdatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> manualUpdatedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'manualUpdatedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> manualValueBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualValueBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      manualValueBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'manualValueBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> manualValueBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'manualValueBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> manualValueBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'manualValueBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Holding, Holding, QAfterFilterCondition> nameEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -934,6 +1168,129 @@ extension HoldingQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'name',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'navBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'navBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'navBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'navBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navUpdatedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'navUpdatedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      navUpdatedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'navUpdatedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navUpdatedAtEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'navUpdatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navUpdatedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'navUpdatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navUpdatedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'navUpdatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> navUpdatedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'navUpdatedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -1120,6 +1477,138 @@ extension HoldingQueryFilter
       ));
     });
   }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'valuationMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      valuationModeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'valuationMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'valuationMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'valuationMode',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'valuationMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'valuationMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'valuationMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'valuationMode',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition> valuationModeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'valuationMode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterFilterCondition>
+      valuationModeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'valuationMode',
+        value: '',
+      ));
+    });
+  }
 }
 
 extension HoldingQueryObject
@@ -1189,6 +1678,42 @@ extension HoldingQuerySortBy on QueryBuilder<Holding, Holding, QSortBy> {
     });
   }
 
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByInvestedBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investedBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByInvestedBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investedBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByManualUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualUpdatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByManualUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualUpdatedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByManualValueBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualValueBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByManualValueBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualValueBps', Sort.desc);
+    });
+  }
+
   QueryBuilder<Holding, Holding, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -1198,6 +1723,30 @@ extension HoldingQuerySortBy on QueryBuilder<Holding, Holding, QSortBy> {
   QueryBuilder<Holding, Holding, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByNavBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByNavBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByNavUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navUpdatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByNavUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navUpdatedAt', Sort.desc);
     });
   }
 
@@ -1222,6 +1771,18 @@ extension HoldingQuerySortBy on QueryBuilder<Holding, Holding, QSortBy> {
   QueryBuilder<Holding, Holding, QAfterSortBy> sortByTickerDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ticker', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByValuationMode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'valuationMode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> sortByValuationModeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'valuationMode', Sort.desc);
     });
   }
 }
@@ -1300,6 +1861,42 @@ extension HoldingQuerySortThenBy
     });
   }
 
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByInvestedBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investedBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByInvestedBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investedBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByManualUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualUpdatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByManualUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualUpdatedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByManualValueBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualValueBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByManualValueBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'manualValueBps', Sort.desc);
+    });
+  }
+
   QueryBuilder<Holding, Holding, QAfterSortBy> thenByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -1309,6 +1906,30 @@ extension HoldingQuerySortThenBy
   QueryBuilder<Holding, Holding, QAfterSortBy> thenByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByNavBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByNavBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByNavUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navUpdatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByNavUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'navUpdatedAt', Sort.desc);
     });
   }
 
@@ -1333,6 +1954,18 @@ extension HoldingQuerySortThenBy
   QueryBuilder<Holding, Holding, QAfterSortBy> thenByTickerDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ticker', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByValuationMode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'valuationMode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QAfterSortBy> thenByValuationModeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'valuationMode', Sort.desc);
     });
   }
 }
@@ -1372,10 +2005,40 @@ extension HoldingQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Holding, Holding, QDistinct> distinctByInvestedBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'investedBps');
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QDistinct> distinctByManualUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'manualUpdatedAt');
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QDistinct> distinctByManualValueBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'manualValueBps');
+    });
+  }
+
   QueryBuilder<Holding, Holding, QDistinct> distinctByName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QDistinct> distinctByNavBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'navBps');
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QDistinct> distinctByNavUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'navUpdatedAt');
     });
   }
 
@@ -1389,6 +2052,14 @@ extension HoldingQueryWhereDistinct
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'ticker', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Holding, Holding, QDistinct> distinctByValuationMode(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'valuationMode',
+          caseSensitive: caseSensitive);
     });
   }
 }
@@ -1431,9 +2102,39 @@ extension HoldingQueryProperty
     });
   }
 
+  QueryBuilder<Holding, int, QQueryOperations> investedBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'investedBps');
+    });
+  }
+
+  QueryBuilder<Holding, DateTime?, QQueryOperations> manualUpdatedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'manualUpdatedAt');
+    });
+  }
+
+  QueryBuilder<Holding, int, QQueryOperations> manualValueBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'manualValueBps');
+    });
+  }
+
   QueryBuilder<Holding, String, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
+    });
+  }
+
+  QueryBuilder<Holding, int, QQueryOperations> navBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'navBps');
+    });
+  }
+
+  QueryBuilder<Holding, DateTime?, QQueryOperations> navUpdatedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'navUpdatedAt');
     });
   }
 
@@ -1446,6 +2147,12 @@ extension HoldingQueryProperty
   QueryBuilder<Holding, String, QQueryOperations> tickerProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'ticker');
+    });
+  }
+
+  QueryBuilder<Holding, String, QQueryOperations> valuationModeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'valuationMode');
     });
   }
 }

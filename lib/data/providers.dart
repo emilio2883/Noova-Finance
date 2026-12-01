@@ -10,6 +10,7 @@ import 'repositories/settings_repo.dart';
 import 'repositories/transaction_repo.dart';
 import 'repositories/holding_repo.dart';
 import 'repositories/price_snapshot_repo.dart';
+import 'repositories/holding_contribution_repo.dart';
 import 'services/portfolio_calculator.dart';
 import 'services/market_data_service.dart';
 import 'models/holding.dart';
@@ -119,6 +120,12 @@ final priceSnapshotRepoProvider =
     FutureProvider<PriceSnapshotRepository>((ref) async {
   final isar = await ref.watch(isarProvider.future);
   return PriceSnapshotRepository(isar);
+});
+
+final holdingContributionRepoProvider =
+    FutureProvider<HoldingContributionRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return HoldingContributionRepository(isar);
 });
 
 final quoteProviderProvider = Provider<QuoteProvider>((ref) {

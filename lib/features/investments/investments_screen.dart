@@ -20,6 +20,8 @@ import '../transaction/providers/transaction_provider.dart';
 import '../../data/models/recurring_rule.dart';
 import 'portfolio_history.dart';
 import 'investment_editor_sheet.dart';
+import 'investment_actions.dart';
+import '../../core/services/notification_service.dart';
 
 class InvestmentsScreen extends ConsumerStatefulWidget {
   const InvestmentsScreen({super.key});
@@ -29,6 +31,36 @@ class InvestmentsScreen extends ConsumerStatefulWidget {
 
 class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   bool _refreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeScheduleNavReminder());
+  }
+
+  Future<void> _maybeScheduleNavReminder() async {
+    try {
+      final settingsRepo = await ref.read(settingsRepoProvider.future);
+      final s = await settingsRepo.get();
+      if (!s.navReminderEnabled) return;
+      final holdings = await ref.read(holdingsProvider.future);
+      final overdue = holdings
+          .where((h) =>
+              h.valuationMode == 'nav' &&
+              (h.navUpdatedAt == null ||
+                  DateTime.now().difference(h.navUpdatedAt!).inDays > 35))
+          .toList();
+      if (overdue.isEmpty) return;
+      await NotificationService.scheduleMonthlyReminder(
+        id: 4100,
+        day: 1,
+        hour: 9,
+        minute: 0,
+        title: 'Actualizar valor de cuotas',
+        body: 'Actualiza la cuota de ${overdue.first.name}',
+      );
+    } catch (_) {}
+  }
 
   Future<void> _refreshPrices({bool silent = false}) async {
     final holdings = await ref.read(holdingsProvider.future);
@@ -104,10 +136,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     ref.invalidate(dashboardProvider);
   }
 
-  Future<void> _edit(String ticker) async {
-    final holdings = await ref.read(holdingsProvider.future);
-    final h = holdings.where((x) => x.ticker == ticker).firstOrNull;
-    if (h == null) return;
+  Future<void> _editHolding(Holding h) async {
     if (!mounted) return;
     await showModalBottomSheet(
       context: context,
@@ -166,9 +195,25 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
             );
           }
           final prices = pricesAsync.asData?.value ?? const <String, PriceSnapshot>{};
-          final lastAsOf = prices.values.isEmpty
+          final stamps = <DateTime>[...prices.values.map((s) => s.asOf)];
+          for (final v in p.valuations) {
+            final h = v.holding;
+            if (h.valuationMode == 'nav' && h.navUpdatedAt != null) {
+              stamps.add(h.navUpdatedAt!);
+            }
+            if (h.valuationMode == 'manual' && h.manualUpdatedAt != null) {
+              stamps.add(h.manualUpdatedAt!);
+            }
+          }
+          final lastAsOf = stamps.isEmpty
               ? null
-              : prices.values.map((s) => s.asOf).reduce((a, b) => a.isAfter(b) ? a : b);
+              : stamps.reduce((a, b) => a.isAfter(b) ? a : b);
+          final overdueNav = p.valuations.where((v) {
+            final h = v.holding;
+            return h.valuationMode == 'nav' &&
+                (h.navUpdatedAt == null ||
+                    DateTime.now().difference(h.navUpdatedAt!).inDays > 35);
+          }).toList();
           final dayPositive = p.dayChangeBps >= 0;
           return ListView(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
@@ -209,6 +254,24 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              if (overdueNav.isNotEmpty)
+                Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(app.spacing.md),
+                    child: Row(children: [
+                      Icon(Icons.info_outline, color: app.colors.warning, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Actualiza la cuota de 「${overdueNav.first.holding.name}」'
+                          '${overdueNav.first.holding.navUpdatedAt == null ? '' : ' (última hace ${DateTime.now().difference(overdueNav.first.holding.navUpdatedAt!).inDays} días)'}',
+                          style: TextStyle(fontSize: 12, color: app.colors.warning),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
               const SizedBox(height: 12),
               Card(
                 child: Padding(
@@ -266,11 +329,17 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
               for (final v in p.valuations)
                 Card(
                   child: ListTile(
-                    title: Text('${v.holding.ticker} · ${v.holding.name}',
+                    title: Text(
+                        v.holding.ticker.isEmpty
+                            ? v.holding.name
+                            : '${v.holding.ticker} · ${v.holding.name}',
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
-                      '${(v.holding.quantityBps / 10000).toStringAsFixed(2)} uds · '
-                      'precio ${_money(v.priceBps)} · peso ${(v.weight * 100).toStringAsFixed(1)}%',
+                      v.mode == 'nav'
+                          ? '${(v.holding.quantityBps / 10000).toStringAsFixed(2)} cuotas · cuota ${_money(v.priceBps)} · peso ${(v.weight * 100).toStringAsFixed(1)}%'
+                          : v.mode == 'manual'
+                              ? 'Valor manual · peso ${(v.weight * 100).toStringAsFixed(1)}%'
+                              : '${(v.holding.quantityBps / 10000).toStringAsFixed(2)} uds · precio ${_money(v.priceBps)} · peso ${(v.weight * 100).toStringAsFixed(1)}%',
                       style: const TextStyle(fontSize: 11),
                     ),
                     trailing: Row(
@@ -307,18 +376,34 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                           ],
                         ),
                         PopupMenuButton<String>(
-                          onSelected: (a) {
-                            if (a == 'edit') _edit(v.holding.ticker);
-                            if (a == 'del') _deleteHolding(v.holding);
+                          onSelected: (a) async {
+                            final h = v.holding;
+                            if (a == 'edit') {
+                              await _editHolding(h);
+                            } else if (a == 'del') {
+                              await _deleteHolding(h);
+                            } else if (a == 'nav') {
+                              await updateNavValue(context, ref, h);
+                            } else if (a == 'man') {
+                              await updateManualValue(context, ref, h);
+                            } else if (a == 'ap') {
+                              await registerContribution(context, ref, h);
+                            }
                           },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Editar')),
-                            PopupMenuItem(value: 'del', child: Text('Eliminar')),
+                          itemBuilder: (_) => [
+                            if (v.mode == 'nav')
+                              const PopupMenuItem(value: 'nav', child: Text('Actualizar cuota')),
+                            if (v.mode == 'nav')
+                              const PopupMenuItem(value: 'ap', child: Text('Registrar aporte')),
+                            if (v.mode == 'manual')
+                              const PopupMenuItem(value: 'man', child: Text('Actualizar valor')),
+                            const PopupMenuItem(value: 'edit', child: Text('Editar')),
+                            const PopupMenuItem(value: 'del', child: Text('Eliminar')),
                           ],
                         ),
                       ],
                     ),
-                    onTap: () => _edit(v.holding.ticker),
+                    onTap: () => _editHolding(v.holding),
                   ),
                 ),
             ],

@@ -319,21 +319,46 @@ class GoalsScreen extends ConsumerWidget {
                   'Crea tu primera meta de ahorro para empezar a apartar dinero.',
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            itemCount: goals.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, i) {
-              final g = goals[i];
-              return _GoalCard(
-                goal: g,
-                onContribute: () => _contribute(context, ref, g),
-                onShowContributions: () => _showContributions(context, ref, g),
-                onEdit: () => _edit(context, ref, g),
-                onDelete: () => _delete(context, ref, g),
-                onUse: () => _use(context, ref, g),
+          final active = goals
+              .where((g) => !(g.targetBps > 0 && g.savedBps >= g.targetBps))
+              .toList();
+          final completed = goals
+              .where((g) => g.targetBps > 0 && g.savedBps >= g.targetBps)
+              .toList();
+          Widget card(SavingsGoal g) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _GoalCard(
+                  goal: g,
+                  onContribute: () => _contribute(context, ref, g),
+                  onShowContributions: () => _showContributions(context, ref, g),
+                  onEdit: () => _edit(context, ref, g),
+                  onDelete: () => _delete(context, ref, g),
+                  onUse: () => _use(context, ref, g),
+                ),
               );
-            },
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            children: [
+              if (active.isNotEmpty) ...[
+                Text('METAS EN CURSO',
+                    style: TextStyle(
+                        color: context.app.colors.textSecondary,
+                        fontSize: 12,
+                        letterSpacing: 1.2)),
+                const SizedBox(height: 8),
+                for (final g in active) card(g),
+              ],
+              if (completed.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('COMPLETADAS (${completed.length})',
+                    style: TextStyle(
+                        color: context.app.colors.textSecondary,
+                        fontSize: 12,
+                        letterSpacing: 1.2)),
+                const SizedBox(height: 8),
+                for (final g in completed) card(g),
+              ],
+            ],
           );
         },
       ),
@@ -413,6 +438,33 @@ class _GoalCard extends StatelessWidget {
               Text(
                   '${goal.isRecurring ? "Automático" : "Manual"}: ${MoneyFormat.format(DecimalUtils.fromBps(goal.targetBps ~/ goal.periodMonths))}/mes · ${goal.periodMonths} meses',
                   style: TextStyle(fontSize: 11, color: c.textSecondary)),
+            if (!done)
+              Builder(builder: (_) {
+                final remaining = target - saved;
+                int monthsLeft = 0;
+                if (goal.deadline != null) {
+                  monthsLeft = (goal.deadline!.year - DateTime.now().year) * 12 +
+                      (goal.deadline!.month - DateTime.now().month);
+                  if (monthsLeft < 0) monthsLeft = 0;
+                } else if (goal.periodMonths > 0) {
+                  monthsLeft = goal.periodMonths;
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (remaining > Decimal.zero && monthsLeft > 0)
+                      Text(
+                        'Aporte/quincena necesario: ${MoneyFormat.format(Decimal.parse((remaining.toDouble() / (monthsLeft * 2)).toStringAsFixed(2)))}',
+                        style: TextStyle(fontSize: 11, color: c.primary),
+                      ),
+                    if (goal.deadline != null)
+                      Text(
+                        'Fecha objetivo: ${goal.deadline!.day}/${goal.deadline!.month}/${goal.deadline!.year}',
+                        style: TextStyle(fontSize: 11, color: c.textSecondary),
+                      ),
+                  ],
+                );
+              }),
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

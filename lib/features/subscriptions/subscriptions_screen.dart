@@ -125,6 +125,13 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           final data = snap.data!;
           final monthly = subscriptionsMonthlyTotal(data.subs);
           final annual = subscriptionsAnnualTotal(data.subs);
+          final counts = <String, int>{};
+          for (final s in data.subs) {
+            final k = (s.label ?? '').toLowerCase().trim();
+            if (k.isNotEmpty) counts[k] = (counts[k] ?? 0) + 1;
+          }
+          final dupNames =
+              counts.entries.where((e) => e.value > 1).map((e) => e.key).toList();
           return ListView(
             padding: EdgeInsets.fromLTRB(
                 app.spacing.md, app.spacing.sm, app.spacing.md, app.spacing.xxl),
@@ -141,6 +148,29 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   ),
                 ),
               ),
+              if (dupNames.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: app.spacing.sm),
+                  child: Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(app.spacing.md),
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_amber_rounded,
+                              color: app.colors.warning, size: 18),
+                          SizedBox(width: app.spacing.sm),
+                          Expanded(
+                            child: Text(
+                              'Posibles duplicadas: ${dupNames.join(', ')}',
+                              style: TextStyle(
+                                  fontSize: 12, color: app.colors.warning),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               SizedBox(height: app.spacing.md),
               Text('SUSCRIPCIONES (${data.subs.length})',
                   style: TextStyle(
@@ -211,7 +241,9 @@ class _SubCard extends StatelessWidget {
         title: Text(rule.label ?? categoryName,
             style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(
-            '$categoryName · $freq · Próx: $nextLabel${rule.isActive ? '' : ' · PAUSADA'}',
+            '$categoryName · $freq · Próx: $nextLabel'
+            '${rule.reminderDaysBefore > 0 ? ' · aviso ${rule.reminderDaysBefore}d antes' : ''}'
+            '${rule.isActive ? '' : ' · PAUSADA'}',
             style: const TextStyle(fontSize: 12)),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

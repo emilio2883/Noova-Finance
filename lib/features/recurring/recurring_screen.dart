@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,6 +102,35 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
     }
   }
 
+  Future<void> _duplicate(RecurringRule r) async {
+    final recRepo = await ref.read(recurringRepoProvider.future);
+    await recRepo.insert(RecurringRule(
+      categoryId: r.categoryId,
+      amountBps: r.amountBps,
+      frequency: r.frequency,
+      type: r.type,
+      activationDay: r.activationDay,
+      isActive: r.isActive,
+      startDate: r.startDate,
+      endDate: r.endDate,
+      label: '${r.label ?? 'Regla'} (copia)',
+      isSubscription: r.isSubscription,
+      reminderDaysBefore: r.reminderDaysBefore,
+    ));
+    ref.invalidate(dashboardProvider);
+    _reload();
+  }
+
+  Future<void> _skipNext(RecurringRule r) async {
+    final now = DateTime.now();
+    final occ = upcomingOccurrences(r, now, now.add(const Duration(days: 366)));
+    if (occ.isEmpty) return;
+    final recRepo = await ref.read(recurringRepoProvider.future);
+    r.lastGenerated = occ.first;
+    await recRepo.update(r);
+    _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
@@ -128,10 +158,36 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
           }
           upcoming.sort((a, b) => a.$1.compareTo(b.$1));
 
+          var committed = Decimal.zero;
+          for (final r in data.rules) {
+            if (!r.isActive || r.type != TransactionType.expense) continue;
+            committed += r.frequency == RecurringFrequency.monthly
+                ? r.amount
+                : r.amount * Decimal.fromInt(2);
+          }
+
           return ListView(
             padding: EdgeInsets.fromLTRB(
                 app.spacing.md, app.spacing.sm, app.spacing.md, app.spacing.xxl),
             children: [
+              Card(
+                child: Padding(
+                  padding: EdgeInsets.all(app.spacing.md),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Comprometido por mes',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(MoneyFormat.format(committed),
+                          style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: app.colors.expense)),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: app.spacing.sm),
               Text('REGLAS (${data.rules.length})',
                   style: TextStyle(
                       color: app.colors.textSecondary,
@@ -152,6 +208,8 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                     onToggle: (v) => _toggle(r, v),
                     onEdit: () => _editOrCreate(r),
                     onDelete: () => _delete(r),
+                    onDuplicate: () => _duplicate(r),
+                    onSkip: () => _skipNext(r),
                   ),
               SizedBox(height: app.spacing.lg),
               Text('PRÓXIMOS PAGOS · vista 90 días',
@@ -187,6 +245,8 @@ class _RuleCard extends StatelessWidget {
   final ValueChanged<bool> onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onDuplicate;
+  final VoidCallback onSkip;
 
   const _RuleCard({
     required this.rule,
@@ -194,6 +254,8 @@ class _RuleCard extends StatelessWidget {
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
+    required this.onDuplicate,
+    required this.onSkip,
   });
 
   @override
@@ -223,6 +285,16 @@ class _RuleCard extends StatelessWidget {
           children: [
             Text(MoneyFormat.format(rule.amount),
                 style: const TextStyle(fontWeight: FontWeight.bold)),
+            PopupMenuButton<String>(
+              onSelected: (v) {
+                if (v == 'dup') onDuplicate();
+                if (v == 'skip') onSkip();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'dup', child: Text('Duplicar')),
+                PopupMenuItem(value: 'skip', child: Text('Omitir siguiente')),
+              ],
+            ),
             Switch(value: rule.isActive, onChanged: onToggle),
             IconButton(
               icon: Icon(Icons.delete_outline, color: app.colors.expense),

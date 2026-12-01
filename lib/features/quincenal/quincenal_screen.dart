@@ -39,6 +39,13 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
   int _view = 0; // 0=quincena, 1=mes, 2=año
   DateTime _anchor = DateTime.now();
   SearchFilters _mFilters = const SearchFilters();
+  late Future<_Data> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
 
   Future<_Data> _load() async {
     final txnRepo = await ref.read(transactionRepoProvider.future);
@@ -263,7 +270,9 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
       ),
       builder: (_) => const QuickAddModal(),
     );
-    setState(() {});
+    setState(() {
+      _future = _load();
+    });
   }
 
   @override
@@ -287,7 +296,7 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
         child: const Icon(Icons.add),
       ),
       body: FutureBuilder<_Data>(
-        future: _load(),
+        future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingState();
@@ -420,7 +429,9 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                     MaterialPageRoute(
                         builder: (_) => TransactionDetailScreen(transaction: t)),
                   );
-                  setState(() {});
+                  setState(() {
+                    _future = _load();
+                  });
                 },
               ),
             ],

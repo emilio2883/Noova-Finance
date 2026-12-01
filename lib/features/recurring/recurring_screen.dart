@@ -45,6 +45,7 @@ class RecurringScreen extends ConsumerStatefulWidget {
 
 class _RecurringScreenState extends ConsumerState<RecurringScreen> {
   late Future<_Data> _future;
+  String _query = '';
 
   @override
   void initState() {
@@ -157,6 +158,12 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
             }
           }
           upcoming.sort((a, b) => a.$1.compareTo(b.$1));
+          final q = _query.toLowerCase();
+          final filtered = data.rules.where((r) {
+            if (q.isEmpty) return true;
+            return (r.label ?? '').toLowerCase().contains(q) ||
+                (data.catName[r.categoryId] ?? '').toLowerCase().contains(q);
+          }).toList();
 
           var committed = Decimal.zero;
           for (final r in data.rules) {
@@ -188,7 +195,15 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                 ),
               ),
               SizedBox(height: app.spacing.sm),
-              Text('REGLAS (${data.rules.length})',
+              TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: const InputDecoration(
+                  hintText: 'Buscar regla por nombre o categoría…',
+                  prefixIcon: Icon(Icons.search),
+                ),
+              ),
+              SizedBox(height: app.spacing.sm),
+              Text('REGLAS (${filtered.length})',
                   style: TextStyle(
                       color: app.colors.textSecondary,
                       fontSize: 12,
@@ -201,7 +216,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                   message: 'Crea una regla para generar movimientos automáticamente.',
                 )
               else
-                for (final r in data.rules)
+                for (final r in filtered)
                   _RuleCard(
                     rule: r,
                     categoryName: data.catName[r.categoryId] ?? 'Categoría',

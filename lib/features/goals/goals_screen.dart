@@ -332,6 +332,14 @@ class GoalsScreen extends ConsumerWidget {
           final completed = goals
               .where((g) => g.targetBps > 0 && g.savedBps >= g.targetBps)
               .toList();
+          var sumTargetBps = 0, sumSavedBps = 0;
+          for (final g in goals) {
+            sumTargetBps += g.targetBps;
+            sumSavedBps += g.savedBps;
+          }
+          final pctTotal = sumTargetBps <= 0
+              ? 0.0
+              : (sumSavedBps / sumTargetBps).clamp(0.0, 1.0).toDouble();
           Widget card(SavingsGoal g) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _GoalCard(
@@ -346,6 +354,47 @@ class GoalsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Resumen de metas',
+                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          Text('${(pctTotal * 100).round()}% global',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: context.app.colors.income)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                          'Ahorrado ${MoneyFormat.format(DecimalUtils.fromBps(sumSavedBps))} de ${MoneyFormat.format(DecimalUtils.fromBps(sumTargetBps))}',
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: context.app.colors.textSecondary)),
+                      const SizedBox(height: 6),
+                      AnimatedProgressBar(
+                        value: pctTotal,
+                        minHeight: 8,
+                        borderRadius: AppRadii.standard.brXs,
+                        color: context.app.colors.income,
+                      ),
+                      const SizedBox(height: 4),
+                      Text('${goals.length} metas · ${completed.length} completadas',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: context.app.colors.textSecondary)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               if (active.isNotEmpty) ...[
                 Text('METAS EN CURSO',
                     style: TextStyle(

@@ -104,26 +104,53 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
 
   Future<void> _createCategory() async {
     final ctrl = TextEditingController();
+    final repo = await ref.read(categoryRepoProvider.future);
+    final principals = (await repo.getTopLevel(_type)).where((p) => p.isGroup).toList();
+    int? parentId;
+    if (!mounted) return;
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Nueva categoría'),
-        content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Nombre')),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-              child: const Text('Crear')),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: const Text('Nueva categoría'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(labelText: 'Nombre')),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<int?>(
+                value: parentId,
+                decoration: const InputDecoration(labelText: 'Categoría principal'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                      value: null, child: Text('Nueva categoría principal')),
+                  for (final p in principals)
+                    DropdownMenuItem<int?>(value: p.id, child: Text('Subcategoría de ${p.name}')),
+                ],
+                onChanged: (v) => setSt(() => parentId = v),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                child: const Text('Crear')),
+          ],
+        ),
       ),
     );
     if (name == null || name.isEmpty) return;
-    final repo = await ref.read(categoryRepoProvider.future);
-    final id = await repo.insert(Category(name: name, type: _type, isVariable: true));
+    final id = await repo.insert(Category(
+      name: name,
+      type: _type,
+      isVariable: true,
+      parentId: parentId,
+    ));
     ref.invalidate(categoryRepoProvider);
     setState(() => _categoryId = id);
   }

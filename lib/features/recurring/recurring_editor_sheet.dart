@@ -35,6 +35,11 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
   late final TextEditingController _labelCtrl;
   bool _saving = false;
 
+  // Subscription-specific state.
+  int? _parentId;
+  late final TextEditingController _subCtrl;
+  String _subPeriod = 'mensual'; // manual | quincena | mensual | recurrente
+
   @override
   void initState() {
     super.initState();
@@ -48,11 +53,31 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     _categoryId = r?.categoryId;
     _amountText = r == null ? '' : r.amount.toString();
     _labelCtrl = TextEditingController(text: r?.label ?? '');
+    _subCtrl = TextEditingController();
+    if (widget.isSubscription && r != null) {
+      _loadExistingSub(r);
+    }
+  }
+
+  Future<void> _loadExistingSub(RecurringRule r) async {
+    final repo = await ref.read(categoryRepoProvider.future);
+    final cat = await repo.getById(r.categoryId);
+    if (cat != null && mounted) {
+      setState(() {
+        _parentId = cat.parentId;
+        _subCtrl.text = cat.name;
+        _subPeriod = !r.isActive
+            ? 'manual'
+            : (r.frequency == RecurringFrequency.quincenal ? 'quincena' : 'mensual');
+        _active = r.isActive;
+      });
+    }
   }
 
   @override
   void dispose() {
     _labelCtrl.dispose();
+    _subCtrl.dispose();
     super.dispose();
   }
 
@@ -60,6 +85,12 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
       DecimalUtils.tryParse(_amountText) != null &&
       DecimalUtils.tryParse(_amountText)! > Decimal.zero &&
       _categoryId != null;
+
+  bool get _validSub =>
+      DecimalUtils.tryParse(_amountText) != null &&
+      DecimalUtils.tryParse(_amountText)! > Decimal.zero &&
+      _parentId != null &&
+      _subCtrl.text.trim().isNotEmpty;
 
   Future<void> _save() async {
     if (!_valid) return;
@@ -94,6 +125,72 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         isSubscription: widget.isSubscription,
       ));
     }
+    try {
+      final gen = await ref.read(recurringGeneratorProvider.future);
+      await gen.generateDue();
+    } catch (_) {}
+    ref.invalidate(dashboardProvider);
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  Future<void> _saveSubscription() async {
+    if (!_validSub) return;
+    setState(() => _saving = true);
+    final catRepo = await ref.read(categoryRepoProvider.future);
+    final recRepo = await ref.read(recurringRepoProvider.future);
+    final amountBps = DecimalUtils.tryParse(_amountText)!.shift(4).toBigInt().toInt();
+    final freq = _subPeriod == 'quincena'
+        ? RecurringFrequency.quincenal
+        : RecurringFrequency.monthly;
+    final active = _subPeriod != 'manual';
+    final day = _subPeriod == 'quincena' ? (_activationDay == 16 ? 16 : 1) : _activationDay;
+    final name = _subCtrl.text.trim();
+    final existing = widget.rule;
+    int subId;
+    if (existing != null) {
+      final cat = await catRepo.getById(existing.categoryId);
+      if (cat != null) {
+        cat
+          ..name = name
+          ..parentId = _parentId;
+        await catRepo.update(cat);
+      }
+      subId = existing.categoryId;
+      existing
+        ..categoryId = subId
+        ..amountBps = amountBps
+        ..frequency = freq
+        ..type = TransactionType.expense
+        ..activationDay = day
+        ..isActive = active
+        ..startDate = _startDate
+        ..label = name
+        ..isSubscription = true;
+      await recRepo.update(existing);
+    } else {
+      final c = Category(
+        name: name,
+        type: TransactionType.expense,
+        parentId: _parentId,
+      );
+      c
+        ..isGroup = false
+        ..isVariable = true
+        ..isActive = true;
+      subId = await catRepo.insert(c);
+      await recRepo.insert(RecurringRule(
+        categoryId: subId,
+        amountBps: amountBps,
+        frequency: freq,
+        type: TransactionType.expense,
+        activationDay: day,
+        isActive: active,
+        startDate: _startDate,
+        label: name,
+        isSubscription: true,
+      ));
+    }
+    ref.invalidate(categoryRepoProvider);
     try {
       final gen = await ref.read(recurringGeneratorProvider.future);
       await gen.generateDue();
@@ -155,9 +252,167 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     setState(() => _categoryId = id);
   }
 
+  Future<void> _createPrincipal() async {
+    final ctrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nueva categoría principal'),
+        content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Nombre')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+              child: const Text('Crear')),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty) return;
+    final repo = await ref.read(categoryRepoProvider.future);
+    final c = Category(name: name, type: TransactionType.expense);
+    c
+      ..isGroup = true
+      ..isVariable = false
+      ..isActive = true;
+    final id = await repo.insert(c);
+    ref.invalidate(categoryRepoProvider);
+    setState(() => _parentId = id);
+  }
+
+  Widget _amountField(AppTheme app) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: app.radii.brMd,
+        ),
+        child: AmountInput(
+          onChanged: (v) => setState(() => _amountText = v),
+        ),
+      );
+
+  Widget _subCategoryPicker(AppTheme app) {
+    return FutureBuilder<List<Category>>(
+      future: ref.read(categoryRepoProvider.future).then(
+            (r) => r.getTopLevel(TransactionType.expense),
+          ),
+      builder: (ctx, snap) {
+        final list = snap.data ?? const <Category>[];
+        final validValue = list.any((c) => c.id == _parentId) ? _parentId : null;
+        return DropdownButtonFormField<int>(
+          value: validValue,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Categoría (existente)'),
+          hint: const Text('Selecciona la categoría'),
+          items: [
+            for (final c in list)
+              DropdownMenuItem(value: c.id, child: Text(c.name)),
+            const DropdownMenuItem(value: -1, child: Text('＋ Nueva categoría…')),
+          ],
+          onChanged: (v) {
+            if (v == -1) {
+              _createPrincipal();
+            } else {
+              setState(() => _parentId = v);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSubscription(AppTheme app) {
+    final periods = const [
+      ('manual', 'Manual'),
+      ('quincena', 'Por quincena'),
+      ('mensual', 'Mensual'),
+      ('recurrente', 'Recurrente'),
+    ];
+    final days = _subPeriod == 'quincena'
+        ? const [1, 16]
+        : List<int>.generate(31, (i) => i + 1);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(app.spacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(widget.rule == null ? 'Nueva suscripción' : 'Editar suscripción',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: app.spacing.md),
+              _amountField(app),
+              SizedBox(height: app.spacing.md),
+              _subCategoryPicker(app),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _createPrincipal,
+                  icon: const Icon(Icons.add, size: 16),
+                  label: const Text('Nueva categoría'),
+                ),
+              ),
+              SizedBox(height: app.spacing.sm),
+              TextField(
+                controller: _subCtrl,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                    labelText: 'Suscripción (nueva subcategoría)',
+                    hintText: 'Ej. Netflix, Spotify, Seguro'),
+              ),
+              SizedBox(height: app.spacing.sm),
+              Text('Periodicidad',
+                  style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final p in periods)
+                    ChoiceChip(
+                      label: Text(p.$2),
+                      selected: _subPeriod == p.$1,
+                      onSelected: (_) => setState(() => _subPeriod = p.$1),
+                    ),
+                ],
+              ),
+              if (_subPeriod != 'manual') ...[
+                SizedBox(height: app.spacing.sm),
+                DropdownButtonFormField<int>(
+                  value: days.contains(_activationDay) ? _activationDay : days.first,
+                  decoration: const InputDecoration(labelText: 'Día de activación'),
+                  items: [
+                    for (final d in days)
+                      DropdownMenuItem(value: d, child: Text('Día $d')),
+                  ],
+                  onChanged: (v) => setState(() => _activationDay = v ?? days.first),
+                ),
+              ],
+              SizedBox(height: app.spacing.sm),
+              DatePickerField(
+                value: _startDate,
+                onChanged: (d) => setState(() => _startDate = d),
+              ),
+              SizedBox(height: app.spacing.md),
+              FilledButton(
+                onPressed: _validSub && !_saving ? _saveSubscription : null,
+                child: Text(_saving ? 'Guardando…' : 'Guardar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    if (widget.isSubscription) {
+      return _buildSubscription(app);
+    }
     final days = _frequency == RecurringFrequency.quincenal
         ? const [1, 16]
         : List<int>.generate(31, (i) => i + 1);
@@ -189,15 +444,7 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
               SizedBox(height: app.spacing.sm),
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: app.radii.brMd,
-                ),
-                child: AmountInput(
-                  onChanged: (v) => setState(() => _amountText = v),
-                ),
-              ),
+              _amountField(app),
               SizedBox(height: app.spacing.sm),
               CategorySelector(
                 type: _type,

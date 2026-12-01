@@ -17,7 +17,17 @@ import '../dashboard/providers/dashboard_provider.dart';
 class RecurringEditorSheet extends ConsumerStatefulWidget {
   final RecurringRule? rule;
   final bool isSubscription;
-  const RecurringEditorSheet({super.key, this.rule, this.isSubscription = false});
+  final String? initialName;
+  final int? initialAmountBps;
+  final String? initialPeriod;
+  const RecurringEditorSheet({
+    super.key,
+    this.rule,
+    this.isSubscription = false,
+    this.initialName,
+    this.initialAmountBps,
+    this.initialPeriod,
+  });
 
   @override
   ConsumerState<RecurringEditorSheet> createState() => _RecurringEditorSheetState();
@@ -33,6 +43,7 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
   int? _categoryId;
   String _amountText = '';
   late final TextEditingController _labelCtrl;
+  String? _initialAmountText;
   bool _saving = false;
 
   // Subscription-specific state.
@@ -54,6 +65,20 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     _amountText = r == null ? '' : r.amount.toString();
     _labelCtrl = TextEditingController(text: r?.label ?? '');
     _subCtrl = TextEditingController();
+    _initialAmountText = r != null
+        ? r.amount.toString()
+        : (widget.initialAmountBps != null
+            ? DecimalUtils.fromBps(widget.initialAmountBps!).toString()
+            : null);
+    if (r == null && widget.initialAmountBps != null) {
+      _amountText = DecimalUtils.fromBps(widget.initialAmountBps!).toString();
+    }
+    if (widget.isSubscription && widget.initialName != null) {
+      _subCtrl.text = widget.initialName!;
+    }
+    if (widget.isSubscription && widget.initialPeriod != null) {
+      _subPeriod = widget.initialPeriod!;
+    }
     if (widget.isSubscription && r != null) {
       _loadExistingSub(r);
     }
@@ -288,6 +313,7 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
           borderRadius: app.radii.brMd,
         ),
         child: AmountInput(
+          initialValue: _initialAmountText,
           onChanged: (v) => setState(() => _amountText = v),
         ),
       );

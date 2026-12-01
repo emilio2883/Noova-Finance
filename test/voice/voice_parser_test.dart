@@ -67,4 +67,31 @@ void main() {
   test('sin monto -> null', () {
     expect(parseVoice('hola qué tal', cats()), isNull);
   });
+
+  test('intent: crear categoria', () {
+    final cmd = parseVoiceCommand('crear categoria Transporte', cats())!;
+    expect(cmd.intent, VoiceIntent.category);
+    expect(cmd.name, contains('transporte'));
+  });
+
+  test('intent: presupuesto supermercado 200', () {
+    final cmd = parseVoiceCommand('presupuesto supermercado 200', cats())!;
+    expect(cmd.intent, VoiceIntent.budget);
+    expect(cmd.amountBps, 2000000);
+    expect(cmd.name, contains('supermercado'));
+  });
+
+  test('intent: crear meta viaje 500', () {
+    final cmd = parseVoiceCommand('crear meta viaje 500', cats())!;
+    expect(cmd.intent, VoiceIntent.goal);
+    expect(cmd.amountBps, 5000000);
+    expect(cmd.name, contains('viaje'));
+  });
+
+  test('intent: suscripcion netflix 15', () {
+    final cmd = parseVoiceCommand('suscripcion netflix 15', cats())!;
+    expect(cmd.intent, VoiceIntent.subscription);
+    expect(cmd.amountBps, 150000);
+    expect(cmd.name, contains('netflix'));
+  });
 }

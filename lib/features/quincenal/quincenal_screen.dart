@@ -15,7 +15,6 @@ import '../../data/services/saldo_calculator.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/noova_fab.dart';
-import '../voice/voice_entry_sheet.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../../theme/app_radii.dart';
@@ -284,12 +283,6 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
       appBar: AppBar(
         title: const Text('Consumo'),
         actions: [
-          if (ref.watch(voiceEntryEnabledProvider))
-            IconButton(
-              tooltip: 'Registro por voz',
-              icon: const Icon(Icons.mic_none),
-              onPressed: () => startVoiceEntry(context, ref),
-            ),
           IconButton(
             tooltip: 'Ver análisis',
             icon: const Icon(Icons.bar_chart),

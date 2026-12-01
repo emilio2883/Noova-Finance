@@ -8,30 +8,38 @@ import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../transaction/quick_add_modal.dart';
 import 'voice_parser.dart';
+import 'voice_create.dart';
 
 /// Opens the voice capture sheet; on a successful local parse, opens the
 /// existing QuickAddModal pre-filled for explicit confirmation.
 Future<void> startVoiceEntry(BuildContext context, WidgetRef ref) async {
-  final draft = await showModalBottomSheet<VoiceDraft>(
+  final result = await showModalBottomSheet<VoiceResult>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => const VoiceEntrySheet(),
   );
-  if (draft == null || !context.mounted) return;
-  await showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => QuickAddModal(
-      initialType: draft.type ?? TransactionType.expense,
-      initialCategoryId: draft.categoryId,
-      initialAmountBps: draft.amountBps,
-      initialDate: draft.date,
-      initialDescription: draft.description,
-      bannerText: draft.raw,
-    ),
-  );
+  if (result == null || !context.mounted) return;
+  final cmd = result.command;
+  if (cmd.intent == VoiceIntent.transaction) {
+    final d = result.draft;
+    if (d == null || d.amountBps == null) return;
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => QuickAddModal(
+        initialType: d.type ?? TransactionType.expense,
+        initialCategoryId: d.categoryId,
+        initialAmountBps: d.amountBps,
+        initialDate: d.date,
+        initialDescription: d.description,
+        bannerText: d.raw,
+      ),
+    );
+  } else {
+    await showVoiceCreate(context, ref, cmd);
+  }
 }
 
 class VoiceEntrySheet extends ConsumerStatefulWidget {
@@ -147,7 +155,9 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
     final repo = await ref.read(categoryRepoProvider.future);
     final cats = await repo.getAll();
     final draft = parseVoice(text, cats);
-    if (draft == null) {
+    final command = parseVoiceCommand(text, cats);
+    final isTx = command?.intent == VoiceIntent.transaction;
+    if (command == null || (isTx && (draft == null || draft.amountBps == null))) {
       if (mounted) {
         setState(() {
           _error = 'No entendí el monto, intenta otra vez.';
@@ -156,7 +166,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
       }
       return;
     }
-    if (mounted) Navigator.pop(context, draft);
+    if (mounted) Navigator.pop(context, VoiceResult(command, draft));
   }
 
   @override

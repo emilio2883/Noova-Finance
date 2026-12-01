@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import '../../data/providers.dart';
+import '../../features/voice/voice_entry_sheet.dart';
 import 'noova_logo.dart';
 
 /// Bottom navigation: Consumo · Presupuestos · [N Inicio] · Metas · Ajustes.
-class MainNavBar extends StatelessWidget {
+/// Center "Inicio": single tap -> Home; long press -> voice entry (if enabled).
+class MainNavBar extends ConsumerWidget {
   final String location;
-
   const MainNavBar({super.key, required this.location});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.app.colors;
+    final voiceEnabled = ref.watch(voiceEntryEnabledProvider);
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
@@ -45,6 +49,8 @@ class MainNavBar extends StatelessWidget {
               _CenterHome(
                 selected: location.startsWith('/dashboard'),
                 onTap: () => context.go('/dashboard'),
+                onLongPress:
+                    voiceEnabled ? () => startVoiceEntry(context, ref) : null,
               ),
               Expanded(
                 child: _NavItem(
@@ -118,24 +124,28 @@ class _NavItem extends StatelessWidget {
 class _CenterHome extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
-  const _CenterHome({required this.selected, required this.onTap});
+  const _CenterHome({required this.selected, required this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Inicio',
-      child: InkResponse(
-        onTap: onTap,
-        radius: 38,
-        child: SizedBox(
-          width: 64,
-          child: Center(
-            child: Transform.translate(
-              offset: const Offset(0, -8),
-              child: const NoovaMarkImage(size: 52),
+      label: onLongPress == null ? 'Inicio' : 'Inicio (mantén para voz)',
+      child: GestureDetector(
+        onLongPress: onLongPress,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 38,
+          child: SizedBox(
+            width: 64,
+            child: Center(
+              child: Transform.translate(
+                offset: const Offset(0, -8),
+                child: const NoovaMarkImage(size: 52),
+              ),
             ),
           ),
         ),

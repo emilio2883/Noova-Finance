@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Network needed for market prices (Inversiones). Only tickers are sent. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Noova"
         android:name="${applicationName}"

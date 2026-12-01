@@ -16,6 +16,8 @@ import '../../data/models/transaction.dart';
 import '../../data/models/category.dart';
 import '../../data/models/holding.dart';
 import '../dashboard/providers/dashboard_provider.dart';
+import '../transaction/providers/transaction_provider.dart';
+import '../../data/models/recurring_rule.dart';
 import 'portfolio_history.dart';
 import 'investment_editor_sheet.dart';
 
@@ -40,6 +42,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     }
     setState(() => _refreshing = true);
     final snapRepo = await ref.read(priceSnapshotRepoProvider.future);
+    var ok = 0;
     for (final h in holdings) {
       final q = await provider.quote(h.ticker);
       if (q != null) {
@@ -51,11 +54,20 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
         );
         snap.asOf = q.asOf;
         await snapRepo.insert(snap);
+        ok++;
       }
     }
     ref.invalidate(latestPricesProvider);
     ref.invalidate(portfolioProvider);
-    if (mounted) setState(() => _refreshing = false);
+    if (mounted) {
+      setState(() => _refreshing = false);
+      if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(ok == 0
+                ? 'No se pudo obtener precios (revisa conexión o la API key).'
+                : 'Precios actualizados: $ok de ${holdings.length}.')));
+      }
+    }
   }
 
   String _money(int bps) => MoneyFormat.format(DecimalUtils.fromBps(bps));
@@ -67,6 +79,29 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       useSafeArea: true,
       builder: (_) => const InvestmentEditorSheet(),
     );
+  }
+
+  Future<void> _deleteHolding(Holding h) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar activo'),
+        content: Text('¿Eliminar ${h.ticker}? No borra los aportes ya registrados.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: context.app.colors.expense),
+              child: const Text('Eliminar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final repo = await ref.read(holdingRepoProvider.future);
+    await repo.delete(h.id);
+    ref.invalidate(holdingsProvider);
+    ref.invalidate(portfolioProvider);
+    ref.invalidate(dashboardProvider);
   }
 
   Future<void> _edit(String ticker) async {
@@ -238,17 +273,32 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       'precio ${_money(v.priceBps)} · peso ${(v.weight * 100).toStringAsFixed(1)}%',
                       style: const TextStyle(fontSize: 11),
                     ),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_money(v.marketValueBps),
-                            style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Text(
-                          '${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: v.pnlBps >= 0 ? app.colors.income : app.colors.expense),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(_money(v.marketValueBps),
+                                style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              '${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%',
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: v.pnlBps >= 0 ? app.colors.income : app.colors.expense),
+                            ),
+                          ],
+                        ),
+                        PopupMenuButton<String>(
+                          onSelected: (a) {
+                            if (a == 'edit') _edit(v.holding.ticker);
+                            if (a == 'del') _deleteHolding(v.holding);
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('Editar')),
+                            PopupMenuItem(value: 'del', child: Text('Eliminar')),
+                          ],
                         ),
                       ],
                     ),
@@ -278,42 +328,69 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   Future<void> _registerDividend() async {
     final amtCtrl = TextEditingController();
     final tkrCtrl = TextEditingController();
+    var recurrent = false;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Registrar dividendo'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-              controller: tkrCtrl,
-              decoration: const InputDecoration(labelText: 'Ticker (opcional)')),
-          TextField(
-              controller: amtCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Monto', prefixText: r'$ ')),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar')),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: const Text('Registrar dividendo'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+                controller: tkrCtrl,
+                decoration: const InputDecoration(labelText: 'Ticker (opcional)')),
+            TextField(
+                controller: amtCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Monto', prefixText: r'$ ')),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Recurrente (mensual)'),
+              subtitle: const Text('Se registra solo cada mes'),
+              value: recurrent,
+              onChanged: (v) => setSt(() => recurrent = v),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar')),
+          ],
+        ),
       ),
     );
     if (ok != true) return;
     final amt = DecimalUtils.tryParse(amtCtrl.text);
     if (amt == null || amt <= Decimal.zero) return;
     final catId = await _ensureCategory('Dividendos', TransactionType.income);
-    final txnRepo = await ref.read(transactionRepoProvider.future);
     final t = tkrCtrl.text.trim();
-    await txnRepo.insert(Transaction(
-      date: DateTime.now(),
-      amountBps: amt.shift(4).toBigInt().toInt(),
-      type: TransactionType.income,
-      categoryId: catId,
-      description: t.isEmpty ? 'Dividendo' : 'Dividendo $t',
-    ));
+    final desc = t.isEmpty ? 'Dividendo' : 'Dividendo $t';
+    if (recurrent) {
+      final svc = ref.read(transactionServiceProvider);
+      await svc.insert(
+        date: DateTime.now(),
+        amount: amt,
+        type: TransactionType.income,
+        categoryId: catId,
+        description: desc,
+        isRecurring: true,
+        frequency: RecurringFrequency.monthly,
+        activationDay: DateTime.now().day,
+      );
+    } else {
+      final txnRepo = await ref.read(transactionRepoProvider.future);
+      await txnRepo.insert(Transaction(
+        date: DateTime.now(),
+        amountBps: amt.shift(4).toBigInt().toInt(),
+        type: TransactionType.income,
+        categoryId: catId,
+        description: desc,
+      ));
+    }
     ref.invalidate(dashboardProvider);
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Dividendo registrado como ingreso')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(recurrent
+              ? 'Dividendo recurrente registrado (mensual)'
+              : 'Dividendo registrado como ingreso')));
     }
   }
 
@@ -487,25 +564,29 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   }
 }
 
-class _HistoryCard extends ConsumerWidget {
+class _HistoryCard extends ConsumerStatefulWidget {
   const _HistoryCard();
+  @override
+  ConsumerState<_HistoryCard> createState() => _HistoryCardState();
+}
+
+class _HistoryCardState extends ConsumerState<_HistoryCard> {
+  static const _options = [('1M', 30), ('3M', 90), ('1A', 365), ('Todo', 0)];
+  int _days = 90;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final app = context.app;
-    final hist = ref.watch(priceHistoryProvider).asData?.value ??
-        const <PriceSnapshot>[];
+    final hist =
+        ref.watch(priceHistoryProvider).asData?.value ?? const <PriceSnapshot>[];
     final holdings =
         ref.watch(holdingsProvider).asData?.value ?? const <Holding>[];
-    final pts = buildPortfolioHistory(holdings, hist);
-    if (pts.length < 2) return const SizedBox.shrink();
+    var pts = buildPortfolioHistory(holdings, hist);
+    if (_days > 0) {
+      final cutoff = DateTime.now().subtract(Duration(days: _days));
+      pts = pts.where((p) => p.date.isAfter(cutoff)).toList();
+    }
     final ret = historyReturnPct(pts);
-    final maxV = pts.map((p) => p.valueBps).reduce((a, b) => a > b ? a : b);
-    final minV = pts.map((p) => p.valueBps).reduce((a, b) => a < b ? a : b);
-    final spots = [
-      for (var i = 0; i < pts.length; i++)
-        FlSpot(i.toDouble(), pts[i].valueBps.toDouble()),
-    ];
     return Card(
       child: Padding(
         padding: EdgeInsets.all(app.spacing.md),
@@ -523,36 +604,55 @@ class _HistoryCard extends ConsumerWidget {
                         fontWeight: FontWeight.bold)),
               ],
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 120,
-              child: LineChart(
-                LineChartData(
-                  minY: minV * 0.98,
-                  maxY: maxV * 1.02 == minV * 0.98 ? minV + 1 : maxV * 1.02,
-                  titlesData: const FlTitlesData(show: false),
-                  gridData: const FlGridData(show: false),
-                  borderData: FlBorderData(show: false),
-                  lineTouchData: const LineTouchData(enabled: false),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: spots,
-                      isCurved: true,
-                      barWidth: 2,
-                      color: app.colors.primary,
-                      dotData: const FlDotData(show: false),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: app.colors.primary.withValues(alpha: 0.15),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final o in _options)
+                  ChoiceChip(
+                    label: Text(o.$1),
+                    selected: _days == o.$2,
+                    onSelected: (_) => setState(() => _days = o.$2),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (pts.length < 2)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text('Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.',
+                    style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              )
+            else
+              SizedBox(
+                height: 120,
+                child: LineChart(
+                  LineChartData(
+                    minY: pts.map((p) => p.valueBps).reduce((a, b) => a < b ? a : b).toDouble() * 0.98,
+                    maxY: (pts.map((p) => p.valueBps).reduce((a, b) => a > b ? a : b).toDouble() * 1.02) + 1,
+                    titlesData: const FlTitlesData(show: false),
+                    gridData: const FlGridData(show: false),
+                    borderData: FlBorderData(show: false),
+                    lineTouchData: const LineTouchData(enabled: false),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: [
+                          for (var i = 0; i < pts.length; i++)
+                            FlSpot(i.toDouble(), pts[i].valueBps.toDouble()),
+                        ],
+                        isCurved: true,
+                        barWidth: 2,
+                        color: app.colors.primary,
+                        dotData: const FlDotData(show: false),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          color: app.colors.primary.withValues(alpha: 0.15),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text('Rentabilidad del periodo según precios guardados',
-                style: TextStyle(fontSize: 11, color: app.colors.textSecondary)),
           ],
         ),
       ),

@@ -13,6 +13,8 @@ import '../goals/goals_providers.dart';
 import 'insights.dart';
 import '../../core/utils/money_format.dart';
 import '../../shared/widgets/main_nav_bar.dart';
+import '../../shared/widgets/noova_fab.dart';
+import '../transaction/quick_add_modal.dart';
 import '../charts/comparatives_card.dart';
 import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
@@ -46,6 +48,14 @@ class DashboardScreen extends ConsumerWidget {
           const ProfileGreeting(),
           const SizedBox(width: 12),
         ],
+      ),
+      floatingActionButton: NoovaFab(
+        onTap: () => showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (_) => const QuickAddModal(),
+        ),
       ),
       body: AnimatedSwitcher(
         duration: AppMotion.medium,

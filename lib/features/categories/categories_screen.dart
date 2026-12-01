@@ -283,10 +283,19 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                                 ? context.app.colors.income
                                 : context.app.colors.expense,
                           ),
-                          title: Text(p.name,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: p.isActive ? null : context.app.colors.textSecondary)),
+                          title: Row(children: [
+                            if (p.isFavorite)
+                              const Padding(
+                                padding: EdgeInsets.only(right: 4),
+                                child: Icon(Icons.star, color: Colors.amber, size: 16),
+                              ),
+                            Flexible(
+                              child: Text(p.name,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: p.isActive ? null : context.app.colors.textSecondary)),
+                            ),
+                          ]),
                           subtitle: Text('${children.length} subcategorías',
                               style: const TextStyle(fontSize: 11)),
                           trailing: _menu(p, isChild: false),
@@ -294,9 +303,18 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                             for (final c in children)
                               ListTile(
                                 contentPadding: const EdgeInsets.only(left: 40, right: 8),
-                                title: Text(c.name,
-                                    style: TextStyle(
-                                        color: c.isActive ? null : context.app.colors.textSecondary)),
+                                title: Row(children: [
+                                  if (c.isFavorite)
+                                    const Padding(
+                                      padding: EdgeInsets.only(right: 4),
+                                      child: Icon(Icons.star, color: Colors.amber, size: 15),
+                                    ),
+                                  Flexible(
+                                    child: Text(c.name,
+                                        style: TextStyle(
+                                            color: c.isActive ? null : context.app.colors.textSecondary)),
+                                  ),
+                                ]),
                                 subtitle: Text(c.isVariable ? 'Variable' : 'Fija',
                                     style: const TextStyle(fontSize: 11)),
                                 trailing: _menu(c, isChild: true),
@@ -324,7 +342,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                             ? context.app.colors.income
                             : context.app.colors.expense,
                       ),
-                      title: Text(p.name),
+                      title: Row(children: [
+                        if (p.isFavorite)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 4),
+                            child: Icon(Icons.star, color: Colors.amber, size: 16),
+                          ),
+                        Flexible(child: Text(p.name)),
+                      ]),
                       subtitle: Text(p.isVariable ? 'Variable' : 'Fija',
                           style: const TextStyle(fontSize: 11)),
                       trailing: _menu(p, isChild: false),

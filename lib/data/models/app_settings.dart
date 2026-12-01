@@ -46,6 +46,10 @@ class AppSettings {
   /// Optional local file path of the profile photo.
   String? avatarPath;
 
+  /// Draggable floating app button position as fractions of screen (0..1).
+  double fabFracX;
+  double fabFracY;
+
   AppSettings({
     this.pinHash,
     this.biometricEnabled = false,
@@ -61,5 +65,7 @@ class AppSettings {
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,
+    this.fabFracX = 0.85,
+    this.fabFracY = 0.78,
   });
 }

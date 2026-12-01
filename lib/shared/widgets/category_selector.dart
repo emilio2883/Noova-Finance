@@ -45,7 +45,14 @@ class CategorySelector extends ConsumerWidget {
             items: categories
                 .map((c) => DropdownMenuItem(
                       value: c.id,
-                      child: Text(c.name),
+                      child: Row(children: [
+                        if (c.isFavorite)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 4),
+                            child: Icon(Icons.star, color: Colors.amber, size: 16),
+                          ),
+                        Flexible(child: Text(c.name)),
+                      ]),
                     ))
                 .toList(),
             onChanged: (v) {

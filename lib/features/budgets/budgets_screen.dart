@@ -25,84 +25,204 @@ class BudgetsScreen extends ConsumerStatefulWidget {
 }
 
 class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
+  Future<String?> _promptName(BuildContext ctx, String title) async {
+    final ctrl = TextEditingController();
+    return showDialog<String>(
+      context: ctx,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Nombre')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, ctrl.text.trim()),
+              child: const Text('Crear')),
+        ],
+      ),
+    );
+  }
+
+  Widget _catLabel(Category c) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (c.isFavorite)
+            const Padding(
+              padding: EdgeInsets.only(right: 4),
+              child: Icon(Icons.star, color: Colors.amber, size: 16),
+            ),
+          Flexible(child: Text(c.name)),
+        ],
+      );
+
   Future<void> _edit(BuildContext context, {Budget? budget}) async {
     final budgetRepo = await ref.read(budgetRepoProvider.future);
     final catRepo = await ref.read(categoryRepoProvider.future);
-    final leaves = await catRepo.getLeaves(TransactionType.expense);
+    var allCats = await catRepo.getAll();
     if (!context.mounted) return;
-    if (leaves.isEmpty) {
+
+    List<Category> principals() => allCats
+        .where((c) =>
+            c.isGroup && c.type == TransactionType.expense && c.parentId == null)
+        .toList();
+    if (principals().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Primero crea subcategorías en Ajustes > Categorías.')));
+          content: Text('Primero crea una categoría principal en Ajustes > Categorías.')));
       return;
     }
+
+    int? principalId;
+    int? selCat = budget?.categoryId;
+    if (selCat != null) {
+      principalId = allCats
+          .where((x) => x.id == selCat)
+          .map((x) => x.parentId)
+          .firstOrNull;
+    }
+    var period = budget?.period ?? BudgetPeriod.quincena;
     final amountCtrl = TextEditingController(
         text: budget != null
             ? DecimalUtils.fromBps(budget.amountPerQuincenaBps).toStringAsFixed(2)
             : '');
-    final limitCtrl = TextEditingController(text: (budget?.alertThreshold ?? 80).toString());
-    int? selCat = budget?.categoryId;
-    var period = budget?.period ?? BudgetPeriod.quincena;
+    final limitCtrl =
+        TextEditingController(text: (budget?.alertThreshold ?? 80).toString());
+
+    Future<int?> createCat(String name, int? parent, bool group) async {
+      final cat = Category(name: name, type: TransactionType.expense, parentId: parent);
+      cat
+        ..isGroup = group
+        ..isVariable = !group
+        ..isActive = true;
+      final id = await catRepo.insert(cat);
+      allCats = await catRepo.getAll();
+      return id;
+    }
+
+    if (!context.mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
-          title: Text(budget == null ? 'Nuevo presupuesto' : 'Editar presupuesto'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<int>(
-                value: selCat,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Subcategoría'),
-                items: [
-                  for (final cat in leaves)
-                    DropdownMenuItem(value: cat.id, child: Text(cat.name)),
-                ],
-                onChanged: (v) => setSt(() => selCat = v),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<BudgetPeriod>(
-                value: period,
-                decoration: const InputDecoration(labelText: 'Periodo del presupuesto'),
-                items: const [
-                  DropdownMenuItem(value: BudgetPeriod.quincena, child: Text('Por quincena')),
-                  DropdownMenuItem(value: BudgetPeriod.mes, child: Text('Mensual')),
-                  DropdownMenuItem(value: BudgetPeriod.recurrente, child: Text('Recurrente (mensual)')),
-                ],
-                onChanged: (v) => setSt(() => period = v ?? BudgetPeriod.quincena),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                  controller: amountCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Monto del presupuesto', prefixText: r'$ ')),
-              const SizedBox(height: 8),
-              TextField(
-                  controller: limitCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      const InputDecoration(labelText: 'Límite de alerta (%)')),
-              const SizedBox(height: 6),
-              Wrap(spacing: 6, children: [
-                for (final p in [50, 75, 90, 100])
-                  ActionChip(
-                    label: Text('$p%'),
-                    onPressed: () => setSt(() => limitCtrl.text = '$p'),
+        builder: (ctx, setSt) {
+          final prins = principals();
+          final children = principalId == null
+              ? <Category>[]
+              : allCats.where((c) => c.parentId == principalId).toList();
+          return AlertDialog(
+            title: Text(budget == null ? 'Nuevo presupuesto' : 'Editar presupuesto'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<int>(
+                    value: prins.any((p) => p.id == principalId) ? principalId : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Categoría (principal)'),
+                    hint: const Text('Selecciona la categoría'),
+                    items: [
+                      for (final p in prins)
+                        DropdownMenuItem(value: p.id, child: _catLabel(p)),
+                      const DropdownMenuItem(value: -1, child: Text('＋ Nueva categoría…')),
+                    ],
+                    onChanged: (v) async {
+                      if (v == -1) {
+                        final name = await _promptName(ctx, 'Nueva categoría principal');
+                        if (name != null && name.isNotEmpty) {
+                          final id = await createCat(name, null, true);
+                          setSt(() {
+                            principalId = id;
+                            selCat = null;
+                          });
+                        }
+                      } else {
+                        setSt(() {
+                          principalId = v;
+                          selCat = null;
+                        });
+                      }
+                    },
                   ),
-              ]),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<int>(
+                    value: children.any((c) => c.id == selCat) ? selCat : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Subcategoría'),
+                    hint: const Text('Selecciona la subcategoría'),
+                    items: [
+                      for (final c in children)
+                        DropdownMenuItem(value: c.id, child: _catLabel(c)),
+                      const DropdownMenuItem(value: -2, child: Text('＋ Nueva subcategoría…')),
+                    ],
+                    onChanged: (v) async {
+                      if (v == -2) {
+                        if (principalId == null) return;
+                        final name = await _promptName(ctx, 'Nueva subcategoría');
+                        if (name != null && name.isNotEmpty) {
+                          final id = await createCat(name, principalId, false);
+                          setSt(() => selCat = id);
+                        }
+                      } else {
+                        setSt(() => selCat = v);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Periodo',
+                        style: TextStyle(
+                            fontSize: 12, color: context.app.colors.textSecondary)),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final p in const [
+                        (BudgetPeriod.quincena, 'Por quincena'),
+                        (BudgetPeriod.mes, 'Mensual'),
+                        (BudgetPeriod.recurrente, 'Recurrente'),
+                      ])
+                        ChoiceChip(
+                          label: Text(p.$2),
+                          selected: period == p.$1,
+                          onSelected: (_) => setSt(() => period = p.$1),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                      controller: amountCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                          labelText: 'Monto del presupuesto', prefixText: r'$ ')),
+                  const SizedBox(height: 8),
+                  TextField(
+                      controller: limitCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Límite de alerta (%)')),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, children: [
+                    for (final p in [50, 75, 90, 100])
+                      ActionChip(
+                        label: Text('$p%'),
+                        onPressed: () => setSt(() => limitCtrl.text = '$p'),
+                      ),
+                  ]),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancelar')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Guardar')),
             ],
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
-            FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Guardar')),
-          ],
-        ),
+          );
+        },
       ),
     );
     if (ok != true || selCat == null) return;

@@ -434,11 +434,19 @@ class _InvestmentsCards extends ConsumerWidget {
               child: ListTile(
                 leading: Icon(Icons.trending_up, color: app.colors.primary),
                 title: const Text('Inversiones'),
-                subtitle: Text(
-                    '${MoneyFormat.format(invValue)} · Hoy $dayTxt',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: dayPositive ? app.colors.income : app.colors.expense)),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Valor ${MoneyFormat.format(invValue)}',
+                        style: const TextStyle(fontSize: 12)),
+                    Text('Hoy $dayTxt',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: dayPositive
+                                ? app.colors.income
+                                : app.colors.expense)),
+                  ],
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/investments'),
               ),

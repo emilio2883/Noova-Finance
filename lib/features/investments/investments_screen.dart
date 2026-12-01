@@ -283,11 +283,27 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                             Text(_money(v.marketValueBps),
                                 style: const TextStyle(fontWeight: FontWeight.bold)),
                             Text(
-                              '${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%',
+                              '${v.pnlBps >= 0 ? '+' : ''}${_money(v.pnlBps)} '
+                              '(${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%)',
                               style: TextStyle(
                                   fontSize: 11,
                                   color: v.pnlBps >= 0 ? app.colors.income : app.colors.expense),
                             ),
+                            if (prices.containsKey(v.holding.ticker.toUpperCase()))
+                              Builder(builder: (_) {
+                                final snap = prices[v.holding.ticker.toUpperCase()]!;
+                                final dayBps =
+                                    v.marketValueBps * snap.changePctBps ~/ 10000;
+                                final dayPct = snap.changePctBps / 100.0;
+                                final up = dayBps >= 0;
+                                return Text(
+                                  'Hoy ${up ? '+' : ''}${_money(dayBps)} '
+                                  '(${up ? '+' : ''}${dayPct.toStringAsFixed(2)}%)',
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: up ? app.colors.income : app.colors.expense),
+                                );
+                              }),
                           ],
                         ),
                         PopupMenuButton<String>(

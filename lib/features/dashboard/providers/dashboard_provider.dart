@@ -5,6 +5,8 @@ import 'package:isar/isar.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../data/models/budget.dart';
 import '../../../data/models/category.dart';
+import '../../charts/comparatives.dart';
+import '../../../shared/widgets/period_selector.dart';
 import '../../../data/models/recurring_rule.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/transaction.dart';
@@ -93,6 +95,7 @@ class DashboardData {
   final Decimal pendingQuincena;
   final Decimal saldoDelta;
   final List<UpcomingPayment> upcoming7;
+  final ComparativesResult comparatives;
 
   DashboardData({
     required this.saldo,
@@ -113,6 +116,7 @@ class DashboardData {
     required this.pendingQuincena,
     required this.saldoDelta,
     required this.upcoming7,
+    required this.comparatives,
   });
 }
 
@@ -120,6 +124,7 @@ class DashboardData {
 final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async {
   final txnRepo = await ref.watch(transactionRepoProvider.future);
   final catRepo = await ref.watch(categoryRepoProvider.future);
+  final allCats = await catRepo.getAll();
   final budgetRepo = await ref.watch(budgetRepoProvider.future);
 
   final now = DateTime.now();
@@ -235,6 +240,9 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   }
   upcoming.sort((a, b) => a.date.compareTo(b.date));
 
+  final comparatives = buildComparatives(
+      all, {for (final c in allCats) c.id: c}, PeriodView.mes, now);
+
   // Budget threshold alerts — compare spend for the budget's own period.
   final budgetAlerts = <BudgetAlert>[];
   for (final b in budgets) {
@@ -273,6 +281,7 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
     pendingQuincena: pending,
     saldoDelta: saldoDelta,
     upcoming7: upcoming,
+    comparatives: comparatives,
   );
 });
 

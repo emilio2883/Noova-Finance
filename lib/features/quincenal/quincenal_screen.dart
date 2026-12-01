@@ -8,6 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/category.dart';
+import '../../data/models/search_filters.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../data/services/saldo_calculator.dart';
@@ -37,7 +38,7 @@ class QuincenalScreen extends ConsumerStatefulWidget {
 class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
   int _view = 0; // 0=quincena, 1=mes, 2=año
   DateTime _anchor = DateTime.now();
-  int _movFilter = 0; // 0 todos · 1 fijos · 2 variables · 3 recurrentes
+  SearchFilters _mFilters = const SearchFilters();
 
   Future<_Data> _load() async {
     final txnRepo = await ref.read(transactionRepoProvider.future);
@@ -98,6 +99,124 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
     });
   }
 
+  Future<void> _mfPickCategories(Map<int, Category> cats) async {
+    final selected = {..._mFilters.categoryIds};
+    final leaves = cats.values.where((c) => !c.isGroup && c.isActive).toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.6,
+          maxChildSize: 0.9,
+          builder: (ctx, controller) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Categorías',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    TextButton(
+                      onPressed: () {
+                        setState(() => _mFilters =
+                            _mFilters.copyWith(categoryIds: selected));
+                        Navigator.pop(ctx);
+                      },
+                      child: const Text('Aplicar'),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  controller: controller,
+                  children: [
+                    for (final c in leaves)
+                      CheckboxListTile(
+                        value: selected.contains(c.id),
+                        title: Text(c.name),
+                        onChanged: (v) => setSt(() {
+                          if (v == true) {
+                            selected.add(c.id);
+                          } else {
+                            selected.remove(c.id);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _mfPickDates() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: _mFilters.from != null && _mFilters.to != null
+          ? DateTimeRange(start: _mFilters.from!, end: _mFilters.to!)
+          : null,
+    );
+    if (picked != null) {
+      setState(() => _mFilters =
+          _mFilters.copyWith(from: picked.start, to: picked.end));
+    }
+  }
+
+  Future<void> _mfPickAmount() async {
+    final minCtrl = TextEditingController(
+        text: _mFilters.minBps == null ? '' : (_mFilters.minBps! / 10000).toString());
+    final maxCtrl = TextEditingController(
+        text: _mFilters.maxBps == null ? '' : (_mFilters.maxBps! / 10000).toString());
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rango de importe'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+              controller: minCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Mínimo')),
+          TextField(
+              controller: maxCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Máximo')),
+        ]),
+        actions: [
+          TextButton(
+              onPressed: () {
+                setState(() => _mFilters =
+                    _mFilters.copyWith(minBps: null, maxBps: null));
+                Navigator.pop(ctx);
+              },
+              child: const Text('Quitar')),
+          FilledButton(
+              onPressed: () {
+                int? toBps(String s) {
+                  final d = double.tryParse(s.replaceAll(',', '').trim());
+                  return d == null ? null : (d * 10000).round();
+                }
+
+                setState(() => _mFilters = _mFilters.copyWith(
+                    minBps: toBps(minCtrl.text), maxBps: toBps(maxCtrl.text)));
+                Navigator.pop(ctx);
+              },
+              child: const Text('Aplicar')),
+        ],
+      ),
+    );
+  }
+
   String _pct(Decimal part, Decimal total) {
     if (total == Decimal.zero) return '—';
     return '${(part.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%';
@@ -154,11 +273,6 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
       appBar: AppBar(
         title: const Text('Consumo'),
         actions: [
-          IconButton(
-            tooltip: 'Buscar',
-            icon: const Icon(Icons.search),
-            onPressed: () => context.push('/search'),
-          ),
           IconButton(
             tooltip: 'Ver análisis',
             icon: const Icon(Icons.bar_chart),
@@ -291,8 +405,15 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
               _MovementsSection(
                 movs: movs,
                 categories: data.categories,
-                filter: _movFilter,
-                onFilter: (f) => setState(() => _movFilter = f),
+                filters: _mFilters,
+                onType: (t) =>
+                    setState(() => _mFilters = _mFilters.copyWith(type: t)),
+                onCategories: () => _mfPickCategories(data.categories),
+                onDates: _mfPickDates,
+                onRecurring: (v) => setState(
+                    () => _mFilters = _mFilters.copyWith(onlyRecurring: v)),
+                onAmount: _mfPickAmount,
+                onReset: () => setState(() => _mFilters = const SearchFilters()),
                 onTap: (t) async {
                   await Navigator.push(
                     context,
@@ -642,26 +763,65 @@ class _CompareCard extends StatelessWidget {
 class _MovementsSection extends StatelessWidget {
   final List<Transaction> movs;
   final Map<int, Category> categories;
-  final int filter;
-  final ValueChanged<int> onFilter;
+  final SearchFilters filters;
+  final ValueChanged<TransactionType?> onType;
+  final VoidCallback onCategories;
+  final VoidCallback onDates;
+  final ValueChanged<bool> onRecurring;
+  final VoidCallback onAmount;
+  final VoidCallback onReset;
   final Future<void> Function(Transaction) onTap;
   const _MovementsSection({
     required this.movs,
     required this.categories,
-    required this.filter,
-    required this.onFilter,
+    required this.filters,
+    required this.onType,
+    required this.onCategories,
+    required this.onDates,
+    required this.onRecurring,
+    required this.onAmount,
+    required this.onReset,
     required this.onTap,
   });
+
+  List<Transaction> _apply() {
+    return movs.where((t) {
+      if (filters.type != null && t.type != filters.type) return false;
+      if (filters.categoryIds.isNotEmpty &&
+          !filters.categoryIds.contains(t.categoryId)) {
+        return false;
+      }
+      if (filters.onlyRecurring && !t.isRecurring) return false;
+      if (filters.from != null && t.date.isBefore(filters.from!)) return false;
+      if (filters.to != null &&
+          t.date.isAfter(DateTime(filters.to!.year, filters.to!.month,
+              filters.to!.day, 23, 59, 59))) {
+        return false;
+      }
+      if (filters.minBps != null && t.amountBps < filters.minBps!) return false;
+      if (filters.maxBps != null && t.amountBps > filters.maxBps!) return false;
+      return true;
+    }).toList();
+  }
+
+  String _dateLabel() {
+    if (filters.from == null && filters.to == null) return 'Fechas';
+    String d(DateTime? x) => x == null ? '…' : '${x.day}/${x.month}';
+    return '${d(filters.from)}–${d(filters.to)}';
+  }
+
+  String _amountLabel() {
+    if (filters.minBps == null && filters.maxBps == null) return 'Importe';
+    String m(int? b) => b == null
+        ? '…'
+        : MoneyFormat.format(Decimal.parse((b / 10000).toStringAsFixed(2)));
+    return '${m(filters.minBps)}–${m(filters.maxBps)}';
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
-    final filtered = movs.where((t) {
-      if (filter == 1) return categories[t.categoryId]?.isVariable != true;
-      if (filter == 2) return categories[t.categoryId]?.isVariable == true;
-      if (filter == 3) return t.isRecurring;
-      return true;
-    }).toList();
+    final filtered = _apply();
 
     final byDay = <DateTime, List<Transaction>>{};
     for (final t in filtered) {
@@ -669,6 +829,12 @@ class _MovementsSection extends StatelessWidget {
       byDay.putIfAbsent(key, () => []).add(t);
     }
     final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
+
+    Widget typeChip(String label, TransactionType? v) => ChoiceChip(
+          label: Text(label),
+          selected: filters.type == v,
+          onSelected: (_) => onType(v),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -680,20 +846,52 @@ class _MovementsSection extends StatelessWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            _chip('Todos', 0, c),
+            typeChip('Todos', null),
             SizedBox(width: context.app.spacing.xs),
-            _chip('Fijos', 1, c),
+            typeChip('Ingresos', TransactionType.income),
             SizedBox(width: context.app.spacing.xs),
-            _chip('Variables', 2, c),
+            typeChip('Gastos', TransactionType.expense),
+            SizedBox(width: context.app.spacing.sm),
+            ActionChip(
+              avatar: const Icon(Icons.category_outlined, size: 16),
+              label: Text(filters.categoryIds.isEmpty
+                  ? 'Categorías'
+                  : 'Categorías (${filters.categoryIds.length})'),
+              onPressed: onCategories,
+            ),
             SizedBox(width: context.app.spacing.xs),
-            _chip('Recurrentes', 3, c),
+            ActionChip(
+              avatar: const Icon(Icons.date_range, size: 16),
+              label: Text(_dateLabel()),
+              onPressed: onDates,
+            ),
+            SizedBox(width: context.app.spacing.xs),
+            FilterChip(
+              label: const Text('Solo recurrentes'),
+              selected: filters.onlyRecurring,
+              onSelected: onRecurring,
+            ),
+            SizedBox(width: context.app.spacing.xs),
+            ActionChip(
+              avatar: const Icon(Icons.tune, size: 16),
+              label: Text(_amountLabel()),
+              onPressed: onAmount,
+            ),
+            if (!filters.isEmpty) ...[
+              SizedBox(width: context.app.spacing.xs),
+              TextButton.icon(
+                onPressed: onReset,
+                icon: const Icon(Icons.restart_alt, size: 16),
+                label: const Text('Limpiar'),
+              ),
+            ],
           ]),
         ),
         SizedBox(height: context.app.spacing.xs),
         if (filtered.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
-            child: Center(child: Text('Sin movimientos con este filtro')),
+            child: Center(child: Text('Sin movimientos con estos filtros')),
           )
         else
           for (final day in days) ...[
@@ -717,12 +915,6 @@ class _MovementsSection extends StatelessWidget {
       ],
     );
   }
-
-  Widget _chip(String label, int value, AppColors c) => ChoiceChip(
-        label: Text(label),
-        selected: filter == value,
-        onSelected: (_) => onFilter(value),
-      );
 
   String _dayNet(List<Transaction> list) {
     var net = Decimal.zero;

@@ -13,8 +13,9 @@ import '../goals/goals_providers.dart';
 import 'insights.dart';
 import '../../core/utils/money_format.dart';
 import '../../shared/widgets/main_nav_bar.dart';
+import '../charts/comparatives_card.dart';
+import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
-import 'widgets/category_dashboard_card.dart';
 import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
@@ -38,11 +39,6 @@ class DashboardScreen extends ConsumerWidget {
         title: const NoovaLogoImage(),
         actions: [
           IconButton(
-            tooltip: 'Buscar',
-            icon: const Icon(Icons.search),
-            onPressed: () => context.push('/search'),
-          ),
-          IconButton(
             tooltip: 'Ver análisis',
             icon: const Icon(Icons.insights_outlined),
             onPressed: () => context.push('/charts'),
@@ -59,11 +55,6 @@ class DashboardScreen extends ConsumerWidget {
         loading: () => const LoadingState(),
         error: (e, _) => ErrorState(message: 'No pudimos cargar tu dashboard.', onRetry: () => ref.invalidate(dashboardProvider)),
         data: (d) {
-          final spends = d.categorySpending; // all defined categories
-          final maxTotal = spends.isEmpty || spends.first.total == Decimal.zero
-              ? 0.0
-              : spends.first.total.toDouble();
-
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(dashboardProvider),
             child: ListView(
@@ -88,40 +79,16 @@ class DashboardScreen extends ConsumerWidget {
                 const _GoalsSummary(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('GASTOS POR CATEGORÍA',
-                          style: TextStyle(
-                              color: context.app.colors.textSecondary,
-                              fontSize: 12,
-                              letterSpacing: 1.5)),
-                      Text('Toca una categoría para ver el detalle',
-                          style: TextStyle(
-                              color: context.app.colors.textSecondary, fontSize: 10)),
-                    ],
-                  ),
+                  child: Text('COMPARATIVOS',
+                      style: TextStyle(
+                          color: context.app.colors.textSecondary,
+                          fontSize: 12,
+                          letterSpacing: 1.5)),
                 ),
-                if (spends.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(
-                          child: Text(
-                              'Aún no hay gastos esta quincena.'),
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  for (final s in spends)
-                    CategoryDashboardCard(
-                        spend: s,
-                        maxTotal: maxTotal,
-                        periodTotal: d.gastosMes.toDouble(),
-                      ),
+                ComparativesCard(
+                  result: d.comparatives,
+                  label: PeriodView.mes.label(DateTime.now()),
+                ),
               ],
             ),
           );

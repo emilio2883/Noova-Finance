@@ -38,6 +38,9 @@ class AppSettings {
   /// True once the first-run onboarding has been completed/skipped.
   bool onboardingDone;
 
+  /// Feature flag: show Investments on Home and allow /investments.
+  bool investmentsEnabled;
+
   DateTime? lastExportDate;
 
   /// When the last local backup (.noova) was created.
@@ -62,6 +65,7 @@ class AppSettings {
     this.userName,
     this.isImported = false,
     this.onboardingDone = false,
+    this.investmentsEnabled = false,
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,

@@ -5,4 +5,7 @@ class AppFlags {
   // Default true so widget tests (which don't run main) skip onboarding;
   // main() overwrites this from persisted settings.
   static bool onboardingDone = true;
+
+  /// Investments feature flag (cached for the synchronous router redirect).
+  static bool investmentsEnabled = false;
 }

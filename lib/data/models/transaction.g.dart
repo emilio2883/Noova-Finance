@@ -42,29 +42,39 @@ const TransactionSchema = CollectionSchema(
       name: r'description',
       type: IsarType.string,
     ),
-    r'importHash': PropertySchema(
+    r'holdingId': PropertySchema(
       id: 5,
+      name: r'holdingId',
+      type: IsarType.long,
+    ),
+    r'importHash': PropertySchema(
+      id: 6,
       name: r'importHash',
       type: IsarType.string,
     ),
     r'isRecurring': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'isRecurring',
       type: IsarType.bool,
     ),
+    r'isTransfer': PropertySchema(
+      id: 8,
+      name: r'isTransfer',
+      type: IsarType.bool,
+    ),
     r'recurringRuleId': PropertySchema(
-      id: 7,
+      id: 9,
       name: r'recurringRuleId',
       type: IsarType.long,
     ),
     r'type': PropertySchema(
-      id: 8,
+      id: 10,
       name: r'type',
       type: IsarType.string,
       enumMap: _TransactiontypeEnumValueMap,
     ),
     r'updatedAt': PropertySchema(
-      id: 9,
+      id: 11,
       name: r'updatedAt',
       type: IsarType.dateTime,
     )
@@ -143,11 +153,13 @@ void _transactionSerialize(
   writer.writeDateTime(offsets[2], object.createdAt);
   writer.writeDateTime(offsets[3], object.date);
   writer.writeString(offsets[4], object.description);
-  writer.writeString(offsets[5], object.importHash);
-  writer.writeBool(offsets[6], object.isRecurring);
-  writer.writeLong(offsets[7], object.recurringRuleId);
-  writer.writeString(offsets[8], object.type.name);
-  writer.writeDateTime(offsets[9], object.updatedAt);
+  writer.writeLong(offsets[5], object.holdingId);
+  writer.writeString(offsets[6], object.importHash);
+  writer.writeBool(offsets[7], object.isRecurring);
+  writer.writeBool(offsets[8], object.isTransfer);
+  writer.writeLong(offsets[9], object.recurringRuleId);
+  writer.writeString(offsets[10], object.type.name);
+  writer.writeDateTime(offsets[11], object.updatedAt);
 }
 
 Transaction _transactionDeserialize(
@@ -162,14 +174,16 @@ Transaction _transactionDeserialize(
     createdAt: reader.readDateTimeOrNull(offsets[2]),
     date: reader.readDateTime(offsets[3]),
     description: reader.readStringOrNull(offsets[4]),
-    importHash: reader.readStringOrNull(offsets[5]),
-    isRecurring: reader.readBoolOrNull(offsets[6]) ?? false,
-    recurringRuleId: reader.readLongOrNull(offsets[7]),
-    type: _TransactiontypeValueEnumMap[reader.readStringOrNull(offsets[8])] ??
+    holdingId: reader.readLongOrNull(offsets[5]),
+    importHash: reader.readStringOrNull(offsets[6]),
+    isRecurring: reader.readBoolOrNull(offsets[7]) ?? false,
+    isTransfer: reader.readBoolOrNull(offsets[8]) ?? false,
+    recurringRuleId: reader.readLongOrNull(offsets[9]),
+    type: _TransactiontypeValueEnumMap[reader.readStringOrNull(offsets[10])] ??
         TransactionType.income,
   );
   object.id = id;
-  object.updatedAt = reader.readDateTimeOrNull(offsets[9]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[11]);
   return object;
 }
 
@@ -191,15 +205,19 @@ P _transactionDeserializeProp<P>(
     case 4:
       return (reader.readStringOrNull(offset)) as P;
     case 5:
-      return (reader.readStringOrNull(offset)) as P;
-    case 6:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 7:
       return (reader.readLongOrNull(offset)) as P;
+    case 6:
+      return (reader.readStringOrNull(offset)) as P;
+    case 7:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 8:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 9:
+      return (reader.readLongOrNull(offset)) as P;
+    case 10:
       return (_TransactiontypeValueEnumMap[reader.readStringOrNull(offset)] ??
           TransactionType.income) as P;
-    case 9:
+    case 11:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -865,6 +883,80 @@ extension TransactionQueryFilter
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      holdingIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'holdingId',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      holdingIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'holdingId',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      holdingIdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'holdingId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      holdingIdGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'holdingId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      holdingIdLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'holdingId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      holdingIdBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'holdingId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterFilterCondition> idEqualTo(
       Id value) {
     return QueryBuilder.apply(this, (query) {
@@ -1077,6 +1169,16 @@ extension TransactionQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'isRecurring',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      isTransferEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isTransfer',
         value: value,
       ));
     });
@@ -1430,6 +1532,18 @@ extension TransactionQuerySortBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByHoldingId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'holdingId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByHoldingIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'holdingId', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByImportHash() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'importHash', Sort.asc);
@@ -1451,6 +1565,18 @@ extension TransactionQuerySortBy
   QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByIsRecurringDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isRecurring', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByIsTransfer() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTransfer', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByIsTransferDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTransfer', Sort.desc);
     });
   }
 
@@ -1554,6 +1680,18 @@ extension TransactionQuerySortThenBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByHoldingId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'holdingId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByHoldingIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'holdingId', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1587,6 +1725,18 @@ extension TransactionQuerySortThenBy
   QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByIsRecurringDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isRecurring', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByIsTransfer() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTransfer', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByIsTransferDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTransfer', Sort.desc);
     });
   }
 
@@ -1661,6 +1811,12 @@ extension TransactionQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QDistinct> distinctByHoldingId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'holdingId');
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QDistinct> distinctByImportHash(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1671,6 +1827,12 @@ extension TransactionQueryWhereDistinct
   QueryBuilder<Transaction, Transaction, QDistinct> distinctByIsRecurring() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isRecurring');
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QDistinct> distinctByIsTransfer() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isTransfer');
     });
   }
 
@@ -1733,6 +1895,12 @@ extension TransactionQueryProperty
     });
   }
 
+  QueryBuilder<Transaction, int?, QQueryOperations> holdingIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'holdingId');
+    });
+  }
+
   QueryBuilder<Transaction, String?, QQueryOperations> importHashProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'importHash');
@@ -1742,6 +1910,12 @@ extension TransactionQueryProperty
   QueryBuilder<Transaction, bool, QQueryOperations> isRecurringProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isRecurring');
+    });
+  }
+
+  QueryBuilder<Transaction, bool, QQueryOperations> isTransferProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isTransfer');
     });
   }
 

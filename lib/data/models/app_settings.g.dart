@@ -42,58 +42,63 @@ const AppSettingsSchema = CollectionSchema(
       name: r'fabFracY',
       type: IsarType.double,
     ),
-    r'isImported': PropertySchema(
+    r'investmentsEnabled': PropertySchema(
       id: 5,
+      name: r'investmentsEnabled',
+      type: IsarType.bool,
+    ),
+    r'isImported': PropertySchema(
+      id: 6,
       name: r'isImported',
       type: IsarType.bool,
     ),
     r'lastBackupDate': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'lastBackupDate',
       type: IsarType.dateTime,
     ),
     r'lastExportDate': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'lastExportDate',
       type: IsarType.dateTime,
     ),
     r'onboardingDone': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
     r'pinHash': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'reminderEnabled': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'userName',
       type: IsarType.string,
     )
@@ -152,17 +157,18 @@ void _appSettingsSerialize(
   writer.writeString(offsets[2], object.defaultCurrency);
   writer.writeDouble(offsets[3], object.fabFracX);
   writer.writeDouble(offsets[4], object.fabFracY);
-  writer.writeBool(offsets[5], object.isImported);
-  writer.writeDateTime(offsets[6], object.lastBackupDate);
-  writer.writeDateTime(offsets[7], object.lastExportDate);
-  writer.writeBool(offsets[8], object.onboardingDone);
-  writer.writeString(offsets[9], object.pinHash);
-  writer.writeBool(offsets[10], object.reminderEnabled);
-  writer.writeLong(offsets[11], object.reminderHour);
-  writer.writeLong(offsets[12], object.reminderMinute);
-  writer.writeBool(offsets[13], object.themeChoiceMade);
-  writer.writeString(offsets[14], object.themeMode);
-  writer.writeString(offsets[15], object.userName);
+  writer.writeBool(offsets[5], object.investmentsEnabled);
+  writer.writeBool(offsets[6], object.isImported);
+  writer.writeDateTime(offsets[7], object.lastBackupDate);
+  writer.writeDateTime(offsets[8], object.lastExportDate);
+  writer.writeBool(offsets[9], object.onboardingDone);
+  writer.writeString(offsets[10], object.pinHash);
+  writer.writeBool(offsets[11], object.reminderEnabled);
+  writer.writeLong(offsets[12], object.reminderHour);
+  writer.writeLong(offsets[13], object.reminderMinute);
+  writer.writeBool(offsets[14], object.themeChoiceMade);
+  writer.writeString(offsets[15], object.themeMode);
+  writer.writeString(offsets[16], object.userName);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -177,17 +183,18 @@ AppSettings _appSettingsDeserialize(
     defaultCurrency: reader.readStringOrNull(offsets[2]) ?? 'USD',
     fabFracX: reader.readDoubleOrNull(offsets[3]) ?? 0.85,
     fabFracY: reader.readDoubleOrNull(offsets[4]) ?? 0.78,
-    isImported: reader.readBoolOrNull(offsets[5]) ?? false,
-    lastBackupDate: reader.readDateTimeOrNull(offsets[6]),
-    lastExportDate: reader.readDateTimeOrNull(offsets[7]),
-    onboardingDone: reader.readBoolOrNull(offsets[8]) ?? false,
-    pinHash: reader.readStringOrNull(offsets[9]),
-    reminderEnabled: reader.readBoolOrNull(offsets[10]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[11]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[12]) ?? 0,
-    themeChoiceMade: reader.readBoolOrNull(offsets[13]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[14]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[15]),
+    investmentsEnabled: reader.readBoolOrNull(offsets[5]) ?? false,
+    isImported: reader.readBoolOrNull(offsets[6]) ?? false,
+    lastBackupDate: reader.readDateTimeOrNull(offsets[7]),
+    lastExportDate: reader.readDateTimeOrNull(offsets[8]),
+    onboardingDone: reader.readBoolOrNull(offsets[9]) ?? false,
+    pinHash: reader.readStringOrNull(offsets[10]),
+    reminderEnabled: reader.readBoolOrNull(offsets[11]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[12]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[13]) ?? 0,
+    themeChoiceMade: reader.readBoolOrNull(offsets[14]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[15]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[16]),
   );
   object.id = id;
   return object;
@@ -213,24 +220,26 @@ P _appSettingsDeserializeProp<P>(
     case 5:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 6:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 7:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 8:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 9:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 10:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 11:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 12:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 13:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 12:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 13:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 14:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 15:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
+    case 16:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -807,6 +816,16 @@ extension AppSettingsQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      investmentsEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'investmentsEnabled',
+        value: value,
       ));
     });
   }
@@ -1624,6 +1643,20 @@ extension AppSettingsQuerySortBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByInvestmentsEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentsEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByInvestmentsEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentsEnabled', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByIsImported() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isImported', Sort.asc);
@@ -1841,6 +1874,20 @@ extension AppSettingsQuerySortThenBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByInvestmentsEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentsEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByInvestmentsEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentsEnabled', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByIsImported() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isImported', Sort.asc);
@@ -2017,6 +2064,13 @@ extension AppSettingsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByInvestmentsEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'investmentsEnabled');
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByIsImported() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isImported');
@@ -2125,6 +2179,13 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, double, QQueryOperations> fabFracYProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fabFracY');
+    });
+  }
+
+  QueryBuilder<AppSettings, bool, QQueryOperations>
+      investmentsEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'investmentsEnabled');
     });
   }
 

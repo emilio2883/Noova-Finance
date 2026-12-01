@@ -20,6 +20,7 @@ class SaldoCalculator {
     final income = transactions
         .where((t) =>
             t.type == TransactionType.income &&
+            !t.isTransfer &&
             !t.date.isBefore(start) &&
             !t.date.isAfter(end))
         .map((t) => t.amount);
@@ -31,6 +32,7 @@ class SaldoCalculator {
     final expenses = transactions
         .where((t) =>
             t.type == TransactionType.expense &&
+            !t.isTransfer &&
             !t.date.isBefore(start) &&
             !t.date.isAfter(end))
         .map((t) => t.amount);
@@ -81,7 +83,7 @@ class SaldoCalculator {
   ) {
     final result = <int, Decimal>{};
     for (final t in transactions) {
-      if (t.type != TransactionType.income) continue;
+      if (t.type != TransactionType.income || t.isTransfer) continue;
       if (t.date.isBefore(start) || t.date.isAfter(end)) continue;
       result[t.categoryId] = (result[t.categoryId] ?? Decimal.zero) + t.amount;
     }
@@ -97,7 +99,7 @@ class SaldoCalculator {
   ) {
     final result = <int, Decimal>{};
     for (final t in transactions) {
-      if (t.type != TransactionType.expense) continue;
+      if (t.type != TransactionType.expense || t.isTransfer) continue;
       if (t.date.isBefore(start) || t.date.isAfter(end)) continue;
       result[t.categoryId] = (result[t.categoryId] ?? Decimal.zero) + t.amount;
     }

@@ -18,6 +18,7 @@ import '../transaction/quick_add_modal.dart';
 import '../charts/comparatives_card.dart';
 import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
+import '../../data/providers.dart';
 import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
@@ -83,6 +84,7 @@ class DashboardScreen extends ConsumerWidget {
                   utilidad: MoneyFormat.compact(d.utilidadTotalAnio),
                   utilidadPositiva: d.utilidadTotalAnio >= Decimal.zero,
                 ),
+                _InvestmentsCards(cash: d.saldo),
                 _InsightsSection(insights: buildInsights(d)),
                 _UpcomingPaymentsCard(upcoming: d.upcoming7),
                 if (d.globalBudget > Decimal.zero) _GlobalBudgetCard(data: d),
@@ -404,6 +406,70 @@ class _UpcomingPaymentsCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _InvestmentsCards extends ConsumerWidget {
+  final Decimal cash;
+  const _InvestmentsCards({required this.cash});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = context.app;
+    final enabled = ref.watch(investmentsEnabledProvider);
+    if (!enabled) return const SizedBox.shrink();
+    final async = ref.watch(portfolioProvider);
+    return async.maybeWhen(
+      data: (p) {
+        final invValue = DecimalUtils.fromBps(p.marketValueBps);
+        final net = cash + invValue;
+        final dayPositive = p.dayChangeBps >= 0;
+        final dayTxt =
+            '${dayPositive ? '+' : ''}${MoneyFormat.format(DecimalUtils.fromBps(p.dayChangeBps))} '
+            '(${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}%)';
+        return Column(
+          children: [
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.trending_up, color: app.colors.primary),
+                title: const Text('Inversiones'),
+                subtitle: Text(
+                    '${MoneyFormat.format(invValue)} · Hoy $dayTxt',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: dayPositive ? app.colors.income : app.colors.expense)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/investments'),
+              ),
+            ),
+            Card(
+              child: Padding(
+                padding: EdgeInsets.all(app.spacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Patrimonio neto',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        Text(MoneyFormat.format(net),
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                        'Efectivo ${MoneyFormat.format(cash)} · Inversiones ${MoneyFormat.format(invValue)}',
+                        style: TextStyle(fontSize: 11, color: app.colors.textSecondary)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      orElse: () => const SizedBox.shrink(),
     );
   }
 }

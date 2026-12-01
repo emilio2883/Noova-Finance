@@ -9,6 +9,8 @@ import 'models/recurring_rule.dart';
 import 'models/savings_contribution.dart';
 import 'models/savings_goal.dart';
 import 'models/transaction.dart';
+import 'models/holding.dart';
+import 'models/price_snapshot.dart';
 
 /// Isar database setup. Offline-first: all data lives on device.
 class AppDatabase {
@@ -27,6 +29,8 @@ class AppDatabase {
         ImportRecordSchema,
         SavingsGoalSchema,
         SavingsContributionSchema,
+        HoldingSchema,
+        PriceSnapshotSchema,
       ],
       directory: dir.path,
       name: 'noova_finance',

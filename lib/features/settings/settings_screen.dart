@@ -141,6 +141,8 @@ class SettingsScreen extends ConsumerWidget {
               builder: (_) => const PinSetupDialog(),
             ),
           ),
+          _section(context, 'INVERSIONES'),
+          const _InvestmentsSection(),
           _section(context, 'ACERCA DE'),
           _item(
             context,
@@ -443,6 +445,49 @@ class SettingsScreen extends ConsumerWidget {
         trailing: const Icon(Icons.chevron_right, size: 18),
         onTap: onTap,
       ),
+    );
+  }
+}
+
+class _InvestmentsSection extends ConsumerWidget {
+  const _InvestmentsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = context.app;
+    final repoAsync = ref.watch(settingsRepoProvider);
+    return repoAsync.maybeWhen(
+      data: (repo) => FutureBuilder(
+        future: repo.get(),
+        builder: (ctx, snap) {
+          final enabled = snap.data?.investmentsEnabled ?? false;
+          return Column(children: [
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              title: const Text('Mostrar Inversiones en Inicio'),
+              subtitle: const Text('Tarjetas de portafolio y patrimonio neto'),
+              value: enabled,
+              onChanged: (v) async {
+                final s = await repo.get();
+                s.investmentsEnabled = v;
+                await repo.update(s);
+                AppFlags.investmentsEnabled = v;
+                ref.read(investmentsEnabledProvider.notifier).state = v;
+                ref.invalidate(settingsRepoProvider);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.trending_up, color: app.colors.primary),
+              title: const Text('Inversiones'),
+              subtitle: const Text('Portafolio, valor y rentabilidad'),
+              enabled: enabled,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: enabled ? () => context.push('/investments') : null,
+            ),
+          ]);
+        },
+      ),
+      orElse: () => const SizedBox.shrink(),
     );
   }
 }

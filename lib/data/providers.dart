@@ -8,6 +8,13 @@ import 'repositories/recurring_repo.dart';
 import 'repositories/savings_goal_repo.dart';
 import 'repositories/settings_repo.dart';
 import 'repositories/transaction_repo.dart';
+import 'repositories/holding_repo.dart';
+import 'repositories/price_snapshot_repo.dart';
+import 'services/portfolio_calculator.dart';
+import 'services/market_data_service.dart';
+import 'models/holding.dart';
+import 'models/price_snapshot.dart';
+import '../core/app_flags.dart';
 import 'services/budget_checker.dart';
 import 'services/backup_service.dart';
 import 'services/csv_exporter.dart';
@@ -101,3 +108,39 @@ final backupServiceProvider = FutureProvider<BackupService>((ref) async {
   final isar = await ref.watch(isarProvider.future);
   return BackupService(isar);
 });
+
+/// Investments
+final holdingRepoProvider = FutureProvider<HoldingRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return HoldingRepository(isar);
+});
+
+final priceSnapshotRepoProvider =
+    FutureProvider<PriceSnapshotRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return PriceSnapshotRepository(isar);
+});
+
+final quoteProviderProvider = Provider<QuoteProvider>((ref) {
+  return FinnhubQuoteProvider();
+});
+
+final holdingsProvider = FutureProvider<List<Holding>>((ref) async {
+  final repo = await ref.watch(holdingRepoProvider.future);
+  return repo.getAll();
+});
+
+final latestPricesProvider =
+    FutureProvider<Map<String, PriceSnapshot>>((ref) async {
+  final repo = await ref.watch(priceSnapshotRepoProvider.future);
+  return repo.latestAll();
+});
+
+final portfolioProvider = FutureProvider<PortfolioSummary>((ref) async {
+  final holdings = await ref.watch(holdingsProvider.future);
+  final prices = await ref.watch(latestPricesProvider.future);
+  return PortfolioCalculator.compute(holdings, prices);
+});
+
+final investmentsEnabledProvider =
+    StateProvider<bool>((ref) => AppFlags.investmentsEnabled);

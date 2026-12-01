@@ -17,6 +17,7 @@ import '../features/recurring/recurring_screen.dart';
 import '../features/subscriptions/subscriptions_screen.dart';
 import '../features/quincenal/quincenal_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/investments/investments_screen.dart';
 
 /// Session-level auth state. [pinRequired] is cached once at startup
 /// (main.dart reads settings after opening the DB); [unlocked] resets
@@ -42,6 +43,9 @@ GoRouter buildRouter() {
         return '/onboarding';
       }
       if (AppFlags.onboardingDone && loc == '/onboarding') {
+        return '/dashboard';
+      }
+      if (loc.startsWith('/investments') && !AppFlags.investmentsEnabled) {
         return '/dashboard';
       }
       return null;
@@ -98,6 +102,10 @@ GoRouter buildRouter() {
         path: '/goals',
         pageBuilder: (context, state) =>
             const NoTransitionPage(child: GoalsScreen()),
+      ),
+      GoRoute(
+        path: '/investments',
+        builder: (context, state) => const InvestmentsScreen(),
       ),
       GoRoute(
         path: '/settings',

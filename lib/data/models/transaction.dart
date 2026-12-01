@@ -33,6 +33,13 @@ class Transaction {
 
   bool isRecurring;
 
+  /// True for transfers (e.g. cash <-> investments). Excluded from
+  /// income/expense/utilidad but still moves cash saldo.
+  bool isTransfer;
+
+  /// FK -> Holding.id when this movement is a transfer linked to an asset.
+  int? holdingId;
+
   /// FK -> RecurringRule.id (null if manual)
   int? recurringRuleId;
 
@@ -54,6 +61,8 @@ class Transaction {
     required this.categoryId,
     this.description,
     this.isRecurring = false,
+    this.isTransfer = false,
+    this.holdingId,
     this.recurringRuleId,
     this.importHash,
     DateTime? createdAt,

@@ -37,6 +37,7 @@ Future<void> main() async {
     await settingsRepo.update(settings);
   }
   AppFlags.onboardingDone = settings.onboardingDone;
+  AppFlags.investmentsEnabled = settings.investmentsEnabled;
 
   await NotificationService.init();
 

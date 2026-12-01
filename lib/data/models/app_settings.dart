@@ -41,6 +41,9 @@ class AppSettings {
   /// Feature flag: show Investments on Home and allow /investments.
   bool investmentsEnabled;
 
+  /// Remind to update fund unit values monthly.
+  bool navReminderEnabled;
+
   DateTime? lastExportDate;
 
   /// When the last local backup (.noova) was created.
@@ -66,6 +69,7 @@ class AppSettings {
     this.isImported = false,
     this.onboardingDone = false,
     this.investmentsEnabled = false,
+    this.navReminderEnabled = true,
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,

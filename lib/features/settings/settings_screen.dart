@@ -476,6 +476,18 @@ class _InvestmentsSection extends ConsumerWidget {
                 ref.invalidate(settingsRepoProvider);
               },
             ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              title: const Text('Recordarme actualizar el valor de las cuotas'),
+              subtitle: const Text('Aviso mensual para fondos (nav)'),
+              value: snap.data?.navReminderEnabled ?? true,
+              onChanged: (v) async {
+                final s = await repo.get();
+                s.navReminderEnabled = v;
+                await repo.update(s);
+                ref.invalidate(settingsRepoProvider);
+              },
+            ),
             ListTile(
               leading: Icon(Icons.trending_up, color: app.colors.primary),
               title: const Text('Inversiones'),

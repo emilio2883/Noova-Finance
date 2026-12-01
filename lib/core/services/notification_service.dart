@@ -96,6 +96,43 @@ class NotificationService {
     );
   }
 
+  /// Schedule a repeating monthly reminder on [day] at [hour]:[minute].
+  static Future<void> scheduleMonthlyReminder({
+    required int id,
+    required int day,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {
+    if (!_initialized) await init();
+    final now = DateTime.now();
+    var scheduled = DateTime(now.year, now.month, day, hour, minute);
+    if (!scheduled.isAfter(now)) {
+      scheduled = DateTime(now.year, now.month + 1, day, hour, minute);
+    }
+    const androidDetails = AndroidNotificationDetails(
+      'noova_nav',
+      'Actualizar valor de cuotas',
+      channelDescription: 'Recordatorio mensual de cuotas de fondos',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+    );
+    const iosDetails = DarwinNotificationDetails();
+    const details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+    await _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      tz.TZDateTime.from(scheduled, tz.local),
+      details,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+
   /// Cancel all scheduled reminders.
   static Future<void> cancelReminders() async {
     await _plugin.cancel(1000);

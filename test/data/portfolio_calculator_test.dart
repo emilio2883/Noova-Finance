@@ -30,4 +30,36 @@ void main() {
     expect(p.marketValueBps, 0);
     expect(p.valuations.length, 1);
   });
+
+  test('nav mode uses units x unit value and invested cost', () {
+    final h = Holding(
+      ticker: '',
+      name: 'Fondo Progreso',
+      assetClass: 'Fondos',
+      valuationMode: 'nav',
+      quantityBps: 100000, // 10 cuotas
+      navBps: 150000, // 15.00 por cuota
+      investedBps: 1000000, // aporte 100.00
+    );
+    final p = PortfolioCalculator.compute([h], {});
+    // 10 * 15 = 150.00 -> 1,500,000 bps
+    expect(p.marketValueBps, 1500000);
+    expect(p.costBasisBps, 1000000);
+    expect(p.pnlBps, 500000);
+    expect(p.valuations.first.costKnown, true);
+  });
+
+  test('manual mode uses manualValueBps', () {
+    final h = Holding(
+      ticker: '',
+      name: 'CD Banco',
+      assetClass: 'Bonos',
+      valuationMode: 'manual',
+      manualValueBps: 2500000,
+      investedBps: 0,
+    );
+    final p = PortfolioCalculator.compute([h], {});
+    expect(p.marketValueBps, 2500000);
+    expect(p.valuations.first.costKnown, false);
+  });
 }

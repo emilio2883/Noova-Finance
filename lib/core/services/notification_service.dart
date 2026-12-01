@@ -24,6 +24,19 @@ class NotificationService {
     _initialized = true;
   }
 
+  /// Ask the OS for notification permission (best-effort).
+  static Future<bool> requestPermission() async {
+    if (!_initialized) await init();
+    try {
+      final impl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final granted = await impl?.requestNotificationsPermission();
+      return granted ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Show an immediate notification.
   static Future<void> show({
     required int id,

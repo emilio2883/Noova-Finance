@@ -39,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         children: [
           _section(context, 'DATOS'),
+          _backupStatusCard(context, ref),
           _item(
             context,
             icon: Icons.upload_file,
@@ -138,6 +139,21 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => showDialog(
               context: context,
               builder: (_) => const PinSetupDialog(),
+            ),
+          ),
+          _section(context, 'ACERCA DE'),
+          _item(
+            context,
+            icon: Icons.info_outline,
+            title: 'Acerca de Noova Finance',
+            subtitle: 'Versión 1.1 · 100% offline, datos locales',
+            onTap: () => showAboutDialog(
+              context: context,
+              applicationName: 'Noova Finance',
+              applicationVersion: '1.1',
+              children: const [
+                Text('Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.'),
+              ],
             ),
           ),
           _section(context, 'PELIGRO'),
@@ -310,6 +326,10 @@ class SettingsScreen extends ConsumerWidget {
     try {
       final svc = await ref.read(backupServiceProvider.future);
       final f = await svc.exportAndShare();
+      final settingsRepo = await ref.read(settingsRepoProvider.future);
+      final settings = await settingsRepo.get();
+      settings.lastBackupDate = DateTime.now();
+      await settingsRepo.update(settings);
       _snack(messenger, 'Respaldo creado: ${f.path.split(Platform.pathSeparator).last}');
     } catch (e) {
       _snack(messenger, 'Error al respaldar: $e');
@@ -356,6 +376,45 @@ class SettingsScreen extends ConsumerWidget {
     } catch (e) {
       _snack(messenger, 'Error al restaurar: $e');
     }
+  }
+
+  Widget _backupStatusCard(BuildContext context, WidgetRef ref) {
+    final app = context.app;
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: FutureBuilder(
+          future: ref.read(settingsRepoProvider.future).then((r) => r.get()),
+          builder: (ctx, snap) {
+            final st = snap.data;
+            final last = st?.lastBackupDate;
+            String msg;
+            if (last == null) {
+              msg = 'Sin respaldos aún';
+            } else {
+              final days = DateTime.now().difference(last).inDays;
+              msg = days <= 0 ? 'Último respaldo: hoy' : 'Último respaldo: hace $days día(s)';
+            }
+            final warn = last == null || DateTime.now().difference(last).inDays >= 7;
+            return Row(
+              children: [
+                Icon(Icons.backup_outlined,
+                    size: 18,
+                    color: warn ? app.colors.warning : app.colors.income),
+                SizedBox(width: app.spacing.sm),
+                Expanded(
+                  child: Text(msg,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: warn ? app.colors.warning : app.colors.textSecondary)),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Widget _section(BuildContext context, String title) {

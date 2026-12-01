@@ -34,6 +34,8 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
   int? _categoryId;
   DateTime _date = DateTime.now();
   bool _recurring = false;
+  bool _saveAndAnother = false;
+  int _formKey = 0;
   late final TextEditingController _descCtrl;
 
   @override
@@ -69,7 +71,20 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
       frequency: RecurringFrequency.monthly,
       activationDay: _date.day,
     );
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (_saveAndAnother) {
+      setState(() {
+        _amountText = '';
+        _descCtrl.clear();
+        _recurring = false;
+        _formKey++;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Guardado. Registra el siguiente.')),
+      );
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -112,6 +127,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                   borderRadius: AppRadii.standard.brMd,
                 ),
                 child: AmountInput(
+                  key: ValueKey(_formKey),
                   onChanged: (v) => setState(() => _amountText = v),
                 ),
               ),
@@ -149,6 +165,14 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 subtitle: const Text('Se generará automáticamente cada mes'),
                 value: _recurring,
                 onChanged: (v) => setState(() => _recurring = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: Icon(Icons.playlist_add, color: context.app.colors.primary),
+                title: const Text('Guardar y otro'),
+                subtitle: const Text('Mantén la ventana abierta para seguir registrando'),
+                value: _saveAndAnother,
+                onChanged: (v) => setState(() => _saveAndAnother = v),
               ),
               const SizedBox(height: 8),
 

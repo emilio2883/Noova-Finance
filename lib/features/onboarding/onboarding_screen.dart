@@ -6,9 +6,10 @@ import 'package:noova_finance/theme/app_theme.dart';
 import '../../shared/widgets/noova_logo.dart';
 import '../../theme/app_motion.dart';
 import '../../core/app_flags.dart';
+import '../../core/services/notification_service.dart';
 import '../../data/providers.dart';
 
-/// First-run guided onboarding (3 steps). Sets AppSettings.onboardingDone=true.
+/// First-run guided onboarding (4 steps). Sets AppSettings.onboardingDone=true.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -17,13 +18,27 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  static const _totalSteps = 4;
   int _step = 0;
   bool _wantsImport = false;
+  String _currency = 'USD';
+  bool _notif = false;
 
   Future<void> _finish() async {
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
     settings.onboardingDone = true;
+    settings.defaultCurrency = _currency;
+    if (_notif) {
+      final granted = await NotificationService.requestPermission();
+      if (granted) {
+        settings.reminderEnabled = true;
+        try {
+          await NotificationService.scheduleDailyReminder(
+              hour: settings.reminderHour, minute: settings.reminderMinute);
+        } catch (_) {}
+      }
+    }
     await repo.update(settings);
     AppFlags.onboardingDone = true;
     if (!mounted) return;
@@ -102,9 +117,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ],
           ),
         );
-      default:
+      case 2:
         return _stepColumn(
           key: 's2',
+          app: app,
+          icon: Icons.tune,
+          title: 'Personaliza',
+          body: 'Elige tu moneda y activa un recordatorio diario para registrar tus movimientos.',
+          action: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Moneda',
+                  style: TextStyle(fontSize: 12, color: app.colors.onHero.withValues(alpha: 0.8))),
+              const SizedBox(height: 6),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'USD', label: Text('USD (\$)')),
+                  ButtonSegment(value: 'PAB', label: Text('PAB (B/.)')),
+                ],
+                selected: {_currency},
+                onSelectionChanged: (s) => setState(() => _currency = s.first),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Recordatorio diario',
+                    style: TextStyle(color: app.colors.onHero)),
+                value: _notif,
+                onChanged: (v) => setState(() => _notif = v),
+              ),
+              SizedBox(height: app.spacing.sm),
+              FilledButton(
+                onPressed: () => setState(() => _step = 3),
+                child: const Text('Continuar'),
+              ),
+            ],
+          ),
+        );
+      default:
+        return _stepColumn(
+          key: 's3',
           app: app,
           icon: Icons.lock_outline,
           title: 'Protege tu app (opcional)',
@@ -131,6 +183,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       key: ValueKey(key),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ClipRRect(
+          borderRadius: app.radii.brXs,
+          child: LinearProgressIndicator(
+            value: (_step + 1) / _totalSteps,
+            minHeight: 6,
+            backgroundColor: app.colors.onHero.withValues(alpha: 0.2),
+            valueColor: AlwaysStoppedAnimation(app.colors.onHero),
+          ),
+        ),
         const Spacer(),
         Center(child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
         SizedBox(height: app.spacing.lg),
@@ -152,7 +213,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < _totalSteps; i++)
               Container(
                 width: 8,
                 height: 8,

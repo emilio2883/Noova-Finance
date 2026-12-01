@@ -40,6 +40,9 @@ class AppSettings {
 
   DateTime? lastExportDate;
 
+  /// When the last local backup (.noova) was created.
+  DateTime? lastBackupDate;
+
   AppSettings({
     this.pinHash,
     this.biometricEnabled = false,
@@ -53,5 +56,6 @@ class AppSettings {
     this.isImported = false,
     this.onboardingDone = false,
     this.lastExportDate,
+    this.lastBackupDate,
   });
 }

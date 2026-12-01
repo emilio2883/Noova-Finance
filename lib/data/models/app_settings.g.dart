@@ -106,6 +106,11 @@ const AppSettingsSchema = CollectionSchema(
       id: 17,
       name: r'userName',
       type: IsarType.string,
+    ),
+    r'voiceEntryEnabled': PropertySchema(
+      id: 18,
+      name: r'voiceEntryEnabled',
+      type: IsarType.bool,
     )
   },
   estimateSize: _appSettingsEstimateSize,
@@ -175,6 +180,7 @@ void _appSettingsSerialize(
   writer.writeBool(offsets[15], object.themeChoiceMade);
   writer.writeString(offsets[16], object.themeMode);
   writer.writeString(offsets[17], object.userName);
+  writer.writeBool(offsets[18], object.voiceEntryEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -202,6 +208,7 @@ AppSettings _appSettingsDeserialize(
     themeChoiceMade: reader.readBoolOrNull(offsets[15]) ?? false,
     themeMode: reader.readStringOrNull(offsets[16]) ?? 'light',
     userName: reader.readStringOrNull(offsets[17]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[18]) ?? false,
   );
   object.id = id;
   return object;
@@ -250,6 +257,8 @@ P _appSettingsDeserializeProp<P>(
       return (reader.readStringOrNull(offset) ?? 'light') as P;
     case 17:
       return (reader.readStringOrNull(offset)) as P;
+    case 18:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -1589,6 +1598,16 @@ extension AppSettingsQueryFilter
       ));
     });
   }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      voiceEntryEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'voiceEntryEnabled',
+        value: value,
+      ));
+    });
+  }
 }
 
 extension AppSettingsQueryObject
@@ -1826,6 +1845,20 @@ extension AppSettingsQuerySortBy
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByUserNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'userName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByVoiceEntryEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'voiceEntryEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByVoiceEntryEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'voiceEntryEnabled', Sort.desc);
     });
   }
 }
@@ -2073,6 +2106,20 @@ extension AppSettingsQuerySortThenBy
       return query.addSortBy(r'userName', Sort.desc);
     });
   }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByVoiceEntryEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'voiceEntryEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByVoiceEntryEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'voiceEntryEnabled', Sort.desc);
+    });
+  }
 }
 
 extension AppSettingsQueryWhereDistinct
@@ -2195,6 +2242,13 @@ extension AppSettingsQueryWhereDistinct
       return query.addDistinctBy(r'userName', caseSensitive: caseSensitive);
     });
   }
+
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByVoiceEntryEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'voiceEntryEnabled');
+    });
+  }
 }
 
 extension AppSettingsQueryProperty
@@ -2315,6 +2369,13 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, String?, QQueryOperations> userNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'userName');
+    });
+  }
+
+  QueryBuilder<AppSettings, bool, QQueryOperations>
+      voiceEntryEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'voiceEntryEnabled');
     });
   }
 }

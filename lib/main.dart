@@ -38,6 +38,7 @@ Future<void> main() async {
   }
   AppFlags.onboardingDone = settings.onboardingDone;
   AppFlags.investmentsEnabled = settings.investmentsEnabled;
+  AppFlags.voiceEntryEnabled = settings.voiceEntryEnabled;
 
   await NotificationService.init();
 

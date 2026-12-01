@@ -22,6 +22,7 @@ import '../../data/models/savings_contribution.dart';
 import '../../data/models/savings_goal.dart';
 import '../../data/providers.dart';
 import '../dashboard/providers/dashboard_provider.dart';
+import '../voice/voice_entry_sheet.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'widgets/pin_setup.dart';
 import 'package:noova_finance/theme/app_theme.dart';
@@ -141,6 +142,8 @@ class SettingsScreen extends ConsumerWidget {
               builder: (_) => const PinSetupDialog(),
             ),
           ),
+          _section(context, 'VOZ'),
+          const _VoiceSection(),
           _section(context, 'INVERSIONES'),
           const _InvestmentsSection(),
           _section(context, 'ACERCA DE'),
@@ -496,6 +499,47 @@ class _InvestmentsSection extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: enabled ? () => context.push('/investments') : null,
             ),
+          ]);
+        },
+      ),
+      orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _VoiceSection extends ConsumerWidget {
+  const _VoiceSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repoAsync = ref.watch(settingsRepoProvider);
+    return repoAsync.maybeWhen(
+      data: (repo) => FutureBuilder(
+        future: repo.get(),
+        builder: (ctx, snap) {
+          final enabled = snap.data?.voiceEntryEnabled ?? false;
+          return Column(children: [
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              title: const Text('Registro por voz'),
+              subtitle: const Text('Dicta una transacción y confírmala'),
+              value: enabled,
+              onChanged: (v) async {
+                final s = await repo.get();
+                s.voiceEntryEnabled = v;
+                await repo.update(s);
+                AppFlags.voiceEntryEnabled = v;
+                ref.read(voiceEntryEnabledProvider.notifier).state = v;
+                ref.invalidate(settingsRepoProvider);
+              },
+            ),
+            if (enabled)
+              ListTile(
+                leading: const Icon(Icons.mic_none),
+                title: const Text('Probar registro por voz'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => startVoiceEntry(context, ref),
+              ),
           ]);
         },
       ),

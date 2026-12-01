@@ -8,4 +8,7 @@ class AppFlags {
 
   /// Investments feature flag (cached for the synchronous router redirect).
   static bool investmentsEnabled = false;
+
+  /// Voice entry feature flag.
+  static bool voiceEntryEnabled = false;
 }

@@ -156,3 +156,6 @@ final priceHistoryProvider = FutureProvider<List<PriceSnapshot>>((ref) async {
   final repo = await ref.watch(priceSnapshotRepoProvider.future);
   return repo.getAll();
 });
+
+final voiceEntryEnabledProvider =
+    StateProvider<bool>((ref) => AppFlags.voiceEntryEnabled);

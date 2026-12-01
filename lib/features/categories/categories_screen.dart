@@ -220,6 +220,11 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               await repo.update(c);
             }
             setState(() {});
+          case 'fav':
+            final repo = await ref.read(categoryRepoProvider.future);
+            c.isFavorite = !c.isFavorite;
+            await repo.update(c);
+            setState(() {});
           case 'delete':
             await _delete(c);
         }
@@ -229,6 +234,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         if (isChild)
           const PopupMenuItem(value: 'move', child: Text('Mover a...')),
         PopupMenuItem(value: 'hide', child: Text(c.isActive ? 'Ocultar' : 'Mostrar')),
+        PopupMenuItem(
+            value: 'fav',
+            child: Text(c.isFavorite ? 'Quitar de favoritos' : 'Marcar favorito')),
         const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
       ],
     );

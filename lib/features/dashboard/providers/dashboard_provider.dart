@@ -150,6 +150,9 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   // Build principal rollups.
   final principals = await catRepo.getTopLevel(TransactionType.expense);
   final nameById = <int, String>{};
+  for (final c in allCats) {
+    nameById[c.id] = c.name;
+  }
   final categorySpending = <CategorySpend>[];
   Decimal globalBudget = Decimal.zero;
   Decimal globalSpent = Decimal.zero;

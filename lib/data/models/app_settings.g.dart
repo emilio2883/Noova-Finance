@@ -17,68 +17,73 @@ const AppSettingsSchema = CollectionSchema(
   name: r'AppSettings',
   id: -5633561779022347008,
   properties: {
-    r'biometricEnabled': PropertySchema(
+    r'avatarPath': PropertySchema(
       id: 0,
+      name: r'avatarPath',
+      type: IsarType.string,
+    ),
+    r'biometricEnabled': PropertySchema(
+      id: 1,
       name: r'biometricEnabled',
       type: IsarType.bool,
     ),
     r'defaultCurrency': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'defaultCurrency',
       type: IsarType.string,
     ),
     r'isImported': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'isImported',
       type: IsarType.bool,
     ),
     r'lastBackupDate': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'lastBackupDate',
       type: IsarType.dateTime,
     ),
     r'lastExportDate': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'lastExportDate',
       type: IsarType.dateTime,
     ),
     r'onboardingDone': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
     r'pinHash': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'reminderEnabled': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'userName',
       type: IsarType.string,
     )
@@ -103,6 +108,12 @@ int _appSettingsEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.avatarPath;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.defaultCurrency.length * 3;
   {
     final value = object.pinHash;
@@ -126,19 +137,20 @@ void _appSettingsSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeBool(offsets[0], object.biometricEnabled);
-  writer.writeString(offsets[1], object.defaultCurrency);
-  writer.writeBool(offsets[2], object.isImported);
-  writer.writeDateTime(offsets[3], object.lastBackupDate);
-  writer.writeDateTime(offsets[4], object.lastExportDate);
-  writer.writeBool(offsets[5], object.onboardingDone);
-  writer.writeString(offsets[6], object.pinHash);
-  writer.writeBool(offsets[7], object.reminderEnabled);
-  writer.writeLong(offsets[8], object.reminderHour);
-  writer.writeLong(offsets[9], object.reminderMinute);
-  writer.writeBool(offsets[10], object.themeChoiceMade);
-  writer.writeString(offsets[11], object.themeMode);
-  writer.writeString(offsets[12], object.userName);
+  writer.writeString(offsets[0], object.avatarPath);
+  writer.writeBool(offsets[1], object.biometricEnabled);
+  writer.writeString(offsets[2], object.defaultCurrency);
+  writer.writeBool(offsets[3], object.isImported);
+  writer.writeDateTime(offsets[4], object.lastBackupDate);
+  writer.writeDateTime(offsets[5], object.lastExportDate);
+  writer.writeBool(offsets[6], object.onboardingDone);
+  writer.writeString(offsets[7], object.pinHash);
+  writer.writeBool(offsets[8], object.reminderEnabled);
+  writer.writeLong(offsets[9], object.reminderHour);
+  writer.writeLong(offsets[10], object.reminderMinute);
+  writer.writeBool(offsets[11], object.themeChoiceMade);
+  writer.writeString(offsets[12], object.themeMode);
+  writer.writeString(offsets[13], object.userName);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -148,19 +160,20 @@ AppSettings _appSettingsDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = AppSettings(
-    biometricEnabled: reader.readBoolOrNull(offsets[0]) ?? false,
-    defaultCurrency: reader.readStringOrNull(offsets[1]) ?? 'USD',
-    isImported: reader.readBoolOrNull(offsets[2]) ?? false,
-    lastBackupDate: reader.readDateTimeOrNull(offsets[3]),
-    lastExportDate: reader.readDateTimeOrNull(offsets[4]),
-    onboardingDone: reader.readBoolOrNull(offsets[5]) ?? false,
-    pinHash: reader.readStringOrNull(offsets[6]),
-    reminderEnabled: reader.readBoolOrNull(offsets[7]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[8]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[9]) ?? 0,
-    themeChoiceMade: reader.readBoolOrNull(offsets[10]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[11]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[12]),
+    avatarPath: reader.readStringOrNull(offsets[0]),
+    biometricEnabled: reader.readBoolOrNull(offsets[1]) ?? false,
+    defaultCurrency: reader.readStringOrNull(offsets[2]) ?? 'USD',
+    isImported: reader.readBoolOrNull(offsets[3]) ?? false,
+    lastBackupDate: reader.readDateTimeOrNull(offsets[4]),
+    lastExportDate: reader.readDateTimeOrNull(offsets[5]),
+    onboardingDone: reader.readBoolOrNull(offsets[6]) ?? false,
+    pinHash: reader.readStringOrNull(offsets[7]),
+    reminderEnabled: reader.readBoolOrNull(offsets[8]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[9]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[10]) ?? 0,
+    themeChoiceMade: reader.readBoolOrNull(offsets[11]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[12]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[13]),
   );
   object.id = id;
   return object;
@@ -174,30 +187,32 @@ P _appSettingsDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readStringOrNull(offset) ?? 'USD') as P;
-    case 2:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 2:
+      return (reader.readStringOrNull(offset) ?? 'USD') as P;
     case 3:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 4:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 5:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 6:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 7:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 8:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 9:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 10:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 9:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 10:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 11:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 12:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
+    case 13:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -297,6 +312,160 @@ extension AppSettingsQueryWhere
 
 extension AppSettingsQueryFilter
     on QueryBuilder<AppSettings, AppSettings, QFilterCondition> {
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'avatarPath',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'avatarPath',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'avatarPath',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'avatarPath',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'avatarPath',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'avatarPath',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'avatarPath',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'avatarPath',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'avatarPath',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'avatarPath',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'avatarPath',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      avatarPathIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'avatarPath',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
       biometricEnabledEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
@@ -1246,6 +1415,18 @@ extension AppSettingsQueryLinks
 
 extension AppSettingsQuerySortBy
     on QueryBuilder<AppSettings, AppSettings, QSortBy> {
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByAvatarPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'avatarPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByAvatarPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'avatarPath', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
       sortByBiometricEnabled() {
     return QueryBuilder.apply(this, (query) {
@@ -1415,6 +1596,18 @@ extension AppSettingsQuerySortBy
 
 extension AppSettingsQuerySortThenBy
     on QueryBuilder<AppSettings, AppSettings, QSortThenBy> {
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByAvatarPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'avatarPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByAvatarPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'avatarPath', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
       thenByBiometricEnabled() {
     return QueryBuilder.apply(this, (query) {
@@ -1596,6 +1789,13 @@ extension AppSettingsQuerySortThenBy
 
 extension AppSettingsQueryWhereDistinct
     on QueryBuilder<AppSettings, AppSettings, QDistinct> {
+  QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByAvatarPath(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'avatarPath', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct>
       distinctByBiometricEnabled() {
     return QueryBuilder.apply(this, (query) {
@@ -1688,6 +1888,12 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<AppSettings, String?, QQueryOperations> avatarPathProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'avatarPath');
     });
   }
 

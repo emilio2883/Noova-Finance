@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +9,6 @@ import 'package:noova_finance/theme/app_theme.dart';
 import '../../shared/widgets/noova_logo.dart';
 import '../../theme/app_motion.dart';
 import '../../core/app_flags.dart';
-import '../../core/services/notification_service.dart';
 import '../../data/providers.dart';
 
 /// First-run guided onboarding (4 steps). Sets AppSettings.onboardingDone=true.
@@ -21,29 +23,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const _totalSteps = 4;
   int _step = 0;
   bool _wantsImport = false;
-  String _currency = 'USD';
-  bool _notif = false;
+  final TextEditingController _nameCtrl = TextEditingController();
+  String? _avatarPath;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _finish() async {
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
     settings.onboardingDone = true;
-    settings.defaultCurrency = _currency;
-    if (_notif) {
-      final granted = await NotificationService.requestPermission();
-      if (granted) {
-        settings.reminderEnabled = true;
-        try {
-          await NotificationService.scheduleDailyReminder(
-              hour: settings.reminderHour, minute: settings.reminderMinute);
-        } catch (_) {}
-      }
-    }
+    final v = _nameCtrl.text.trim();
+    settings.userName = v.isEmpty ? null : v;
+    settings.avatarPath = (_avatarPath == null || _avatarPath!.isEmpty) ? null : _avatarPath;
     await repo.update(settings);
     AppFlags.onboardingDone = true;
     if (!mounted) return;
     context.go(_wantsImport ? '/import' : '/dashboard');
   }
+
+  void _next() => setState(() => _step = (_step + 1).clamp(0, _totalSteps - 1));
+  void _back() => setState(() => _step = (_step - 1).clamp(0, _totalSteps - 1));
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +77,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           body: 'Controla tus finanzas personales, 100% offline. '
               'Registra gastos en segundos y entiende tu dinero por quincena, mes y año.',
           action: FilledButton(
-            onPressed: () => setState(() => _step = 1),
+            onPressed: _next,
             child: const Text('Comenzar'),
           ),
         );
@@ -118,38 +121,54 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         );
       case 2:
+        final hasPhoto = _avatarPath != null &&
+            _avatarPath!.isNotEmpty &&
+            File(_avatarPath!).existsSync();
         return _stepColumn(
           key: 's2',
           app: app,
-          icon: Icons.tune,
-          title: 'Personaliza',
-          body: 'Elige tu moneda y activa un recordatorio diario para registrar tus movimientos.',
+          icon: Icons.person_outline,
+          title: 'Tu perfil (opcional)',
+          body: 'Agrega tu nombre y foto para personalizar el saludo en Inicio. '
+              'Puedes cambiarlo luego tocando tu avatar.',
           action: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Moneda',
-                  style: TextStyle(fontSize: 12, color: app.colors.onHero.withValues(alpha: 0.8))),
-              const SizedBox(height: 6),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'USD', label: Text('USD (\$)')),
-                  ButtonSegment(value: 'PAB', label: Text('PAB (B/.)')),
-                ],
-                selected: {_currency},
-                onSelectionChanged: (s) => setState(() => _currency = s.first),
+              Center(
+                child: GestureDetector(
+                  onTap: () async {
+                    final res = await FilePicker.platform.pickFiles(type: FileType.image);
+                    final p = res?.files.single.path;
+                    if (p != null) setState(() => _avatarPath = p);
+                  },
+                  child: CircleAvatar(
+                    radius: 32,
+                    backgroundColor: app.colors.onHero.withValues(alpha: 0.15),
+                    backgroundImage: hasPhoto ? FileImage(File(_avatarPath!)) : null,
+                    child: hasPhoto
+                        ? null
+                        : Icon(Icons.add_a_photo, color: app.colors.onHero),
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Recordatorio diario',
-                    style: TextStyle(color: app.colors.onHero)),
-                value: _notif,
-                onChanged: (v) => setState(() => _notif = v),
+              SizedBox(height: app.spacing.md),
+              TextField(
+                controller: _nameCtrl,
+                style: TextStyle(color: app.colors.onHero),
+                decoration: InputDecoration(
+                  labelText: 'Tu nombre',
+                  labelStyle: TextStyle(color: app.colors.onHero.withValues(alpha: 0.8)),
+                  filled: true,
+                  fillColor: app.colors.onHero.withValues(alpha: 0.08),
+                  border: OutlineInputBorder(borderRadius: app.radii.brMd),
+                ),
               ),
               SizedBox(height: app.spacing.sm),
-              FilledButton(
-                onPressed: () => setState(() => _step = 3),
-                child: const Text('Continuar'),
+              FilledButton(onPressed: _next, child: const Text('Continuar')),
+              TextButton(
+                onPressed: _next,
+                child: Text('Omitir por ahora',
+                    style: TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),
               ),
             ],
           ),
@@ -183,14 +202,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       key: ValueKey(key),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: app.radii.brXs,
-          child: LinearProgressIndicator(
-            value: (_step + 1) / _totalSteps,
-            minHeight: 6,
-            backgroundColor: app.colors.onHero.withValues(alpha: 0.2),
-            valueColor: AlwaysStoppedAnimation(app.colors.onHero),
-          ),
+        Row(
+          children: [
+            if (_step > 0)
+              IconButton(
+                icon: Icon(Icons.arrow_back, color: app.colors.onHero),
+                onPressed: _back,
+              )
+            else
+              const SizedBox(width: 48),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: app.radii.brXs,
+                child: LinearProgressIndicator(
+                  value: (_step + 1) / _totalSteps,
+                  minHeight: 6,
+                  backgroundColor: app.colors.onHero.withValues(alpha: 0.2),
+                  valueColor: AlwaysStoppedAnimation(app.colors.onHero),
+                ),
+              ),
+            ),
+            const SizedBox(width: 48),
+          ],
         ),
         const Spacer(),
         Center(child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),

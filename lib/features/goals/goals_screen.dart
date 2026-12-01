@@ -9,7 +9,6 @@ import '../../data/models/savings_contribution.dart';
 import '../../data/models/savings_goal.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
-import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
@@ -59,16 +58,24 @@ class GoalsScreen extends ConsumerWidget {
                 value: deadline ?? DateTime(DateTime.now().year + 1, 12, 31),
                 onChanged: (d) => setSt(() => deadline = d),
               ),
-              DropdownButtonFormField<GoalPeriod>(
-                value: period,
-                decoration: const InputDecoration(labelText: 'Periodo de aporte'),
-                items: const [
-                  DropdownMenuItem(value: GoalPeriod.manual, child: Text('Manual')),
-                  DropdownMenuItem(value: GoalPeriod.quincena, child: Text('Por quincena')),
-                  DropdownMenuItem(value: GoalPeriod.mes, child: Text('Mensual')),
-                  DropdownMenuItem(value: GoalPeriod.recurrente, child: Text('Recurrente (mensual)')),
+              Text('Periodo de aporte',
+                  style: TextStyle(fontSize: 12, color: context.app.colors.textSecondary)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final p in const [
+                    (GoalPeriod.manual, 'Manual'),
+                    (GoalPeriod.quincena, 'Por quincena'),
+                    (GoalPeriod.mes, 'Mensual'),
+                    (GoalPeriod.recurrente, 'Recurrente'),
+                  ])
+                    ChoiceChip(
+                      label: Text(p.$2),
+                      selected: period == p.$1,
+                      onSelected: (_) => setSt(() => period = p.$1),
+                    ),
                 ],
-                onChanged: (v) => setSt(() => period = v ?? GoalPeriod.manual),
               ),
             ],
           ),
@@ -318,14 +325,6 @@ class GoalsScreen extends ConsumerWidget {
             message: 'No pudimos cargar tus metas.',
             onRetry: () => ref.invalidate(savingsGoalsProvider)),
         data: (goals) {
-          if (goals.isEmpty) {
-            return EmptyState(
-              icon: Icons.savings_outlined,
-              title: 'Aún no tienes metas',
-              message:
-                  'Crea tu primera meta de ahorro para empezar a apartar dinero.',
-            );
-          }
           final active = goals
               .where((g) => !(g.targetBps > 0 && g.savedBps >= g.targetBps))
               .toList();
@@ -395,7 +394,21 @@ class GoalsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              if (active.isNotEmpty) ...[
+              if (goals.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Column(
+                    children: const [
+                      Icon(Icons.savings_outlined, size: 48),
+                      SizedBox(height: 8),
+                      Text('Aún no tienes metas'),
+                      SizedBox(height: 4),
+                      Text('Crea tu primera meta con el botón de abajo.',
+                          textAlign: TextAlign.center),
+                    ],
+                  ),
+                ),
+              if (goals.isNotEmpty && active.isNotEmpty) ...[
                 Text('METAS EN CURSO',
                     style: TextStyle(
                         color: context.app.colors.textSecondary,
@@ -404,7 +417,7 @@ class GoalsScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 for (final g in active) card(g),
               ],
-              if (completed.isNotEmpty) ...[
+              if (goals.isNotEmpty && completed.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text('COMPLETADAS (${completed.length})',
                     style: TextStyle(

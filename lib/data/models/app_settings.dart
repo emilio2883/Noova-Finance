@@ -43,6 +43,9 @@ class AppSettings {
   /// When the last local backup (.noova) was created.
   DateTime? lastBackupDate;
 
+  /// Optional local file path of the profile photo.
+  String? avatarPath;
+
   AppSettings({
     this.pinHash,
     this.biometricEnabled = false,
@@ -57,5 +60,6 @@ class AppSettings {
     this.onboardingDone = false,
     this.lastExportDate,
     this.lastBackupDate,
+    this.avatarPath,
   });
 }

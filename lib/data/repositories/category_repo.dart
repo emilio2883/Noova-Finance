@@ -96,17 +96,26 @@ class CategoryRepository {
   Future<List<Category>> getAll() =>
       _isar.categorys.where().sortByOrder().findAll();
 
+  void _sortFavFirst(List<Category> list) {
+    list.sort((a, b) {
+      if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
+      return a.order.compareTo(b.order);
+    });
+  }
+
   /// Top-level categories (principal groups + standalone), by type.
-  Future<List<Category>> getTopLevel(TransactionType type) =>
-      _isar.categorys
-          .filter()
-          .typeEqualTo(type)
-          .and()
-          .parentIdIsNull()
-          .and()
-          .isActiveEqualTo(true)
-          .sortByOrder()
-          .findAll();
+  Future<List<Category>> getTopLevel(TransactionType type) async {
+    final list = await _isar.categorys
+        .filter()
+        .typeEqualTo(type)
+        .and()
+        .parentIdIsNull()
+        .and()
+        .isActiveEqualTo(true)
+        .findAll();
+    _sortFavFirst(list);
+    return list;
+  }
 
   /// Children of a principal category.
   Future<List<Category>> getChildren(int parentId) =>
@@ -124,9 +133,10 @@ class CategoryRepository {
         .typeEqualTo(type)
         .and()
         .isActiveEqualTo(true)
-        .sortByOrder()
         .findAll();
-    return all.where((c) => !c.isGroup).toList();
+    final leaves = all.where((c) => !c.isGroup).toList();
+    _sortFavFirst(leaves);
+    return leaves;
   }
 
   /// Kept for backward compatibility: active non-group categories of a type.

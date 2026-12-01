@@ -27,38 +27,43 @@ const CategorySchema = CollectionSchema(
       name: r'isActive',
       type: IsarType.bool,
     ),
-    r'isGroup': PropertySchema(
+    r'isFavorite': PropertySchema(
       id: 2,
+      name: r'isFavorite',
+      type: IsarType.bool,
+    ),
+    r'isGroup': PropertySchema(
+      id: 3,
       name: r'isGroup',
       type: IsarType.bool,
     ),
     r'isRecurring': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'isRecurring',
       type: IsarType.bool,
     ),
     r'isVariable': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'isVariable',
       type: IsarType.bool,
     ),
     r'name': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'name',
       type: IsarType.string,
     ),
     r'order': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'order',
       type: IsarType.long,
     ),
     r'parentId': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'parentId',
       type: IsarType.long,
     ),
     r'type': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'type',
       type: IsarType.string,
       enumMap: _CategorytypeEnumValueMap,
@@ -130,13 +135,14 @@ void _categorySerialize(
 ) {
   writer.writeString(offsets[0], object.importKey);
   writer.writeBool(offsets[1], object.isActive);
-  writer.writeBool(offsets[2], object.isGroup);
-  writer.writeBool(offsets[3], object.isRecurring);
-  writer.writeBool(offsets[4], object.isVariable);
-  writer.writeString(offsets[5], object.name);
-  writer.writeLong(offsets[6], object.order);
-  writer.writeLong(offsets[7], object.parentId);
-  writer.writeString(offsets[8], object.type.name);
+  writer.writeBool(offsets[2], object.isFavorite);
+  writer.writeBool(offsets[3], object.isGroup);
+  writer.writeBool(offsets[4], object.isRecurring);
+  writer.writeBool(offsets[5], object.isVariable);
+  writer.writeString(offsets[6], object.name);
+  writer.writeLong(offsets[7], object.order);
+  writer.writeLong(offsets[8], object.parentId);
+  writer.writeString(offsets[9], object.type.name);
 }
 
 Category _categoryDeserialize(
@@ -148,13 +154,14 @@ Category _categoryDeserialize(
   final object = Category(
     importKey: reader.readStringOrNull(offsets[0]),
     isActive: reader.readBoolOrNull(offsets[1]) ?? true,
-    isGroup: reader.readBoolOrNull(offsets[2]) ?? false,
-    isRecurring: reader.readBoolOrNull(offsets[3]) ?? false,
-    isVariable: reader.readBoolOrNull(offsets[4]) ?? false,
-    name: reader.readString(offsets[5]),
-    order: reader.readLongOrNull(offsets[6]) ?? 0,
-    parentId: reader.readLongOrNull(offsets[7]),
-    type: _CategorytypeValueEnumMap[reader.readStringOrNull(offsets[8])] ??
+    isFavorite: reader.readBoolOrNull(offsets[2]) ?? false,
+    isGroup: reader.readBoolOrNull(offsets[3]) ?? false,
+    isRecurring: reader.readBoolOrNull(offsets[4]) ?? false,
+    isVariable: reader.readBoolOrNull(offsets[5]) ?? false,
+    name: reader.readString(offsets[6]),
+    order: reader.readLongOrNull(offsets[7]) ?? 0,
+    parentId: reader.readLongOrNull(offsets[8]),
+    type: _CategorytypeValueEnumMap[reader.readStringOrNull(offsets[9])] ??
         TransactionType.income,
   );
   object.id = id;
@@ -179,12 +186,14 @@ P _categoryDeserializeProp<P>(
     case 4:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 6:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readString(offset)) as P;
     case 7:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 8:
+      return (reader.readLongOrNull(offset)) as P;
+    case 9:
       return (_CategorytypeValueEnumMap[reader.readStringOrNull(offset)] ??
           TransactionType.income) as P;
     default:
@@ -682,6 +691,16 @@ extension CategoryQueryFilter
     });
   }
 
+  QueryBuilder<Category, Category, QAfterFilterCondition> isFavoriteEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isFavorite',
+        value: value,
+      ));
+    });
+  }
+
   QueryBuilder<Category, Category, QAfterFilterCondition> isGroupEqualTo(
       bool value) {
     return QueryBuilder.apply(this, (query) {
@@ -1126,6 +1145,18 @@ extension CategoryQuerySortBy on QueryBuilder<Category, Category, QSortBy> {
     });
   }
 
+  QueryBuilder<Category, Category, QAfterSortBy> sortByIsFavorite() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isFavorite', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterSortBy> sortByIsFavoriteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isFavorite', Sort.desc);
+    });
+  }
+
   QueryBuilder<Category, Category, QAfterSortBy> sortByIsGroup() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isGroup', Sort.asc);
@@ -1249,6 +1280,18 @@ extension CategoryQuerySortThenBy
     });
   }
 
+  QueryBuilder<Category, Category, QAfterSortBy> thenByIsFavorite() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isFavorite', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterSortBy> thenByIsFavoriteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isFavorite', Sort.desc);
+    });
+  }
+
   QueryBuilder<Category, Category, QAfterSortBy> thenByIsGroup() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isGroup', Sort.asc);
@@ -1349,6 +1392,12 @@ extension CategoryQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Category, Category, QDistinct> distinctByIsFavorite() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isFavorite');
+    });
+  }
+
   QueryBuilder<Category, Category, QDistinct> distinctByIsGroup() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isGroup');
@@ -1411,6 +1460,12 @@ extension CategoryQueryProperty
   QueryBuilder<Category, bool, QQueryOperations> isActiveProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isActive');
+    });
+  }
+
+  QueryBuilder<Category, bool, QQueryOperations> isFavoriteProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isFavorite');
     });
   }
 

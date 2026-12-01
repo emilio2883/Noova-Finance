@@ -1,13 +1,8 @@
-import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
@@ -54,22 +49,6 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
   DateTime _anchor = DateTime.now();
   final GlobalKey _boundaryKey = GlobalKey();
 
-  Future<void> _share() async {
-    try {
-      final boundary = _boundaryKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
-      if (boundary == null) return;
-      final img = await boundary.toImage(pixelRatio: 3);
-      final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-      if (bytes == null) return;
-      final dir = await getTemporaryDirectory();
-      final f = File(
-          '${dir.path}/noova_analisis_${DateTime.now().millisecondsSinceEpoch}.png');
-      await f.writeAsBytes(bytes.buffer.asUint8List());
-      await Share.shareXFiles([XFile(f.path)], text: 'Noova Finance · Análisis');
-    } catch (_) {}
-  }
-
   Future<_Data> _load() async {
     final txnRepo = await ref.read(transactionRepoProvider.future);
     final catRepo = await ref.read(categoryRepoProvider.future);
@@ -103,13 +82,6 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Análisis'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.ios_share),
-            tooltip: 'Compartir como imagen',
-            onPressed: _share,
-          ),
-        ],
       ),
       body: RepaintBoundary(
         key: _boundaryKey,

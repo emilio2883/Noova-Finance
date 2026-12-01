@@ -18,6 +18,9 @@ class Category {
   /// true = variable expense, eligible for budgets (spec FR-015)
   bool isVariable;
 
+  /// Favorites appear first in pickers (budgets, subscriptions, rules).
+  bool isFavorite;
+
   /// true = typically recurring (has or had a RecurringRule)
   bool isRecurring;
 
@@ -44,6 +47,7 @@ class Category {
     required this.name,
     required this.type,
     this.isVariable = false,
+    this.isFavorite = false,
     this.isRecurring = false,
     this.isActive = true,
     this.order = 0,

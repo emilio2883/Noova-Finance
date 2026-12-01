@@ -118,6 +118,23 @@ class PdfExporter {
             _kv('${i + 1}. ${topN[i].key}',
                 '${_m(topN[i].value)}  (${(topN[i].value / (gas == 0 ? 1 : gas) * 100).toStringAsFixed(0)}%)'),
         ],
+        if (tops.isNotEmpty) ...[
+          pw.SizedBox(height: 12),
+          pw.Text('Distribución de gastos por categoría',
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+          pw.SizedBox(height: 4),
+          pw.TableHelper.fromTextArray(
+            headers: ['Categoría', 'Monto', '%'],
+            data: [
+              for (final t in tops)
+                [
+                  t.key,
+                  _m(t.value),
+                  '${(t.value / (gas == 0 ? 1 : gas) * 100).toStringAsFixed(0)}%',
+                ],
+            ],
+          ),
+        ],
         if (suggestions.isNotEmpty) ...[
           pw.SizedBox(height: 12),
           pw.Text('Sugerencias para mejorar tus finanzas',

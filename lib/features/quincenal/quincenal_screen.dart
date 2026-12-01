@@ -386,7 +386,6 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              _RitmoCard(gastos: gastos, ingresos: ingresos, start: start, end: end),
               const SizedBox(height: 12),
               _CompareCard(
                   curGastos: gastos,
@@ -632,70 +631,6 @@ class _GroupedExpenses extends StatelessWidget {
 
 
 String _mm(double v) => MoneyFormat.format(Decimal.parse(v.toStringAsFixed(2)));
-
-class _RitmoCard extends StatelessWidget {
-  final Decimal gastos;
-  final Decimal ingresos;
-  final DateTime start;
-  final DateTime end;
-  const _RitmoCard(
-      {required this.gastos, required this.ingresos, required this.start, required this.end});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.app.colors;
-    final today = DateTime.now();
-    final totalDays = end.difference(start).inDays + 1;
-    int elapsed;
-    if (today.isBefore(start)) {
-      elapsed = 0;
-    } else if (today.isAfter(end)) {
-      elapsed = totalDays;
-    } else {
-      elapsed = today.difference(start).inDays + 1;
-    }
-    final avgDaily = elapsed > 0 ? gastos.toDouble() / elapsed : 0.0;
-    final proj = totalDays > 0 ? avgDaily * totalDays : 0.0;
-    final remainingDays = today.isBefore(start)
-        ? totalDays
-        : (today.isAfter(end) ? 0 : totalDays - elapsed);
-    final net = ingresos.toDouble() - gastos.toDouble();
-    final dispPerDay = remainingDays > 0 ? net / remainingDays : 0.0;
-
-    Widget row(String k, String v, Color col) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(k, style: TextStyle(fontSize: 12, color: c.textSecondary)),
-              Text(v,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: col)),
-            ],
-          ),
-        );
-
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(context.app.spacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('RITMO DEL PERÍODO',
-                style: TextStyle(
-                    color: c.textSecondary, fontSize: 11, letterSpacing: 1.2)),
-            SizedBox(height: context.app.spacing.xs),
-            row('Día $elapsed de $totalDays', 'Gastado ${_mm(gastos.toDouble())}', c.expense),
-            row('Promedio diario', '${_mm(avgDaily)}/día', c.textSecondary),
-            row('Proyección al cierre', _mm(proj),
-                proj > ingresos.toDouble() ? c.expense : c.income),
-            row('Disponible/día restante', _mm(dispPerDay),
-                dispPerDay < 0 ? c.expense : c.income),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _CompareCard extends StatelessWidget {
   final Decimal curGastos;

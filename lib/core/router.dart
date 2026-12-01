@@ -57,11 +57,13 @@ GoRouter buildRouter() {
       ),
       GoRoute(
         path: '/dashboard',
-        builder: (context, state) => const DashboardScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: DashboardScreen()),
       ),
       GoRoute(
         path: '/quincenal',
-        builder: (context, state) => const QuincenalScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: QuincenalScreen()),
       ),
       GoRoute(
         path: '/charts',
@@ -81,7 +83,8 @@ GoRouter buildRouter() {
       ),
       GoRoute(
         path: '/budgets',
-        builder: (context, state) => const BudgetsScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: BudgetsScreen()),
       ),
       GoRoute(
         path: '/categories',
@@ -93,11 +96,13 @@ GoRouter buildRouter() {
       ),
       GoRoute(
         path: '/goals',
-        builder: (context, state) => const GoalsScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: GoalsScreen()),
       ),
       GoRoute(
         path: '/settings',
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: SettingsScreen()),
       ),
     ],
   );

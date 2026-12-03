@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
 import 'providers/transaction_provider.dart';
+import 'providers/draft_provider.dart';
 import '../../shared/widgets/amount_input.dart';
 import '../../shared/widgets/category_selector.dart';
 import '../../shared/widgets/date_picker_field.dart';
@@ -36,7 +38,8 @@ class QuickAddModal extends ConsumerStatefulWidget {
   ConsumerState<QuickAddModal> createState() => _QuickAddModalState();
 }
 
-class _QuickAddModalState extends ConsumerState<QuickAddModal> {
+class _QuickAddModalState extends ConsumerState<QuickAddModal>
+    with WidgetsBindingObserver {
   TransactionType _type = TransactionType.expense;
   String _amountText = '';
   int? _categoryId;
@@ -46,10 +49,13 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
   int _formKey = 0;
   String? _initialAmount;
   late final TextEditingController _descCtrl;
+  late final ActiveDraftCountNotifier _draft;
+  bool _counted = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _type = widget.initialType;
     _categoryId = widget.initialCategoryId;
     _date = widget.initialDate ?? DateTime.now();
@@ -58,12 +64,71 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
         : null;
     _amountText = _initialAmount ?? '';
     _descCtrl = TextEditingController(text: widget.initialDescription ?? '');
+    _draft = ref.read(activeDraftCountProvider.notifier);
+    // A pre-filled modal (e.g. from voice or a category shortcut) counts as a
+    // dirty draft as soon as it is shown.
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _syncDraftRegistration());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _releaseDraftOnDispose();
     _descCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // A dirty draft is preserved by the root coordinator (spec FR-007).
+    if (_hasDraftData) return;
+    // Empty capture sheet: dismiss it on resume so it does not overlay Inicio
+    // (spec FR-008 / plan D4b). No-op when not shown as a modal route.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) navigator.maybePop();
+    });
+  }
+
+  /// Whether the form holds at least one user-provided datum. A freshly opened,
+  /// empty modal is NOT a draft (spec FR-008).
+  bool get _hasDraftData =>
+      _amountText.trim().isNotEmpty ||
+      _categoryId != null ||
+      _descCtrl.text.trim().isNotEmpty;
+
+  /// Registers this form as an open dirty draft (idempotent per instance).
+  void _syncDraftRegistration() {
+    if (_counted || !_hasDraftData) return;
+    _counted = true;
+    _draft.increment();
+  }
+
+  /// Releases the draft count for this form (on save). Runs during an event
+  /// handler, so mutating the provider is safe here.
+  void _releaseDraft() {
+    if (!_counted) return;
+    _counted = false;
+    _draft.decrement();
+  }
+
+  /// Releases the draft when the modal is dismissed (swipe/tap-out/back). The
+  /// provider cannot be modified while the widget tree is unmounting, so the
+  /// decrement is deferred to a microtask.
+  void _releaseDraftOnDispose() {
+    if (!_counted) return;
+    _counted = false;
+    final notifier = _draft;
+    scheduleMicrotask(() {
+      try {
+        notifier.decrement();
+      } catch (_) {
+        // Provider already disposed (app teardown): nothing to release.
+      }
+    });
   }
 
   bool get _isValid {
@@ -86,6 +151,8 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
       activationDay: _date.day,
     );
     if (!mounted) return;
+    // Guardado: el borrador ya no está pendiente (spec FR-007 edge).
+    _releaseDraft();
     if (_saveAndAnother) {
       setState(() {
         _amountText = '';
@@ -126,7 +193,8 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                   ),
                   child: Text('Dijiste: "${widget.bannerText}"',
                       style: TextStyle(
-                          fontSize: 12, color: context.app.colors.textSecondary)),
+                          fontSize: 12,
+                          color: context.app.colors.textSecondary)),
                 ),
               // Income/Expense toggle
               SegmentedButton<TransactionType>(
@@ -156,7 +224,10 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 child: AmountInput(
                   key: ValueKey(_formKey),
                   initialValue: _initialAmount,
-                  onChanged: (v) => setState(() => _amountText = v),
+                  onChanged: (v) {
+                    setState(() => _amountText = v);
+                    _syncDraftRegistration();
+                  },
                 ),
               ),
               const SizedBox(height: 16),
@@ -165,7 +236,10 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
               CategorySelector(
                 type: _type,
                 selectedId: _categoryId,
-                onChanged: (id) => setState(() => _categoryId = id),
+                onChanged: (id) {
+                  setState(() => _categoryId = id);
+                  _syncDraftRegistration();
+                },
               ),
               const SizedBox(height: 16),
 
@@ -173,6 +247,10 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
               TextField(
                 controller: _descCtrl,
                 textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) {
+                  setState(() {});
+                  _syncDraftRegistration();
+                },
                 decoration: const InputDecoration(
                   labelText: 'Descripción (opcional)',
                   hintText: 'Ej. Supermercado, farmacia…',
@@ -188,7 +266,8 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                secondary: Icon(Icons.autorenew, color: context.app.colors.primary),
+                secondary:
+                    Icon(Icons.autorenew, color: context.app.colors.primary),
                 title: const Text('Recurrente (cada mes)'),
                 subtitle: const Text('Se generará automáticamente cada mes'),
                 value: _recurring,
@@ -196,9 +275,11 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                secondary: Icon(Icons.playlist_add, color: context.app.colors.primary),
+                secondary:
+                    Icon(Icons.playlist_add, color: context.app.colors.primary),
                 title: const Text('Guardar y otro'),
-                subtitle: const Text('Mantén la ventana abierta para seguir registrando'),
+                subtitle: const Text(
+                    'Mantén la ventana abierta para seguir registrando'),
                 value: _saveAndAnother,
                 onChanged: (v) => setState(() => _saveAndAnother = v),
               ),
@@ -208,7 +289,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
               FilledButton(
                 onPressed: _isValid ? _save : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: isExpense ? context.app.colors.expense : context.app.colors.income,
+                  backgroundColor: isExpense
+                      ? context.app.colors.expense
+                      : context.app.colors.income,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),

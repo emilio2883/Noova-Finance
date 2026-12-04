@@ -38,3 +38,12 @@ dart format --set-exit-if-changed .
 - rama por feature (`001-...` de spec-kit) → PR → review → merge a `main`.
 - mensajes de commit convencionales (`feat:`, `fix:`, `test:`, `chore:`).
 - el orquestador documenta decisiones como ADR y actualiza changelog antes del merge.
+
+## Reglas operativas de la FÁBRICA (aplicadas · 2026)
+- **Worktree por tarea:** crear tareas con `--workspace worktree --project noova-finance` (nunca `dir` compartido ni `scratch`). Ramas `wt/<id>`; el repo bot integra a `factory/run-<id>` y abre PR.
+- **≤3 tareas por cambio:** T1 spec+plan juntos · T2 impl TDD · T3 review+converge+commit. Encadenar con `--parent`.
+- **Risk tiers:** prefijar el título con `[P0]/[P1]/[P2]/[P3]`. P0/P1 (auth, dinero, datos, schema) → humano aprueba y mergea; P2/P3 (aditivas, tests, docs) → auto PR + auto-merge tras CI + review IA.
+- **Modelos:** default `deepseek-v4.1-flash-1017` en todos. Solo para P0/P1 de arquitectura/seguridad, override por tarea: `--model glm-5.2 --provider huawei-maas`.
+- **Nunca push a `main`:** todo entra por PR; el humano mergea P0/P1. Activar branch protection en `main`.
+- **Costo:** medir cada cambio con `factory-ops/cost_report.py` (tokens/latencia/$ por tarea).
+- **Retro:** al cerrar un cambio, destilar 1–2 lecciones y codificarlas como skill (curator).

@@ -17,6 +17,12 @@ import '../features/recurring/recurring_screen.dart';
 import '../features/subscriptions/subscriptions_screen.dart';
 import '../features/quincenal/quincenal_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/screens/settings_general_screen.dart';
+import '../features/settings/screens/settings_appearance_screen.dart';
+import '../features/settings/screens/settings_investments_screen.dart';
+import '../features/settings/screens/settings_data_screen.dart';
+import '../features/settings/screens/settings_language_screen.dart';
+import '../features/settings/screens/settings_about_screen.dart';
 import '../features/investments/investments_screen.dart';
 
 /// Session-level auth state. [pinRequired] is cached once at startup
@@ -107,10 +113,41 @@ GoRouter buildRouter() {
         path: '/investments',
         builder: (context, state) => const InvestmentsScreen(),
       ),
+      // Ajustes agrupados (ADR-005): el hub `/settings` anida las seis
+      // subpantallas de grupo como rutas hijas. `context.push` desde el hub
+      // apila la hija sobre el índice (el back regresa al hub) y la pestaña
+      // "Ajustes" sigue resaltada (startsWith('/settings')). Un solo nivel de
+      // profundidad garantiza ≤2 toques (FR-003/FR-006).
       GoRoute(
         path: '/settings',
         pageBuilder: (context, state) =>
             const NoTransitionPage(child: SettingsScreen()),
+        routes: [
+          GoRoute(
+            path: 'general',
+            builder: (context, state) => const SettingsGeneralScreen(),
+          ),
+          GoRoute(
+            path: 'apariencia',
+            builder: (context, state) => const SettingsAppearanceScreen(),
+          ),
+          GoRoute(
+            path: 'inversiones',
+            builder: (context, state) => const SettingsInvestmentsScreen(),
+          ),
+          GoRoute(
+            path: 'datos',
+            builder: (context, state) => const SettingsDataScreen(),
+          ),
+          GoRoute(
+            path: 'idioma',
+            builder: (context, state) => const SettingsLanguageScreen(),
+          ),
+          GoRoute(
+            path: 'acerca',
+            builder: (context, state) => const SettingsAboutScreen(),
+          ),
+        ],
       ),
     ],
   );

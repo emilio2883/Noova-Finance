@@ -23,6 +23,13 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   entra en Inicio (`/dashboard`), salvo que exista un borrador de captura abierto con datos.
 - El arranque en frío (cold start) se mantiene en Inicio, ahora blindado con pruebas
   (FR-001…FR-003).
+- **Ajustes agrupados en seis secciones navegables (Cambio 1 · spec `005-ajustes-agrupados`, ADR-005).**
+  La pantalla Ajustes pasa de una lista plana a un hub con **General · Apariencia · Inversiones/Portafolio
+  · Datos y respaldos · Idioma · Acerca de**; cada grupo abre una pantalla hija de un solo nivel
+  (rutas `/settings/<grupo>`) con lista plana de sus ajustes, de modo que las **20 funciones** siguen
+  accesibles en **≤2 toques**. El grupo **Idioma** queda reservado ("Próximamente", sin controles
+  funcionales). Sin pérdida de funciones ni cambios de lógica (interruptores, exportar/respaldar/
+  restaurar, PIN y accesos de navegación intactos; back regresa al hub y la pestaña Ajustes sigue activa).
 
 ### Corregido
 - La app ya no reabre en la última pantalla (p. ej. Metas) tras un cold start o un resume.

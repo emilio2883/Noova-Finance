@@ -166,5 +166,38 @@
     }
   },
 
-  "dateLabel": "Fecha"
+  "dateLabel": "Fecha",
+
+  "invLotSectionTitle": "Lotes",
+  "invLotAdd": "Agregar lote",
+  "invLotEdit": "Editar lote",
+  "invLotDelete": "Borrar lote",
+  "invLotEmpty": "Aún no hay lotes. Agrega la primera compra.",
+  "invLotDeleteConfirmTitle": "Borrar lote",
+  "invLotDeleteConfirmBody": "¿Borrar este lote? El costo promedio se recalculará.",
+  "invLotAdded": "Lote agregado",
+  "invLotUpdated": "Lote actualizado",
+  "invLotDeleted": "Lote borrado",
+  "invLotSaveError": "No se pudo guardar el lote.",
+  "invLotDate": "Fecha",
+  "invLotChangeDate": "Cambiar",
+  "invLotQuantity": "Cantidad",
+  "invLotPricePerShare": "Precio por acción",
+  "invLotCommissionOptional": "Comisión (opcional)",
+  "invLotSave": "Guardar",
+  "invLotCancel": "Cancelar",
+  "invLotErrorQuantity": "La cantidad debe ser mayor que 0.",
+  "invLotErrorPrice": "El precio no puede ser negativo.",
+  "invLotErrorCommission": "La comisión no puede ser negativa.",
+  "invLotSummaryTitle": "Costo promedio ponderado",
+  "invLotSummaryTotalCost": "Costo total",
+  "invLotSummaryShares": "Acciones",
+  "invLotSummaryAvgPrice": "Precio promedio",
+  "invLotManage": "Gestionar lotes",
+  "invLotCount": "{count} lotes",
+  "@invLotCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

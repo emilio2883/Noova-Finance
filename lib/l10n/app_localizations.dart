@@ -517,6 +517,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fecha'**
   String get dateLabel;
+
+  /// No description provided for @invLotSectionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lotes'**
+  String get invLotSectionTitle;
+
+  /// No description provided for @invLotAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar lote'**
+  String get invLotAdd;
+
+  /// No description provided for @invLotEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar lote'**
+  String get invLotEdit;
+
+  /// No description provided for @invLotDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar lote'**
+  String get invLotDelete;
+
+  /// No description provided for @invLotEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay lotes. Agrega la primera compra.'**
+  String get invLotEmpty;
+
+  /// No description provided for @invLotDeleteConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar lote'**
+  String get invLotDeleteConfirmTitle;
+
+  /// No description provided for @invLotDeleteConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar este lote? El costo promedio se recalculará.'**
+  String get invLotDeleteConfirmBody;
+
+  /// No description provided for @invLotAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Lote agregado'**
+  String get invLotAdded;
+
+  /// No description provided for @invLotUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Lote actualizado'**
+  String get invLotUpdated;
+
+  /// No description provided for @invLotDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Lote borrado'**
+  String get invLotDeleted;
+
+  /// No description provided for @invLotSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el lote.'**
+  String get invLotSaveError;
+
+  /// No description provided for @invLotDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get invLotDate;
+
+  /// No description provided for @invLotChangeDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get invLotChangeDate;
+
+  /// No description provided for @invLotQuantity.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad'**
+  String get invLotQuantity;
+
+  /// No description provided for @invLotPricePerShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio por acción'**
+  String get invLotPricePerShare;
+
+  /// No description provided for @invLotCommissionOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisión (opcional)'**
+  String get invLotCommissionOptional;
+
+  /// No description provided for @invLotSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get invLotSave;
+
+  /// No description provided for @invLotCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get invLotCancel;
+
+  /// No description provided for @invLotErrorQuantity.
+  ///
+  /// In es, this message translates to:
+  /// **'La cantidad debe ser mayor que 0.'**
+  String get invLotErrorQuantity;
+
+  /// No description provided for @invLotErrorPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio no puede ser negativo.'**
+  String get invLotErrorPrice;
+
+  /// No description provided for @invLotErrorCommission.
+  ///
+  /// In es, this message translates to:
+  /// **'La comisión no puede ser negativa.'**
+  String get invLotErrorCommission;
+
+  /// No description provided for @invLotSummaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo promedio ponderado'**
+  String get invLotSummaryTitle;
+
+  /// No description provided for @invLotSummaryTotalCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo total'**
+  String get invLotSummaryTotalCost;
+
+  /// No description provided for @invLotSummaryShares.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones'**
+  String get invLotSummaryShares;
+
+  /// No description provided for @invLotSummaryAvgPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio promedio'**
+  String get invLotSummaryAvgPrice;
+
+  /// No description provided for @invLotManage.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar lotes'**
+  String get invLotManage;
+
+  /// No description provided for @invLotCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} lotes'**
+  String invLotCount(int count);
 }
 
 class _AppLocalizationsDelegate

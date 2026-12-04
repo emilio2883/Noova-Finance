@@ -12,6 +12,7 @@ import 'models/transaction.dart';
 import 'models/holding.dart';
 import 'models/price_snapshot.dart';
 import 'models/holding_contribution.dart';
+import 'models/investment_lot.dart';
 
 /// Isar database setup. Offline-first: all data lives on device.
 class AppDatabase {
@@ -33,6 +34,7 @@ class AppDatabase {
         HoldingSchema,
         PriceSnapshotSchema,
         HoldingContributionSchema,
+        InvestmentLotSchema,
       ],
       directory: dir.path,
       name: 'noova_finance',

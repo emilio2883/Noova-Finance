@@ -251,4 +251,88 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dateLabel => 'Fecha';
+
+  @override
+  String get invLotSectionTitle => 'Lotes';
+
+  @override
+  String get invLotAdd => 'Agregar lote';
+
+  @override
+  String get invLotEdit => 'Editar lote';
+
+  @override
+  String get invLotDelete => 'Borrar lote';
+
+  @override
+  String get invLotEmpty => 'Aún no hay lotes. Agrega la primera compra.';
+
+  @override
+  String get invLotDeleteConfirmTitle => 'Borrar lote';
+
+  @override
+  String get invLotDeleteConfirmBody =>
+      '¿Borrar este lote? El costo promedio se recalculará.';
+
+  @override
+  String get invLotAdded => 'Lote agregado';
+
+  @override
+  String get invLotUpdated => 'Lote actualizado';
+
+  @override
+  String get invLotDeleted => 'Lote borrado';
+
+  @override
+  String get invLotSaveError => 'No se pudo guardar el lote.';
+
+  @override
+  String get invLotDate => 'Fecha';
+
+  @override
+  String get invLotChangeDate => 'Cambiar';
+
+  @override
+  String get invLotQuantity => 'Cantidad';
+
+  @override
+  String get invLotPricePerShare => 'Precio por acción';
+
+  @override
+  String get invLotCommissionOptional => 'Comisión (opcional)';
+
+  @override
+  String get invLotSave => 'Guardar';
+
+  @override
+  String get invLotCancel => 'Cancelar';
+
+  @override
+  String get invLotErrorQuantity => 'La cantidad debe ser mayor que 0.';
+
+  @override
+  String get invLotErrorPrice => 'El precio no puede ser negativo.';
+
+  @override
+  String get invLotErrorCommission => 'La comisión no puede ser negativa.';
+
+  @override
+  String get invLotSummaryTitle => 'Costo promedio ponderado';
+
+  @override
+  String get invLotSummaryTotalCost => 'Costo total';
+
+  @override
+  String get invLotSummaryShares => 'Acciones';
+
+  @override
+  String get invLotSummaryAvgPrice => 'Precio promedio';
+
+  @override
+  String get invLotManage => 'Gestionar lotes';
+
+  @override
+  String invLotCount(int count) {
+    return '$count lotes';
+  }
 }

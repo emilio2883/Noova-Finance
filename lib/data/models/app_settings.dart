@@ -63,6 +63,10 @@ class AppSettings {
   double fabFracX;
   double fabFracY;
 
+  /// Applied data-schema version (governs app-level migrations such as lots).
+  /// 0 = pre-lots; 1 = lots migration applied. Additive field (default 0).
+  int dbSchemaVersion = 0;
+
   AppSettings({
     this.pinHash,
     this.biometricEnabled = false,
@@ -84,5 +88,6 @@ class AppSettings {
     this.avatarPath,
     this.fabFracX = 0.85,
     this.fabFracY = 0.78,
+    this.dbSchemaVersion = 0,
   });
 }

@@ -7,6 +7,17 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 ## [No publicar / Unreleased]
 
 ### Añadido
+- **Lotes de compra por ticker con costo promedio ponderado (Cambio 3 · spec `007-lotes-inversiones`, ADR-007).**
+  En **Inversiones › Mercado** cada ticker admite **agregar, editar y borrar lotes** (fecha, cantidad, precio
+  por acción y comisión opcional); los lotes son la **entidad fuente de verdad (1..N)** y el activo expone el
+  **costo total, nº de acciones y precio promedio ponderado** recalculados tras cada alta/edición/borrado.
+  Todo el cálculo monetario es **exacto** con `Decimal`/`amountBps` (diezmilésimas, sin `double`; redondeo
+  half-up a 4 decimales, comisiones incluidas; `investedBps` guarda el costo total exacto). Incluye
+  **migración Isar versionada, idempotente y reversible** (`AppSettings.dbSchemaVersion` + `MigrationRunner`
+  + `LotsMigration`) que crea un lote inicial desde los holdings de Mercado existentes sin pérdida de datos;
+  modelo **preparado para FIFO/P&L** (`remainingQtyBps`, orden por fecha) sin implementarlo; y **cadenas
+  nuevas i18n es/en** (`invLot*`) sin hardcodes nuevos. El respaldo de `InvestmentLot`/`Holding` queda como
+  follow-up documentado.
 - **Arranque y reanudación siempre en Inicio (Cambio 2 · spec `004-cambio2-arranque-inicio`).**
   Nuevo resolver puro `resolveEntryDestination` y observador de ciclo de vida en `lib/app.dart`
   con precedencia `Onboarding > Bloqueo > Inicio`; en `resume` se entra a Inicio salvo que haya

@@ -6,6 +6,7 @@ import 'core/app_flags.dart';
 import 'core/router.dart';
 import 'core/services/notification_service.dart';
 import 'data/database.dart';
+import 'data/migrations/migration_runner.dart';
 import 'data/repositories/recurring_repo.dart';
 import 'data/repositories/savings_goal_repo.dart';
 import 'data/repositories/settings_repo.dart';
@@ -20,6 +21,10 @@ Future<void> main() async {
   // Offline startup: open DB, generate overdue recurring txns (T039),
   // cache PIN state, init local notifications.
   final isar = await AppDatabase.instance;
+
+  // Versioned, idempotent data migration (lots backfill). Cheap when current.
+  await MigrationRunner.run(isar);
+
   final generator = RecurringGenerator(
     RecurringRepository(isar),
     TransactionRepository(isar),
@@ -29,8 +34,7 @@ Future<void> main() async {
 
   final settingsRepo = SettingsRepository(isar);
   final settings = await settingsRepo.get();
-  UnlockState.instance.pinRequired =
-      settings.pinHash?.isNotEmpty ?? false;
+  UnlockState.instance.pinRequired = settings.pinHash?.isNotEmpty ?? false;
   // Existing users with data should not be forced through onboarding.
   if (!settings.onboardingDone && await isar.transactions.count() > 0) {
     settings.onboardingDone = true;
@@ -72,10 +76,10 @@ Future<void> main() async {
   );
 }
 
-
 DateTime? _nextBillDate(RecurringRule r, DateTime now) {
   var y = now.year, m = now.month;
-  final startDay = DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
+  final startDay =
+      DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
   for (var i = 0; i < 3; i++) {
     final last = DateTime(y, m + 1, 0).day;
     final day = r.activationDay > last ? last : r.activationDay;

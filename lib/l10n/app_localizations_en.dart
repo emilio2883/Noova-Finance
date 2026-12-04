@@ -250,4 +250,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateLabel => 'Date';
+
+  @override
+  String get invLotSectionTitle => 'Lots';
+
+  @override
+  String get invLotAdd => 'Add lot';
+
+  @override
+  String get invLotEdit => 'Edit lot';
+
+  @override
+  String get invLotDelete => 'Delete lot';
+
+  @override
+  String get invLotEmpty => 'No lots yet. Add your first purchase.';
+
+  @override
+  String get invLotDeleteConfirmTitle => 'Delete lot';
+
+  @override
+  String get invLotDeleteConfirmBody =>
+      'Delete this lot? The weighted average cost will be recalculated.';
+
+  @override
+  String get invLotAdded => 'Lot added';
+
+  @override
+  String get invLotUpdated => 'Lot updated';
+
+  @override
+  String get invLotDeleted => 'Lot deleted';
+
+  @override
+  String get invLotSaveError => 'Couldn\'t save the lot.';
+
+  @override
+  String get invLotDate => 'Date';
+
+  @override
+  String get invLotChangeDate => 'Change';
+
+  @override
+  String get invLotQuantity => 'Quantity';
+
+  @override
+  String get invLotPricePerShare => 'Price per share';
+
+  @override
+  String get invLotCommissionOptional => 'Commission (optional)';
+
+  @override
+  String get invLotSave => 'Save';
+
+  @override
+  String get invLotCancel => 'Cancel';
+
+  @override
+  String get invLotErrorQuantity => 'Quantity must be greater than 0.';
+
+  @override
+  String get invLotErrorPrice => 'Price cannot be negative.';
+
+  @override
+  String get invLotErrorCommission => 'Commission cannot be negative.';
+
+  @override
+  String get invLotSummaryTitle => 'Weighted average cost';
+
+  @override
+  String get invLotSummaryTotalCost => 'Total cost';
+
+  @override
+  String get invLotSummaryShares => 'Shares';
+
+  @override
+  String get invLotSummaryAvgPrice => 'Average price';
+
+  @override
+  String get invLotManage => 'Manage lots';
+
+  @override
+  String invLotCount(int count) {
+    return '$count lots';
+  }
 }

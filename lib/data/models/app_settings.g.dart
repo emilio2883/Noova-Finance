@@ -27,93 +27,98 @@ const AppSettingsSchema = CollectionSchema(
       name: r'biometricEnabled',
       type: IsarType.bool,
     ),
-    r'defaultCurrency': PropertySchema(
+    r'dbSchemaVersion': PropertySchema(
       id: 2,
+      name: r'dbSchemaVersion',
+      type: IsarType.long,
+    ),
+    r'defaultCurrency': PropertySchema(
+      id: 3,
       name: r'defaultCurrency',
       type: IsarType.string,
     ),
     r'fabFracX': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'fabFracX',
       type: IsarType.double,
     ),
     r'fabFracY': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'fabFracY',
       type: IsarType.double,
     ),
     r'investmentsEnabled': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'investmentsEnabled',
       type: IsarType.bool,
     ),
     r'isImported': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'isImported',
       type: IsarType.bool,
     ),
     r'lastBackupDate': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'lastBackupDate',
       type: IsarType.dateTime,
     ),
     r'lastExportDate': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'lastExportDate',
       type: IsarType.dateTime,
     ),
     r'localeMode': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'localeMode',
       type: IsarType.string,
     ),
     r'navReminderEnabled': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'navReminderEnabled',
       type: IsarType.bool,
     ),
     r'onboardingDone': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
     r'pinHash': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'reminderEnabled': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'userName',
       type: IsarType.string,
     ),
     r'voiceEntryEnabled': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
     )
@@ -170,24 +175,25 @@ void _appSettingsSerialize(
 ) {
   writer.writeString(offsets[0], object.avatarPath);
   writer.writeBool(offsets[1], object.biometricEnabled);
-  writer.writeString(offsets[2], object.defaultCurrency);
-  writer.writeDouble(offsets[3], object.fabFracX);
-  writer.writeDouble(offsets[4], object.fabFracY);
-  writer.writeBool(offsets[5], object.investmentsEnabled);
-  writer.writeBool(offsets[6], object.isImported);
-  writer.writeDateTime(offsets[7], object.lastBackupDate);
-  writer.writeDateTime(offsets[8], object.lastExportDate);
-  writer.writeString(offsets[9], object.localeMode);
-  writer.writeBool(offsets[10], object.navReminderEnabled);
-  writer.writeBool(offsets[11], object.onboardingDone);
-  writer.writeString(offsets[12], object.pinHash);
-  writer.writeBool(offsets[13], object.reminderEnabled);
-  writer.writeLong(offsets[14], object.reminderHour);
-  writer.writeLong(offsets[15], object.reminderMinute);
-  writer.writeBool(offsets[16], object.themeChoiceMade);
-  writer.writeString(offsets[17], object.themeMode);
-  writer.writeString(offsets[18], object.userName);
-  writer.writeBool(offsets[19], object.voiceEntryEnabled);
+  writer.writeLong(offsets[2], object.dbSchemaVersion);
+  writer.writeString(offsets[3], object.defaultCurrency);
+  writer.writeDouble(offsets[4], object.fabFracX);
+  writer.writeDouble(offsets[5], object.fabFracY);
+  writer.writeBool(offsets[6], object.investmentsEnabled);
+  writer.writeBool(offsets[7], object.isImported);
+  writer.writeDateTime(offsets[8], object.lastBackupDate);
+  writer.writeDateTime(offsets[9], object.lastExportDate);
+  writer.writeString(offsets[10], object.localeMode);
+  writer.writeBool(offsets[11], object.navReminderEnabled);
+  writer.writeBool(offsets[12], object.onboardingDone);
+  writer.writeString(offsets[13], object.pinHash);
+  writer.writeBool(offsets[14], object.reminderEnabled);
+  writer.writeLong(offsets[15], object.reminderHour);
+  writer.writeLong(offsets[16], object.reminderMinute);
+  writer.writeBool(offsets[17], object.themeChoiceMade);
+  writer.writeString(offsets[18], object.themeMode);
+  writer.writeString(offsets[19], object.userName);
+  writer.writeBool(offsets[20], object.voiceEntryEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -199,24 +205,25 @@ AppSettings _appSettingsDeserialize(
   final object = AppSettings(
     avatarPath: reader.readStringOrNull(offsets[0]),
     biometricEnabled: reader.readBoolOrNull(offsets[1]) ?? false,
-    defaultCurrency: reader.readStringOrNull(offsets[2]) ?? 'USD',
-    fabFracX: reader.readDoubleOrNull(offsets[3]) ?? 0.85,
-    fabFracY: reader.readDoubleOrNull(offsets[4]) ?? 0.78,
-    investmentsEnabled: reader.readBoolOrNull(offsets[5]) ?? false,
-    isImported: reader.readBoolOrNull(offsets[6]) ?? false,
-    lastBackupDate: reader.readDateTimeOrNull(offsets[7]),
-    lastExportDate: reader.readDateTimeOrNull(offsets[8]),
-    localeMode: reader.readStringOrNull(offsets[9]) ?? 'es',
-    navReminderEnabled: reader.readBoolOrNull(offsets[10]) ?? true,
-    onboardingDone: reader.readBoolOrNull(offsets[11]) ?? false,
-    pinHash: reader.readStringOrNull(offsets[12]),
-    reminderEnabled: reader.readBoolOrNull(offsets[13]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[14]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[15]) ?? 0,
-    themeChoiceMade: reader.readBoolOrNull(offsets[16]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[17]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[18]),
-    voiceEntryEnabled: reader.readBoolOrNull(offsets[19]) ?? false,
+    dbSchemaVersion: reader.readLongOrNull(offsets[2]) ?? 0,
+    defaultCurrency: reader.readStringOrNull(offsets[3]) ?? 'USD',
+    fabFracX: reader.readDoubleOrNull(offsets[4]) ?? 0.85,
+    fabFracY: reader.readDoubleOrNull(offsets[5]) ?? 0.78,
+    investmentsEnabled: reader.readBoolOrNull(offsets[6]) ?? false,
+    isImported: reader.readBoolOrNull(offsets[7]) ?? false,
+    lastBackupDate: reader.readDateTimeOrNull(offsets[8]),
+    lastExportDate: reader.readDateTimeOrNull(offsets[9]),
+    localeMode: reader.readStringOrNull(offsets[10]) ?? 'es',
+    navReminderEnabled: reader.readBoolOrNull(offsets[11]) ?? true,
+    onboardingDone: reader.readBoolOrNull(offsets[12]) ?? false,
+    pinHash: reader.readStringOrNull(offsets[13]),
+    reminderEnabled: reader.readBoolOrNull(offsets[14]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[15]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[16]) ?? 0,
+    themeChoiceMade: reader.readBoolOrNull(offsets[17]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[18]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[19]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[20]) ?? false,
   );
   object.id = id;
   return object;
@@ -234,40 +241,42 @@ P _appSettingsDeserializeProp<P>(
     case 1:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 2:
-      return (reader.readStringOrNull(offset) ?? 'USD') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 3:
-      return (reader.readDoubleOrNull(offset) ?? 0.85) as P;
+      return (reader.readStringOrNull(offset) ?? 'USD') as P;
     case 4:
-      return (reader.readDoubleOrNull(offset) ?? 0.78) as P;
+      return (reader.readDoubleOrNull(offset) ?? 0.85) as P;
     case 5:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readDoubleOrNull(offset) ?? 0.78) as P;
     case 6:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 7:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 8:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 9:
-      return (reader.readStringOrNull(offset) ?? 'es') as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 10:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
+      return (reader.readStringOrNull(offset) ?? 'es') as P;
     case 11:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readBoolOrNull(offset) ?? true) as P;
     case 12:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 13:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 14:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 15:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 16:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 17:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
-    case 18:
       return (reader.readStringOrNull(offset)) as P;
+    case 14:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 15:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 16:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 17:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 18:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
     case 19:
+      return (reader.readStringOrNull(offset)) as P;
+    case 20:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -527,6 +536,62 @@ extension AppSettingsQueryFilter
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'biometricEnabled',
         value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      dbSchemaVersionEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'dbSchemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      dbSchemaVersionGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'dbSchemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      dbSchemaVersionLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'dbSchemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      dbSchemaVersionBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'dbSchemaVersion',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -1790,6 +1855,19 @@ extension AppSettingsQuerySortBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByDbSchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dbSchemaVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByDbSchemaVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dbSchemaVersion', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByDefaultCurrency() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultCurrency', Sort.asc);
@@ -2046,6 +2124,19 @@ extension AppSettingsQuerySortThenBy
       thenByBiometricEnabledDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'biometricEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByDbSchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dbSchemaVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByDbSchemaVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dbSchemaVersion', Sort.desc);
     });
   }
 
@@ -2308,6 +2399,13 @@ extension AppSettingsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByDbSchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'dbSchemaVersion');
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByDefaultCurrency(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2445,6 +2543,12 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, bool, QQueryOperations> biometricEnabledProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'biometricEnabled');
+    });
+  }
+
+  QueryBuilder<AppSettings, int, QQueryOperations> dbSchemaVersionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'dbSchemaVersion');
     });
   }
 

@@ -11,9 +11,12 @@ import 'repositories/transaction_repo.dart';
 import 'repositories/holding_repo.dart';
 import 'repositories/price_snapshot_repo.dart';
 import 'repositories/holding_contribution_repo.dart';
+import 'repositories/investment_lot_repo.dart';
 import 'services/portfolio_calculator.dart';
+import 'services/holding_lots_service.dart';
 import 'services/market_data_service.dart';
 import 'models/holding.dart';
+import 'models/investment_lot.dart';
 import 'models/price_snapshot.dart';
 import '../core/app_flags.dart';
 import 'services/budget_checker.dart';
@@ -39,7 +42,8 @@ final categoryRepoProvider = FutureProvider<CategoryRepository>((ref) async {
   return CategoryRepository(isar);
 });
 
-final transactionRepoProvider = FutureProvider<TransactionRepository>((ref) async {
+final transactionRepoProvider =
+    FutureProvider<TransactionRepository>((ref) async {
   final isar = await ref.watch(isarProvider.future);
   return TransactionRepository(isar);
 });
@@ -54,7 +58,8 @@ final budgetRepoProvider = FutureProvider<BudgetRepository>((ref) async {
   return BudgetRepository(isar);
 });
 
-final savingsGoalRepoProvider = FutureProvider<SavingsGoalRepository>((ref) async {
+final savingsGoalRepoProvider =
+    FutureProvider<SavingsGoalRepository>((ref) async {
   final isar = await ref.watch(isarProvider.future);
   return SavingsGoalRepository(isar);
 });
@@ -69,7 +74,8 @@ final saldoCalculatorProvider = Provider<SaldoCalculator>((ref) {
   return SaldoCalculator();
 });
 
-final recurringGeneratorProvider = FutureProvider<RecurringGenerator>((ref) async {
+final recurringGeneratorProvider =
+    FutureProvider<RecurringGenerator>((ref) async {
   final recurringRepo = await ref.watch(recurringRepoProvider.future);
   final transactionRepo = await ref.watch(transactionRepoProvider.future);
   return RecurringGenerator(recurringRepo, transactionRepo);
@@ -135,6 +141,25 @@ final quoteProviderProvider = Provider<QuoteProvider>((ref) {
 final holdingsProvider = FutureProvider<List<Holding>>((ref) async {
   final repo = await ref.watch(holdingRepoProvider.future);
   return repo.getAll();
+});
+
+final investmentLotRepoProvider =
+    FutureProvider<InvestmentLotRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return InvestmentLotRepository(isar);
+});
+
+final holdingLotsServiceProvider =
+    FutureProvider<HoldingLotsService>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return HoldingLotsService(isar);
+});
+
+/// Lots of one holding, ordered by purchase date.
+final holdingLotsProvider =
+    FutureProvider.family<List<InvestmentLot>, int>((ref, holdingId) async {
+  final repo = await ref.watch(investmentLotRepoProvider.future);
+  return repo.byHolding(holdingId);
 });
 
 final latestPricesProvider =

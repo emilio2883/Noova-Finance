@@ -17,6 +17,14 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   (US4: PIN correcto/erróneo → `/dashboard`/`/lock`, en `lock_screen_test.dart`) y de la
   entrada desde notificación (US6: cold start y resume aterrizan en Inicio; sin deep-link en v1,
   en `notification_startup_test.dart`).
+- **Idioma ES/EN con switch real (Cambio 4 · spec `006-idioma-es-en`, ADR-006).**
+  Infraestructura i18n real (catálogos ARB `es`/`en` + `flutter_localizations`/`intl`, `gen-l10n` con
+  `synthetic-package: false` y generados versionados) y **selector Auto · Español · English** en
+  `/settings/idioma` que **aplica en vivo** (rebuild de la raíz `MaterialApp`) y **persiste** en
+  `AppSettings.localeMode` con **default Español** (Auto sigue el idioma del sistema y cae a español si
+  no es es/en). Se externalizan **sin strings hardcodeados** las **10 superficies de la fase (a)**
+  (barra de navegación; hub y selector de Ajustes; Dashboard y tarjetas de saldo/utilidad; captura
+  rápida y sus widgets de monto/categoría/fecha). El resto de pantallas permanece en español (fase b).
 
 ### Cambiado
 - Al volver del segundo plano (resume) la app deja de restaurar la última pantalla visitada y

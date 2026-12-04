@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
+
 /// Date picker field defaulting to today.
 class DatePickerField extends StatelessWidget {
   final DateTime value;
@@ -13,6 +15,7 @@ class DatePickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return InkWell(
       onTap: () async {
         final picked = await showDatePicker(
@@ -24,9 +27,9 @@ class DatePickerField extends StatelessWidget {
         if (picked != null) onChanged(picked);
       },
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Fecha',
-          suffixIcon: Icon(Icons.calendar_today, size: 18),
+        decoration: InputDecoration(
+          labelText: l10n.dateLabel,
+          suffixIcon: const Icon(Icons.calendar_today, size: 18),
         ),
         child: Text(
           '${value.day}/${value.month}/${value.year}',

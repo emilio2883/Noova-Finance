@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noova_finance/core/app_flags.dart';
 import 'package:noova_finance/core/router.dart';
 import 'package:noova_finance/core/theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/providers.dart';
 import 'package:noova_finance/data/repositories/settings_repo.dart';
@@ -126,6 +127,9 @@ Future<GoRouter> _pumpSettings(
       overrides: [settingsRepoProvider.overrideWith((ref) async => fake)],
       child: MaterialApp.router(
         theme: NoovaTheme.lightTheme,
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         routerConfig: router,
       ),
     ),
@@ -312,15 +316,23 @@ void main() {
           reason: 'ajustes de más: ${found.difference(expected)}');
     });
 
-    testWidgets('N7 · grupo Idioma presente y reservado (Próximamente)',
+    testWidgets('N7 · grupo Idioma ofrece selector real Auto/Español/English',
         (tester) async {
-      await _pumpSettings(tester, _fake());
+      final fake = _fake();
+      await _pumpSettings(tester, fake);
       expect(
           find.byKey(const ValueKey('settings_group_idioma')), findsOneWidget);
       await _openGroup(tester, 'idioma');
       expect(find.byType(SettingsLanguageScreen), findsOneWidget);
-      expect(find.textContaining('Próximamente'), findsWidgets);
-      expect(find.byType(Switch), findsNothing);
+      // Ya NO es el placeholder "Próximamente": hay tres opciones reales.
+      expect(find.textContaining('Próximamente'), findsNothing);
+      expect(find.byKey(const ValueKey('lang_option_system')), findsOneWidget);
+      expect(find.byKey(const ValueKey('lang_option_es')), findsOneWidget);
+      expect(find.byKey(const ValueKey('lang_option_en')), findsOneWidget);
+      // Seleccionar English aplica y persiste en AppSettings.
+      await tester.tap(find.byKey(const ValueKey('lang_option_en')));
+      await _frames(tester);
+      expect(fake.settings.localeMode, 'en');
     });
 
     testWidgets('N8 · Probar registro por voz es condicional al switch',
@@ -359,7 +371,7 @@ void main() {
       await _pumpSettings(tester, _fake());
       await _openGroup(tester, 'general');
       expect(find.byType(SettingsGeneralScreen), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await _frames(tester);
       expect(find.byType(SettingsGeneralScreen), findsNothing);
       expect(
@@ -393,6 +405,9 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: NoovaTheme.lightTheme,
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             routerConfig: router,
           ),
         ),

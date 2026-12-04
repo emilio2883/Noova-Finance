@@ -25,6 +25,10 @@ class AppSettings {
   /// 'dark' | 'light'
   String themeMode;
 
+  /// Modo de idioma persistido: 'es' | 'en' | 'system'. Default 'es' (Español).
+  /// Auto (seguir el sistema) solo si el usuario lo elige explícitamente.
+  String localeMode;
+
   /// True once the user explicitly picks a theme via the switch. When false
   /// the app follows the brand default (light), ignoring a stale stored value.
   bool themeChoiceMade;
@@ -68,6 +72,7 @@ class AppSettings {
     this.defaultCurrency = 'USD',
     this.themeMode = 'light',
     this.themeChoiceMade = false,
+    this.localeMode = 'es',
     this.userName,
     this.isImported = false,
     this.onboardingDone = false,

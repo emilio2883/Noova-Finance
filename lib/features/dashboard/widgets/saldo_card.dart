@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_radii.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
@@ -24,6 +25,7 @@ class SaldoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       padding: const EdgeInsets.all(22),
@@ -43,7 +45,7 @@ class SaldoCard extends StatelessWidget {
               Icon(Icons.account_balance_wallet_outlined,
                   size: 18, color: c.onHero.withValues(alpha: 0.85)),
               const SizedBox(width: 8),
-              Text('DISPONIBLE PARA GASTAR',
+              Text(l10n.saldoDisponible,
                   style: TextStyle(
                       color: c.onHero.withValues(alpha: 0.85),
                       fontSize: 12,
@@ -63,13 +65,12 @@ class SaldoCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Text('Saldo total: $saldoFormatted',
+              Text(l10n.saldoTotal(saldoFormatted),
                   style: TextStyle(
                       color: c.onHero.withValues(alpha: 0.85), fontSize: 12)),
               const SizedBox(width: 12),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: c.onHero.withValues(alpha: 0.14),
                   borderRadius: AppRadii.standard.brPill,
@@ -92,7 +93,7 @@ class SaldoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text('Comprometido esta quincena: $pendingFormatted',
+          Text(l10n.saldoPending(pendingFormatted),
               style: TextStyle(
                   color: c.onHero.withValues(alpha: 0.7), fontSize: 11)),
         ],

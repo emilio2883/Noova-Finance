@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noova_finance/core/app_flags.dart';
 import 'package:noova_finance/core/router.dart';
 import 'package:noova_finance/core/theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/providers.dart';
 import 'package:noova_finance/data/repositories/settings_repo.dart';
@@ -103,6 +104,9 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: NoovaTheme.lightTheme,
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             routerConfig: router,
           ),
         ),

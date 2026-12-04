@@ -1,0 +1,170 @@
+{
+  "@@locale": "es",
+  "appTitle": "Noova Finance",
+
+  "navConsumo": "Consumo",
+  "navPresupuestos": "Presupuestos",
+  "navInicio": "Inicio",
+  "navInicioLongPressHint": "Inicio (mantén para voz)",
+  "navMetas": "Metas",
+  "navAjustes": "Ajustes",
+
+  "settingsTitle": "Ajustes",
+  "settingsGroupGeneral": "General",
+  "settingsGroupGeneralSub": "Gestión, búsqueda, seguridad y voz",
+  "settingsGroupApariencia": "Apariencia",
+  "settingsGroupAparienciaSub": "Tema de la aplicación",
+  "settingsGroupInversiones": "Inversiones/Portafolio",
+  "settingsGroupInversionesSub": "Portafolio y recordatorios de cuotas",
+  "settingsGroupDatos": "Datos y respaldos",
+  "settingsGroupDatosSub": "Importar, exportar, respaldar y restaurar",
+  "settingsGroupIdioma": "Idioma",
+  "settingsGroupIdiomaSub": "Idioma de la aplicación",
+  "settingsGroupAcerca": "Acerca de",
+  "settingsGroupAcercaSub": "Información y versión",
+
+  "langTitle": "Idioma",
+  "langDescription": "Elige el idioma de la aplicación.",
+  "langModeSystem": "Auto (seguir el sistema)",
+  "langModeSpanish": "Español",
+  "langModeEnglish": "English",
+  "langHelper": "Con «Auto» la app usa el idioma del sistema; si no es español ni inglés, usa español.",
+
+  "dashViewAnalysisTooltip": "Ver análisis",
+  "dashLoadError": "No pudimos cargar tu dashboard.",
+  "dashSectionComparativas": "COMPARATIVOS",
+  "dashSectionInsights": "INSIGHTS",
+  "dashSectionUpcoming": "PRÓXIMOS PAGOS (7 DÍAS)",
+  "dashGlobalBudget": "Presupuesto global",
+  "dashGlobalBudgetUsed": "{pct}% del presupuesto usado",
+  "@dashGlobalBudgetUsed": {
+    "placeholders": {
+      "pct": {"type": "int"}
+    }
+  },
+  "dashBudgetAlert": "{name}: {percent}% (límite {threshold}%)",
+  "@dashBudgetAlert": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "percent": {"type": "int"},
+      "threshold": {"type": "int"}
+    }
+  },
+  "dashGoalsTitle": "Metas de ahorro",
+  "dashGoalsCount": "{count} metas",
+  "@dashGoalsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "dashGoalsOf": "{saved} de {target}",
+  "@dashGoalsOf": {
+    "placeholders": {
+      "saved": {"type": "String"},
+      "target": {"type": "String"}
+    }
+  },
+  "dashGoalExceeded": "{name}: meta superada ({pct}%)",
+  "@dashGoalExceeded": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "pct": {"type": "int"}
+    }
+  },
+  "dashGoalReached": "{name}: meta alcanzada (100%)",
+  "@dashGoalReached": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "dashGoalAlmost": "{name}: {pct}% (¡casi!)",
+  "@dashGoalAlmost": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "pct": {"type": "int"}
+    }
+  },
+  "dashGoalProgress": "{name}: {pct}%",
+  "@dashGoalProgress": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "pct": {"type": "int"}
+    }
+  },
+  "dashInvestments": "Inversiones",
+  "dashInvestmentValue": "Valor {value}",
+  "@dashInvestmentValue": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "dashInvestmentToday": "Hoy {value}",
+  "@dashInvestmentToday": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "dashNetWorth": "Patrimonio neto",
+  "dashCashInvestments": "Efectivo {cash} · Inversiones {inv}",
+  "@dashCashInvestments": {
+    "placeholders": {
+      "cash": {"type": "String"},
+      "inv": {"type": "String"}
+    }
+  },
+
+  "saldoDisponible": "DISPONIBLE PARA GASTAR",
+  "saldoTotal": "Saldo total: {value}",
+  "@saldoTotal": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "saldoPending": "Comprometido esta quincena: {value}",
+  "@saldoPending": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+
+  "utilidadIngresos": "Ingresos",
+  "utilidadGastos": "Gastos",
+  "utilidadUtilidad": "Utilidad",
+  "utilidadAhorro": "Incluye ahorro en metas: {value}",
+  "@utilidadAhorro": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+
+  "quickAddBanner": "Dijiste: \"{text}\"",
+  "@quickAddBanner": {
+    "placeholders": {
+      "text": {"type": "String"}
+    }
+  },
+  "quickAddExpense": "Gasto",
+  "quickAddIncome": "Ingreso",
+  "quickAddDescLabel": "Descripción (opcional)",
+  "quickAddDescHint": "Ej. Supermercado, farmacia…",
+  "quickAddRecurring": "Recurrente (cada mes)",
+  "quickAddRecurringSub": "Se generará automáticamente cada mes",
+  "quickAddSaveAndAnother": "Guardar y otro",
+  "quickAddSaveAndAnotherSub": "Mantén la ventana abierta para seguir registrando",
+  "quickAddSave": "Guardar",
+  "quickAddSavedNext": "Guardado. Registra el siguiente.",
+
+  "amountHint": "0.00",
+  "amountPrefix": "$ ",
+
+  "categoryHint": "Categorías",
+  "categoryEmpty": "Sin categorías",
+  "categoryError": "Error: {e}",
+  "@categoryError": {
+    "placeholders": {
+      "e": {"type": "String"}
+    }
+  },
+
+  "dateLabel": "Fecha"
+}

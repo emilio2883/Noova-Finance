@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'widgets/settings_tiles.dart';
 
@@ -17,50 +18,51 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ajustes')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
           SettingsItemTile(
             key: const ValueKey('settings_group_general'),
             icon: Icons.tune,
-            title: 'General',
-            subtitle: 'Gestión, búsqueda, seguridad y voz',
+            title: l10n.settingsGroupGeneral,
+            subtitle: l10n.settingsGroupGeneralSub,
             onTap: () => context.push('/settings/general'),
           ),
           SettingsItemTile(
             key: const ValueKey('settings_group_apariencia'),
             icon: Icons.palette_outlined,
-            title: 'Apariencia',
-            subtitle: 'Tema de la aplicación',
+            title: l10n.settingsGroupApariencia,
+            subtitle: l10n.settingsGroupAparienciaSub,
             onTap: () => context.push('/settings/apariencia'),
           ),
           SettingsItemTile(
             key: const ValueKey('settings_group_inversiones'),
             icon: Icons.trending_up,
-            title: 'Inversiones/Portafolio',
-            subtitle: 'Portafolio y recordatorios de cuotas',
+            title: l10n.settingsGroupInversiones,
+            subtitle: l10n.settingsGroupInversionesSub,
             onTap: () => context.push('/settings/inversiones'),
           ),
           SettingsItemTile(
             key: const ValueKey('settings_group_datos'),
             icon: Icons.backup_outlined,
-            title: 'Datos y respaldos',
-            subtitle: 'Importar, exportar, respaldar y restaurar',
+            title: l10n.settingsGroupDatos,
+            subtitle: l10n.settingsGroupDatosSub,
             onTap: () => context.push('/settings/datos'),
           ),
           SettingsItemTile(
             key: const ValueKey('settings_group_idioma'),
             icon: Icons.language,
-            title: 'Idioma',
-            subtitle: 'Idioma de la aplicación',
+            title: l10n.settingsGroupIdioma,
+            subtitle: l10n.settingsGroupIdiomaSub,
             onTap: () => context.push('/settings/idioma'),
           ),
           SettingsItemTile(
             key: const ValueKey('settings_group_acerca'),
             icon: Icons.info_outline,
-            title: 'Acerca de',
-            subtitle: 'Información y versión',
+            title: l10n.settingsGroupAcerca,
+            subtitle: l10n.settingsGroupAcercaSub,
             onTap: () => context.push('/settings/acerca'),
           ),
         ],

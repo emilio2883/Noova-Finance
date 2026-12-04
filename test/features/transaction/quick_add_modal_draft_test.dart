@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:noova_finance/core/theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/features/transaction/providers/draft_provider.dart';
 import 'package:noova_finance/features/transaction/quick_add_modal.dart';
 
@@ -17,6 +18,9 @@ Future<ProviderContainer> _pumpModal(
     ProviderScope(
       child: MaterialApp(
         theme: NoovaTheme.lightTheme,
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: Builder(
             builder: (ctx) {
@@ -52,6 +56,9 @@ Future<WidgetsBindingObserver> _openModalViaSheet(WidgetTester tester) async {
     ProviderScope(
       child: MaterialApp(
         theme: NoovaTheme.lightTheme,
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: Builder(
             builder: (ctx) => Center(

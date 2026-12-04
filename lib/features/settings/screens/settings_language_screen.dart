@@ -1,40 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+import '../../../core/app_locale.dart';
+import '../../../core/locale_provider.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 
-/// Idioma — grupo reservado (FR-005). Muestra un aviso de "Próximamente" y
-/// NO ofrece controles funcionales (el selector real llega en el Cambio 4).
+/// Idioma — selector real (Cambio 4 / spec 006). Ofrece exactamente tres
+/// opciones: Auto (seguir el sistema) · Español · English, con **default
+/// Español**. La selección se aplica **en vivo** (rebuild del MaterialApp vía
+/// `localeModeProvider`) y se **persiste** en `AppSettings.localeMode`.
 class SettingsLanguageScreen extends ConsumerWidget {
   const SettingsLanguageScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final app = context.app;
+    final mode = ref.watch(localeModeProvider);
+
+    void select(AppLocaleMode m) =>
+        ref.read(localeModeProvider.notifier).setMode(m);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Idioma')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.language, size: 48, color: app.colors.primary),
-              const SizedBox(height: 16),
-              const Text(
-                'Próximamente',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'El selector de idioma estará disponible en una próxima actualización.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: app.colors.textSecondary, fontSize: 13),
-              ),
-            ],
+      appBar: AppBar(title: Text(l10n.langTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+            child: Text(
+              l10n.langDescription,
+              style: TextStyle(color: app.colors.textSecondary, fontSize: 13),
+            ),
           ),
-        ),
+          RadioListTile<AppLocaleMode>(
+            key: const ValueKey('lang_option_system'),
+            value: AppLocaleMode.system,
+            groupValue: mode,
+            onChanged: (m) => select(m ?? AppLocaleMode.system),
+            title: Text(l10n.langModeSystem),
+            secondary:
+                Icon(Icons.brightness_auto_outlined, color: app.colors.primary),
+          ),
+          RadioListTile<AppLocaleMode>(
+            key: const ValueKey('lang_option_es'),
+            value: AppLocaleMode.es,
+            groupValue: mode,
+            onChanged: (m) => select(m ?? AppLocaleMode.es),
+            title: Text(l10n.langModeSpanish),
+            secondary: Icon(Icons.translate, color: app.colors.primary),
+          ),
+          RadioListTile<AppLocaleMode>(
+            key: const ValueKey('lang_option_en'),
+            value: AppLocaleMode.en,
+            groupValue: mode,
+            onChanged: (m) => select(m ?? AppLocaleMode.en),
+            title: Text(l10n.langModeEnglish),
+            secondary: Icon(Icons.translate, color: app.colors.primary),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              l10n.langHelper,
+              style: TextStyle(color: app.colors.textSecondary, fontSize: 12),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: const MainNavBar(location: '/settings'),
     );

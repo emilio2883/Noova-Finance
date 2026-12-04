@@ -62,53 +62,58 @@ const AppSettingsSchema = CollectionSchema(
       name: r'lastExportDate',
       type: IsarType.dateTime,
     ),
-    r'navReminderEnabled': PropertySchema(
+    r'localeMode': PropertySchema(
       id: 9,
+      name: r'localeMode',
+      type: IsarType.string,
+    ),
+    r'navReminderEnabled': PropertySchema(
+      id: 10,
       name: r'navReminderEnabled',
       type: IsarType.bool,
     ),
     r'onboardingDone': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
     r'pinHash': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'reminderEnabled': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'userName',
       type: IsarType.string,
     ),
     r'voiceEntryEnabled': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
     )
@@ -140,6 +145,7 @@ int _appSettingsEstimateSize(
     }
   }
   bytesCount += 3 + object.defaultCurrency.length * 3;
+  bytesCount += 3 + object.localeMode.length * 3;
   {
     final value = object.pinHash;
     if (value != null) {
@@ -171,16 +177,17 @@ void _appSettingsSerialize(
   writer.writeBool(offsets[6], object.isImported);
   writer.writeDateTime(offsets[7], object.lastBackupDate);
   writer.writeDateTime(offsets[8], object.lastExportDate);
-  writer.writeBool(offsets[9], object.navReminderEnabled);
-  writer.writeBool(offsets[10], object.onboardingDone);
-  writer.writeString(offsets[11], object.pinHash);
-  writer.writeBool(offsets[12], object.reminderEnabled);
-  writer.writeLong(offsets[13], object.reminderHour);
-  writer.writeLong(offsets[14], object.reminderMinute);
-  writer.writeBool(offsets[15], object.themeChoiceMade);
-  writer.writeString(offsets[16], object.themeMode);
-  writer.writeString(offsets[17], object.userName);
-  writer.writeBool(offsets[18], object.voiceEntryEnabled);
+  writer.writeString(offsets[9], object.localeMode);
+  writer.writeBool(offsets[10], object.navReminderEnabled);
+  writer.writeBool(offsets[11], object.onboardingDone);
+  writer.writeString(offsets[12], object.pinHash);
+  writer.writeBool(offsets[13], object.reminderEnabled);
+  writer.writeLong(offsets[14], object.reminderHour);
+  writer.writeLong(offsets[15], object.reminderMinute);
+  writer.writeBool(offsets[16], object.themeChoiceMade);
+  writer.writeString(offsets[17], object.themeMode);
+  writer.writeString(offsets[18], object.userName);
+  writer.writeBool(offsets[19], object.voiceEntryEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -199,16 +206,17 @@ AppSettings _appSettingsDeserialize(
     isImported: reader.readBoolOrNull(offsets[6]) ?? false,
     lastBackupDate: reader.readDateTimeOrNull(offsets[7]),
     lastExportDate: reader.readDateTimeOrNull(offsets[8]),
-    navReminderEnabled: reader.readBoolOrNull(offsets[9]) ?? true,
-    onboardingDone: reader.readBoolOrNull(offsets[10]) ?? false,
-    pinHash: reader.readStringOrNull(offsets[11]),
-    reminderEnabled: reader.readBoolOrNull(offsets[12]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[13]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[14]) ?? 0,
-    themeChoiceMade: reader.readBoolOrNull(offsets[15]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[16]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[17]),
-    voiceEntryEnabled: reader.readBoolOrNull(offsets[18]) ?? false,
+    localeMode: reader.readStringOrNull(offsets[9]) ?? 'es',
+    navReminderEnabled: reader.readBoolOrNull(offsets[10]) ?? true,
+    onboardingDone: reader.readBoolOrNull(offsets[11]) ?? false,
+    pinHash: reader.readStringOrNull(offsets[12]),
+    reminderEnabled: reader.readBoolOrNull(offsets[13]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[14]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[15]) ?? 0,
+    themeChoiceMade: reader.readBoolOrNull(offsets[16]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[17]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[18]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[19]) ?? false,
   );
   object.id = id;
   return object;
@@ -240,24 +248,26 @@ P _appSettingsDeserializeProp<P>(
     case 8:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 9:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
+      return (reader.readStringOrNull(offset) ?? 'es') as P;
     case 10:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readBoolOrNull(offset) ?? true) as P;
     case 11:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 12:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 13:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 14:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 15:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 16:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
-    case 17:
       return (reader.readStringOrNull(offset)) as P;
+    case 13:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 14:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 15:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 16:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 17:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
     case 18:
+      return (reader.readStringOrNull(offset)) as P;
+    case 19:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1007,6 +1017,142 @@ extension AppSettingsQueryFilter
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'localeMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'localeMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'localeMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'localeMode',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'localeMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'localeMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'localeMode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'localeMode',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'localeMode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      localeModeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'localeMode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
       navReminderEnabledEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1733,6 +1879,18 @@ extension AppSettingsQuerySortBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByLocaleMode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'localeMode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByLocaleModeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'localeMode', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
       sortByNavReminderEnabled() {
     return QueryBuilder.apply(this, (query) {
@@ -1992,6 +2150,18 @@ extension AppSettingsQuerySortThenBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByLocaleMode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'localeMode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByLocaleModeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'localeMode', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
       thenByNavReminderEnabled() {
     return QueryBuilder.apply(this, (query) {
@@ -2183,6 +2353,13 @@ extension AppSettingsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByLocaleMode(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'localeMode', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct>
       distinctByNavReminderEnabled() {
     return QueryBuilder.apply(this, (query) {
@@ -2314,6 +2491,12 @@ extension AppSettingsQueryProperty
       lastExportDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastExportDate');
+    });
+  }
+
+  QueryBuilder<AppSettings, String, QQueryOperations> localeModeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'localeMode');
     });
   }
 

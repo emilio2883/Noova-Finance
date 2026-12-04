@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 /// Yearly ingreso / gasto / utilidad summary. Utilidad includes savings goals.
@@ -22,6 +23,7 @@ class UtilidadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -29,11 +31,19 @@ class UtilidadCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _MiniStat(label: 'Ingresos', value: ingresos, color: c.income)),
-                Expanded(child: _MiniStat(label: 'Gastos', value: gastos, color: c.expense)),
+                Expanded(
+                    child: _MiniStat(
+                        label: l10n.utilidadIngresos,
+                        value: ingresos,
+                        color: c.income)),
+                Expanded(
+                    child: _MiniStat(
+                        label: l10n.utilidadGastos,
+                        value: gastos,
+                        color: c.expense)),
                 Expanded(
                   child: _MiniStat(
-                    label: 'Utilidad',
+                    label: l10n.utilidadUtilidad,
                     value: utilidad,
                     color: utilidadPositiva ? c.income : c.expense,
                   ),
@@ -42,7 +52,7 @@ class UtilidadCard extends StatelessWidget {
             ),
             if (ahorro != null) ...[
               const SizedBox(height: 8),
-              Text('Incluye ahorro en metas: $ahorro',
+              Text(l10n.utilidadAhorro(ahorro!),
                   style: TextStyle(fontSize: 11, color: c.textSecondary)),
             ],
           ],
@@ -57,7 +67,8 @@ class _MiniStat extends StatelessWidget {
   final String value;
   final Color color;
 
-  const _MiniStat({required this.label, required this.value, required this.color});
+  const _MiniStat(
+      {required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../features/voice/voice_entry_sheet.dart';
 import 'noova_logo.dart';
@@ -16,6 +17,7 @@ class MainNavBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.app.colors;
+    final l10n = AppLocalizations.of(context);
     final voiceEnabled = ref.watch(voiceEntryEnabledProvider);
     return Container(
       decoration: BoxDecoration(
@@ -32,7 +34,7 @@ class MainNavBar extends ConsumerWidget {
                 child: _NavItem(
                   icon: Icons.receipt_long_outlined,
                   activeIcon: Icons.receipt_long,
-                  label: 'Consumo',
+                  label: l10n.navConsumo,
                   selected: location.startsWith('/quincenal'),
                   onTap: () => context.go('/quincenal'),
                 ),
@@ -41,7 +43,7 @@ class MainNavBar extends ConsumerWidget {
                 child: _NavItem(
                   icon: Icons.pie_chart_outline,
                   activeIcon: Icons.pie_chart,
-                  label: 'Presupuestos',
+                  label: l10n.navPresupuestos,
                   selected: location.startsWith('/budgets'),
                   onTap: () => context.go('/budgets'),
                 ),
@@ -56,7 +58,7 @@ class MainNavBar extends ConsumerWidget {
                 child: _NavItem(
                   icon: Icons.savings_outlined,
                   activeIcon: Icons.savings,
-                  label: 'Metas',
+                  label: l10n.navMetas,
                   selected: location.startsWith('/goals'),
                   onTap: () => context.go('/goals'),
                 ),
@@ -65,7 +67,7 @@ class MainNavBar extends ConsumerWidget {
                 child: _NavItem(
                   icon: Icons.settings_outlined,
                   activeIcon: Icons.settings,
-                  label: 'Ajustes',
+                  label: l10n.navAjustes,
                   selected: location.startsWith('/settings'),
                   onTap: () => context.go('/settings'),
                 ),
@@ -126,14 +128,16 @@ class _CenterHome extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
-  const _CenterHome({required this.selected, required this.onTap, this.onLongPress});
+  const _CenterHome(
+      {required this.selected, required this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
       selected: selected,
-      label: onLongPress == null ? 'Inicio' : 'Inicio (mantén para voz)',
+      label: onLongPress == null ? l10n.navInicio : l10n.navInicioLongPressHint,
       child: GestureDetector(
         onLongPress: onLongPress,
         child: InkResponse(

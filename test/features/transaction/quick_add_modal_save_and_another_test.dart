@@ -8,6 +8,7 @@ import 'package:noova_finance/app.dart';
 import 'package:noova_finance/core/app_flags.dart';
 import 'package:noova_finance/core/router.dart';
 import 'package:noova_finance/core/theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/data/models/category.dart';
 import 'package:noova_finance/data/models/recurring_rule.dart';
 import 'package:noova_finance/data/models/transaction.dart';
@@ -76,6 +77,9 @@ Future<void> _openModalViaSheet(WidgetTester tester) async {
       overrides: _overrides(),
       child: MaterialApp(
         theme: NoovaTheme.lightTheme,
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: Builder(
             builder: (ctx) => Center(

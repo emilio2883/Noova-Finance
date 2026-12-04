@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
@@ -27,17 +28,18 @@ class CategorySelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final categoriesAsync = ref.watch(categoryRepoProvider);
 
     return categoriesAsync.when(
       loading: () => const CircularProgressIndicator(),
-      error: (e, _) => Text('Error: $e'),
+      error: (e, _) => Text(l10n.categoryError('$e')),
       data: (repo) => FutureBuilder<List<Category>>(
         future: repo.getActive(type),
         builder: (context, snapshot) {
           final categories = snapshot.data ?? [];
           if (categories.isEmpty) {
-            return const Text('Sin categorías');
+            return Text(l10n.categoryEmpty);
           }
           // Auto-select first if none selected
           if (autoSelectFirst && selectedId == null && categories.isNotEmpty) {
@@ -49,7 +51,7 @@ class CategorySelector extends ConsumerWidget {
             isExpanded: true,
             value:
                 categories.any((c) => c.id == selectedId) ? selectedId : null,
-            hint: const Text('Categorías'),
+            hint: Text(l10n.categoryHint),
             dropdownColor: Theme.of(context).colorScheme.surface,
             items: categories
                 .map((c) => DropdownMenuItem(

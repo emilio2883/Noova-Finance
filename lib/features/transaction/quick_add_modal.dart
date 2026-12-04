@@ -13,6 +13,7 @@ import '../../shared/widgets/amount_input.dart';
 import '../../shared/widgets/category_selector.dart';
 import '../../shared/widgets/date_picker_field.dart';
 import '../../theme/app_radii.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 /// Quick transaction registration: amount -> category -> date -> save.
@@ -176,7 +177,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
         _formKey++;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Guardado. Registra el siguiente.')),
+        SnackBar(content: Text(AppLocalizations.of(context).quickAddSavedNext)),
       );
     } else {
       Navigator.pop(context);
@@ -186,6 +187,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
   @override
   Widget build(BuildContext context) {
     final isExpense = _type == TransactionType.expense;
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -205,23 +207,23 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                     color: context.app.colors.primary.withValues(alpha: 0.12),
                     borderRadius: AppRadii.standard.brMd,
                   ),
-                  child: Text('Dijiste: "${widget.bannerText}"',
+                  child: Text(l10n.quickAddBanner(widget.bannerText!),
                       style: TextStyle(
                           fontSize: 12,
                           color: context.app.colors.textSecondary)),
                 ),
               // Income/Expense toggle
               SegmentedButton<TransactionType>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: TransactionType.expense,
-                    label: Text('Gasto'),
-                    icon: Icon(Icons.remove_circle_outline),
+                    label: Text(l10n.quickAddExpense),
+                    icon: const Icon(Icons.remove_circle_outline),
                   ),
                   ButtonSegment(
                     value: TransactionType.income,
-                    label: Text('Ingreso'),
-                    icon: Icon(Icons.add_circle_outline),
+                    label: Text(l10n.quickAddIncome),
+                    icon: const Icon(Icons.add_circle_outline),
                   ),
                 ],
                 selected: {_type},
@@ -266,10 +268,10 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                   setState(() {});
                   _syncDraftRegistration();
                 },
-                decoration: const InputDecoration(
-                  labelText: 'Descripción (opcional)',
-                  hintText: 'Ej. Supermercado, farmacia…',
-                  prefixIcon: Icon(Icons.notes),
+                decoration: InputDecoration(
+                  labelText: l10n.quickAddDescLabel,
+                  hintText: l10n.quickAddDescHint,
+                  prefixIcon: const Icon(Icons.notes),
                 ),
               ),
               const SizedBox(height: 12),
@@ -283,8 +285,8 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                 contentPadding: EdgeInsets.zero,
                 secondary:
                     Icon(Icons.autorenew, color: context.app.colors.primary),
-                title: const Text('Recurrente (cada mes)'),
-                subtitle: const Text('Se generará automáticamente cada mes'),
+                title: Text(l10n.quickAddRecurring),
+                subtitle: Text(l10n.quickAddRecurringSub),
                 value: _recurring,
                 onChanged: (v) => setState(() => _recurring = v),
               ),
@@ -292,9 +294,8 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                 contentPadding: EdgeInsets.zero,
                 secondary:
                     Icon(Icons.playlist_add, color: context.app.colors.primary),
-                title: const Text('Guardar y otro'),
-                subtitle: const Text(
-                    'Mantén la ventana abierta para seguir registrando'),
+                title: Text(l10n.quickAddSaveAndAnother),
+                subtitle: Text(l10n.quickAddSaveAndAnotherSub),
                 value: _saveAndAnother,
                 onChanged: (v) => setState(() => _saveAndAnother = v),
               ),
@@ -310,9 +311,10 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text(
-                  'Guardar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                child: Text(
+                  l10n.quickAddSave,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: 8),

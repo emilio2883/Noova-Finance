@@ -3,6 +3,31 @@ import 'package:go_router/go_router.dart';
 /// Destination the app should enter on cold start or resume (spec 004).
 enum EntryDestination { onboarding, lock, dashboard, preserve }
 
+/// Grace period antes de que un retorno del segundo plano vuelva a exigir el
+/// desbloqueo. DEFAULT `Duration.zero` ⇒ re-bloqueo inmediato (ADR-009, por
+/// primacía de seguridad). Es la única fuente de verdad: cambiarla a
+/// `Duration(seconds: N)` no requiere tocar la lógica de [shouldRelockOnResume].
+const Duration kRelockGracePeriod = Duration.zero;
+
+/// Pure decision function: ¿debe re-bloquearse la app al volver del segundo
+/// plano? (spec 009, FR-001..FR-003/FR-012/FR-013).
+///
+/// - Sin PIN ⇒ `false` (no-op; el comportamiento del Cambio 2 queda intacto).
+/// - Sin paso por segundo plano (cold start / primer resume) ⇒ `false`
+///   ([wentToBackground] es `false`), así el arranque no se adelanta (FR-007).
+/// - Con PIN y background: re-bloquea si la duración en segundo plano alcanza
+///   el [grace] configurado.
+bool shouldRelockOnResume({
+  required bool pinRequired,
+  required bool wentToBackground,
+  required Duration backgroundDuration,
+  Duration grace = kRelockGracePeriod,
+}) {
+  if (!pinRequired) return false;
+  if (!wentToBackground) return false;
+  return backgroundDuration >= grace;
+}
+
 /// Pure resolver: single source of truth for the entry destination.
 ///
 /// Precedence (spec.md): Onboarding > Bloqueo > destino (Inicio por defecto,

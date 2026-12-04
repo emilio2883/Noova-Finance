@@ -679,6 +679,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count} lotes'**
   String invLotCount(int count);
+
+  /// No description provided for @lockBiometricUnlock.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear con biometría'**
+  String get lockBiometricUnlock;
+
+  /// No description provided for @lockBiometricReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquea Noova Finance'**
+  String get lockBiometricReason;
 }
 
 class _AppLocalizationsDelegate

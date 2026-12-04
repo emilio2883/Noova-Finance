@@ -28,6 +28,11 @@ class _NoovaAppState extends ConsumerState<NoovaApp>
     with WidgetsBindingObserver {
   final _router = buildRouter();
 
+  /// Momento en que la app pasó a segundo plano (`paused`/`hidden`) con PIN
+  /// configurado. `null` ⇒ no hay paso a background pendiente (cold start o ya
+  /// consumido). Se usa para decidir el re-bloqueo al volver (spec 009, D1).
+  DateTime? _backgroundedAt;
+
   @override
   void initState() {
     super.initState();
@@ -42,7 +47,35 @@ class _NoovaAppState extends ConsumerState<NoovaApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Marcar el paso a segundo plano SOLO con PIN y solo en `paused`/`hidden`.
+    // `inactive` y `detached` se ignoran para no re-bloquear por transitorios
+    // (diálogos del sistema, centro de notificaciones, selector de apps…).
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (UnlockState.instance.pinRequired) {
+        _backgroundedAt ??= DateTime.now();
+      }
+      return;
+    }
     if (state != AppLifecycleState.resumed) return;
+
+    // Re-bloqueo al volver del segundo plano (spec 009): si procede, re-armar
+    // `unlocked=false`; el resolver existente (lock cuando lockRequired &&
+    // !unlocked) devolverá `lock`. Sin PIN o sin background, no re-arma
+    // (cold start intacto, FR-007).
+    final wentToBackground = _backgroundedAt != null;
+    final backgroundDuration = wentToBackground
+        ? DateTime.now().difference(_backgroundedAt!)
+        : Duration.zero;
+    _backgroundedAt = null;
+    if (shouldRelockOnResume(
+      pinRequired: UnlockState.instance.pinRequired,
+      wentToBackground: wentToBackground,
+      backgroundDuration: backgroundDuration,
+    )) {
+      UnlockState.instance.unlocked = false;
+    }
+
     onAppLifecycleChanged(
       router: _router,
       isResume: true,

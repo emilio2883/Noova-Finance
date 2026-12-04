@@ -107,5 +107,8 @@
   "invLotSummaryShares": "Shares",
   "invLotSummaryAvgPrice": "Average price",
   "invLotManage": "Manage lots",
-  "invLotCount": "{count} lots"
+  "invLotCount": "{count} lots",
+
+  "lockBiometricUnlock": "Unlock with biometrics",
+  "lockBiometricReason": "Unlock Noova Finance"
 }

@@ -199,5 +199,8 @@
     "placeholders": {
       "count": {"type": "int"}
     }
-  }
+  },
+
+  "lockBiometricUnlock": "Desbloquear con biometría",
+  "lockBiometricReason": "Desbloquea Noova Finance"
 }

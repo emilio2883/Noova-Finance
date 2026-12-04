@@ -334,4 +334,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String invLotCount(int count) {
     return '$count lots';
   }
+
+  @override
+  String get lockBiometricUnlock => 'Unlock with biometrics';
+
+  @override
+  String get lockBiometricReason => 'Unlock Noova Finance';
 }

@@ -48,6 +48,17 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   rápida y sus widgets de monto/categoría/fecha). El resto de pantallas permanece en español (fase b).
 
 ### Cambiado
+- **Re-bloqueo de PIN al volver del segundo plano (G3 · spec `009-relock-pin-resume`, ADR-009).**
+  Con PIN configurado, un `paused`→`resumed` (con `hidden` como equivalente de plataforma) vuelve a exigir
+  el desbloqueo (`/lock`) antes de exponer cualquier contenido, cerrando la fuga de la deuda de ADR-004 §D9
+  (`unlocked` ya no permanece `true` durante toda la sesión). Tras desbloquear se entra en **Inicio**
+  (`/dashboard`). Rige la precedencia **SEGURIDAD > borrador**: con PIN, un borrador *dirty* **no** se
+  preserva ni se muestra sin desbloquear (supersede ese edge case de spec 004). Las transiciones
+  `inactive`/`detached` (diálogos del sistema, notificaciones, selector de apps) **no** re-bloquean; el
+  **cold start** con PIN sigue intacto; sin PIN el comportamiento del Cambio 2 no cambia. Grace period por
+  defecto **0 s** (constante `kRelockGracePeriod`). Incluye el **punto de extensión biométrico** en `/lock`
+  (flag + autenticador inyectable; inerte en producción hasta la pantalla de activación). Cambio perceptible:
+  con PIN, volver del segundo plano exige re-teclear el PIN. Sin cambios en keystore/CI/Obtainium.
 - Al volver del segundo plano (resume) la app deja de restaurar la última pantalla visitada y
   entra en Inicio (`/dashboard`), salvo que exista un borrador de captura abierto con datos.
 - El arranque en frío (cold start) se mantiene en Inicio, ahora blindado con pruebas
@@ -71,4 +82,4 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 ### Notas
 - Cambio perceptible de comportamiento en resume (documentado en `ADR-004`).
 - Fuera de alcance v1: deep-links desde notificaciones (el destino se ignora y se entra en
-  Inicio) y re-bloqueo al pasar a segundo plano (cambio de seguridad separado).
+  Inicio). El re-bloqueo al pasar a segundo plano ya se implementa en G3 (spec `009`, ADR-009).

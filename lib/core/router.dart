@@ -180,6 +180,7 @@ class LockGate extends ConsumerWidget {
           }
           return LockScreen(
             pinHash: pin,
+            biometricEnabled: snap.data?.biometricEnabled ?? false,
             onUnlocked: () {
               UnlockState.instance.unlocked = true;
               context.go('/dashboard');

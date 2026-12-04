@@ -91,6 +91,76 @@ void main() {
     });
   });
 
+  group('LockScreen — biometría (FR-008)', () {
+    Widget wrap({
+      required bool enabled,
+      required Future<bool> Function() authenticate,
+      required VoidCallback onUnlocked,
+    }) {
+      return MaterialApp(
+        theme: NoovaTheme.lightTheme,
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: LockScreen(
+            pinHash: '1234',
+            onUnlocked: onUnlocked,
+            biometricEnabled: enabled,
+            authenticateBiometric: authenticate,
+          ),
+        ),
+      );
+    }
+
+    testWidgets('biometricEnabled=true + auth ok invoca onUnlocked',
+        (tester) async {
+      var unlocked = false;
+      await tester.pumpWidget(wrap(
+        enabled: true,
+        authenticate: () async => true,
+        onUnlocked: () => unlocked = true,
+      ));
+      await _frames(tester);
+
+      final btn = find.byKey(const Key('lock-biometric-button'));
+      expect(btn, findsOneWidget);
+
+      await tester.tap(btn);
+      await _frames(tester);
+
+      expect(unlocked, isTrue);
+    });
+
+    testWidgets('biometricEnabled=true + auth falla permanece en /lock',
+        (tester) async {
+      var unlocked = false;
+      await tester.pumpWidget(wrap(
+        enabled: true,
+        authenticate: () async => false,
+        onUnlocked: () => unlocked = true,
+      ));
+      await _frames(tester);
+
+      await tester.tap(find.byKey(const Key('lock-biometric-button')));
+      await _frames(tester);
+
+      expect(unlocked, isFalse);
+      expect(find.byType(LockScreen), findsOneWidget);
+    });
+
+    testWidgets('biometricEnabled=false NO ofrece biometría', (tester) async {
+      await tester.pumpWidget(wrap(
+        enabled: false,
+        authenticate: () async => true,
+        onUnlocked: () {},
+      ));
+      await _frames(tester);
+
+      expect(find.byKey(const Key('lock-biometric-button')), findsNothing);
+    });
+  });
+
   group('LockGate sobre el router real (desbloquear→Inicio)', () {
     Future<GoRouter> pumpGate(WidgetTester tester) async {
       UnlockState.instance.pinRequired = true;

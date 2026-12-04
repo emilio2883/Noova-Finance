@@ -7,6 +7,16 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 ## [No publicar / Unreleased]
 
 ### Añadido
+- **Backup/restore de inversiones y cobertura total de colecciones (schemaVersion 2 · spec `008-backup-inversiones`, ADR-008).**
+  El respaldo local `.noova` pasa a incluir **todas** las colecciones de datos del usuario (12): añade
+  `holdings`, `holdingContributions`, `priceSnapshots`, `investmentLots` e `importRecords`, y persiste
+  **`settings.localeMode`** más el resto de campos de `AppSettings` (onboarding, inversiones, recordatorios,
+  avatar, posición del FAB, fechas de export/backup y `dbSchemaVersion`) en lugar de revertirlos a default.
+  Sube el formato a **`schemaVersion = 2`** con **compatibilidad v1** (un respaldo v1 sin inversiones restaura
+  sin error; clave ausente = colección vacía y `localeMode` = `'es'`). Round-trip **fiel**: montos
+  `amountBps`/`*Bps` intactos (enteros, sin `double`; Art. V) y FKs `holdingId`/lotes consistentes. El restore
+  es **atómico** (un único `writeTxn`, full-replace, orden padre→hijo) e invalida los providers de inversiones
+  tras restaurar para reflejar los datos sin reiniciar. Sin cambios en keystore/CI/Obtainium.
 - **Lotes de compra por ticker con costo promedio ponderado (Cambio 3 · spec `007-lotes-inversiones`, ADR-007).**
   En **Inversiones › Mercado** cada ticker admite **agregar, editar y borrar lotes** (fecha, cantidad, precio
   por acción y comisión opcional); los lotes son la **entidad fuente de verdad (1..N)** y el activo expone el

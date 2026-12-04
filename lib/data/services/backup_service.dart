@@ -8,17 +8,28 @@ import 'package:share_plus/share_plus.dart';
 import '../models/app_settings.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
+import '../models/holding.dart';
+import '../models/holding_contribution.dart';
+import '../models/import_record.dart';
+import '../models/investment_lot.dart';
+import '../models/price_snapshot.dart';
 import '../models/recurring_rule.dart';
 import '../models/savings_contribution.dart';
 import '../models/savings_goal.dart';
 import '../models/transaction.dart';
 
 /// Full local snapshot backup/restore (offline, versioned JSON).
+///
+/// v2 covers **every** Isar collection of user data (12 in total, including the
+/// investments collections and import history) and persists the complete
+/// [AppSettings]. Money is always copied as exact `int *Bps` — never `double`
+/// (Constitution Art. V). Backward compatible with v1 snapshots (missing keys
+/// are treated as empty collections / default settings).
 class BackupService {
   final Isar _isar;
   BackupService(this._isar);
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
   static const List<String> collections = [
     'transactions',
     'categories',
@@ -26,6 +37,11 @@ class BackupService {
     'recurringRules',
     'savingsGoals',
     'savingsContributions',
+    'holdings',
+    'holdingContributions',
+    'priceSnapshots',
+    'investmentLots',
+    'importRecords',
     'settings',
   ];
 
@@ -40,6 +56,11 @@ class BackupService {
     final rules = await _isar.recurringRules.where().findAll();
     final goals = await _isar.savingsGoals.where().findAll();
     final contribs = await _isar.savingsContributions.where().findAll();
+    final holdings = await _isar.holdings.where().findAll();
+    final holdingContribs = await _isar.holdingContributions.where().findAll();
+    final snapshots = await _isar.priceSnapshots.where().findAll();
+    final lots = await _isar.investmentLots.where().findAll();
+    final imports = await _isar.importRecords.where().findAll();
     final settings = await _isar.appSettings.get(0);
 
     return {
@@ -132,6 +153,74 @@ class BackupService {
             'createdAt': _d(c.createdAt),
           }
       ],
+      'holdings': [
+        for (final h in holdings)
+          {
+            'id': h.id,
+            'ticker': h.ticker,
+            'name': h.name,
+            'assetClass': h.assetClass,
+            'quantityBps': h.quantityBps,
+            'avgCostBps': h.avgCostBps,
+            'currency': h.currency,
+            'broker': h.broker,
+            'createdAt': _d(h.createdAt),
+            'valuationMode': h.valuationMode,
+            'navBps': h.navBps,
+            'navUpdatedAt': _d(h.navUpdatedAt),
+            'manualValueBps': h.manualValueBps,
+            'manualUpdatedAt': _d(h.manualUpdatedAt),
+            'investedBps': h.investedBps,
+          }
+      ],
+      'holdingContributions': [
+        for (final c in holdingContribs)
+          {
+            'id': c.id,
+            'holdingId': c.holdingId,
+            'date': _d(c.date),
+            'amountBps': c.amountBps,
+            'unitsBps': c.unitsBps,
+            'navBps': c.navBps,
+          }
+      ],
+      'priceSnapshots': [
+        for (final p in snapshots)
+          {
+            'id': p.id,
+            'ticker': p.ticker,
+            'priceBps': p.priceBps,
+            'changePctBps': p.changePctBps,
+            'currency': p.currency,
+            'asOf': _d(p.asOf),
+          }
+      ],
+      'investmentLots': [
+        for (final l in lots)
+          {
+            'id': l.id,
+            'holdingId': l.holdingId,
+            'ticker': l.ticker,
+            'purchaseDate': _d(l.purchaseDate),
+            'quantityBps': l.quantityBps,
+            'pricePerShareBps': l.pricePerShareBps,
+            'commissionBps': l.commissionBps,
+            'currency': l.currency,
+            'origin': l.origin,
+            'createdAt': _d(l.createdAt),
+            'remainingQtyBps': l.remainingQtyBps,
+          }
+      ],
+      'importRecords': [
+        for (final r in imports)
+          {
+            'id': r.id,
+            'fileName': r.fileName,
+            'importedAt': _d(r.importedAt),
+            'imported': r.imported,
+            'skipped': r.skipped,
+          }
+      ],
       'settings': settings == null
           ? null
           : {
@@ -143,10 +232,20 @@ class BackupService {
               'reminderMinute': settings.reminderMinute,
               'defaultCurrency': settings.defaultCurrency,
               'themeMode': settings.themeMode,
+              'localeMode': settings.localeMode,
               'themeChoiceMade': settings.themeChoiceMade,
               'userName': settings.userName,
               'isImported': settings.isImported,
+              'onboardingDone': settings.onboardingDone,
+              'investmentsEnabled': settings.investmentsEnabled,
+              'navReminderEnabled': settings.navReminderEnabled,
+              'voiceEntryEnabled': settings.voiceEntryEnabled,
               'lastExportDate': _d(settings.lastExportDate),
+              'lastBackupDate': _d(settings.lastBackupDate),
+              'avatarPath': settings.avatarPath,
+              'fabFracX': settings.fabFracX,
+              'fabFracY': settings.fabFracY,
+              'dbSchemaVersion': settings.dbSchemaVersion,
             },
     };
   }
@@ -180,10 +279,15 @@ class BackupService {
     }
   }
 
-  RecurringFrequency _freq(String s) =>
-      s == 'quincenal' ? RecurringFrequency.quincenal : RecurringFrequency.monthly;
+  RecurringFrequency _freq(String s) => s == 'quincenal'
+      ? RecurringFrequency.quincenal
+      : RecurringFrequency.monthly;
 
   /// Restore from a JSON snapshot. Validates version and replaces data.
+  ///
+  /// Full-replace, atomic (single `writeTxn`), parent→child order. Collections
+  /// absent from the JSON (e.g. a v1 backup) are restored as empty; settings
+  /// fields absent take their [AppSettings] defaults. Money stays exact `int`.
   Future<void> restoreJson(String json) async {
     final data = jsonDecode(json) as Map<String, dynamic>;
     final version = data['schemaVersion'];
@@ -194,6 +298,7 @@ class BackupService {
       throw const FormatException('Respaldo de una versión más nueva');
     }
 
+    // --- Parse everything BEFORE opening the transaction (FR-017) ---
     final txns = <Transaction>[
       for (final m in (data['transactions'] as List? ?? []))
         (Transaction(
@@ -210,7 +315,9 @@ class BackupService {
     ];
     final cats = <Category>[
       for (final m in (data['categories'] as List? ?? []))
-        (Category(name: m['name'] as String, type: _type(m['type'] as String? ?? 'expense'))
+        (Category(
+            name: m['name'] as String,
+            type: _type(m['type'] as String? ?? 'expense'))
           ..id = m['id'] as int
           ..isVariable = m['isVariable'] as bool? ?? false
           ..isRecurring = m['isRecurring'] as bool? ?? false
@@ -274,20 +381,102 @@ class BackupService {
         ))
           ..id = m['id'] as int
     ];
+    final holdings = <Holding>[
+      for (final m in (data['holdings'] as List? ?? []))
+        (Holding(
+          ticker: m['ticker'] as String? ?? '',
+          name: m['name'] as String? ?? '',
+          assetClass: m['assetClass'] as String? ?? 'Acciones',
+          quantityBps: m['quantityBps'] as int? ?? 0,
+          avgCostBps: m['avgCostBps'] as int? ?? 0,
+          currency: m['currency'] as String? ?? 'USD',
+          broker: m['broker'] as String?,
+          valuationMode: m['valuationMode'] as String? ?? 'market',
+          navBps: m['navBps'] as int? ?? 0,
+          navUpdatedAt: _pd(m['navUpdatedAt']),
+          manualValueBps: m['manualValueBps'] as int? ?? 0,
+          manualUpdatedAt: _pd(m['manualUpdatedAt']),
+          investedBps: m['investedBps'] as int? ?? 0,
+        ))
+          ..id = m['id'] as int
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+    ];
+    final holdingContribs = <HoldingContribution>[
+      for (final m in (data['holdingContributions'] as List? ?? []))
+        (HoldingContribution(
+          holdingId: m['holdingId'] as int? ?? 0,
+          amountBps: m['amountBps'] as int? ?? 0,
+          unitsBps: m['unitsBps'] as int? ?? 0,
+          navBps: m['navBps'] as int? ?? 0,
+        ))
+          ..id = m['id'] as int
+          ..date = _pd(m['date']) ?? DateTime.now()
+    ];
+    final lots = <InvestmentLot>[
+      for (final m in (data['investmentLots'] as List? ?? []))
+        (InvestmentLot(
+          holdingId: m['holdingId'] as int? ?? 0,
+          ticker: m['ticker'] as String? ?? '',
+          quantityBps: m['quantityBps'] as int? ?? 0,
+          pricePerShareBps: m['pricePerShareBps'] as int? ?? 0,
+          commissionBps: m['commissionBps'] as int? ?? 0,
+          currency: m['currency'] as String? ?? 'USD',
+          origin: m['origin'] as String? ?? 'manual',
+          remainingQtyBps: m['remainingQtyBps'] as int? ?? 0,
+        ))
+          ..id = m['id'] as int
+          ..purchaseDate = _pd(m['purchaseDate']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+    ];
+    final snapshots = <PriceSnapshot>[
+      for (final m in (data['priceSnapshots'] as List? ?? []))
+        (PriceSnapshot(
+          ticker: m['ticker'] as String? ?? '',
+          priceBps: m['priceBps'] as int? ?? 0,
+          changePctBps: m['changePctBps'] as int? ?? 0,
+          currency: m['currency'] as String? ?? 'USD',
+        ))
+          ..id = m['id'] as int
+          ..asOf = _pd(m['asOf']) ?? DateTime.now()
+    ];
+    final imports = <ImportRecord>[
+      for (final m in (data['importRecords'] as List? ?? []))
+        (ImportRecord(
+          fileName: m['fileName'] as String? ?? '',
+          importedAt: _pd(m['importedAt']) ?? DateTime.now(),
+          imported: m['imported'] as int? ?? 0,
+          skipped: m['skipped'] as int? ?? 0,
+        ))
+          ..id = m['id'] as int
+    ];
 
     await _isar.writeTxn(() async {
+      // Full-replace: clear every managed collection.
       await _isar.transactions.clear();
       await _isar.categorys.clear();
       await _isar.budgets.clear();
       await _isar.recurringRules.clear();
       await _isar.savingsGoals.clear();
       await _isar.savingsContributions.clear();
-      await _isar.transactions.putAll(txns);
+      await _isar.holdings.clear();
+      await _isar.holdingContributions.clear();
+      await _isar.priceSnapshots.clear();
+      await _isar.investmentLots.clear();
+      await _isar.importRecords.clear();
+
+      // Insert parents before children (logical FK order, FR-011).
       await _isar.categorys.putAll(cats);
-      await _isar.budgets.putAll(budgets);
       await _isar.recurringRules.putAll(rules);
+      await _isar.budgets.putAll(budgets);
       await _isar.savingsGoals.putAll(goals);
       await _isar.savingsContributions.putAll(contribs);
+      await _isar.transactions.putAll(txns);
+      await _isar.holdings.putAll(holdings);
+      await _isar.holdingContributions.putAll(holdingContribs);
+      await _isar.investmentLots.putAll(lots);
+      await _isar.priceSnapshots.putAll(snapshots);
+      await _isar.importRecords.putAll(imports);
+
       final s = data['settings'];
       if (s is Map<String, dynamic>) {
         final settings = AppSettings(
@@ -298,10 +487,20 @@ class BackupService {
           reminderMinute: s['reminderMinute'] as int? ?? 0,
           defaultCurrency: s['defaultCurrency'] as String? ?? 'USD',
           themeMode: s['themeMode'] as String? ?? 'light',
+          localeMode: s['localeMode'] as String? ?? 'es',
           themeChoiceMade: s['themeChoiceMade'] as bool? ?? false,
           userName: s['userName'] as String?,
           isImported: s['isImported'] as bool? ?? false,
+          onboardingDone: s['onboardingDone'] as bool? ?? false,
+          investmentsEnabled: s['investmentsEnabled'] as bool? ?? false,
+          navReminderEnabled: s['navReminderEnabled'] as bool? ?? true,
+          voiceEntryEnabled: s['voiceEntryEnabled'] as bool? ?? false,
           lastExportDate: _pd(s['lastExportDate']),
+          lastBackupDate: _pd(s['lastBackupDate']),
+          avatarPath: s['avatarPath'] as String?,
+          fabFracX: (s['fabFracX'] as num?)?.toDouble() ?? 0.85,
+          fabFracY: (s['fabFracY'] as num?)?.toDouble() ?? 0.78,
+          dbSchemaVersion: s['dbSchemaVersion'] as int? ?? 0,
         )..id = 0;
         await _isar.appSettings.put(settings);
       }

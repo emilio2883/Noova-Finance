@@ -308,6 +308,15 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(categoryRepoProvider);
       ref.invalidate(transactionRepoProvider);
       ref.invalidate(dashboardProvider);
+      // Inversiones (FR-015): reflejar los datos restaurados sin reiniciar la
+      // app. Se invalidan repos y providers derivados (holdings, precios, lotes).
+      ref.invalidate(holdingRepoProvider);
+      ref.invalidate(holdingContributionRepoProvider);
+      ref.invalidate(priceSnapshotRepoProvider);
+      ref.invalidate(investmentLotRepoProvider);
+      ref.invalidate(holdingsProvider);
+      ref.invalidate(latestPricesProvider);
+      ref.invalidate(holdingLotsProvider);
       _snack(messenger, 'Datos restaurados');
     } catch (e) {
       _snack(messenger, 'Error al restaurar: $e');

@@ -48,6 +48,11 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
   bool _saveAndAnother = false;
   int _formKey = 0;
   String? _initialAmount;
+
+  /// Disables the picker's auto-select of the first category. Kept true for a
+  /// fresh form, flipped to false after "Guardar y otro" so the cleared form
+  /// stays truly empty and does not re-register as a false draft (FR-008).
+  bool _autoSelectFirst = true;
   late final TextEditingController _descCtrl;
   late final ActiveDraftCountNotifier _draft;
   bool _counted = false;
@@ -155,10 +160,19 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
     _releaseDraft();
     if (_saveAndAnother) {
       setState(() {
+        // Deja el formulario realmente vacío para la siguiente captura; si se
+        // retuviera cualquier campo, `_hasDraftData` quedaría true y un resume
+        // preservaría una hoja vacía en lugar de ir a Inicio (bug T4/FR-008).
         _amountText = '';
         _initialAmount = null;
         _descCtrl.clear();
+        _categoryId = null;
+        _type = widget.initialType;
+        _date = DateTime.now();
         _recurring = false;
+        // Evita que el selector vuelva a marcar una categoría por defecto y
+        // re-registre el borrador recién limpiado.
+        _autoSelectFirst = false;
         _formKey++;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -236,6 +250,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
               CategorySelector(
                 type: _type,
                 selectedId: _categoryId,
+                autoSelectFirst: _autoSelectFirst,
                 onChanged: (id) {
                   setState(() => _categoryId = id);
                   _syncDraftRegistration();

@@ -9,12 +9,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class CategorySelector extends ConsumerWidget {
   final TransactionType type;
   final int? selectedId;
+
+  /// When true (default) and nothing is selected, the first category is
+  /// auto-selected as a convenience. Set false to keep the picker truly empty
+  /// (used after "Guardar y otro" so a saved form does not re-register as a
+  /// dirty draft — spec 004 FR-008).
+  final bool autoSelectFirst;
   final ValueChanged<int> onChanged;
 
   const CategorySelector({
     super.key,
     required this.type,
     this.selectedId,
+    this.autoSelectFirst = true,
     required this.onChanged,
   });
 
@@ -33,13 +40,15 @@ class CategorySelector extends ConsumerWidget {
             return const Text('Sin categorías');
           }
           // Auto-select first if none selected
-          if (selectedId == null && categories.isNotEmpty) {
+          if (autoSelectFirst && selectedId == null && categories.isNotEmpty) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               onChanged(categories.first.id);
             });
           }
           return DropdownButtonFormField<int>(
-            value: categories.any((c) => c.id == selectedId) ? selectedId : null,
+            isExpanded: true,
+            value:
+                categories.any((c) => c.id == selectedId) ? selectedId : null,
             hint: const Text('Categorías'),
             dropdownColor: Theme.of(context).colorScheme.surface,
             items: categories
@@ -49,7 +58,8 @@ class CategorySelector extends ConsumerWidget {
                         if (c.isFavorite)
                           const Padding(
                             padding: EdgeInsets.only(right: 4),
-                            child: Icon(Icons.star, color: Colors.amber, size: 16),
+                            child:
+                                Icon(Icons.star, color: Colors.amber, size: 16),
                           ),
                         Flexible(child: Text(c.name)),
                       ]),

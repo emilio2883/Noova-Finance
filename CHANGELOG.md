@@ -13,6 +13,10 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   un borrador de captura *dirty*, que se preserva intacto.
 - Estado global de borrador de captura (`activeDraftCountProvider`) que cuenta solo borradores
   con datos; un modal vacío no es borrador (FR-008).
+- **Pruebas de hardening del arranque en Inicio.** Cobertura de regresión del desbloqueo
+  (US4: PIN correcto/erróneo → `/dashboard`/`/lock`, en `lock_screen_test.dart`) y de la
+  entrada desde notificación (US6: cold start y resume aterrizan en Inicio; sin deep-link en v1,
+  en `notification_startup_test.dart`).
 
 ### Cambiado
 - Al volver del segundo plano (resume) la app deja de restaurar la última pantalla visitada y
@@ -22,6 +26,11 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Corregido
 - La app ya no reabre en la última pantalla (p. ej. Metas) tras un cold start o un resume.
+- **Falso-borrador al usar «Guardar y otro».** Tras guardar, el formulario solo limpiaba importe
+  y descripción; la categoría se volvía a autoseleccionar y el modal quedaba registrado como
+  borrador con datos. Ahora se limpia por completo (importe, categoría, tipo, fecha, recurrencia)
+  y no se re-registra, de modo que un `resume`/cold start posterior entra en Inicio como
+  corresponde (FR-008; regresión en `quick_add_modal_save_and_another_test.dart`).
 
 ### Notas
 - Cambio perceptible de comportamiento en resume (documentado en `ADR-004`).

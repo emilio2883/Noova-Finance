@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../data/providers.dart';
+import '../settings_providers.dart';
 import '../../../data/services/pin_hasher.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
@@ -42,6 +43,8 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     settings.pinFailedAttempts = 0;
     settings.pinLockoutUntil = null;
     await repo.update(settings);
+    ref.invalidate(appSettingsProvider);
+    ref.invalidate(settingsRepoProvider);
     if (mounted) Navigator.pop(context, 'disabled');
   }
 
@@ -97,6 +100,8 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     settings.pinFailedAttempts = 0;
     settings.pinLockoutUntil = null;
     await repo.update(settings);
+    ref.invalidate(appSettingsProvider);
+    ref.invalidate(settingsRepoProvider);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.pinSaved)),

@@ -357,9 +357,56 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
             if (pct >= b.alertThreshold) risk++;
           }
 
+          final monthIncome = SaldoCalculator.ingresos(
+                  d.txns, QuincenaUtils.monthStart(now), QuincenaUtils.monthEnd(now))
+              .toDouble();
+          var allocMonthly = 0.0;
+          for (final b in budgets) {
+            allocMonthly += b.amountPerQuincena.toDouble() *
+                (b.period == BudgetPeriod.quincena ? 2 : 1);
+          }
+          final unassigned = monthIncome - allocMonthly;
+
           return ListView(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
             children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Enfoque de presupuesto',
+                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          Text(monthIncome <= 0 ? '' : 'Base cero',
+                              style: TextStyle(
+                                  fontSize: 12, color: c.textSecondary)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        monthIncome <= 0
+                            ? 'Registra ingresos este mes para ver la guía Base cero y 50/30/20.'
+                            : 'Base cero: asignado ${money(allocMonthly)} de ${money(monthIncome)} · '
+                                '${unassigned >= 0 ? 'sin asignar' : 'excedido'} ${money(unassigned.abs())}',
+                        style: TextStyle(fontSize: 12, color: c.textSecondary),
+                      ),
+                      if (monthIncome > 0) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Regla 50/30/20 → Necesidades ${money(monthIncome * 0.5)} · '
+                          'Gustos ${money(monthIncome * 0.3)} · Ahorro ${money(monthIncome * 0.2)}',
+                          style: TextStyle(fontSize: 12, color: c.textSecondary),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),

@@ -389,6 +389,8 @@ class _UpcomingPaymentsCard extends StatelessWidget {
                     fontSize: 11,
                     letterSpacing: 1.2)),
             SizedBox(height: app.spacing.xs),
+            _UpcomingHeatmap(upcoming: upcoming),
+            SizedBox(height: app.spacing.xs),
             for (final p in upcoming.take(5))
               Padding(
                 padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
@@ -418,6 +420,59 @@ class _UpcomingPaymentsCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _UpcomingHeatmap extends StatelessWidget {
+  final List<UpcomingPayment> upcoming;
+  const _UpcomingHeatmap({required this.upcoming});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final perDay = <String, double>{};
+    for (final p in upcoming) {
+      final d = DateTime(p.date.year, p.date.month, p.date.day);
+      final k = '${d.year}-${d.month}-${d.day}';
+      perDay[k] = (perDay[k] ?? 0) + p.amount.toDouble();
+    }
+    final maxV = perDay.values.fold<double>(0, (a, b) => a > b ? a : b);
+    const wd = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: app.spacing.xxs),
+              child: Column(
+                children: [
+                  Container(
+                    height: 22,
+                    decoration: BoxDecoration(
+                      borderRadius: app.radii.brXs,
+                      color: perDay.containsKey(
+                              '${start.add(Duration(days: i)).year}-${start.add(Duration(days: i)).month}-${start.add(Duration(days: i)).day}')
+                          ? app.colors.expense.withValues(
+                              alpha: 0.25 +
+                                  0.75 *
+                                      ((perDay['${start.add(Duration(days: i)).year}-${start.add(Duration(days: i)).month}-${start.add(Duration(days: i)).day}'] ??
+                                              0) /
+                                          (maxV <= 0 ? 1 : maxV)))
+                          : Theme.of(context).colorScheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(wd[start.add(Duration(days: i)).weekday - 1],
+                      style: TextStyle(
+                          fontSize: 9, color: app.colors.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

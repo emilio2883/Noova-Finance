@@ -11,6 +11,7 @@ import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/providers.dart';
 import 'package:noova_finance/data/repositories/settings_repo.dart';
 import 'package:noova_finance/features/auth/lock_screen.dart';
+import 'package:noova_finance/data/services/pin_hasher.dart';
 import 'package:noova_finance/features/transaction/providers/draft_provider.dart';
 import 'package:noova_finance/features/transaction/quick_add_modal.dart';
 
@@ -82,6 +83,8 @@ void main() {
     AppFlags.investmentsEnabled = false;
     UnlockState.instance.pinRequired = false;
     UnlockState.instance.unlocked = false;
+    // Keep the opportunistic legacy→v2 re-hash fast in tests.
+    PinHasher.targetIterations = 1000;
   });
 
   group('resolveEntryDestination (función pura)', () {

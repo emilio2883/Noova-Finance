@@ -225,7 +225,6 @@ class BackupService {
           ? null
           : {
               'id': settings.id,
-              'pinHash': settings.pinHash,
               'biometricEnabled': settings.biometricEnabled,
               'reminderEnabled': settings.reminderEnabled,
               'reminderHour': settings.reminderHour,
@@ -480,7 +479,7 @@ class BackupService {
       final s = data['settings'];
       if (s is Map<String, dynamic>) {
         final settings = AppSettings(
-          pinHash: s['pinHash'] as String?,
+          pinHash: null, // PIN is local to the device: never restored (FR-014)
           biometricEnabled: s['biometricEnabled'] as bool? ?? false,
           reminderEnabled: s['reminderEnabled'] as bool? ?? false,
           reminderHour: s['reminderHour'] as int? ?? 20,

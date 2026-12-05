@@ -6,6 +6,20 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [No publicar / Unreleased]
 
+### Seguridad
+- **Endurecer PIN + privacidad de pantalla + lockout persistente (spec `011-pin-security-harden`, ADR-011, P1).**
+  El PIN deja de guardarse en claro: `AppSettings.pinHash` pasa a almacenar una **credencial v2** versionada y
+  auto-descriptiva (`pbkdf2-sha256$v1$<iter>$<salt>$<dk>$<kid>$<len>`) derivada con **PBKDF2-HMAC-SHA256**
+  (≥210 000 iteraciones, sal aleatoria de 16 B por credencial) y una **pimienta de 32 B en el keystore**
+  (`flutter_secure_storage`, fuera de Isar y del backup; falla cerrada si falta). La verificación compara en
+  **tiempo constante** y el KDF corre **fuera del hilo de UI** (`Isolate.run`) con estado "verificando". La
+  migración legado→v2 es **idempotente y no bloqueante** (`MigrationRunner` v2) con ruta de compatibilidad y
+  re-hash tras login. Se activa **`FLAG_SECURE` global** nativo en `MainActivity.onCreate` (bloquea capturas y
+  miniatura de recents). El lockout pasa a ser **persistente** (N=5, backoff 30 s…30 min, hora absoluta de fin,
+  sobrevive reinicio) con campos aditivos `pinFailedAttempts`/`pinLockoutUntil`. El **backup omite el PIN** y el
+  restore lo deja sin configurar (incluido no reimportar un PIN en claro legado). Nuevas cadenas i18n es/en.
+  Sin tocar dinero (Art. V N/A), keystore de firma, CI ni Obtainium.
+
 ### Añadido
 - **i18n fase (b): resto de pantallas 100 % ES/EN (spec `010-i18n-fase-b`, ADR-010).**
   Cierra la internacionalización **al 100 %**: los **17 grupos / 36 archivos** del inventario (auth/lock,

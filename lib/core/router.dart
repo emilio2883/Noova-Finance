@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 import 'app_flags.dart';
+import '../data/services/pin_hasher.dart';
+import '../data/services/pin_lockout.dart';
 import '../features/auth/lock_screen.dart';
 import '../features/budgets/budgets_screen.dart';
 import '../features/categories/categories_screen.dart';
@@ -171,8 +176,9 @@ class LockGate extends ConsumerWidget {
       data: (repo) => FutureBuilder(
         future: repo.get(),
         builder: (context, snap) {
-          final pin = snap.data?.pinHash;
-          if (pin == null || pin.isEmpty) {
+          final settings = snap.data;
+          final stored = settings?.pinHash;
+          if (stored == null || stored.isEmpty) {
             // No PIN configured: go straight to dashboard
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (context.mounted) context.go('/dashboard');
@@ -181,9 +187,71 @@ class LockGate extends ConsumerWidget {
               body: Center(child: CircularProgressIndicator()),
             );
           }
+
+          final isLegacy = PinHasher.isLegacyPin(stored);
+          final int pinLength;
+          final Future<bool> Function(String) verifyPin;
+
+          if (isLegacy) {
+            // Compatibility route: verify against the legacy clear value in
+            // constant time, then opportunistically migrate to v2 (fire-and-
+            // forget) so a failed boot migration still hardens after login.
+            pinLength = stored.length;
+            verifyPin = (pin) async {
+              final ok = PinHasher.constantTimeEquals(
+                utf8.encode(pin),
+                utf8.encode(stored),
+              );
+              if (ok) {
+                unawaited(() async {
+                  try {
+                    final v2 = await PinHasher.hash(stored);
+                    final s = await repo.get();
+                    s.pinHash = v2;
+                    await repo.update(s);
+                  } catch (_) {
+                    // Retried next login/startup; never blocks the unlock.
+                  }
+                }());
+              }
+              return ok;
+            };
+          } else {
+            // v2 credential: length from the credential's `len` field.
+            try {
+              pinLength = PinHasher.parse(stored).length;
+            } catch (_) {
+              // Unknown/malformed format → fail closed below (verify returns
+              // false); UI still renders 4 dots. Requires PIN re-setup.
+              return _failClosed(context);
+            }
+            verifyPin = (pin) async {
+              try {
+                return await PinHasher.verify(pin, stored);
+              } catch (_) {
+                return false;
+              }
+            };
+          }
+
+          final lockout =
+              const PinLockout().evaluate(settings!, DateTime.now());
+
           return LockScreen(
-            pinHash: pin,
-            biometricEnabled: snap.data?.biometricEnabled ?? false,
+            verifyPin: verifyPin,
+            pinLength: pinLength,
+            initialLockout: lockout,
+            onFailure: () async {
+              final s = await repo.get();
+              final next =
+                  await PinLockout(repo: repo).recordFailure(s, DateTime.now());
+              return const PinLockout().evaluate(next, DateTime.now());
+            },
+            onSuccess: () async {
+              final s = await repo.get();
+              await PinLockout(repo: repo).recordSuccess(s);
+            },
+            biometricEnabled: settings.biometricEnabled,
             onUnlocked: () {
               UnlockState.instance.unlocked = true;
               context.go('/dashboard');
@@ -191,6 +259,16 @@ class LockGate extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+
+  /// Malformed credential: never unlock (fail closed). Renders a locked screen
+  /// whose verifier always returns false; the user must reconfigure the PIN.
+  Widget _failClosed(BuildContext context) {
+    return LockScreen(
+      verifyPin: (_) async => false,
+      pinLength: 4,
+      onUnlocked: () {},
     );
   }
 }

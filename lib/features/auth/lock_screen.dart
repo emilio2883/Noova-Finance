@@ -7,28 +7,56 @@ import 'package:local_auth/local_auth.dart';
 import '../../theme/app_radii.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+import '../../data/services/pin_lockout.dart';
 
-/// PIN/biometric lock screen (US8). 3 strikes -> 30s cooldown.
+/// PIN/biometric lock screen (US8 / spec 011).
+///
+/// No longer compares a clear PIN: it receives an injectable [verifyPin]
+/// (backed by [PinHasher.verify] or the legacy compatibility path), the PIN
+/// [pinLength] from the credential, and the persisted [initialLockout] state.
+/// The KDF runs off the UI isolate inside [verifyPin]; this widget shows a
+/// brief "verifying" state and a lockout countdown derived from an absolute
+/// deadline (FR-013). Biometrics (ADR-009) is preserved.
 class LockScreen extends StatefulWidget {
-  final String pinHash;
+  /// Verifies the entered PIN (off UI thread). Returns true on success.
+  final Future<bool> Function(String pin) verifyPin;
+
+  /// Number of PIN digits (from the credential's `len`), drives dots/submit.
+  final int pinLength;
+
+  /// Called after a successful unlock.
   final void Function() onUnlocked;
 
+  /// Persisted lockout evaluated by [LockGate] at mount.
+  final LockoutSnapshot? initialLockout;
+
+  /// Persists a failed attempt and returns the refreshed lockout snapshot so
+  /// the UI can show the countdown without re-reading storage itself.
+  final Future<LockoutSnapshot?> Function()? onFailure;
+
+  /// Persists a successful unlock (resets counter/lockout).
+  final Future<void> Function()? onSuccess;
+
   /// Si es `true`, se ofrece desbloqueo biométrico además del PIN (FR-008).
-  /// Hoy `AppSettings.biometricEnabled` es siempre `false` en producción; esta
-  /// ruta queda cableada e inerte hasta que exista la pantalla de activación.
   final bool biometricEnabled;
 
-  /// Autenticador inyectable (DI) para tests. Si es `null`, se usa
-  /// `local_auth` en runtime real. Los tests inyectan un `Future<bool>`
-  /// sin tocar el platform channel.
+  /// Autenticador biométrico inyectable (DI) para tests.
   final Future<bool> Function()? authenticateBiometric;
+
+  /// Reloj inyectable para tests (por defecto `DateTime.now`).
+  final DateTime Function()? clock;
 
   const LockScreen({
     super.key,
-    required this.pinHash,
+    required this.verifyPin,
+    required this.pinLength,
     required this.onUnlocked,
+    this.initialLockout,
+    this.onFailure,
+    this.onSuccess,
     this.biometricEnabled = false,
     this.authenticateBiometric,
+    this.clock,
   });
 
   @override
@@ -37,55 +65,116 @@ class LockScreen extends StatefulWidget {
 
 class _LockScreenState extends State<LockScreen> {
   String _entered = '';
-  int _strikes = 0;
+  bool _verifying = false;
   bool _locked = false;
-  Timer? _cooldownTimer;
-  int _cooldownSeconds = 0;
+  DateTime? _lockoutUntil;
+  Timer? _timer;
+  int _remainingSeconds = 0;
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+
+  @override
+  void initState() {
+    super.initState();
+    final lo = widget.initialLockout;
+    if (lo != null && lo.locked && lo.remaining > Duration.zero) {
+      _locked = true;
+      _lockoutUntil = _now().add(lo.remaining);
+      _remainingSeconds = lo.remaining.inSeconds;
+      _startTimer();
+    }
+  }
 
   @override
   void dispose() {
-    _cooldownTimer?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  void _tick() {
+    final until = _lockoutUntil;
+    if (until == null) {
+      _timer?.cancel();
+      return;
+    }
+    final remaining = until.difference(_now());
+    if (remaining.inSeconds <= 0) {
+      _timer?.cancel();
+      setState(() {
+        _locked = false;
+        _remainingSeconds = 0;
+        _lockoutUntil = null;
+      });
+    } else {
+      setState(() => _remainingSeconds = remaining.inSeconds);
+    }
+  }
+
+  void _applyLockout(LockoutSnapshot? snap) {
+    if (snap != null && snap.locked && snap.remaining > Duration.zero) {
+      setState(() {
+        _locked = true;
+        _lockoutUntil = _now().add(snap.remaining);
+        _remainingSeconds = snap.remaining.inSeconds;
+      });
+      _startTimer();
+    }
+  }
+
   void _onDigit(int digit) {
-    if (_locked) return;
+    if (_locked || _verifying) return;
     HapticFeedback.lightImpact();
     setState(() => _entered += digit.toString());
-    if (_entered.length == widget.pinHash.length) {
+    if (_entered.length >= widget.pinLength) {
       _verify();
     }
   }
 
   Future<void> _verify() async {
-    if (_entered == widget.pinHash) {
+    final entered = _entered;
+    setState(() => _verifying = true);
+
+    bool ok = false;
+    try {
+      ok = await widget.verifyPin(entered);
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+
+    if (ok) {
+      final onSuccess = widget.onSuccess;
+      if (onSuccess != null) {
+        try {
+          await onSuccess();
+        } catch (_) {
+          // Resetting lockout is best-effort; never block a valid unlock.
+        }
+      }
+      if (!mounted) return;
       widget.onUnlocked();
     } else {
+      LockoutSnapshot? snap;
+      final onFailure = widget.onFailure;
+      if (onFailure != null) {
+        try {
+          snap = await onFailure();
+        } catch (_) {
+          snap = null;
+        }
+      }
+      if (!mounted) return;
       setState(() {
-        _strikes++;
         _entered = '';
+        _verifying = false;
       });
-      if (_strikes >= 3) {
-        _startCooldown();
-      }
+      _applyLockout(snap);
     }
-  }
-
-  void _startCooldown() {
-    setState(() {
-      _locked = true;
-      _cooldownSeconds = 30;
-    });
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      setState(() => _cooldownSeconds--);
-      if (_cooldownSeconds <= 0) {
-        t.cancel();
-        setState(() {
-          _locked = false;
-          _strikes = 0;
-        });
-      }
-    });
   }
 
   /// Default biometric prompt using `local_auth` (runtime only; never hit in
@@ -101,7 +190,7 @@ class _LockScreenState extends State<LockScreen> {
   }
 
   /// Handles the biometric unlock button. On success invokes the same
-  /// `onUnlocked` callback as the PIN (→ Inicio, FR-008); on failure/cancel stays.
+  /// `onUnlocked` callback as the PIN; on failure/cancel stays.
   Future<void> _onBiometricTap() async {
     final l10n = AppLocalizations.of(context);
     final auth = widget.authenticateBiometric ??
@@ -119,7 +208,7 @@ class _LockScreenState extends State<LockScreen> {
     final l10n = AppLocalizations.of(context);
     return OutlinedButton.icon(
       key: const Key('lock-biometric-button'),
-      onPressed: _locked ? null : _onBiometricTap,
+      onPressed: (_locked || _verifying) ? null : _onBiometricTap,
       icon: const Icon(Icons.fingerprint, size: 22),
       label: Text(l10n.lockBiometricUnlock),
     );
@@ -128,6 +217,15 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final String statusText;
+    if (_locked) {
+      statusText = l10n.lockTooManyAttempts(_remainingSeconds);
+    } else if (_verifying) {
+      statusText = l10n.lockVerifying;
+    } else {
+      statusText = l10n.lockEnterPin;
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -138,18 +236,21 @@ class _LockScreenState extends State<LockScreen> {
                 Icon(Icons.lock_outline,
                     size: 48, color: context.app.colors.primary),
                 const SizedBox(height: 16),
-                Text(
-                  _locked
-                      ? l10n.lockWaitSeconds(_cooldownSeconds)
-                      : l10n.lockEnterPin,
-                  style: const TextStyle(fontSize: 16),
-                ),
+                Text(statusText, style: const TextStyle(fontSize: 16)),
+                if (_verifying) ...[
+                  const SizedBox(height: 12),
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ],
                 const SizedBox(height: 24),
-                // PIN dots
+                // PIN dots (length from the credential, never the stored string)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
-                    widget.pinHash.length,
+                    widget.pinLength,
                     (i) => Container(
                       margin: const EdgeInsets.symmetric(horizontal: 6),
                       width: 14,
@@ -201,11 +302,13 @@ class _LockScreenState extends State<LockScreen> {
     );
   }
 
+  bool get _inputDisabled => _locked || _verifying;
+
   Widget _keyButton(BuildContext context, int digit) {
     return Padding(
       padding: const EdgeInsets.all(8),
       child: InkWell(
-        onTap: _locked ? null : () => _onDigit(digit),
+        onTap: _inputDisabled ? null : () => _onDigit(digit),
         borderRadius: AppRadii.standard.brPill,
         child: Container(
           width: 64,
@@ -228,7 +331,7 @@ class _LockScreenState extends State<LockScreen> {
     return Padding(
       padding: const EdgeInsets.all(8),
       child: InkWell(
-        onTap: _locked || _entered.isEmpty
+        onTap: _inputDisabled || _entered.isEmpty
             ? null
             : () => setState(
                 () => _entered = _entered.substring(0, _entered.length - 1)),

@@ -297,6 +297,16 @@
       }
     }
   },
+  "lockVerifying": "Verificando…",
+  "lockTooManyAttempts": "Demasiados intentos. Reintenta en {seconds} s",
+  "@lockTooManyAttempts": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDataPinReconfigureAfterRestore": "Reconfigura tu PIN tras restaurar",
   "settingsDataTitle": "Datos y respaldos",
   "settingsDataSectionImportExport": "Importar/Exportar",
   "settingsDataImportExcel": "Importar Excel",

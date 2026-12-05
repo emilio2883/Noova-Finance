@@ -222,7 +222,11 @@ void main() {
     testWidgets('auth/lock — LockScreen', (t) async {
       await _checkBilingual(
         t,
-        () => LockScreen(pinHash: '1234', onUnlocked: () {}),
+        () => LockScreen(
+          verifyPin: (pin) async => pin == '1234',
+          pinLength: 4,
+          onUnlocked: () {},
+        ),
         'Ingresa tu PIN',
         overrides: _repos(),
       );

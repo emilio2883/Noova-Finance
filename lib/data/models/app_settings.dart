@@ -7,8 +7,17 @@ part 'app_settings.g.dart';
 class AppSettings {
   Id id = 0;
 
-  /// Hash of the PIN (stored here; secure storage holds the raw hash)
+  /// PIN credential (v2). Stores the hardened, versioned credential
+  /// `pbkdf2-sha256$v1$…` — never the clear PIN. Pre-011 builds stored the raw
+  /// 4–6 digit PIN here; the PIN security migration upgrades it in place.
   String? pinHash;
+
+  /// Consecutive failed PIN attempts (persisted lockout state, FR-011).
+  /// Nullable/additive so Isar migrates the schema without friction; read `?? 0`.
+  int? pinFailedAttempts;
+
+  /// Absolute wall-clock time until which PIN entry is locked out (FR-011/013).
+  DateTime? pinLockoutUntil;
 
   bool biometricEnabled;
 
@@ -69,6 +78,8 @@ class AppSettings {
 
   AppSettings({
     this.pinHash,
+    this.pinFailedAttempts,
+    this.pinLockoutUntil,
     this.biometricEnabled = false,
     this.reminderEnabled = false,
     this.reminderHour = 20,

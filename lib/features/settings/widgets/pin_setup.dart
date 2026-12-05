@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../data/providers.dart';
+import '../../../data/services/pin_hasher.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 /// PIN setup / change / disable dialog (US8).
@@ -36,6 +39,8 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     final settings = await repo.get();
     settings.pinHash = null;
     settings.biometricEnabled = false;
+    settings.pinFailedAttempts = 0;
+    settings.pinLockoutUntil = null;
     await repo.update(settings);
     if (mounted) Navigator.pop(context, 'disabled');
   }
@@ -49,10 +54,11 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     if (first == null || first.length < 4) return;
 
     if (isChange) {
-      // Verify current PIN first
+      // Verify current PIN first (v2 credential or legacy compatibility).
       final repo = await ref.read(settingsRepoProvider.future);
       final settings = await repo.get();
-      if (first != settings.pinHash) {
+      final ok = await _verifyCurrent(first, settings.pinHash);
+      if (!ok) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.pinIncorrect)),
@@ -87,13 +93,31 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     final l10n = AppLocalizations.of(context);
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
-    settings.pinHash = pin;
+    settings.pinHash = await PinHasher.hash(pin);
+    settings.pinFailedAttempts = 0;
+    settings.pinLockoutUntil = null;
     await repo.update(settings);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.pinSaved)),
       );
       Navigator.pop(context, 'saved');
+    }
+  }
+
+  /// Verifies the current PIN against the stored value (v2 or legacy).
+  Future<bool> _verifyCurrent(String pin, String? stored) async {
+    if (stored == null || stored.isEmpty) return false;
+    if (PinHasher.isLegacyPin(stored)) {
+      return PinHasher.constantTimeEquals(
+        utf8.encode(pin),
+        utf8.encode(stored),
+      );
+    }
+    try {
+      return await PinHasher.verify(pin, stored);
+    } catch (_) {
+      return false;
     }
   }
 

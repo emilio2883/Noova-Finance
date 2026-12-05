@@ -406,7 +406,8 @@ void main() {
     await backup.restoreJson(json);
 
     final s = (await isar.appSettings.get(0))!;
-    expect(s.pinHash, 'hash123');
+    // spec 011 / FR-014: the PIN is local to the device and never restored.
+    expect(s.pinHash, isNull);
     expect(s.biometricEnabled, isTrue);
     expect(s.reminderEnabled, isTrue);
     expect(s.reminderHour, 7);
@@ -586,5 +587,49 @@ void main() {
   test('restore rejects invalid snapshot', () async {
     expect(
         () => backup.restoreJson('{"foo":1}'), throwsA(isA<FormatException>()));
+  });
+
+  // ── T-13 (spec 011): export omits all PIN material ──────────────────────
+  test('T-13 export settings map has no pinHash key (no PIN material)',
+      () async {
+    await isar.writeTxn(() => isar.appSettings.put(
+        AppSettings(pinHash: 'pbkdf2-sha256\$v1\$210000\$AAAA\$BBBB\$k1\$4')
+          ..id = 0));
+
+    final data = jsonDecode(await backup.exportJson()) as Map<String, dynamic>;
+    final settings = data['settings'] as Map<String, dynamic>;
+    expect(settings.containsKey('pinHash'), isFalse);
+  });
+
+  // ── T-14 (spec 011): restore ignores a legacy CLEAR pinHash ─────────────
+  test('T-14 restore ignores a legacy clear pinHash (PIN stays null)',
+      () async {
+    final snap = jsonEncode({
+      'schemaVersion': 2,
+      'settings': {'id': 0, 'pinHash': '1234', 'userName': 'Ana'},
+    });
+
+    await backup.restoreJson(snap);
+
+    final s = (await isar.appSettings.get(0))!;
+    expect(s.pinHash, isNull); // never re-imported in clear
+    expect(s.userName, 'Ana'); // other settings preserved
+  });
+
+  // ── T-15 (spec 011): restore ignores a v2 credential pinHash ────────────
+  test('T-15 restore ignores a v2 credential pinHash (PIN stays null)',
+      () async {
+    final snap = jsonEncode({
+      'schemaVersion': 2,
+      'settings': {
+        'id': 0,
+        'pinHash': 'pbkdf2-sha256\$v1\$210000\$AAAA\$BBBB\$k1\$4',
+      },
+    });
+
+    await backup.restoreJson(snap);
+
+    final s = (await isar.appSettings.get(0))!;
+    expect(s.pinHash, isNull);
   });
 }

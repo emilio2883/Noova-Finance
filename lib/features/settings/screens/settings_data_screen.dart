@@ -191,6 +191,8 @@ class SettingsDataScreen extends ConsumerWidget {
     settings.onboardingDone = false;
     settings.pinHash = null;
     settings.biometricEnabled = false;
+    settings.pinFailedAttempts = 0;
+    settings.pinLockoutUntil = null;
     await settingsRepo.update(settings);
     AppFlags.onboardingDone = false;
 
@@ -335,6 +337,8 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(latestPricesProvider);
       ref.invalidate(holdingLotsProvider);
       _snack(messenger, l10n.settingsDataRestoreDone);
+      // The PIN is local to the device and is never restored (FR-014).
+      _snack(messenger, l10n.settingsDataPinReconfigureAfterRestore);
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorRestore(e.toString()));
     }

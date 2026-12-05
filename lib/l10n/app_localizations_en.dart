@@ -483,6 +483,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lockVerifying => 'Verifying…';
+
+  @override
+  String lockTooManyAttempts(int seconds) {
+    return 'Too many attempts. Try again in $seconds s';
+  }
+
+  @override
+  String get settingsDataPinReconfigureAfterRestore =>
+      'Reconfigure your PIN after restoring';
+
+  @override
   String get settingsDataTitle => 'Data and backups';
 
   @override

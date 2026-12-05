@@ -82,43 +82,53 @@ const AppSettingsSchema = CollectionSchema(
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
-    r'pinHash': PropertySchema(
+    r'pinFailedAttempts': PropertySchema(
       id: 13,
+      name: r'pinFailedAttempts',
+      type: IsarType.long,
+    ),
+    r'pinHash': PropertySchema(
+      id: 14,
       name: r'pinHash',
       type: IsarType.string,
     ),
+    r'pinLockoutUntil': PropertySchema(
+      id: 15,
+      name: r'pinLockoutUntil',
+      type: IsarType.dateTime,
+    ),
     r'reminderEnabled': PropertySchema(
-      id: 14,
+      id: 16,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 15,
+      id: 17,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 16,
+      id: 18,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 17,
+      id: 19,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 18,
+      id: 20,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 19,
+      id: 21,
       name: r'userName',
       type: IsarType.string,
     ),
     r'voiceEntryEnabled': PropertySchema(
-      id: 20,
+      id: 22,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
     )
@@ -186,14 +196,16 @@ void _appSettingsSerialize(
   writer.writeString(offsets[10], object.localeMode);
   writer.writeBool(offsets[11], object.navReminderEnabled);
   writer.writeBool(offsets[12], object.onboardingDone);
-  writer.writeString(offsets[13], object.pinHash);
-  writer.writeBool(offsets[14], object.reminderEnabled);
-  writer.writeLong(offsets[15], object.reminderHour);
-  writer.writeLong(offsets[16], object.reminderMinute);
-  writer.writeBool(offsets[17], object.themeChoiceMade);
-  writer.writeString(offsets[18], object.themeMode);
-  writer.writeString(offsets[19], object.userName);
-  writer.writeBool(offsets[20], object.voiceEntryEnabled);
+  writer.writeLong(offsets[13], object.pinFailedAttempts);
+  writer.writeString(offsets[14], object.pinHash);
+  writer.writeDateTime(offsets[15], object.pinLockoutUntil);
+  writer.writeBool(offsets[16], object.reminderEnabled);
+  writer.writeLong(offsets[17], object.reminderHour);
+  writer.writeLong(offsets[18], object.reminderMinute);
+  writer.writeBool(offsets[19], object.themeChoiceMade);
+  writer.writeString(offsets[20], object.themeMode);
+  writer.writeString(offsets[21], object.userName);
+  writer.writeBool(offsets[22], object.voiceEntryEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -216,14 +228,16 @@ AppSettings _appSettingsDeserialize(
     localeMode: reader.readStringOrNull(offsets[10]) ?? 'es',
     navReminderEnabled: reader.readBoolOrNull(offsets[11]) ?? true,
     onboardingDone: reader.readBoolOrNull(offsets[12]) ?? false,
-    pinHash: reader.readStringOrNull(offsets[13]),
-    reminderEnabled: reader.readBoolOrNull(offsets[14]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[15]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[16]) ?? 0,
-    themeChoiceMade: reader.readBoolOrNull(offsets[17]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[18]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[19]),
-    voiceEntryEnabled: reader.readBoolOrNull(offsets[20]) ?? false,
+    pinFailedAttempts: reader.readLongOrNull(offsets[13]),
+    pinHash: reader.readStringOrNull(offsets[14]),
+    pinLockoutUntil: reader.readDateTimeOrNull(offsets[15]),
+    reminderEnabled: reader.readBoolOrNull(offsets[16]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[17]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[18]) ?? 0,
+    themeChoiceMade: reader.readBoolOrNull(offsets[19]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[20]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[21]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[22]) ?? false,
   );
   object.id = id;
   return object;
@@ -263,20 +277,24 @@ P _appSettingsDeserializeProp<P>(
     case 12:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 13:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 14:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 15:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 16:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 17:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 18:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
-    case 19:
       return (reader.readStringOrNull(offset)) as P;
+    case 15:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 16:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 17:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 18:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 19:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 20:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
+    case 21:
+      return (reader.readStringOrNull(offset)) as P;
+    case 22:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1238,6 +1256,80 @@ extension AppSettingsQueryFilter
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinFailedAttemptsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'pinFailedAttempts',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinFailedAttemptsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'pinFailedAttempts',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinFailedAttemptsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'pinFailedAttempts',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinFailedAttemptsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'pinFailedAttempts',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinFailedAttemptsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'pinFailedAttempts',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinFailedAttemptsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'pinFailedAttempts',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
       pinHashIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1385,6 +1477,80 @@ extension AppSettingsQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'pinHash',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinLockoutUntilIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'pinLockoutUntil',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinLockoutUntilIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'pinLockoutUntil',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinLockoutUntilEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'pinLockoutUntil',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinLockoutUntilGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'pinLockoutUntil',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinLockoutUntilLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'pinLockoutUntil',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      pinLockoutUntilBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'pinLockoutUntil',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -1996,6 +2162,20 @@ extension AppSettingsQuerySortBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByPinFailedAttempts() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinFailedAttempts', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByPinFailedAttemptsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinFailedAttempts', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByPinHash() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'pinHash', Sort.asc);
@@ -2005,6 +2185,19 @@ extension AppSettingsQuerySortBy
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByPinHashDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'pinHash', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByPinLockoutUntil() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinLockoutUntil', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByPinLockoutUntilDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinLockoutUntil', Sort.desc);
     });
   }
 
@@ -2280,6 +2473,20 @@ extension AppSettingsQuerySortThenBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByPinFailedAttempts() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinFailedAttempts', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByPinFailedAttemptsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinFailedAttempts', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByPinHash() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'pinHash', Sort.asc);
@@ -2289,6 +2496,19 @@ extension AppSettingsQuerySortThenBy
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByPinHashDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'pinHash', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByPinLockoutUntil() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinLockoutUntil', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByPinLockoutUntilDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pinLockoutUntil', Sort.desc);
     });
   }
 
@@ -2471,10 +2691,24 @@ extension AppSettingsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByPinFailedAttempts() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'pinFailedAttempts');
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByPinHash(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'pinHash', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByPinLockoutUntil() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'pinLockoutUntil');
     });
   }
 
@@ -2617,9 +2851,23 @@ extension AppSettingsQueryProperty
     });
   }
 
+  QueryBuilder<AppSettings, int?, QQueryOperations>
+      pinFailedAttemptsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'pinFailedAttempts');
+    });
+  }
+
   QueryBuilder<AppSettings, String?, QQueryOperations> pinHashProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'pinHash');
+    });
+  }
+
+  QueryBuilder<AppSettings, DateTime?, QQueryOperations>
+      pinLockoutUntilProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'pinLockoutUntil');
     });
   }
 

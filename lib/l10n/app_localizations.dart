@@ -956,6 +956,24 @@ abstract class AppLocalizations {
   /// **'Espera {seconds} s'**
   String lockWaitSeconds(int seconds);
 
+  /// No description provided for @lockVerifying.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificando…'**
+  String get lockVerifying;
+
+  /// No description provided for @lockTooManyAttempts.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Reintenta en {seconds} s'**
+  String lockTooManyAttempts(int seconds);
+
+  /// No description provided for @settingsDataPinReconfigureAfterRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconfigura tu PIN tras restaurar'**
+  String get settingsDataPinReconfigureAfterRestore;
+
   /// No description provided for @settingsDataTitle.
   ///
   /// In es, this message translates to:

@@ -691,6 +691,3246 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desbloquea Noova Finance'**
   String get lockBiometricReason;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get commonSave;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get commonCancel;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get commonDelete;
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get commonRemove;
+
+  /// No description provided for @commonCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear'**
+  String get commonCreate;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get commonSearch;
+
+  /// No description provided for @commonApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get commonApply;
+
+  /// No description provided for @commonChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get commonChange;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get commonEdit;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get commonClose;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get commonClear;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get commonBack;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get commonAdd;
+
+  /// No description provided for @commonName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get commonName;
+
+  /// No description provided for @commonAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get commonAmount;
+
+  /// No description provided for @commonType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get commonType;
+
+  /// No description provided for @commonCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get commonCategory;
+
+  /// No description provided for @commonSubcategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Subcategoría'**
+  String get commonSubcategory;
+
+  /// No description provided for @commonDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get commonDescription;
+
+  /// No description provided for @commonMonthly.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensual'**
+  String get commonMonthly;
+
+  /// No description provided for @commonBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Quincenal'**
+  String get commonBiweekly;
+
+  /// No description provided for @commonExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get commonExpense;
+
+  /// No description provided for @commonIncome.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get commonIncome;
+
+  /// No description provided for @commonActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa'**
+  String get commonActive;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In es, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @commonAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get commonAll;
+
+  /// No description provided for @appErrorGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'Error: {e}'**
+  String appErrorGeneric(String e);
+
+  /// No description provided for @settingsAboutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de'**
+  String get settingsAboutTitle;
+
+  /// No description provided for @settingsAboutItemTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de Noova Finance'**
+  String get settingsAboutItemTitle;
+
+  /// No description provided for @settingsAboutVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión 1.1 · 100% offline, datos locales'**
+  String get settingsAboutVersion;
+
+  /// No description provided for @settingsAboutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.'**
+  String get settingsAboutBody;
+
+  /// No description provided for @settingsAppearanceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get settingsAppearanceTitle;
+
+  /// No description provided for @settingsAppearanceDarkMode.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo oscuro'**
+  String get settingsAppearanceDarkMode;
+
+  /// No description provided for @settingsAppearanceDarkModeSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactiva para modo claro'**
+  String get settingsAppearanceDarkModeSub;
+
+  /// No description provided for @settingsInvestmentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inversiones/Portafolio'**
+  String get settingsInvestmentsTitle;
+
+  /// No description provided for @settingsInvestmentsShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar Inversiones en Inicio'**
+  String get settingsInvestmentsShow;
+
+  /// No description provided for @settingsInvestmentsShowSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas de portafolio y patrimonio neto'**
+  String get settingsInvestmentsShowSub;
+
+  /// No description provided for @settingsInvestmentsNavReminder.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordarme actualizar el valor de las cuotas'**
+  String get settingsInvestmentsNavReminder;
+
+  /// No description provided for @settingsInvestmentsNavReminderSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso mensual para fondos (nav)'**
+  String get settingsInvestmentsNavReminderSub;
+
+  /// No description provided for @settingsInvestmentsPortfolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Inversiones'**
+  String get settingsInvestmentsPortfolio;
+
+  /// No description provided for @settingsInvestmentsPortfolioSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Portafolio, valor y rentabilidad'**
+  String get settingsInvestmentsPortfolioSub;
+
+  /// No description provided for @lockEnterPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu PIN'**
+  String get lockEnterPin;
+
+  /// No description provided for @lockWaitSeconds.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera {seconds} s'**
+  String lockWaitSeconds(int seconds);
+
+  /// No description provided for @settingsDataTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos y respaldos'**
+  String get settingsDataTitle;
+
+  /// No description provided for @settingsDataSectionImportExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar/Exportar'**
+  String get settingsDataSectionImportExport;
+
+  /// No description provided for @settingsDataImportExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar Excel'**
+  String get settingsDataImportExcel;
+
+  /// No description provided for @settingsDataImportExcelSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar archivo Excel de tu Estado Financiero'**
+  String get settingsDataImportExcelSub;
+
+  /// No description provided for @settingsDataExportExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar a Excel'**
+  String get settingsDataExportExcel;
+
+  /// No description provided for @settingsDataExportExcelSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar .xlsx en el dispositivo y abrir con Excel'**
+  String get settingsDataExportExcelSub;
+
+  /// No description provided for @settingsDataExportCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar CSV'**
+  String get settingsDataExportCsv;
+
+  /// No description provided for @settingsDataExportCsvSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Transacciones en .csv (abre en Excel)'**
+  String get settingsDataExportCsvSub;
+
+  /// No description provided for @settingsDataExportPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar PDF (reporte)'**
+  String get settingsDataExportPdf;
+
+  /// No description provided for @settingsDataExportPdfSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Reporte resumido del mes por categoría'**
+  String get settingsDataExportPdfSub;
+
+  /// No description provided for @settingsDataSectionBackup.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia de seguridad'**
+  String get settingsDataSectionBackup;
+
+  /// No description provided for @settingsDataBackupTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldar datos'**
+  String get settingsDataBackupTitle;
+
+  /// No description provided for @settingsDataBackupSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia de seguridad local (.noova)'**
+  String get settingsDataBackupSub;
+
+  /// No description provided for @settingsDataRestoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar datos'**
+  String get settingsDataRestoreTitle;
+
+  /// No description provided for @settingsDataRestoreSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar desde un respaldo .noova'**
+  String get settingsDataRestoreSub;
+
+  /// No description provided for @settingsDataSectionDanger.
+  ///
+  /// In es, this message translates to:
+  /// **'Zona de peligro'**
+  String get settingsDataSectionDanger;
+
+  /// No description provided for @settingsDataResetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar todos los datos'**
+  String get settingsDataResetTitle;
+
+  /// No description provided for @settingsDataResetSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja la app en cero: datos, categorías, metas y nombre'**
+  String get settingsDataResetSub;
+
+  /// No description provided for @settingsDataExportReadyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportación lista'**
+  String get settingsDataExportReadyTitle;
+
+  /// No description provided for @settingsDataFileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo guardado en:\n{path}'**
+  String settingsDataFileSaved(String path);
+
+  /// No description provided for @settingsDataOpenButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get settingsDataOpenButton;
+
+  /// No description provided for @settingsDataShareButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get settingsDataShareButton;
+
+  /// No description provided for @settingsDataShareBackupText.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo Noova Finance'**
+  String get settingsDataShareBackupText;
+
+  /// No description provided for @settingsDataErrorExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al exportar: {e}'**
+  String settingsDataErrorExport(String e);
+
+  /// No description provided for @settingsDataResetBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.'**
+  String get settingsDataResetBody;
+
+  /// No description provided for @settingsDataResetConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar todo'**
+  String get settingsDataResetConfirm;
+
+  /// No description provided for @settingsDataResetDone.
+  ///
+  /// In es, this message translates to:
+  /// **'App restablecida: todos los datos fueron eliminados'**
+  String get settingsDataResetDone;
+
+  /// No description provided for @settingsDataPickRangeHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el rango de meses a exportar'**
+  String get settingsDataPickRangeHelp;
+
+  /// No description provided for @settingsDataCsvGenerated.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV generado: {name}'**
+  String settingsDataCsvGenerated(String name);
+
+  /// No description provided for @settingsDataErrorExportCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al exportar CSV: {e}'**
+  String settingsDataErrorExportCsv(String e);
+
+  /// No description provided for @settingsDataPdfGenerated.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF generado: {name}'**
+  String settingsDataPdfGenerated(String name);
+
+  /// No description provided for @settingsDataErrorExportPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al exportar PDF: {e}'**
+  String settingsDataErrorExportPdf(String e);
+
+  /// No description provided for @settingsDataBackupCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo creado: {name}'**
+  String settingsDataBackupCreated(String name);
+
+  /// No description provided for @settingsDataErrorBackup.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al respaldar: {e}'**
+  String settingsDataErrorBackup(String e);
+
+  /// No description provided for @settingsDataRestoreBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?'**
+  String get settingsDataRestoreBody;
+
+  /// No description provided for @settingsDataRestoreConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar'**
+  String get settingsDataRestoreConfirm;
+
+  /// No description provided for @settingsDataReadFileError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el archivo seleccionado'**
+  String get settingsDataReadFileError;
+
+  /// No description provided for @settingsDataRestoreDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos restaurados'**
+  String get settingsDataRestoreDone;
+
+  /// No description provided for @settingsDataErrorRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al restaurar: {e}'**
+  String settingsDataErrorRestore(String e);
+
+  /// No description provided for @settingsDataNoBackups.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin respaldos aún'**
+  String get settingsDataNoBackups;
+
+  /// No description provided for @settingsDataLastBackupToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Último respaldo: hoy'**
+  String get settingsDataLastBackupToday;
+
+  /// No description provided for @settingsDataLastBackupDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Último respaldo: hace {days} día(s)'**
+  String settingsDataLastBackupDays(int days);
+
+  /// No description provided for @settingsGeneralTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get settingsGeneralTitle;
+
+  /// No description provided for @settingsGeneralSectionManagement.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestión'**
+  String get settingsGeneralSectionManagement;
+
+  /// No description provided for @settingsGeneralCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get settingsGeneralCategories;
+
+  /// No description provided for @settingsGeneralCategoriesSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Principales y subcategorías'**
+  String get settingsGeneralCategoriesSub;
+
+  /// No description provided for @settingsGeneralBudgets.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuestos'**
+  String get settingsGeneralBudgets;
+
+  /// No description provided for @settingsGeneralBudgetsSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Límites por subcategoría'**
+  String get settingsGeneralBudgetsSub;
+
+  /// No description provided for @settingsGeneralRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrentes'**
+  String get settingsGeneralRecurring;
+
+  /// No description provided for @settingsGeneralRecurringSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos automáticos y próximos pagos'**
+  String get settingsGeneralRecurringSub;
+
+  /// No description provided for @settingsGeneralSubscriptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripciones'**
+  String get settingsGeneralSubscriptions;
+
+  /// No description provided for @settingsGeneralSubscriptionsSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Total mensual/anual y recordatorios de cobro'**
+  String get settingsGeneralSubscriptionsSub;
+
+  /// No description provided for @settingsGeneralSectionSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda'**
+  String get settingsGeneralSectionSearch;
+
+  /// No description provided for @settingsGeneralSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar movimientos'**
+  String get settingsGeneralSearch;
+
+  /// No description provided for @settingsGeneralSearchSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros por texto, categoría, fecha e importe'**
+  String get settingsGeneralSearchSub;
+
+  /// No description provided for @settingsGeneralSectionVoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Voz'**
+  String get settingsGeneralSectionVoice;
+
+  /// No description provided for @settingsGeneralSecurity.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad'**
+  String get settingsGeneralSecurity;
+
+  /// No description provided for @settingsGeneralPinSub.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de acceso'**
+  String get settingsGeneralPinSub;
+
+  /// No description provided for @settingsGeneralVoiceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro por voz'**
+  String get settingsGeneralVoiceTitle;
+
+  /// No description provided for @settingsGeneralVoiceSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Dicta una transacción y confírmala'**
+  String get settingsGeneralVoiceSub;
+
+  /// No description provided for @settingsGeneralVoiceTest.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar registro por voz'**
+  String get settingsGeneralVoiceTest;
+
+  /// No description provided for @pinCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN actual'**
+  String get pinCurrent;
+
+  /// No description provided for @pinNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo PIN'**
+  String get pinNew;
+
+  /// No description provided for @pinContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get pinContinue;
+
+  /// No description provided for @pinIncorrect.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto'**
+  String get pinIncorrect;
+
+  /// No description provided for @pinConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar PIN'**
+  String get pinConfirm;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Los PIN no coinciden'**
+  String get pinMismatch;
+
+  /// No description provided for @pinSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN guardado'**
+  String get pinSaved;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN (4-6 dígitos)'**
+  String get pinLabel;
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad'**
+  String get pinTitle;
+
+  /// No description provided for @pinHasPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un PIN configurado.'**
+  String get pinHasPin;
+
+  /// No description provided for @pinNoPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Configura un PIN para bloquear la app.'**
+  String get pinNoPin;
+
+  /// No description provided for @pinChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar PIN'**
+  String get pinChange;
+
+  /// No description provided for @pinRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar PIN'**
+  String get pinRemove;
+
+  /// No description provided for @pinConfigure.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurar PIN'**
+  String get pinConfigure;
+
+  /// No description provided for @onboardWelcomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bienvenido a Noova Finance'**
+  String get onboardWelcomeTitle;
+
+  /// No description provided for @onboardWelcomeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Controla tus finanzas personales, 100% offline. Registra gastos en segundos y entiende tu dinero por quincena, mes y año.'**
+  String get onboardWelcomeBody;
+
+  /// No description provided for @onboardStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar'**
+  String get onboardStart;
+
+  /// No description provided for @onboardHowToStartTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo quieres empezar?'**
+  String get onboardHowToStartTitle;
+
+  /// No description provided for @onboardHowToStartBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.'**
+  String get onboardHowToStartBody;
+
+  /// No description provided for @onboardImportExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar mi Excel'**
+  String get onboardImportExcel;
+
+  /// No description provided for @onboardStartFromScratch.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar de cero'**
+  String get onboardStartFromScratch;
+
+  /// No description provided for @onboardProfileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu perfil (opcional)'**
+  String get onboardProfileTitle;
+
+  /// No description provided for @onboardProfileBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega tu nombre y foto para personalizar el saludo en Inicio. Puedes cambiarlo luego tocando tu avatar.'**
+  String get onboardProfileBody;
+
+  /// No description provided for @onboardNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre'**
+  String get onboardNameLabel;
+
+  /// No description provided for @onboardContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get onboardContinue;
+
+  /// No description provided for @onboardSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir por ahora'**
+  String get onboardSkip;
+
+  /// No description provided for @onboardProtectTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Protege tu app (opcional)'**
+  String get onboardProtectTitle;
+
+  /// No description provided for @onboardProtectBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.'**
+  String get onboardProtectBody;
+
+  /// No description provided for @onboardDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get onboardDone;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar Excel'**
+  String get importTitle;
+
+  /// No description provided for @importIntroBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.'**
+  String get importIntroBody;
+
+  /// No description provided for @importImporting.
+  ///
+  /// In es, this message translates to:
+  /// **'Importando…'**
+  String get importImporting;
+
+  /// No description provided for @importSelectFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar archivo'**
+  String get importSelectFile;
+
+  /// No description provided for @importCompleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Importación completada'**
+  String get importCompleted;
+
+  /// No description provided for @importFileLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo: {name}'**
+  String importFileLabel(String name);
+
+  /// No description provided for @importTransactionsImported.
+  ///
+  /// In es, this message translates to:
+  /// **'Transacciones importadas: {count}'**
+  String importTransactionsImported(int count);
+
+  /// No description provided for @importDuplicatesSkipped.
+  ///
+  /// In es, this message translates to:
+  /// **'Duplicados omitidos: {count}'**
+  String importDuplicatesSkipped(int count);
+
+  /// No description provided for @importUnknownRows.
+  ///
+  /// In es, this message translates to:
+  /// **'Filas no reconocidas: {rows}'**
+  String importUnknownRows(String rows);
+
+  /// No description provided for @importBackToSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a Ajustes'**
+  String get importBackToSettings;
+
+  /// No description provided for @importError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al importar: {error}'**
+  String importError(String error);
+
+  /// No description provided for @importHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'HISTORIAL DE IMPORTACIONES'**
+  String get importHistoryTitle;
+
+  /// No description provided for @importNoImports.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has importado archivos.'**
+  String get importNoImports;
+
+  /// No description provided for @importRecordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {imported} importadas · {skipped} duplicadas'**
+  String importRecordSubtitle(String date, int imported, int skipped);
+
+  /// No description provided for @importDeleteHistoryTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar del historial'**
+  String get importDeleteHistoryTooltip;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en descripciones…'**
+  String get searchHint;
+
+  /// No description provided for @searchCategoriesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías ({count})'**
+  String searchCategoriesCount(int count);
+
+  /// No description provided for @searchOnlyRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo recurrentes'**
+  String get searchOnlyRecurring;
+
+  /// No description provided for @searchDatesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas'**
+  String get searchDatesLabel;
+
+  /// No description provided for @searchAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get searchAmountLabel;
+
+  /// No description provided for @searchSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 movimiento · Ingresos {income} · Gastos {expense}} other{{count} movimientos · Ingresos {income} · Gastos {expense}}}'**
+  String searchSummary(int count, String income, String expense);
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get searchNoResults;
+
+  /// No description provided for @searchNoResultsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajusta los filtros o busca otro término.'**
+  String get searchNoResultsHint;
+
+  /// No description provided for @searchNoCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get searchNoCategory;
+
+  /// No description provided for @searchRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'recurrente'**
+  String get searchRecurring;
+
+  /// No description provided for @searchAmountRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango de importe'**
+  String get searchAmountRange;
+
+  /// No description provided for @searchMin.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo'**
+  String get searchMin;
+
+  /// No description provided for @searchMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo'**
+  String get searchMax;
+
+  /// No description provided for @subsPaymentScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago programado'**
+  String get subsPaymentScheduled;
+
+  /// No description provided for @subsFallbackLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripción'**
+  String get subsFallbackLabel;
+
+  /// No description provided for @subsCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargo'**
+  String get subsCharge;
+
+  /// No description provided for @subsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripciones'**
+  String get subsTitle;
+
+  /// No description provided for @subsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva suscripción'**
+  String get subsNew;
+
+  /// No description provided for @subsTotalMonthly.
+  ///
+  /// In es, this message translates to:
+  /// **'Total mensual'**
+  String get subsTotalMonthly;
+
+  /// No description provided for @subsAnnualProjection.
+  ///
+  /// In es, this message translates to:
+  /// **'Proyección anual'**
+  String get subsAnnualProjection;
+
+  /// No description provided for @subsPossibleDuplicates.
+  ///
+  /// In es, this message translates to:
+  /// **'Posibles duplicadas: {names}'**
+  String subsPossibleDuplicates(String names);
+
+  /// No description provided for @subsListHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'SUSCRIPCIONES ({count})'**
+  String subsListHeader(int count);
+
+  /// No description provided for @subsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin suscripciones'**
+  String get subsEmptyTitle;
+
+  /// No description provided for @subsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega tus servicios recurrentes para ver su costo real.'**
+  String get subsEmptyMessage;
+
+  /// No description provided for @subsDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar suscripción'**
+  String get subsDeleteTitle;
+
+  /// No description provided for @subsDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar esta suscripción?'**
+  String get subsDeleteConfirm;
+
+  /// No description provided for @subsDeleteButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get subsDeleteButton;
+
+  /// No description provided for @subsNoNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin próxima'**
+  String get subsNoNext;
+
+  /// No description provided for @subsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{category} · {freq} · Próx: {next}'**
+  String subsSubtitle(String category, String freq, String next);
+
+  /// No description provided for @subsReminderSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **' · aviso {days}d antes'**
+  String subsReminderSuffix(int days);
+
+  /// No description provided for @subsPausedSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **' · PAUSADA'**
+  String get subsPausedSuffix;
+
+  /// No description provided for @voiceNewSubcategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva subcategoría'**
+  String get voiceNewSubcategory;
+
+  /// No description provided for @voiceNewCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get voiceNewCategory;
+
+  /// No description provided for @voiceParentCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría principal'**
+  String get voiceParentCategory;
+
+  /// No description provided for @voiceSubcategoryCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Subcategoría creada'**
+  String get voiceSubcategoryCreated;
+
+  /// No description provided for @voiceCategoryCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría creada'**
+  String get voiceCategoryCreated;
+
+  /// No description provided for @voiceFirstCreateExpenseCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero crea una categoría de gasto.'**
+  String get voiceFirstCreateExpenseCategory;
+
+  /// No description provided for @voiceNewBudget.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo presupuesto'**
+  String get voiceNewBudget;
+
+  /// No description provided for @voicePeriodBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Por quincena'**
+  String get voicePeriodBiweekly;
+
+  /// No description provided for @voicePeriodRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get voicePeriodRecurring;
+
+  /// No description provided for @voiceBudgetSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto guardado'**
+  String get voiceBudgetSaved;
+
+  /// No description provided for @voiceNewGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva meta'**
+  String get voiceNewGoal;
+
+  /// No description provided for @voiceGoalName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la meta'**
+  String get voiceGoalName;
+
+  /// No description provided for @voiceGoalTarget.
+  ///
+  /// In es, this message translates to:
+  /// **'Objetivo'**
+  String get voiceGoalTarget;
+
+  /// No description provided for @voicePeriodManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get voicePeriodManual;
+
+  /// No description provided for @voiceGoalCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta creada'**
+  String get voiceGoalCreated;
+
+  /// No description provided for @voiceMicDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.'**
+  String get voiceMicDenied;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error de voz: {message}'**
+  String voiceError(String message);
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El reconocimiento de voz no está disponible en este dispositivo.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceNothingHeard.
+  ///
+  /// In es, this message translates to:
+  /// **'No se escuchó nada. Intenta de nuevo.'**
+  String get voiceNothingHeard;
+
+  /// No description provided for @voiceAmountNotUnderstood.
+  ///
+  /// In es, this message translates to:
+  /// **'No entendí el monto, intenta otra vez.'**
+  String get voiceAmountNotUnderstood;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro por voz'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Di algo como “gasté 20.50 en supermercado”.'**
+  String get voiceHint;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In es, this message translates to:
+  /// **'Escuchando…'**
+  String get voiceListening;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Detener'**
+  String get voiceStop;
+
+  /// No description provided for @txnDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar transacción'**
+  String get txnDeleteTitle;
+
+  /// No description provided for @txnDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Seguro que deseas eliminar esta transacción?'**
+  String get txnDeleteConfirm;
+
+  /// No description provided for @txnTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Transacción'**
+  String get txnTitle;
+
+  /// No description provided for @txnRecurringHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente mensual · cambiar el monto actualiza la regla automática'**
+  String get txnRecurringHint;
+
+  /// No description provided for @txnSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get txnSaveChanges;
+
+  /// No description provided for @profileGreeting.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {name}!'**
+  String profileGreeting(String name);
+
+  /// No description provided for @profileYou.
+  ///
+  /// In es, this message translates to:
+  /// **'tú'**
+  String get profileYou;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu perfil'**
+  String get profileTitle;
+
+  /// No description provided for @profileNamePrompt.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te llamas?'**
+  String get profileNamePrompt;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get profileChangePhoto;
+
+  /// No description provided for @periodQuincena.
+  ///
+  /// In es, this message translates to:
+  /// **'Quincena'**
+  String get periodQuincena;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get periodMonth;
+
+  /// No description provided for @periodYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get periodYear;
+
+  /// No description provided for @periodYearLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Año {year}'**
+  String periodYearLabel(String year);
+
+  /// No description provided for @periodPrev.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo anterior'**
+  String get periodPrev;
+
+  /// No description provided for @periodNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo siguiente'**
+  String get periodNext;
+
+  /// No description provided for @errorStateDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal.'**
+  String get errorStateDefault;
+
+  /// No description provided for @errorStateRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get errorStateRetry;
+
+  /// No description provided for @fabAddMove.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar movimiento (mantén presionado para mover)'**
+  String get fabAddMove;
+
+  /// No description provided for @categoriesNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get categoriesNewTitle;
+
+  /// No description provided for @categoriesIsGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Es categoría principal'**
+  String get categoriesIsGroup;
+
+  /// No description provided for @categoriesIsGroupSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrupa subcategorías'**
+  String get categoriesIsGroupSub;
+
+  /// No description provided for @categoriesParentLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría principal'**
+  String get categoriesParentLabel;
+
+  /// No description provided for @categoriesNoParent.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin principal'**
+  String get categoriesNoParent;
+
+  /// No description provided for @categoriesRename.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar'**
+  String get categoriesRename;
+
+  /// No description provided for @categoriesMoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover \"{name}\"'**
+  String categoriesMoveTitle(String name);
+
+  /// No description provided for @categoriesNoParentTop.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin principal (nivel superior)'**
+  String get categoriesNoParentTop;
+
+  /// No description provided for @categoriesDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar categoría'**
+  String get categoriesDeleteTitle;
+
+  /// No description provided for @categoriesDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"? Las transacciones existentes conservarán su registro.'**
+  String categoriesDeleteConfirm(String name);
+
+  /// No description provided for @categoriesMoveTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover a...'**
+  String get categoriesMoveTo;
+
+  /// No description provided for @categoriesHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar'**
+  String get categoriesHide;
+
+  /// No description provided for @categoriesShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar'**
+  String get categoriesShow;
+
+  /// No description provided for @categoriesUnfavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get categoriesUnfavorite;
+
+  /// No description provided for @categoriesFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar favorito'**
+  String get categoriesFavorite;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoriesSubcount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 subcategoría} other{{count} subcategorías}}'**
+  String categoriesSubcount(int count);
+
+  /// No description provided for @categoriesVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Variable'**
+  String get categoriesVariable;
+
+  /// No description provided for @categoriesFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fija'**
+  String get categoriesFixed;
+
+  /// No description provided for @categoriesEmptySub.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin subcategorías. Agrega una con +'**
+  String get categoriesEmptySub;
+
+  /// No description provided for @budgetNeedCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero crea una categoría principal en Ajustes > Categorías.'**
+  String get budgetNeedCategory;
+
+  /// No description provided for @budgetNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo presupuesto'**
+  String get budgetNewTitle;
+
+  /// No description provided for @budgetEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar presupuesto'**
+  String get budgetEditTitle;
+
+  /// No description provided for @budgetCategoryPrincipal.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría (principal)'**
+  String get budgetCategoryPrincipal;
+
+  /// No description provided for @budgetSelectCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona la categoría'**
+  String get budgetSelectCategory;
+
+  /// No description provided for @budgetNewCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'＋ Nueva categoría…'**
+  String get budgetNewCategory;
+
+  /// No description provided for @budgetNewPrincipalCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría principal'**
+  String get budgetNewPrincipalCategory;
+
+  /// No description provided for @budgetSelectSubcategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona la subcategoría'**
+  String get budgetSelectSubcategory;
+
+  /// No description provided for @budgetNewSubcategory.
+  ///
+  /// In es, this message translates to:
+  /// **'＋ Nueva subcategoría…'**
+  String get budgetNewSubcategory;
+
+  /// No description provided for @budgetNewSubcategoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva subcategoría'**
+  String get budgetNewSubcategoryTitle;
+
+  /// No description provided for @budgetPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get budgetPeriod;
+
+  /// No description provided for @budgetPerBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Por quincena'**
+  String get budgetPerBiweekly;
+
+  /// No description provided for @budgetRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get budgetRecurring;
+
+  /// No description provided for @budgetAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto del presupuesto'**
+  String get budgetAmount;
+
+  /// No description provided for @budgetAlertLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite de alerta (%)'**
+  String get budgetAlertLimit;
+
+  /// No description provided for @budgetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuestos'**
+  String get budgetTitle;
+
+  /// No description provided for @budgetCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear presupuesto'**
+  String get budgetCreate;
+
+  /// No description provided for @budgetSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen de presupuestos'**
+  String get budgetSummary;
+
+  /// No description provided for @budgetAtRisk.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} en riesgo'**
+  String budgetAtRisk(int count);
+
+  /// No description provided for @budgetSpentOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastado {spent} de {limit}'**
+  String budgetSpentOf(String spent, String limit);
+
+  /// No description provided for @budgetEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu primer presupuesto'**
+  String get budgetEmptyTitle;
+
+  /// No description provided for @budgetEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una subcategoría y define el monto y el límite de alerta.'**
+  String get budgetEmptyMessage;
+
+  /// No description provided for @budgetPeriodBiweek.
+  ///
+  /// In es, this message translates to:
+  /// **'quincena'**
+  String get budgetPeriodBiweek;
+
+  /// No description provided for @budgetPeriodMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'mes'**
+  String get budgetPeriodMonth;
+
+  /// No description provided for @budgetSpentLimitPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastado {spent} · Límite {limit} / {period}'**
+  String budgetSpentLimitPeriod(String spent, String limit, String period);
+
+  /// No description provided for @budgetRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda {amount}'**
+  String budgetRemaining(String amount);
+
+  /// No description provided for @budgetOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Excedido {amount}'**
+  String budgetOver(String amount);
+
+  /// No description provided for @budgetEditorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuestos por quincena'**
+  String get budgetEditorTitle;
+
+  /// No description provided for @budgetEditorSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto y límite de alerta (%) por subcategoría'**
+  String get budgetEditorSubtitle;
+
+  /// No description provided for @budgetLimitPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite %'**
+  String get budgetLimitPercent;
+
+  /// No description provided for @budgetSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar presupuestos'**
+  String get budgetSave;
+
+  /// No description provided for @chartTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Análisis'**
+  String get chartTitle;
+
+  /// No description provided for @chartLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el análisis.'**
+  String get chartLoadError;
+
+  /// No description provided for @chartMonthJan.
+  ///
+  /// In es, this message translates to:
+  /// **'Ene'**
+  String get chartMonthJan;
+
+  /// No description provided for @chartMonthFeb.
+  ///
+  /// In es, this message translates to:
+  /// **'Feb'**
+  String get chartMonthFeb;
+
+  /// No description provided for @chartMonthMar.
+  ///
+  /// In es, this message translates to:
+  /// **'Mar'**
+  String get chartMonthMar;
+
+  /// No description provided for @chartMonthApr.
+  ///
+  /// In es, this message translates to:
+  /// **'Abr'**
+  String get chartMonthApr;
+
+  /// No description provided for @chartMonthMay.
+  ///
+  /// In es, this message translates to:
+  /// **'May'**
+  String get chartMonthMay;
+
+  /// No description provided for @chartMonthJun.
+  ///
+  /// In es, this message translates to:
+  /// **'Jun'**
+  String get chartMonthJun;
+
+  /// No description provided for @chartMonthJul.
+  ///
+  /// In es, this message translates to:
+  /// **'Jul'**
+  String get chartMonthJul;
+
+  /// No description provided for @chartMonthAug.
+  ///
+  /// In es, this message translates to:
+  /// **'Ago'**
+  String get chartMonthAug;
+
+  /// No description provided for @chartMonthSep.
+  ///
+  /// In es, this message translates to:
+  /// **'Sep'**
+  String get chartMonthSep;
+
+  /// No description provided for @chartMonthOct.
+  ///
+  /// In es, this message translates to:
+  /// **'Oct'**
+  String get chartMonthOct;
+
+  /// No description provided for @chartMonthNov.
+  ///
+  /// In es, this message translates to:
+  /// **'Nov'**
+  String get chartMonthNov;
+
+  /// No description provided for @chartMonthDec.
+  ///
+  /// In es, this message translates to:
+  /// **'Dic'**
+  String get chartMonthDec;
+
+  /// No description provided for @chartOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get chartOthers;
+
+  /// No description provided for @chartExpensesByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos por categoría'**
+  String get chartExpensesByCategory;
+
+  /// No description provided for @chartNoExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin gastos'**
+  String get chartNoExpenses;
+
+  /// No description provided for @chartNoExpensesMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay gastos registrados en este periodo.'**
+  String get chartNoExpensesMessage;
+
+  /// No description provided for @chartDonutSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfico de dona de gastos por categoría'**
+  String get chartDonutSemantics;
+
+  /// No description provided for @chartCumulativeBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo acumulado'**
+  String get chartCumulativeBalance;
+
+  /// No description provided for @chartLast12Months.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 12 meses'**
+  String get chartLast12Months;
+
+  /// No description provided for @chartLineSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfico de línea del saldo acumulado'**
+  String get chartLineSemantics;
+
+  /// No description provided for @chartIncomeVsExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos vs Gastos'**
+  String get chartIncomeVsExpenses;
+
+  /// No description provided for @chartNoMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin movimientos'**
+  String get chartNoMovements;
+
+  /// No description provided for @chartNoMovementsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ingresos ni gastos en los últimos meses.'**
+  String get chartNoMovementsMessage;
+
+  /// No description provided for @chartBarsSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfico de barras de ingresos contra gastos por mes'**
+  String get chartBarsSemantics;
+
+  /// No description provided for @chartIncomeLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get chartIncomeLegend;
+
+  /// No description provided for @chartExpensesLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get chartExpensesLegend;
+
+  /// No description provided for @comparativeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparativos'**
+  String get comparativeTitle;
+
+  /// No description provided for @comparativeVsPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'{label} vs periodo anterior'**
+  String comparativeVsPrevious(String label);
+
+  /// No description provided for @comparativeAvgDaily.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto promedio diario'**
+  String get comparativeAvgDaily;
+
+  /// No description provided for @comparativeAvgMonth3m.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto promedio por mes (3m)'**
+  String get comparativeAvgMonth3m;
+
+  /// No description provided for @comparativeAvgBiweek3m.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto promedio por quincena (3m)'**
+  String get comparativeAvgBiweek3m;
+
+  /// No description provided for @comparativeAvgIncomeMonth3m.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso promedio por mes (3m)'**
+  String get comparativeAvgIncomeMonth3m;
+
+  /// No description provided for @comparativeSpendTrend.
+  ///
+  /// In es, this message translates to:
+  /// **'Tendencia del gasto vs promedio 3 meses: {pct}%'**
+  String comparativeSpendTrend(String pct);
+
+  /// No description provided for @comparativeTopRise.
+  ///
+  /// In es, this message translates to:
+  /// **'Subió más: {name} (+{amount})'**
+  String comparativeTopRise(String name, String amount);
+
+  /// No description provided for @comparativeTopFall.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajó más: {name} (-{amount})'**
+  String comparativeTopFall(String name, String amount);
+
+  /// No description provided for @dashCatCardMonthSpend.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto del mes: {amount}'**
+  String dashCatCardMonthSpend(String amount);
+
+  /// No description provided for @dashCatCardAddExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar gasto'**
+  String get dashCatCardAddExpense;
+
+  /// No description provided for @dashCatCardBudget.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto'**
+  String get dashCatCardBudget;
+
+  /// No description provided for @dashCatCardPercentOfMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct}% del mes'**
+  String dashCatCardPercentOfMonth(String pct);
+
+  /// No description provided for @dashCatCardBudgetAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto: {amount}'**
+  String dashCatCardBudgetAmount(String amount);
+
+  /// No description provided for @dashRecentEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin transacciones todavía.\n¡Registra la primera con el botón +!'**
+  String get dashRecentEmpty;
+
+  /// No description provided for @dashRecentNoCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get dashRecentNoCategory;
+
+  /// No description provided for @goalsNewGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva meta'**
+  String get goalsNewGoal;
+
+  /// No description provided for @goalsEditGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar meta'**
+  String get goalsEditGoal;
+
+  /// No description provided for @goalsNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (ej. Viaje, Fondo de emergencia)'**
+  String get goalsNameLabel;
+
+  /// No description provided for @goalsTargetAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto objetivo'**
+  String get goalsTargetAmountLabel;
+
+  /// No description provided for @goalsPeriodMonthsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo en meses (opcional)'**
+  String get goalsPeriodMonthsLabel;
+
+  /// No description provided for @goalsContributionPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo de aporte'**
+  String get goalsContributionPeriod;
+
+  /// No description provided for @goalsPeriodManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get goalsPeriodManual;
+
+  /// No description provided for @goalsPeriodBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Por quincena'**
+  String get goalsPeriodBiweekly;
+
+  /// No description provided for @goalsPeriodRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get goalsPeriodRecurring;
+
+  /// No description provided for @goalsDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar meta'**
+  String get goalsDeleteTitle;
+
+  /// No description provided for @goalsDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\" y sus aportes?'**
+  String goalsDeleteConfirm(String name);
+
+  /// No description provided for @goalsContributeTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aportar a {name}'**
+  String goalsContributeTo(String name);
+
+  /// No description provided for @goalsContributeAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto a aportar'**
+  String get goalsContributeAmountLabel;
+
+  /// No description provided for @goalsContribute.
+  ///
+  /// In es, this message translates to:
+  /// **'Aportar'**
+  String get goalsContribute;
+
+  /// No description provided for @goalsUseSavingsOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar ahorro de {name}'**
+  String goalsUseSavingsOf(String name);
+
+  /// No description provided for @goalsUseAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto a usar'**
+  String get goalsUseAmountLabel;
+
+  /// No description provided for @goalsExpenseCategoryLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría del gasto'**
+  String get goalsExpenseCategoryLabel;
+
+  /// No description provided for @goalsRegisterExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar gasto'**
+  String get goalsRegisterExpense;
+
+  /// No description provided for @goalsUseDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Uso de meta {name}'**
+  String goalsUseDescription(String name);
+
+  /// No description provided for @goalsContributionsTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aportes a {name}'**
+  String goalsContributionsTo(String name);
+
+  /// No description provided for @goalsNoContributions.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay aportes'**
+  String get goalsNoContributions;
+
+  /// No description provided for @goalsDeleteContributionTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar aporte'**
+  String get goalsDeleteContributionTooltip;
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Metas de ahorro'**
+  String get goalsTitle;
+
+  /// No description provided for @goalsCreateGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear meta'**
+  String get goalsCreateGoal;
+
+  /// No description provided for @goalsLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus metas.'**
+  String get goalsLoadError;
+
+  /// No description provided for @goalsSummaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen de metas'**
+  String get goalsSummaryTitle;
+
+  /// No description provided for @goalsGlobalPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct}% global'**
+  String goalsGlobalPercent(int pct);
+
+  /// No description provided for @goalsSavedOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahorrado {saved} de {target}'**
+  String goalsSavedOf(String saved, String target);
+
+  /// No description provided for @goalsCountSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{total} metas · {done} completadas'**
+  String goalsCountSummary(int total, int done);
+
+  /// No description provided for @goalsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes metas'**
+  String get goalsEmptyTitle;
+
+  /// No description provided for @goalsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu primera meta con el botón de abajo.'**
+  String get goalsEmptyMessage;
+
+  /// No description provided for @goalsInProgressSection.
+  ///
+  /// In es, this message translates to:
+  /// **'METAS EN CURSO'**
+  String get goalsInProgressSection;
+
+  /// No description provided for @goalsCompletedSection.
+  ///
+  /// In es, this message translates to:
+  /// **'COMPLETADAS ({count})'**
+  String goalsCompletedSection(int count);
+
+  /// No description provided for @goalsUseSavings.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar ahorro'**
+  String get goalsUseSavings;
+
+  /// No description provided for @goalsModeAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Automático'**
+  String get goalsModeAuto;
+
+  /// No description provided for @goalsModeManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get goalsModeManual;
+
+  /// No description provided for @goalsMonthlyPlan.
+  ///
+  /// In es, this message translates to:
+  /// **'{mode}: {amount}/mes · {months} meses'**
+  String goalsMonthlyPlan(String mode, String amount, int months);
+
+  /// No description provided for @goalsNeededPerPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Aporte/quincena necesario: {amount}'**
+  String goalsNeededPerPeriod(String amount);
+
+  /// No description provided for @goalsTargetDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha objetivo: {date}'**
+  String goalsTargetDate(String date);
+
+  /// No description provided for @goalsContributions.
+  ///
+  /// In es, this message translates to:
+  /// **'Aportes'**
+  String get goalsContributions;
+
+  /// No description provided for @recurringDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar regla'**
+  String get recurringDeleteTitle;
+
+  /// No description provided for @recurringDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.'**
+  String get recurringDeleteConfirm;
+
+  /// No description provided for @recurringDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get recurringDelete;
+
+  /// No description provided for @recurringRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Regla'**
+  String get recurringRule;
+
+  /// No description provided for @recurringCopyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (copia)'**
+  String recurringCopyLabel(String name);
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrentes'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringNewRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva regla'**
+  String get recurringNewRule;
+
+  /// No description provided for @recurringCommittedPerMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprometido por mes'**
+  String get recurringCommittedPerMonth;
+
+  /// No description provided for @recurringSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar regla por nombre o categoría…'**
+  String get recurringSearchHint;
+
+  /// No description provided for @recurringRulesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'REGLAS ({count})'**
+  String recurringRulesCount(int count);
+
+  /// No description provided for @recurringEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin reglas recurrentes'**
+  String get recurringEmptyTitle;
+
+  /// No description provided for @recurringEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una regla para generar movimientos automáticamente.'**
+  String get recurringEmptyMessage;
+
+  /// No description provided for @recurringUpcomingSection.
+  ///
+  /// In es, this message translates to:
+  /// **'PRÓXIMOS PAGOS · vista 90 días'**
+  String get recurringUpcomingSection;
+
+  /// No description provided for @recurringNoUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pagos programados.'**
+  String get recurringNoUpcoming;
+
+  /// No description provided for @recurringFreqMonthly.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensual · día {day}'**
+  String recurringFreqMonthly(int day);
+
+  /// No description provided for @recurringFreqBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Quincenal · día {day}'**
+  String recurringFreqBiweekly(int day);
+
+  /// No description provided for @recurringNoNextDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin próxima fecha'**
+  String get recurringNoNextDate;
+
+  /// No description provided for @recurringNextDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Próx: {date}'**
+  String recurringNextDate(String date);
+
+  /// No description provided for @recurringInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausada'**
+  String get recurringInactive;
+
+  /// No description provided for @recurringDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Duplicar'**
+  String get recurringDuplicate;
+
+  /// No description provided for @recurringSkipNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir siguiente'**
+  String get recurringSkipNext;
+
+  /// No description provided for @recurringNewCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get recurringNewCategory;
+
+  /// No description provided for @recurringParentCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría principal'**
+  String get recurringParentCategory;
+
+  /// No description provided for @recurringNewParentCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría principal'**
+  String get recurringNewParentCategory;
+
+  /// No description provided for @recurringSubcategoryOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Subcategoría de {name}'**
+  String recurringSubcategoryOf(String name);
+
+  /// No description provided for @recurringCategoryExisting.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría (existente)'**
+  String get recurringCategoryExisting;
+
+  /// No description provided for @recurringSelectCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona la categoría'**
+  String get recurringSelectCategory;
+
+  /// No description provided for @recurringNewCategoryEllipsis.
+  ///
+  /// In es, this message translates to:
+  /// **'＋ Nueva categoría…'**
+  String get recurringNewCategoryEllipsis;
+
+  /// No description provided for @recurringPeriodManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get recurringPeriodManual;
+
+  /// No description provided for @recurringPeriodBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Por quincena'**
+  String get recurringPeriodBiweekly;
+
+  /// No description provided for @recurringPeriodRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get recurringPeriodRecurring;
+
+  /// No description provided for @recurringNewSubscription.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva suscripción'**
+  String get recurringNewSubscription;
+
+  /// No description provided for @recurringEditSubscription.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar suscripción'**
+  String get recurringEditSubscription;
+
+  /// No description provided for @recurringSubscriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripción (nueva subcategoría)'**
+  String get recurringSubscriptionLabel;
+
+  /// No description provided for @recurringSubscriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Netflix, Spotify, Seguro'**
+  String get recurringSubscriptionHint;
+
+  /// No description provided for @recurringPeriodicity.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodicidad'**
+  String get recurringPeriodicity;
+
+  /// No description provided for @recurringActivationDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de activación'**
+  String get recurringActivationDay;
+
+  /// No description provided for @recurringDayN.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {day}'**
+  String recurringDayN(int day);
+
+  /// No description provided for @recurringSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get recurringSaving;
+
+  /// No description provided for @recurringNewRuleRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva regla recurrente'**
+  String get recurringNewRuleRecurring;
+
+  /// No description provided for @recurringEditRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar regla'**
+  String get recurringEditRule;
+
+  /// No description provided for @recurringLabelOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Etiqueta (opcional)'**
+  String get recurringLabelOptional;
+
+  /// No description provided for @recurringLabelHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Netflix, Renta, Seguro'**
+  String get recurringLabelHint;
+
+  /// No description provided for @recurringHasEndDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiene fecha de fin'**
+  String get recurringHasEndDate;
+
+  /// No description provided for @quincenalYearLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Año {year}'**
+  String quincenalYearLabel(int year);
+
+  /// No description provided for @quincenalCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get quincenalCategories;
+
+  /// No description provided for @quincenalCategoriesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías ({count})'**
+  String quincenalCategoriesCount(int count);
+
+  /// No description provided for @quincenalAmountRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango de importe'**
+  String get quincenalAmountRange;
+
+  /// No description provided for @quincenalMin.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo'**
+  String get quincenalMin;
+
+  /// No description provided for @quincenalMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo'**
+  String get quincenalMax;
+
+  /// No description provided for @quincenalLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el consumo.'**
+  String get quincenalLoadError;
+
+  /// No description provided for @quincenalViewQuincena.
+  ///
+  /// In es, this message translates to:
+  /// **'Quincena'**
+  String get quincenalViewQuincena;
+
+  /// No description provided for @quincenalViewMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get quincenalViewMonth;
+
+  /// No description provided for @quincenalViewYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get quincenalViewYear;
+
+  /// No description provided for @quincenalIncomeByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'INGRESOS POR CATEGORÍA'**
+  String get quincenalIncomeByCategory;
+
+  /// No description provided for @quincenalExpenseByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'GASTOS POR CATEGORÍA'**
+  String get quincenalExpenseByCategory;
+
+  /// No description provided for @quincenalNoDataInPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos en el periodo'**
+  String get quincenalNoDataInPeriod;
+
+  /// No description provided for @quincenalVsPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'VS PERÍODO ANTERIOR'**
+  String get quincenalVsPrevious;
+
+  /// No description provided for @quincenalExpensesCompare.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos {cur} vs {prev} ({pct})'**
+  String quincenalExpensesCompare(String cur, String prev, String pct);
+
+  /// No description provided for @quincenalNoIncreases.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin aumentos vs el periodo anterior'**
+  String get quincenalNoIncreases;
+
+  /// No description provided for @quincenalDates.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas'**
+  String get quincenalDates;
+
+  /// No description provided for @quincenalAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get quincenalAmount;
+
+  /// No description provided for @quincenalMovementsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'MOVIMIENTOS ({count})'**
+  String quincenalMovementsCount(int count);
+
+  /// No description provided for @quincenalOnlyRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo recurrentes'**
+  String get quincenalOnlyRecurring;
+
+  /// No description provided for @quincenalNoMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin movimientos con estos filtros'**
+  String get quincenalNoMovements;
+
+  /// No description provided for @quincenalNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Neto {amount}'**
+  String quincenalNet(String amount);
+
+  /// No description provided for @quincenalNoCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get quincenalNoCategory;
+
+  /// No description provided for @invNavDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor de la cuota · {name}'**
+  String invNavDialogTitle(String name);
+
+  /// No description provided for @invFieldNavValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor de la cuota'**
+  String get invFieldNavValue;
+
+  /// No description provided for @invFieldDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha: {date}'**
+  String invFieldDate(String date);
+
+  /// No description provided for @invManualDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor actual · {name}'**
+  String invManualDialogTitle(String name);
+
+  /// No description provided for @invFieldCurrentValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor actual'**
+  String get invFieldCurrentValue;
+
+  /// No description provided for @invContributionDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar aporte · {name}'**
+  String invContributionDialogTitle(String name);
+
+  /// No description provided for @invFieldContributionAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto del aporte'**
+  String get invFieldContributionAmount;
+
+  /// No description provided for @invFieldMonthNavValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor de la cuota del mes'**
+  String get invFieldMonthNavValue;
+
+  /// No description provided for @invContributionCashTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descontar del efectivo'**
+  String get invContributionCashTitle;
+
+  /// No description provided for @invContributionCashSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra transferencia (no es gasto)'**
+  String get invContributionCashSub;
+
+  /// No description provided for @invContributionSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Aportar'**
+  String get invContributionSubmit;
+
+  /// No description provided for @invModeMarket.
+  ///
+  /// In es, this message translates to:
+  /// **'Mercado (ticker)'**
+  String get invModeMarket;
+
+  /// No description provided for @invModeNav.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo (valor de cuota)'**
+  String get invModeNav;
+
+  /// No description provided for @invModeManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual (valor fijo)'**
+  String get invModeManual;
+
+  /// No description provided for @invAddAsset.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar activo'**
+  String get invAddAsset;
+
+  /// No description provided for @invEditAsset.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar activo'**
+  String get invEditAsset;
+
+  /// No description provided for @invDeleteAsset.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar activo'**
+  String get invDeleteAsset;
+
+  /// No description provided for @invDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar {name}? No borra los aportes ya registrados.'**
+  String invDeleteConfirm(String name);
+
+  /// No description provided for @invFieldValuationType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de valoración'**
+  String get invFieldValuationType;
+
+  /// No description provided for @invSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get invSaving;
+
+  /// No description provided for @invRegisterContribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar aporte'**
+  String get invRegisterContribution;
+
+  /// No description provided for @invUpdateNavValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar valor de la cuota'**
+  String get invUpdateNavValue;
+
+  /// No description provided for @invUpdateValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar valor'**
+  String get invUpdateValue;
+
+  /// No description provided for @invFieldTicker.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticker'**
+  String get invFieldTicker;
+
+  /// No description provided for @invFieldAssetClass.
+  ///
+  /// In es, this message translates to:
+  /// **'Clase de activo'**
+  String get invFieldAssetClass;
+
+  /// No description provided for @invFieldCurrency.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get invFieldCurrency;
+
+  /// No description provided for @invFieldBrokerOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Broker (opcional)'**
+  String get invFieldBrokerOptional;
+
+  /// No description provided for @invFieldNameFundHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (ej. Fondo Progreso)'**
+  String get invFieldNameFundHint;
+
+  /// No description provided for @invFieldNameManualHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (ej. CD / Renta fija)'**
+  String get invFieldNameManualHint;
+
+  /// No description provided for @invFieldUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Nº de cuotas'**
+  String get invFieldUnits;
+
+  /// No description provided for @invFieldInvestedCapital.
+  ///
+  /// In es, this message translates to:
+  /// **'Capital aportado'**
+  String get invFieldInvestedCapital;
+
+  /// No description provided for @invDateNavRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuota: {date}'**
+  String invDateNavRow(String date);
+
+  /// No description provided for @invDateValueRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor: {date}'**
+  String invDateValueRow(String date);
+
+  /// No description provided for @invTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inversiones'**
+  String get invTitle;
+
+  /// No description provided for @invMovementsTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos'**
+  String get invMovementsTooltip;
+
+  /// No description provided for @invRegisterDividend.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar dividendo'**
+  String get invRegisterDividend;
+
+  /// No description provided for @invRegisterSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar venta'**
+  String get invRegisterSale;
+
+  /// No description provided for @invRefreshPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Refrescar precios'**
+  String get invRefreshPrices;
+
+  /// No description provided for @invNotifTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar valor de cuotas'**
+  String get invNotifTitle;
+
+  /// No description provided for @invNotifBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza la cuota de {name}'**
+  String invNotifBody(String name);
+
+  /// No description provided for @invPricesNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios no configurados (FINNHUB_API_KEY).'**
+  String get invPricesNotConfigured;
+
+  /// No description provided for @invPricesFetchFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener precios (revisa conexión o la API key).'**
+  String get invPricesFetchFailed;
+
+  /// No description provided for @invPricesUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios actualizados: {ok} de {total}.'**
+  String invPricesUpdated(int ok, int total);
+
+  /// No description provided for @invLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tu portafolio.'**
+  String get invLoadError;
+
+  /// No description provided for @invEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes inversiones'**
+  String get invEmptyTitle;
+
+  /// No description provided for @invEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega tu primer activo para ver su valor y rentabilidad.'**
+  String get invEmptyMessage;
+
+  /// No description provided for @invPortfolioValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor del portafolio'**
+  String get invPortfolioValue;
+
+  /// No description provided for @invPortfolioToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy {value} ({pct}%)'**
+  String invPortfolioToday(String value, String pct);
+
+  /// No description provided for @invUpdatedAgo.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizado {ago}'**
+  String invUpdatedAgo(String ago);
+
+  /// No description provided for @invOverdueNav.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza la cuota de 「{name}」'**
+  String invOverdueNav(String name);
+
+  /// No description provided for @invOverdueLastDays.
+  ///
+  /// In es, this message translates to:
+  /// **'(última hace {days} días)'**
+  String invOverdueLastDays(int days);
+
+  /// No description provided for @invDistributionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución y rentabilidad'**
+  String get invDistributionTitle;
+
+  /// No description provided for @invPnlCost.
+  ///
+  /// In es, this message translates to:
+  /// **'P&L {pnl} · Costo {cost}'**
+  String invPnlCost(String pnl, String cost);
+
+  /// No description provided for @invPositionsHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'POSICIONES ({count})'**
+  String invPositionsHeader(int count);
+
+  /// No description provided for @invSubtitleNav.
+  ///
+  /// In es, this message translates to:
+  /// **'{units} cuotas · cuota {nav} · peso {weight}%'**
+  String invSubtitleNav(String units, String nav, String weight);
+
+  /// No description provided for @invSubtitleManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor manual · peso {weight}%'**
+  String invSubtitleManual(String weight);
+
+  /// No description provided for @invUpdateNavShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar cuota'**
+  String get invUpdateNavShort;
+
+  /// No description provided for @invFieldAsset.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get invFieldAsset;
+
+  /// No description provided for @invFieldTickerOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticker (opcional)'**
+  String get invFieldTickerOptional;
+
+  /// No description provided for @invDividendRecurringTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente (mensual)'**
+  String get invDividendRecurringTitle;
+
+  /// No description provided for @invDividendRecurringSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Se registra solo cada mes'**
+  String get invDividendRecurringSub;
+
+  /// No description provided for @invDividendSavedRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividendo recurrente registrado (mensual)'**
+  String get invDividendSavedRecurring;
+
+  /// No description provided for @invDividendSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividendo registrado como ingreso'**
+  String get invDividendSaved;
+
+  /// No description provided for @invFieldQtyToSell.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad a vender'**
+  String get invFieldQtyToSell;
+
+  /// No description provided for @invFieldSalePrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio de venta'**
+  String get invFieldSalePrice;
+
+  /// No description provided for @invSell.
+  ///
+  /// In es, this message translates to:
+  /// **'Vender'**
+  String get invSell;
+
+  /// No description provided for @invSaleRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta registrada'**
+  String get invSaleRegistered;
+
+  /// No description provided for @invSaleRegisteredWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta registrada · {kind} {amount}'**
+  String invSaleRegisteredWith(String kind, String amount);
+
+  /// No description provided for @invGain.
+  ///
+  /// In es, this message translates to:
+  /// **'plusvalía'**
+  String get invGain;
+
+  /// No description provided for @invLoss.
+  ///
+  /// In es, this message translates to:
+  /// **'pérdida'**
+  String get invLoss;
+
+  /// No description provided for @invAgoMoments.
+  ///
+  /// In es, this message translates to:
+  /// **'hace instantes'**
+  String get invAgoMoments;
+
+  /// No description provided for @invAgoMins.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {mins} min'**
+  String invAgoMins(int mins);
+
+  /// No description provided for @invAgoHours.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {hours} h'**
+  String invAgoHours(int hours);
+
+  /// No description provided for @invAgoDays.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {days} día(s)'**
+  String invAgoDays(int days);
+
+  /// No description provided for @invHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Histórico de valor'**
+  String get invHistoryTitle;
+
+  /// No description provided for @invHistoryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.'**
+  String get invHistoryEmpty;
+
+  /// No description provided for @invPeriodAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get invPeriodAll;
+
+  /// No description provided for @dashInsightPositiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas en positivo'**
+  String get dashInsightPositiveTitle;
+
+  /// No description provided for @dashInsightPositiveSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Utilidad del año (incluye metas): {amount}'**
+  String dashInsightPositiveSub(String amount);
+
+  /// No description provided for @dashInsightDeficitTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos por encima de ingresos'**
+  String get dashInsightDeficitTitle;
+
+  /// No description provided for @dashInsightDeficitSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Déficit del año (incluye metas): {amount}'**
+  String dashInsightDeficitSub(String amount);
+
+  /// No description provided for @dashInsightTopSpendTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mayor gasto: {name}'**
+  String dashInsightTopSpendTitle(String name);
+
+  /// No description provided for @dashInsightTopSpendSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} esta quincena'**
+  String dashInsightTopSpendSub(String amount);
+
+  /// No description provided for @dashInsightOverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} excedió el presupuesto'**
+  String dashInsightOverTitle(String name);
+
+  /// No description provided for @dashInsightNearTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cerca del límite'**
+  String dashInsightNearTitle(String name);
+
+  /// No description provided for @dashInsightBudgetSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct}% del presupuesto'**
+  String dashInsightBudgetSub(int pct);
+
+  /// No description provided for @notifPaymentScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago programado'**
+  String get notifPaymentScheduled;
+
+  /// No description provided for @notifRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get notifRecurring;
+
+  /// No description provided for @notifCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargo'**
+  String get notifCharge;
+
+  /// No description provided for @notifIncome.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get notifIncome;
+
+  /// No description provided for @notifBillBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{label} · {kind}'**
+  String notifBillBody(String label, String kind);
+
+  /// No description provided for @notifBudgetExceededTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Presupuesto excedido'**
+  String get notifBudgetExceededTitle;
+
+  /// No description provided for @notifBudgetAlertTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Alerta de presupuesto'**
+  String get notifBudgetAlertTitle;
+
+  /// No description provided for @notifBudgetBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: {pct}% del presupuesto quincenal usado.'**
+  String notifBudgetBody(String name, int pct);
+
+  /// No description provided for @notifChannelBudgetDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alertas de presupuesto y recordatorios'**
+  String get notifChannelBudgetDesc;
+
+  /// No description provided for @notifDailyChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorio diario'**
+  String get notifDailyChannelName;
+
+  /// No description provided for @notifDailyChannelDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso diario para registrar transacciones'**
+  String get notifDailyChannelDesc;
+
+  /// No description provided for @notifDailyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Registraste tus transacciones de hoy?'**
+  String get notifDailyBody;
+
+  /// No description provided for @notifMonthlyChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar valor de cuotas'**
+  String get notifMonthlyChannelName;
+
+  /// No description provided for @notifMonthlyChannelDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorio mensual de cuotas de fondos'**
+  String get notifMonthlyChannelDesc;
+
+  /// No description provided for @notifBillsChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios de pago'**
+  String get notifBillsChannelName;
+
+  /// No description provided for @notifBillsChannelDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de cobros y suscripciones'**
+  String get notifBillsChannelDesc;
+
+  /// No description provided for @pdfReportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reporte Noova Finance'**
+  String get pdfReportTitle;
+
+  /// No description provided for @pdfPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo: {start} - {end}'**
+  String pdfPeriod(String start, String end);
+
+  /// No description provided for @pdfSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get pdfSummary;
+
+  /// No description provided for @pdfComparative.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparativo vs mes anterior'**
+  String get pdfComparative;
+
+  /// No description provided for @pdfTopAnalysis.
+  ///
+  /// In es, this message translates to:
+  /// **'Análisis: top categorías de gasto'**
+  String get pdfTopAnalysis;
+
+  /// No description provided for @pdfDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución de gastos por categoría'**
+  String get pdfDistribution;
+
+  /// No description provided for @pdfSuggestions.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencias para mejorar tus finanzas'**
+  String get pdfSuggestions;
+
+  /// No description provided for @pdfMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos ({count})'**
+  String pdfMovements(int count);
+
+  /// No description provided for @pdfSuggestionOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus gastos superan tus ingresos este periodo. Revisa las categorías con mayor gasto y define presupuestos.'**
+  String get pdfSuggestionOver;
+
+  /// No description provided for @pdfSuggestionPositive.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas en positivo: podrías destinar parte de la utilidad a una meta de ahorro para fortalecer tu fondo.'**
+  String get pdfSuggestionPositive;
+
+  /// No description provided for @pdfSuggestionTop.
+  ///
+  /// In es, this message translates to:
+  /// **'\"{name}\" concentra el {pct}% de tus gastos. Es la categoría con mayor oportunidad de optimización.'**
+  String pdfSuggestionTop(String name, int pct);
+
+  /// No description provided for @pdfSuggestionUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu gasto subió {pct}% frente al mes anterior. Identifica qué cambió para controlarlo.'**
+  String pdfSuggestionUp(int pct);
+
+  /// No description provided for @pdfSuggestionDown.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Bien! Tu gasto bajó {pct}% frente al mes anterior.'**
+  String pdfSuggestionDown(int pct);
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,225 @@
+{
+  "settingsDataTitle": "Datos y respaldos",
+  "settingsDataSectionImportExport": "Importar/Exportar",
+  "settingsDataImportExcel": "Importar Excel",
+  "settingsDataImportExcelSub": "Cargar archivo Excel de tu Estado Financiero",
+  "settingsDataExportExcel": "Exportar a Excel",
+  "settingsDataExportExcelSub": "Guardar .xlsx en el dispositivo y abrir con Excel",
+  "settingsDataExportCsv": "Exportar CSV",
+  "settingsDataExportCsvSub": "Transacciones en .csv (abre en Excel)",
+  "settingsDataExportPdf": "Exportar PDF (reporte)",
+  "settingsDataExportPdfSub": "Reporte resumido del mes por categoría",
+  "settingsDataSectionBackup": "Copia de seguridad",
+  "settingsDataBackupTitle": "Respaldar datos",
+  "settingsDataBackupSub": "Copia de seguridad local (.noova)",
+  "settingsDataRestoreTitle": "Restaurar datos",
+  "settingsDataRestoreSub": "Recuperar desde un respaldo .noova",
+  "settingsDataSectionDanger": "Zona de peligro",
+  "settingsDataResetTitle": "Borrar todos los datos",
+  "settingsDataResetSub": "Deja la app en cero: datos, categorías, metas y nombre",
+  "settingsDataExportReadyTitle": "Exportación lista",
+  "settingsDataFileSaved": "Archivo guardado en:\n{path}",
+  "@settingsDataFileSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataOpenButton": "Abrir",
+  "settingsDataShareButton": "Compartir",
+  "settingsDataShareBackupText": "Respaldo Noova Finance",
+  "settingsDataErrorExport": "Error al exportar: {e}",
+  "@settingsDataErrorExport": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataResetBody": "Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.",
+  "settingsDataResetConfirm": "Borrar todo",
+  "settingsDataResetDone": "App restablecida: todos los datos fueron eliminados",
+  "settingsDataPickRangeHelp": "Elige el rango de meses a exportar",
+  "settingsDataCsvGenerated": "CSV generado: {name}",
+  "@settingsDataCsvGenerated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataErrorExportCsv": "Error al exportar CSV: {e}",
+  "@settingsDataErrorExportCsv": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataPdfGenerated": "PDF generado: {name}",
+  "@settingsDataPdfGenerated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataErrorExportPdf": "Error al exportar PDF: {e}",
+  "@settingsDataErrorExportPdf": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataBackupCreated": "Respaldo creado: {name}",
+  "@settingsDataBackupCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataErrorBackup": "Error al respaldar: {e}",
+  "@settingsDataErrorBackup": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataRestoreBody": "Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?",
+  "settingsDataRestoreConfirm": "Restaurar",
+  "settingsDataReadFileError": "No se pudo leer el archivo seleccionado",
+  "settingsDataRestoreDone": "Datos restaurados",
+  "settingsDataErrorRestore": "Error al restaurar: {e}",
+  "@settingsDataErrorRestore": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataNoBackups": "Sin respaldos aún",
+  "settingsDataLastBackupToday": "Último respaldo: hoy",
+  "settingsDataLastBackupDays": "Último respaldo: hace {days} día(s)",
+  "@settingsDataLastBackupDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGeneralTitle": "General",
+  "settingsGeneralSectionManagement": "Gestión",
+  "settingsGeneralCategories": "Categorías",
+  "settingsGeneralCategoriesSub": "Principales y subcategorías",
+  "settingsGeneralBudgets": "Presupuestos",
+  "settingsGeneralBudgetsSub": "Límites por subcategoría",
+  "settingsGeneralRecurring": "Recurrentes",
+  "settingsGeneralRecurringSub": "Movimientos automáticos y próximos pagos",
+  "settingsGeneralSubscriptions": "Suscripciones",
+  "settingsGeneralSubscriptionsSub": "Total mensual/anual y recordatorios de cobro",
+  "settingsGeneralSectionSearch": "Búsqueda",
+  "settingsGeneralSearch": "Buscar movimientos",
+  "settingsGeneralSearchSub": "Filtros por texto, categoría, fecha e importe",
+  "settingsGeneralSectionVoice": "Voz",
+  "settingsGeneralSecurity": "Seguridad",
+  "settingsGeneralPinSub": "PIN de acceso",
+  "settingsGeneralVoiceTitle": "Registro por voz",
+  "settingsGeneralVoiceSub": "Dicta una transacción y confírmala",
+  "settingsGeneralVoiceTest": "Probar registro por voz",
+  "pinCurrent": "PIN actual",
+  "pinNew": "Nuevo PIN",
+  "pinContinue": "Continuar",
+  "pinIncorrect": "PIN incorrecto",
+  "pinConfirm": "Confirmar PIN",
+  "pinMismatch": "Los PIN no coinciden",
+  "pinSaved": "PIN guardado",
+  "pinLabel": "PIN (4-6 dígitos)",
+  "pinTitle": "Seguridad",
+  "pinHasPin": "Tienes un PIN configurado.",
+  "pinNoPin": "Configura un PIN para bloquear la app.",
+  "pinChange": "Cambiar PIN",
+  "pinRemove": "Quitar PIN",
+  "pinConfigure": "Configurar PIN",
+  "onboardWelcomeTitle": "Bienvenido a Noova Finance",
+  "onboardWelcomeBody": "Controla tus finanzas personales, 100% offline. Registra gastos en segundos y entiende tu dinero por quincena, mes y año.",
+  "onboardStart": "Comenzar",
+  "onboardHowToStartTitle": "¿Cómo quieres empezar?",
+  "onboardHowToStartBody": "Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.",
+  "onboardImportExcel": "Importar mi Excel",
+  "onboardStartFromScratch": "Empezar de cero",
+  "onboardProfileTitle": "Tu perfil (opcional)",
+  "onboardProfileBody": "Agrega tu nombre y foto para personalizar el saludo en Inicio. Puedes cambiarlo luego tocando tu avatar.",
+  "onboardNameLabel": "Tu nombre",
+  "onboardContinue": "Continuar",
+  "onboardSkip": "Omitir por ahora",
+  "onboardProtectTitle": "Protege tu app (opcional)",
+  "onboardProtectBody": "Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.",
+  "onboardDone": "Listo",
+  "importTitle": "Importar Excel",
+  "importIntroBody": "Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.",
+  "importImporting": "Importando…",
+  "importSelectFile": "Seleccionar archivo",
+  "importCompleted": "Importación completada",
+  "importFileLabel": "Archivo: {name}",
+  "@importFileLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importTransactionsImported": "Transacciones importadas: {count}",
+  "@importTransactionsImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDuplicatesSkipped": "Duplicados omitidos: {count}",
+  "@importDuplicatesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importUnknownRows": "Filas no reconocidas: {rows}",
+  "@importUnknownRows": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "importBackToSettings": "Volver a Ajustes",
+  "importError": "Error al importar: {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importHistoryTitle": "HISTORIAL DE IMPORTACIONES",
+  "importNoImports": "Aún no has importado archivos.",
+  "importRecordSubtitle": "{date} · {imported} importadas · {skipped} duplicadas",
+  "@importRecordSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeleteHistoryTooltip": "Borrar del historial"
+}

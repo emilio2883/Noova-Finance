@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../theme/app_radii.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/decimal_utils.dart';
@@ -26,6 +27,7 @@ class BudgetsScreen extends ConsumerStatefulWidget {
 
 class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
   Future<String?> _promptName(BuildContext ctx, String title) async {
+    final l10n = AppLocalizations.of(ctx);
     final ctrl = TextEditingController();
     return showDialog<String>(
       context: ctx,
@@ -34,12 +36,14 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
         content: TextField(
             controller: ctrl,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Nombre')),
+            decoration: InputDecoration(labelText: l10n.commonName)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(c, ctrl.text.trim()),
-              child: const Text('Crear')),
+              child: Text(l10n.commonCreate)),
         ],
       ),
     );
@@ -62,14 +66,17 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
     final catRepo = await ref.read(categoryRepoProvider.future);
     var allCats = await catRepo.getAll();
     if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context);
 
     List<Category> principals() => allCats
         .where((c) =>
-            c.isGroup && c.type == TransactionType.expense && c.parentId == null)
+            c.isGroup &&
+            c.type == TransactionType.expense &&
+            c.parentId == null)
         .toList();
     if (principals().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Primero crea una categoría principal en Ajustes > Categorías.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.budgetNeedCategory)));
       return;
     }
 
@@ -84,13 +91,15 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
     var period = budget?.period ?? BudgetPeriod.quincena;
     final amountCtrl = TextEditingController(
         text: budget != null
-            ? DecimalUtils.fromBps(budget.amountPerQuincenaBps).toStringAsFixed(2)
+            ? DecimalUtils.fromBps(budget.amountPerQuincenaBps)
+                .toStringAsFixed(2)
             : '');
     final limitCtrl =
         TextEditingController(text: (budget?.alertThreshold ?? 80).toString());
 
     Future<int?> createCat(String name, int? parent, bool group) async {
-      final cat = Category(name: name, type: TransactionType.expense, parentId: parent);
+      final cat =
+          Category(name: name, type: TransactionType.expense, parentId: parent);
       cat
         ..isGroup = group
         ..isVariable = !group
@@ -110,24 +119,30 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
               ? <Category>[]
               : allCats.where((c) => c.parentId == principalId).toList();
           return AlertDialog(
-            title: Text(budget == null ? 'Nuevo presupuesto' : 'Editar presupuesto'),
+            title: Text(
+                budget == null ? l10n.budgetNewTitle : l10n.budgetEditTitle),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<int>(
-                    value: prins.any((p) => p.id == principalId) ? principalId : null,
+                    value: prins.any((p) => p.id == principalId)
+                        ? principalId
+                        : null,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Categoría (principal)'),
-                    hint: const Text('Selecciona la categoría'),
+                    decoration: InputDecoration(
+                        labelText: l10n.budgetCategoryPrincipal),
+                    hint: Text(l10n.budgetSelectCategory),
                     items: [
                       for (final p in prins)
                         DropdownMenuItem(value: p.id, child: _catLabel(p)),
-                      const DropdownMenuItem(value: -1, child: Text('＋ Nueva categoría…')),
+                      DropdownMenuItem(
+                          value: -1, child: Text(l10n.budgetNewCategory)),
                     ],
                     onChanged: (v) async {
                       if (v == -1) {
-                        final name = await _promptName(ctx, 'Nueva categoría principal');
+                        final name = await _promptName(
+                            ctx, l10n.budgetNewPrincipalCategory);
                         if (name != null && name.isNotEmpty) {
                           final id = await createCat(name, null, true);
                           setSt(() {
@@ -147,17 +162,20 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                   DropdownButtonFormField<int>(
                     value: children.any((c) => c.id == selCat) ? selCat : null,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Subcategoría'),
-                    hint: const Text('Selecciona la subcategoría'),
+                    decoration:
+                        InputDecoration(labelText: l10n.commonSubcategory),
+                    hint: Text(l10n.budgetSelectSubcategory),
                     items: [
                       for (final c in children)
                         DropdownMenuItem(value: c.id, child: _catLabel(c)),
-                      const DropdownMenuItem(value: -2, child: Text('＋ Nueva subcategoría…')),
+                      DropdownMenuItem(
+                          value: -2, child: Text(l10n.budgetNewSubcategory)),
                     ],
                     onChanged: (v) async {
                       if (v == -2) {
                         if (principalId == null) return;
-                        final name = await _promptName(ctx, 'Nueva subcategoría');
+                        final name = await _promptName(
+                            ctx, l10n.budgetNewSubcategoryTitle);
                         if (name != null && name.isNotEmpty) {
                           final id = await createCat(name, principalId, false);
                           setSt(() => selCat = id);
@@ -170,18 +188,19 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Periodo',
+                    child: Text(l10n.budgetPeriod,
                         style: TextStyle(
-                            fontSize: 12, color: context.app.colors.textSecondary)),
+                            fontSize: 12,
+                            color: context.app.colors.textSecondary)),
                   ),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 8,
                     children: [
-                      for (final p in const [
-                        (BudgetPeriod.quincena, 'Por quincena'),
-                        (BudgetPeriod.mes, 'Mensual'),
-                        (BudgetPeriod.recurrente, 'Recurrente'),
+                      for (final p in [
+                        (BudgetPeriod.quincena, l10n.budgetPerBiweekly),
+                        (BudgetPeriod.mes, l10n.commonMonthly),
+                        (BudgetPeriod.recurrente, l10n.budgetRecurring),
                       ])
                         ChoiceChip(
                           label: Text(p.$2),
@@ -195,13 +214,14 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                       controller: amountCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                          labelText: 'Monto del presupuesto', prefixText: r'$ ')),
+                      decoration: InputDecoration(
+                          labelText: l10n.budgetAmount, prefixText: r'$ ')),
                   const SizedBox(height: 8),
                   TextField(
                       controller: limitCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Límite de alerta (%)')),
+                      decoration:
+                          InputDecoration(labelText: l10n.budgetAlertLimit)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, children: [
                     for (final p in [50, 75, 90, 100])
@@ -216,10 +236,10 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancelar')),
+                  child: Text(l10n.commonCancel)),
               FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Guardar')),
+                  child: Text(l10n.commonSave)),
             ],
           );
         },
@@ -279,14 +299,16 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final c = context.app.colors;
-    String money(double v) => MoneyFormat.format(Decimal.parse(v.toStringAsFixed(2)));
+    String money(double v) =>
+        MoneyFormat.format(Decimal.parse(v.toStringAsFixed(2)));
     return Scaffold(
-      appBar: AppBar(title: const Text('Presupuestos')),
+      appBar: AppBar(title: Text(l10n.budgetTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(context),
         icon: const Icon(Icons.add),
-        label: const Text('Crear presupuesto'),
+        label: Text(l10n.budgetCreate),
       ),
       bottomNavigationBar: const MainNavBar(location: '/budgets'),
       body: FutureBuilder(
@@ -299,12 +321,12 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
           final budgets = d.budgets;
           final now = DateTime.now();
           final m = {for (final x in d.cats) x.id: x};
-          String nameOf(int id) => m[id]?.name ?? 'Categoría';
+          String nameOf(int id) => m[id]?.name ?? l10n.commonCategory;
 
-          final qS = SaldoCalculator.gastosPorCategoria(
-              d.txns, QuincenaUtils.quincenaStart(now), QuincenaUtils.quincenaEnd(now));
-          final mS = SaldoCalculator.gastosPorCategoria(
-              d.txns, QuincenaUtils.monthStart(now), QuincenaUtils.monthEnd(now));
+          final qS = SaldoCalculator.gastosPorCategoria(d.txns,
+              QuincenaUtils.quincenaStart(now), QuincenaUtils.quincenaEnd(now));
+          final mS = SaldoCalculator.gastosPorCategoria(d.txns,
+              QuincenaUtils.monthStart(now), QuincenaUtils.monthEnd(now));
 
           double spentOf(Budget b) => (b.period == BudgetPeriod.quincena
                   ? (qS[b.categoryId] ?? Decimal.zero)
@@ -347,9 +369,9 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Resumen de presupuestos',
+                          Text(l10n.budgetSummary,
                               style: TextStyle(fontWeight: FontWeight.w600)),
-                          Text('$risk en riesgo',
+                          Text(l10n.budgetAtRisk(risk),
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -357,15 +379,18 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text('Gastado ${money(gSpent)} de ${money(gLimit)}',
-                          style: TextStyle(fontSize: 12, color: c.textSecondary)),
+                      Text(l10n.budgetSpentOf(money(gSpent), money(gLimit)),
+                          style:
+                              TextStyle(fontSize: 12, color: c.textSecondary)),
                       const SizedBox(height: 6),
                       AnimatedProgressBar(
-                        value: gLimit <= 0 ? 0 : (gSpent / gLimit).clamp(0.0, 1.0),
+                        value:
+                            gLimit <= 0 ? 0 : (gSpent / gLimit).clamp(0.0, 1.0),
                         minHeight: 8,
                         borderRadius: AppRadii.standard.brXs,
-                        backgroundColor:
-                            Theme.of(context).colorScheme.surfaceContainerHighest,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         color: gSpent >= gLimit ? c.expense : c.primary,
                       ),
                     ],
@@ -374,11 +399,10 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
               ),
               const SizedBox(height: 8),
               if (budgets.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.pie_chart_outline,
-                  title: 'Crea tu primer presupuesto',
-                  message:
-                      'Elige una subcategoría y define el monto y el límite de alerta.',
+                  title: l10n.budgetEmptyTitle,
+                  message: l10n.budgetEmptyMessage,
                 )
               else
                 for (final b in budgets)
@@ -392,8 +416,8 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                         ? c.expense
                         : (pct > expPct + 10 ? c.warning : c.income);
                     final periodLabel = b.period == BudgetPeriod.quincena
-                        ? 'quincena'
-                        : 'mes';
+                        ? l10n.budgetPeriodBiweek
+                        : l10n.budgetPeriodMonth;
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -405,7 +429,8 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                                 Expanded(
                                   child: Text(nameOf(b.categoryId),
                                       style: const TextStyle(
-                                          fontSize: 15, fontWeight: FontWeight.w600)),
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600)),
                                 ),
                                 Icon(Icons.circle, size: 12, color: sem),
                                 const SizedBox(width: 6),
@@ -415,33 +440,39 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                                         fontWeight: FontWeight.bold,
                                         color: sem)),
                                 IconButton(
-                                    icon: Icon(Icons.edit_outlined, color: c.primary),
+                                    icon: Icon(Icons.edit_outlined,
+                                        color: c.primary),
                                     onPressed: () => _edit(context, budget: b)),
                                 IconButton(
-                                    icon: Icon(Icons.delete_outline, color: c.expense),
+                                    icon: Icon(Icons.delete_outline,
+                                        color: c.expense),
                                     onPressed: () => _delete(b)),
                               ],
                             ),
                             Text(
-                                'Gastado ${money(sp)} · Límite ${money(lim)} / $periodLabel',
-                                style: TextStyle(fontSize: 12, color: c.textSecondary)),
+                                l10n.budgetSpentLimitPeriod(
+                                    money(sp), money(lim), periodLabel),
+                                style: TextStyle(
+                                    fontSize: 12, color: c.textSecondary)),
                             const SizedBox(height: 6),
                             AnimatedProgressBar(
                               value: (pct / 100).clamp(0.0, 1.0),
                               minHeight: 7,
                               borderRadius: AppRadii.standard.brXs,
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.surfaceContainerHighest,
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
                               color: sem,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               left >= 0
-                                  ? 'Queda ${money(left)}'
-                                  : 'Excedido ${money(-left)}',
+                                  ? l10n.budgetRemaining(money(left))
+                                  : l10n.budgetOver(money(-left)),
                               style: TextStyle(
                                   fontSize: 11,
-                                  color: left >= 0 ? c.textSecondary : c.expense),
+                                  color:
+                                      left >= 0 ? c.textSecondary : c.expense),
                             ),
                           ],
                         ),

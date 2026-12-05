@@ -1,6 +1,8 @@
 import 'package:decimal/decimal.dart';
+import 'package:flutter/widgets.dart' show Locale, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../data/models/recurring_rule.dart';
 import '../../../data/models/transaction.dart';
@@ -89,22 +91,17 @@ class TransactionService {
       for (final alert in categoryAlerts) {
         final catRepo = await _ref.read(categoryRepoProvider.future);
         final cat = await catRepo.getById(alert.categoryId);
-        final name = cat?.name ?? 'Categoría';
-        if (alert.exceeded) {
-          await NotificationService.show(
-            id: 100 + alert.categoryId,
-            title: 'Presupuesto excedido',
-            body:
-                '$name: ${alert.percentUsed}% del presupuesto quincenal usado.',
-          );
-        } else {
-          await NotificationService.show(
-            id: 100 + alert.categoryId,
-            title: 'Alerta de presupuesto',
-            body:
-                '$name: ${alert.percentUsed}% del presupuesto quincenal usado.',
-          );
-        }
+        final l10n = lookupAppLocalizations(_appLocale());
+        final name = cat?.name ?? l10n.commonCategory;
+        final body = l10n.notifBudgetBody(name, alert.percentUsed);
+        await NotificationService.show(
+          id: 100 + alert.categoryId,
+          title: alert.exceeded
+              ? l10n.notifBudgetExceededTitle
+              : l10n.notifBudgetAlertTitle,
+          body: body,
+          l10n: l10n,
+        );
       }
     } catch (_) {
       // Budget check is best-effort: never block transaction saving.
@@ -115,3 +112,9 @@ class TransactionService {
 final transactionServiceProvider = Provider<TransactionService>((ref) {
   return TransactionService(ref);
 });
+
+/// Effective UI locale for text generated outside a widget tree (notifications).
+Locale _appLocale() {
+  final l = WidgetsBinding.instance.platformDispatcher.locale;
+  return Locale(l.languageCode == 'en' ? 'en' : 'es');
+}

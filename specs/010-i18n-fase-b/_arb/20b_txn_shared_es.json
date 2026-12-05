@@ -1,0 +1,126 @@
+{
+  "searchHint": "Buscar en descripciones…",
+  "searchCategoriesCount": "Categorías ({count})",
+  "@searchCategoriesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "searchOnlyRecurring": "Solo recurrentes",
+  "searchDatesLabel": "Fechas",
+  "searchAmountLabel": "Importe",
+  "searchSummary": "{count, plural, =1{1 movimiento · Ingresos {income} · Gastos {expense}} other{{count} movimientos · Ingresos {income} · Gastos {expense}}}",
+  "@searchSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "income": {"type": "String"},
+      "expense": {"type": "String"}
+    }
+  },
+  "searchNoResults": "Sin resultados",
+  "searchNoResultsHint": "Ajusta los filtros o busca otro término.",
+  "searchNoCategory": "Sin categoría",
+  "searchRecurring": "recurrente",
+  "searchAmountRange": "Rango de importe",
+  "searchMin": "Mínimo",
+  "searchMax": "Máximo",
+
+  "subsPaymentScheduled": "Pago programado",
+  "subsFallbackLabel": "Suscripción",
+  "subsCharge": "Cargo",
+  "subsTitle": "Suscripciones",
+  "subsNew": "Nueva suscripción",
+  "subsTotalMonthly": "Total mensual",
+  "subsAnnualProjection": "Proyección anual",
+  "subsPossibleDuplicates": "Posibles duplicadas: {names}",
+  "@subsPossibleDuplicates": {
+    "placeholders": {
+      "names": {"type": "String"}
+    }
+  },
+  "subsListHeader": "SUSCRIPCIONES ({count})",
+  "@subsListHeader": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "subsEmptyTitle": "Sin suscripciones",
+  "subsEmptyMessage": "Agrega tus servicios recurrentes para ver su costo real.",
+  "subsDeleteTitle": "Borrar suscripción",
+  "subsDeleteConfirm": "¿Eliminar esta suscripción?",
+  "subsDeleteButton": "Borrar",
+  "subsNoNext": "Sin próxima",
+  "subsSubtitle": "{category} · {freq} · Próx: {next}",
+  "@subsSubtitle": {
+    "placeholders": {
+      "category": {"type": "String"},
+      "freq": {"type": "String"},
+      "next": {"type": "String"}
+    }
+  },
+  "subsReminderSuffix": " · aviso {days}d antes",
+  "@subsReminderSuffix": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "subsPausedSuffix": " · PAUSADA",
+
+  "voiceNewSubcategory": "Nueva subcategoría",
+  "voiceNewCategory": "Nueva categoría",
+  "voiceParentCategory": "Categoría principal",
+  "voiceSubcategoryCreated": "Subcategoría creada",
+  "voiceCategoryCreated": "Categoría creada",
+  "voiceFirstCreateExpenseCategory": "Primero crea una categoría de gasto.",
+  "voiceNewBudget": "Nuevo presupuesto",
+  "voicePeriodBiweekly": "Por quincena",
+  "voicePeriodRecurring": "Recurrente",
+  "voiceBudgetSaved": "Presupuesto guardado",
+  "voiceNewGoal": "Nueva meta",
+  "voiceGoalName": "Nombre de la meta",
+  "voiceGoalTarget": "Objetivo",
+  "voicePeriodManual": "Manual",
+  "voiceGoalCreated": "Meta creada",
+  "voiceMicDenied": "Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.",
+  "voiceError": "Error de voz: {message}",
+  "@voiceError": {
+    "placeholders": {
+      "message": {"type": "String"}
+    }
+  },
+  "voiceUnavailable": "El reconocimiento de voz no está disponible en este dispositivo.",
+  "voiceNothingHeard": "No se escuchó nada. Intenta de nuevo.",
+  "voiceAmountNotUnderstood": "No entendí el monto, intenta otra vez.",
+  "voiceTitle": "Registro por voz",
+  "voiceHint": "Di algo como “gasté 20.50 en supermercado”.",
+  "voiceListening": "Escuchando…",
+  "voiceStop": "Detener",
+
+  "txnDeleteTitle": "Eliminar transacción",
+  "txnDeleteConfirm": "¿Seguro que deseas eliminar esta transacción?",
+  "txnTitle": "Transacción",
+  "txnRecurringHint": "Recurrente mensual · cambiar el monto actualiza la regla automática",
+  "txnSaveChanges": "Guardar cambios",
+
+  "profileGreeting": "Hola, {name}!",
+  "@profileGreeting": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "profileYou": "tú",
+  "profileTitle": "Tu perfil",
+  "profileNamePrompt": "¿Cómo te llamas?",
+  "profileChangePhoto": "Cambiar foto",
+
+  "periodQuincena": "Quincena",
+  "periodMonth": "Mes",
+  "periodYear": "Año",
+  "periodPrev": "Periodo anterior",
+  "periodNext": "Periodo siguiente",
+
+  "errorStateDefault": "Algo salió mal.",
+  "errorStateRetry": "Reintentar",
+
+  "fabAddMove": "Agregar movimiento (mantén presionado para mover)"
+}

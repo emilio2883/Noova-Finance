@@ -42,6 +42,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   }
 
   Future<void> _maybeScheduleNavReminder() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final settingsRepo = await ref.read(settingsRepoProvider.future);
       final s = await settingsRepo.get();
@@ -59,19 +60,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
         day: 1,
         hour: 9,
         minute: 0,
-        title: 'Actualizar valor de cuotas',
-        body: 'Actualiza la cuota de ${overdue.first.name}',
+        title: l10n.invNotifTitle,
+        body: l10n.invNotifBody(overdue.first.name),
+        l10n: l10n,
       );
     } catch (_) {}
   }
 
   Future<void> _refreshPrices({bool silent = false}) async {
+    final l10n = AppLocalizations.of(context);
     final holdings = await ref.read(holdingsProvider.future);
     final provider = ref.read(quoteProviderProvider);
     if (!provider.configured) {
       if (!silent && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Precios no configurados (FINNHUB_API_KEY).')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.invPricesNotConfigured)));
       }
       return;
     }
@@ -99,8 +102,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       if (!silent) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(ok == 0
-                ? 'No se pudo obtener precios (revisa conexión o la API key).'
-                : 'Precios actualizados: $ok de ${holdings.length}.')));
+                ? l10n.invPricesFetchFailed
+                : l10n.invPricesUpdated(ok, holdings.length))));
       }
     }
   }
@@ -117,21 +120,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   }
 
   Future<void> _deleteHolding(Holding h) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar activo'),
-        content:
-            Text('¿Eliminar ${h.ticker}? No borra los aportes ya registrados.'),
+        title: Text(l10n.invDeleteAsset),
+        content: Text(l10n.invDeleteConfirm(h.ticker)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(
                   backgroundColor: context.app.colors.expense),
-              child: const Text('Eliminar')),
+              child: Text(l10n.commonDelete)),
         ],
       ),
     );
@@ -171,21 +174,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final pricesAsync = ref.watch(latestPricesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inversiones'),
+        title: Text(l.invTitle),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Movimientos',
+            tooltip: l.invMovementsTooltip,
             onSelected: (v) {
               if (v == 'div') _registerDividend();
               if (v == 'sale') _registerSale();
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'div', child: Text('Registrar dividendo')),
-              PopupMenuItem(value: 'sale', child: Text('Registrar venta')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'div', child: Text(l.invRegisterDividend)),
+              PopupMenuItem(value: 'sale', child: Text(l.invRegisterSale)),
             ],
           ),
           IconButton(
-            tooltip: 'Refrescar precios',
+            tooltip: l.invRefreshPrices,
             onPressed: _refreshing ? null : () => _refreshPrices(),
             icon: _refreshing
                 ? const SizedBox(
@@ -199,20 +202,19 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addAsset,
         icon: const Icon(Icons.add),
-        label: const Text('Agregar activo'),
+        label: Text(l.invAddAsset),
       ),
       body: portfolioAsync.when(
         loading: () => const LoadingState(),
         error: (e, _) => ErrorState(
-            message: 'No pudimos cargar tu portafolio.',
+            message: l.invLoadError,
             onRetry: () => ref.invalidate(portfolioProvider)),
         data: (p) {
           if (p.valuations.isEmpty) {
             return EmptyState(
               icon: Icons.trending_up,
-              title: 'Aún no tienes inversiones',
-              message:
-                  'Agrega tu primer activo para ver su valor y rentabilidad.',
+              title: l.invEmptyTitle,
+              message: l.invEmptyMessage,
             );
           }
           final prices =
@@ -247,7 +249,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Valor del portafolio',
+                      Text(l.invPortfolioValue,
                           style: TextStyle(
                               color: app.colors.onHero.withValues(alpha: 0.8),
                               fontSize: 12)),
@@ -259,8 +261,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                               fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
-                        'Hoy ${dayPositive ? '+' : ''}${_money(p.dayChangeBps)} '
-                        '(${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}%)',
+                        l.invPortfolioToday(
+                            '${dayPositive ? '+' : ''}${_money(p.dayChangeBps)}',
+                            '${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}'),
                         style: TextStyle(
                             color: dayPositive
                                 ? app.colors.income
@@ -271,7 +274,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       if (lastAsOf != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text('Actualizado ${_ago(lastAsOf)}',
+                          child: Text(l.invUpdatedAgo(_ago(lastAsOf)),
                               style: TextStyle(
                                   color:
                                       app.colors.onHero.withValues(alpha: 0.6),
@@ -292,8 +295,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Actualiza la cuota de 「${overdueNav.first.holding.name}」'
-                          '${overdueNav.first.holding.navUpdatedAt == null ? '' : ' (última hace ${DateTime.now().difference(overdueNav.first.holding.navUpdatedAt!).inDays} días)'}',
+                          overdueNav.first.holding.navUpdatedAt == null
+                              ? l.invOverdueNav(overdueNav.first.holding.name)
+                              : '${l.invOverdueNav(overdueNav.first.holding.name)} ${l.invOverdueLastDays(DateTime.now().difference(overdueNav.first.holding.navUpdatedAt!).inDays)}',
                           style: TextStyle(
                               fontSize: 12, color: app.colors.warning),
                         ),
@@ -311,8 +315,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Distribución y rentabilidad',
-                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          Text(l.invDistributionTitle,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
                           Text(
                             '${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct.toStringAsFixed(1)}%',
                             style: TextStyle(
@@ -345,7 +350,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                          'P&L ${_money(p.pnlBps)} · Costo ${_money(p.costBasisBps)}',
+                          l.invPnlCost(
+                              _money(p.pnlBps), _money(p.costBasisBps)),
                           style: TextStyle(
                               fontSize: 12, color: app.colors.textSecondary)),
                     ],
@@ -355,7 +361,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
               const SizedBox(height: 12),
               const _HistoryCard(),
               const SizedBox(height: 12),
-              Text('POSICIONES (${p.valuations.length})',
+              Text(l.invPositionsHeader(p.valuations.length),
                   style: TextStyle(
                       color: app.colors.textSecondary,
                       fontSize: 12,
@@ -371,9 +377,14 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
                       v.mode == 'nav'
-                          ? '${(v.holding.quantityBps / 10000).toStringAsFixed(2)} cuotas · cuota ${_money(v.priceBps)} · peso ${(v.weight * 100).toStringAsFixed(1)}%'
+                          ? l.invSubtitleNav(
+                              (v.holding.quantityBps / 10000)
+                                  .toStringAsFixed(2),
+                              _money(v.priceBps),
+                              (v.weight * 100).toStringAsFixed(1))
                           : v.mode == 'manual'
-                              ? 'Valor manual · peso ${(v.weight * 100).toStringAsFixed(1)}%'
+                              ? l.invSubtitleManual(
+                                  (v.weight * 100).toStringAsFixed(1))
                               : '${DecimalUtils.fromBps(v.holding.quantityBps)} ${l.invLotSummaryShares} · '
                                   '${l.invLotSummaryAvgPrice} ${_money(v.holding.avgCostBps)} · '
                                   '${l.invLotSummaryTotalCost} ${_money(v.holding.investedBps)}',
@@ -409,8 +420,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                                 final dayPct = snap.changePctBps / 100.0;
                                 final up = dayBps >= 0;
                                 return Text(
-                                  'Hoy ${up ? '+' : ''}${_money(dayBps)} '
-                                  '(${up ? '+' : ''}${dayPct.toStringAsFixed(2)}%)',
+                                  l.invPortfolioToday(
+                                      '${up ? '+' : ''}${_money(dayBps)}',
+                                      '${up ? '+' : ''}${dayPct.toStringAsFixed(2)}'),
                                   style: TextStyle(
                                       fontSize: 10,
                                       color: up
@@ -442,20 +454,20 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                               PopupMenuItem(
                                   value: 'lotes', child: Text(l.invLotManage)),
                             if (v.mode == 'nav')
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                   value: 'nav',
-                                  child: Text('Actualizar cuota')),
+                                  child: Text(l.invUpdateNavShort)),
                             if (v.mode == 'nav')
-                              const PopupMenuItem(
-                                  value: 'ap', child: Text('Registrar aporte')),
+                              PopupMenuItem(
+                                  value: 'ap',
+                                  child: Text(l.invRegisterContribution)),
                             if (v.mode == 'manual')
-                              const PopupMenuItem(
-                                  value: 'man',
-                                  child: Text('Actualizar valor')),
-                            const PopupMenuItem(
-                                value: 'edit', child: Text('Editar')),
-                            const PopupMenuItem(
-                                value: 'del', child: Text('Eliminar')),
+                              PopupMenuItem(
+                                  value: 'man', child: Text(l.invUpdateValue)),
+                            PopupMenuItem(
+                                value: 'edit', child: Text(l.commonEdit)),
+                            PopupMenuItem(
+                                value: 'del', child: Text(l.commonDelete)),
                           ],
                         ),
                       ],
@@ -484,6 +496,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   }
 
   Future<void> _registerDividend() async {
+    final l10n = AppLocalizations.of(context);
     final amtCtrl = TextEditingController();
     final tkrCtrl = TextEditingController();
     var recurrent = false;
@@ -491,22 +504,22 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
-          title: const Text('Registrar dividendo'),
+          title: Text(l10n.invRegisterDividend),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
                 controller: tkrCtrl,
                 decoration:
-                    const InputDecoration(labelText: 'Ticker (opcional)')),
+                    InputDecoration(labelText: l10n.invFieldTickerOptional)),
             TextField(
                 controller: amtCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Monto', prefixText: r'$ ')),
+                decoration: InputDecoration(
+                    labelText: l10n.commonAmount, prefixText: r'$ ')),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Recurrente (mensual)'),
-              subtitle: const Text('Se registra solo cada mes'),
+              title: Text(l10n.invDividendRecurringTitle),
+              subtitle: Text(l10n.invDividendRecurringSub),
               value: recurrent,
               onChanged: (v) => setSt(() => recurrent = v),
             ),
@@ -514,10 +527,10 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(l10n.commonCancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Guardar')),
+                child: Text(l10n.commonSave)),
           ],
         ),
       ),
@@ -554,8 +567,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(recurrent
-              ? 'Dividendo recurrente registrado (mensual)'
-              : 'Dividendo registrado como ingreso')));
+              ? l10n.invDividendSavedRecurring
+              : l10n.invDividendSaved)));
     }
   }
 
@@ -563,6 +576,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final holdings = await ref.read(holdingsProvider.future);
     if (holdings.isEmpty) return;
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     int? hid = holdings.first.id;
     final qtyCtrl = TextEditingController();
     final priceCtrl = TextEditingController();
@@ -570,12 +584,12 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
-          title: const Text('Registrar venta'),
+          title: Text(l10n.invRegisterSale),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<int>(
               value: hid,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Activo'),
+              decoration: InputDecoration(labelText: l10n.invFieldAsset),
               items: [
                 for (final h in holdings)
                   DropdownMenuItem(
@@ -589,22 +603,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                 controller: qtyCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration:
-                    const InputDecoration(labelText: 'Cantidad a vender')),
+                decoration: InputDecoration(labelText: l10n.invFieldQtyToSell)),
             TextField(
                 controller: priceCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Precio de venta', prefixText: r'$ ')),
+                decoration: InputDecoration(
+                    labelText: l10n.invFieldSalePrice, prefixText: r'$ ')),
           ]),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(l10n.commonCancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Vender')),
+                child: Text(l10n.invSell)),
           ],
         ),
       ),
@@ -667,18 +680,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(gain == 0
-              ? 'Venta registrada'
-              : 'Venta registrada · ${gain > 0 ? 'plusvalía' : 'pérdida'} ${(gain.abs() / 10000).toStringAsFixed(2)}')));
+              ? l10n.invSaleRegistered
+              : l10n.invSaleRegisteredWith(
+                  gain > 0 ? l10n.invGain : l10n.invLoss,
+                  (gain.abs() / 10000).toStringAsFixed(2)))));
     }
   }
 
   String _ago(DateTime d) {
+    final l10n = AppLocalizations.of(context);
     final mins = DateTime.now().difference(d).inMinutes;
-    if (mins < 1) return 'hace instantes';
-    if (mins < 60) return 'hace $mins min';
+    if (mins < 1) return l10n.invAgoMoments;
+    if (mins < 60) return l10n.invAgoMins(mins);
     final h = mins ~/ 60;
-    if (h < 24) return 'hace $h h';
-    return 'hace ${h ~/ 24} día(s)';
+    if (h < 24) return l10n.invAgoHours(h);
+    return l10n.invAgoDays(h ~/ 24);
   }
 
   List<PieChartSectionData> _sections(PortfolioSummary p, AppTheme app) {
@@ -751,11 +767,12 @@ class _HistoryCard extends ConsumerStatefulWidget {
 }
 
 class _HistoryCardState extends ConsumerState<_HistoryCard> {
-  static const _options = [('1M', 30), ('3M', 90), ('1A', 365), ('Todo', 0)];
+  static const _options = [('1M', 30), ('3M', 90), ('1A', 365), ('all', 0)];
   int _days = 90;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final app = context.app;
     final hist = ref.watch(priceHistoryProvider).asData?.value ??
         const <PriceSnapshot>[];
@@ -776,8 +793,8 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Histórico de valor',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(l.invHistoryTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
                 Text('${ret >= 0 ? '+' : ''}${ret.toStringAsFixed(1)}%',
                     style: TextStyle(
                         color:
@@ -791,7 +808,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
               children: [
                 for (final o in _options)
                   ChoiceChip(
-                    label: Text(o.$1),
+                    label: Text(o.$1 == 'all' ? l.invPeriodAll : o.$1),
                     selected: _days == o.$2,
                     onSelected: (_) => setState(() => _days = o.$2),
                   ),
@@ -801,8 +818,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
             if (pts.length < 2)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                    'Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.',
+                child: Text(l.invHistoryEmpty,
                     style: TextStyle(
                         fontSize: 12, color: app.colors.textSecondary)),
               )

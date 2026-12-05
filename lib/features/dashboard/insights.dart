@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../core/utils/money_format.dart';
 import 'providers/dashboard_provider.dart';
 
@@ -14,16 +15,19 @@ class Insight {
 }
 
 /// Derives a short list of insights from the aggregated dashboard data.
-List<Insight> buildInsights(DashboardData d) {
+List<Insight> buildInsights(DashboardData d, AppLocalizations l10n) {
   final out = <Insight>[];
 
   if (d.utilidadTotalAnio > Decimal.zero) {
-    out.add(Insight('Vas en positivo',
-        'Utilidad del año (incluye metas): ${MoneyFormat.format(d.utilidadTotalAnio)}',
+    out.add(Insight(
+        l10n.dashInsightPositiveTitle,
+        l10n.dashInsightPositiveSub(MoneyFormat.format(d.utilidadTotalAnio)),
         InsightTone.positive));
   } else if (d.utilidadTotalAnio < Decimal.zero) {
-    out.add(Insight('Gastos por encima de ingresos',
-        'Déficit del año (incluye metas): ${MoneyFormat.format(d.utilidadTotalAnio.abs())}',
+    out.add(Insight(
+        l10n.dashInsightDeficitTitle,
+        l10n.dashInsightDeficitSub(
+            MoneyFormat.format(d.utilidadTotalAnio.abs())),
         InsightTone.negative));
   }
 
@@ -31,17 +35,19 @@ List<Insight> buildInsights(DashboardData d) {
       d.categorySpending.where((s) => s.total > Decimal.zero).toList();
   if (withSpend.isNotEmpty) {
     final top = withSpend.first;
-    out.add(Insight('Mayor gasto: ${top.parent.name}',
-        '${MoneyFormat.format(top.total)} esta quincena', InsightTone.neutral));
+    out.add(Insight(
+        l10n.dashInsightTopSpendTitle(top.parent.name),
+        l10n.dashInsightTopSpendSub(MoneyFormat.format(top.total)),
+        InsightTone.neutral));
   }
 
   for (final s in d.categorySpending.where((s) => s.hasBudget)) {
     if (s.percentUsed >= 100) {
-      out.add(Insight('${s.parent.name} excedió el presupuesto',
-          '${s.percentUsed}% del presupuesto', InsightTone.negative));
+      out.add(Insight(l10n.dashInsightOverTitle(s.parent.name),
+          l10n.dashInsightBudgetSub(s.percentUsed), InsightTone.negative));
     } else if (s.percentUsed >= 80) {
-      out.add(Insight('${s.parent.name} cerca del límite',
-          '${s.percentUsed}% del presupuesto', InsightTone.warning));
+      out.add(Insight(l10n.dashInsightNearTitle(s.parent.name),
+          l10n.dashInsightBudgetSub(s.percentUsed), InsightTone.warning));
     }
     if (out.length >= 4) break;
   }

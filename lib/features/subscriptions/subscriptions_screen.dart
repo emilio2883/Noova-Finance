@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/utils/money_format.dart';
@@ -24,7 +25,8 @@ class SubscriptionsScreen extends ConsumerStatefulWidget {
   const SubscriptionsScreen({super.key});
 
   @override
-  ConsumerState<SubscriptionsScreen> createState() => _SubscriptionsScreenState();
+  ConsumerState<SubscriptionsScreen> createState() =>
+      _SubscriptionsScreenState();
 }
 
 class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
@@ -51,6 +53,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
 
   Future<void> _scheduleFor(RecurringRule r) async {
     if (!r.isActive) return;
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final occ = upcomingOccurrences(r, now, now.add(const Duration(days: 366)));
     if (occ.isEmpty) return;
@@ -59,8 +62,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       await NotificationService.scheduleBillReminder(
         id: 2000 + r.id,
         when: when,
-        title: 'Pago programado',
-        body: '${r.label ?? 'Suscripción'} · ${r.type == TransactionType.expense ? 'Cargo' : 'Ingreso'}',
+        title: l10n.subsPaymentScheduled,
+        body:
+            '${r.label ?? l10n.subsFallbackLabel} · ${r.type == TransactionType.expense ? l10n.subsCharge : l10n.commonIncome}',
+        l10n: l10n,
       );
     } catch (_) {}
   }
@@ -87,14 +92,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   }
 
   Future<void> _delete(RecurringRule r) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar suscripción'),
-        content: const Text('¿Eliminar esta suscripción?'),
+        title: Text(l10n.subsDeleteTitle),
+        content: Text(l10n.subsDeleteConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.subsDeleteButton)),
         ],
       ),
     );
@@ -114,12 +124,13 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Suscripciones')),
+      appBar: AppBar(title: Text(l10n.subsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editOrCreate(null),
         icon: const Icon(Icons.add),
-        label: const Text('Nueva suscripción'),
+        label: Text(l10n.subsNew),
       ),
       body: FutureBuilder<_Data>(
         future: _future,
@@ -135,11 +146,13 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
             final k = (s.label ?? '').toLowerCase().trim();
             if (k.isNotEmpty) counts[k] = (counts[k] ?? 0) + 1;
           }
-          final dupNames =
-              counts.entries.where((e) => e.value > 1).map((e) => e.key).toList();
+          final dupNames = counts.entries
+              .where((e) => e.value > 1)
+              .map((e) => e.key)
+              .toList();
           return ListView(
-            padding: EdgeInsets.fromLTRB(
-                app.spacing.md, app.spacing.sm, app.spacing.md, app.spacing.xxl),
+            padding: EdgeInsets.fromLTRB(app.spacing.md, app.spacing.sm,
+                app.spacing.md, app.spacing.xxl),
             children: [
               Card(
                 child: Padding(
@@ -147,8 +160,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _stat(app, 'Total mensual', MoneyFormat.format(monthly)),
-                      _stat(app, 'Proyección anual', MoneyFormat.format(annual)),
+                      _stat(app, l10n.subsTotalMonthly,
+                          MoneyFormat.format(monthly)),
+                      _stat(app, l10n.subsAnnualProjection,
+                          MoneyFormat.format(annual)),
                     ],
                   ),
                 ),
@@ -166,7 +181,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                           SizedBox(width: app.spacing.sm),
                           Expanded(
                             child: Text(
-                              'Posibles duplicadas: ${dupNames.join(', ')}',
+                              l10n.subsPossibleDuplicates(dupNames.join(', ')),
                               style: TextStyle(
                                   fontSize: 12, color: app.colors.warning),
                             ),
@@ -177,23 +192,24 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   ),
                 ),
               SizedBox(height: app.spacing.md),
-              Text('SUSCRIPCIONES (${data.subs.length})',
+              Text(l10n.subsListHeader(data.subs.length),
                   style: TextStyle(
                       color: app.colors.textSecondary,
                       fontSize: 12,
                       letterSpacing: 1.5)),
               SizedBox(height: app.spacing.sm),
               if (data.subs.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.subscriptions_outlined,
-                  title: 'Sin suscripciones',
-                  message: 'Agrega tus servicios recurrentes para ver su costo real.',
+                  title: l10n.subsEmptyTitle,
+                  message: l10n.subsEmptyMessage,
                 )
               else
                 for (final r in data.subs)
                   _SubCard(
                     rule: r,
-                    categoryName: data.catName[r.categoryId] ?? 'Categoría',
+                    categoryName:
+                        data.catName[r.categoryId] ?? l10n.commonCategory,
                     onToggle: (v) => _toggle(r, v),
                     onEdit: () => _editOrCreate(r),
                     onDelete: () => _delete(r),
@@ -211,7 +227,8 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
               style: TextStyle(color: app.colors.textSecondary, fontSize: 10)),
           SizedBox(height: app.spacing.xxs),
           Text(value,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ],
       );
 }
@@ -234,11 +251,16 @@ class _SubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    final next = upcomingOccurrences(rule, now, now.add(const Duration(days: 366)));
-    final freq = rule.frequency == RecurringFrequency.monthly ? 'Mensual' : 'Quincenal';
-    final nextLabel =
-        next.isEmpty ? 'Sin próxima' : '${next.first.day}/${next.first.month}/${next.first.year}';
+    final next =
+        upcomingOccurrences(rule, now, now.add(const Duration(days: 366)));
+    final freq = rule.frequency == RecurringFrequency.monthly
+        ? l10n.commonMonthly
+        : l10n.commonBiweekly;
+    final nextLabel = next.isEmpty
+        ? l10n.subsNoNext
+        : '${next.first.day}/${next.first.month}/${next.first.year}';
     return Card(
       child: ListTile(
         onTap: onEdit,
@@ -246,9 +268,9 @@ class _SubCard extends StatelessWidget {
         title: Text(rule.label ?? categoryName,
             style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(
-            '$categoryName · $freq · Próx: $nextLabel'
-            '${rule.reminderDaysBefore > 0 ? ' · aviso ${rule.reminderDaysBefore}d antes' : ''}'
-            '${rule.isActive ? '' : ' · PAUSADA'}',
+            '${l10n.subsSubtitle(categoryName, freq, nextLabel)}'
+            '${rule.reminderDaysBefore > 0 ? l10n.subsReminderSuffix(rule.reminderDaysBefore) : ''}'
+            '${rule.isActive ? '' : l10n.subsPausedSuffix}',
             style: const TextStyle(fontSize: 12)),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -259,7 +281,7 @@ class _SubCard extends StatelessWidget {
             IconButton(
               icon: Icon(Icons.delete_outline, color: app.colors.expense),
               onPressed: onDelete,
-              tooltip: 'Borrar',
+              tooltip: l10n.subsDeleteButton,
             ),
           ],
         ),

@@ -8,6 +8,7 @@ import '../../data/models/holding.dart';
 import '../../data/models/holding_contribution.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 
 Future<int> ensureCategory(
@@ -33,6 +34,7 @@ void _invalidateAll(WidgetRef ref) {
 /// Update the fund unit value (nav mode).
 Future<bool> updateNavValue(
     BuildContext context, WidgetRef ref, Holding h) async {
+  final l10n = AppLocalizations.of(context);
   final ctrl = TextEditingController(
       text: h.navBps > 0 ? (h.navBps / 10000).toStringAsFixed(4) : '');
   var date = DateTime.now();
@@ -40,15 +42,19 @@ Future<bool> updateNavValue(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
-        title: Text('Valor de la cuota · ${h.name}'),
+        title: Text(l10n.invNavDialogTitle(h.name)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
               controller: ctrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Valor de la cuota', prefixText: r'$ ')),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                  labelText: l10n.invFieldNavValue, prefixText: r'$ ')),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: Text('Fecha: ${date.day}/${date.month}/${date.year}')),
+            Expanded(
+                child: Text(l10n
+                    .invFieldDate('${date.day}/${date.month}/${date.year}'))),
             TextButton(
               onPressed: () async {
                 final d = await showDatePicker(
@@ -59,13 +65,17 @@ Future<bool> updateNavValue(
                 );
                 if (d != null) setSt(() => date = d);
               },
-              child: const Text('Cambiar'),
+              child: Text(l10n.commonChange),
             ),
           ]),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonSave)),
         ],
       ),
     ),
@@ -85,6 +95,7 @@ Future<bool> updateNavValue(
 /// Update the manual total value (manual mode).
 Future<bool> updateManualValue(
     BuildContext context, WidgetRef ref, Holding h) async {
+  final l10n = AppLocalizations.of(context);
   final ctrl = TextEditingController(
       text: h.manualValueBps > 0
           ? (h.manualValueBps / 10000).toStringAsFixed(2)
@@ -94,15 +105,19 @@ Future<bool> updateManualValue(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
-        title: Text('Valor actual · ${h.name}'),
+        title: Text(l10n.invManualDialogTitle(h.name)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
               controller: ctrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Valor actual', prefixText: r'$ ')),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                  labelText: l10n.invFieldCurrentValue, prefixText: r'$ ')),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: Text('Fecha: ${date.day}/${date.month}/${date.year}')),
+            Expanded(
+                child: Text(l10n
+                    .invFieldDate('${date.day}/${date.month}/${date.year}'))),
             TextButton(
               onPressed: () async {
                 final d = await showDatePicker(
@@ -113,13 +128,17 @@ Future<bool> updateManualValue(
                 );
                 if (d != null) setSt(() => date = d);
               },
-              child: const Text('Cambiar'),
+              child: Text(l10n.commonChange),
             ),
           ]),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonSave)),
         ],
       ),
     ),
@@ -139,6 +158,7 @@ Future<bool> updateManualValue(
 /// Register a monthly contribution into a nav holding.
 Future<bool> registerContribution(
     BuildContext context, WidgetRef ref, Holding h) async {
+  final l10n = AppLocalizations.of(context);
   final amtCtrl = TextEditingController();
   final navCtrl = TextEditingController(
       text: h.navBps > 0 ? (h.navBps / 10000).toStringAsFixed(4) : '');
@@ -148,19 +168,26 @@ Future<bool> registerContribution(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
-        title: Text('Registrar aporte · ${h.name}'),
+        title: Text(l10n.invContributionDialogTitle(h.name)),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
                 controller: amtCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Monto del aporte', prefixText: r'$ ')),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                    labelText: l10n.invFieldContributionAmount,
+                    prefixText: r'$ ')),
             TextField(
                 controller: navCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Valor de la cuota del mes', prefixText: r'$ ')),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                    labelText: l10n.invFieldMonthNavValue, prefixText: r'$ ')),
             Row(children: [
-              Expanded(child: Text('Fecha: ${date.day}/${date.month}/${date.year}')),
+              Expanded(
+                  child: Text(l10n
+                      .invFieldDate('${date.day}/${date.month}/${date.year}'))),
               TextButton(
                 onPressed: () async {
                   final d = await showDatePicker(
@@ -171,21 +198,25 @@ Future<bool> registerContribution(
                   );
                   if (d != null) setSt(() => date = d);
                 },
-                child: const Text('Cambiar'),
+                child: Text(l10n.commonChange),
               ),
             ]),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Descontar del efectivo'),
-              subtitle: const Text('Registra transferencia (no es gasto)'),
+              title: Text(l10n.invContributionCashTitle),
+              subtitle: Text(l10n.invContributionCashSub),
               value: cash,
               onChanged: (v) => setSt(() => cash = v),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Aportar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.invContributionSubmit)),
         ],
       ),
     ),
@@ -193,7 +224,10 @@ Future<bool> registerContribution(
   if (ok != true) return false;
   final amt = DecimalUtils.tryParse(amtCtrl.text);
   final nav = DecimalUtils.tryParse(navCtrl.text);
-  if (amt == null || amt <= Decimal.zero || nav == null || nav <= Decimal.zero) {
+  if (amt == null ||
+      amt <= Decimal.zero ||
+      nav == null ||
+      nav <= Decimal.zero) {
     return false;
   }
   final amountBps = amt.shift(4).toBigInt().toInt();
@@ -218,7 +252,8 @@ Future<bool> registerContribution(
   await contRepo.insert(contrib);
 
   if (cash) {
-    final catId = await ensureCategory(ref, 'Inversiones', TransactionType.expense);
+    final catId =
+        await ensureCategory(ref, 'Inversiones', TransactionType.expense);
     final txnRepo = await ref.read(transactionRepoProvider.future);
     await txnRepo.insert(Transaction(
       date: date,

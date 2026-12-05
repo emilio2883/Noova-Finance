@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -341,4 +343,1886 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lockBiometricReason => 'Desbloquea Noova Finance';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonRemove => 'Quitar';
+
+  @override
+  String get commonCreate => 'Crear';
+
+  @override
+  String get commonSearch => 'Buscar';
+
+  @override
+  String get commonApply => 'Aplicar';
+
+  @override
+  String get commonChange => 'Cambiar';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get commonClose => 'Cerrar';
+
+  @override
+  String get commonClear => 'Limpiar';
+
+  @override
+  String get commonBack => 'Volver';
+
+  @override
+  String get commonAdd => 'Agregar';
+
+  @override
+  String get commonName => 'Nombre';
+
+  @override
+  String get commonAmount => 'Monto';
+
+  @override
+  String get commonType => 'Tipo';
+
+  @override
+  String get commonCategory => 'Categoría';
+
+  @override
+  String get commonSubcategory => 'Subcategoría';
+
+  @override
+  String get commonDescription => 'Descripción';
+
+  @override
+  String get commonMonthly => 'Mensual';
+
+  @override
+  String get commonBiweekly => 'Quincenal';
+
+  @override
+  String get commonExpense => 'Gasto';
+
+  @override
+  String get commonIncome => 'Ingreso';
+
+  @override
+  String get commonActive => 'Activa';
+
+  @override
+  String get commonYes => 'Sí';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get commonAll => 'Todos';
+
+  @override
+  String appErrorGeneric(String e) {
+    return 'Error: $e';
+  }
+
+  @override
+  String get settingsAboutTitle => 'Acerca de';
+
+  @override
+  String get settingsAboutItemTitle => 'Acerca de Noova Finance';
+
+  @override
+  String get settingsAboutVersion =>
+      'Versión 1.1 · 100% offline, datos locales';
+
+  @override
+  String get settingsAboutBody =>
+      'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.';
+
+  @override
+  String get settingsAppearanceTitle => 'Apariencia';
+
+  @override
+  String get settingsAppearanceDarkMode => 'Modo oscuro';
+
+  @override
+  String get settingsAppearanceDarkModeSub => 'Desactiva para modo claro';
+
+  @override
+  String get settingsInvestmentsTitle => 'Inversiones/Portafolio';
+
+  @override
+  String get settingsInvestmentsShow => 'Mostrar Inversiones en Inicio';
+
+  @override
+  String get settingsInvestmentsShowSub =>
+      'Tarjetas de portafolio y patrimonio neto';
+
+  @override
+  String get settingsInvestmentsNavReminder =>
+      'Recordarme actualizar el valor de las cuotas';
+
+  @override
+  String get settingsInvestmentsNavReminderSub =>
+      'Aviso mensual para fondos (nav)';
+
+  @override
+  String get settingsInvestmentsPortfolio => 'Inversiones';
+
+  @override
+  String get settingsInvestmentsPortfolioSub =>
+      'Portafolio, valor y rentabilidad';
+
+  @override
+  String get lockEnterPin => 'Ingresa tu PIN';
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    return 'Espera $seconds s';
+  }
+
+  @override
+  String get settingsDataTitle => 'Datos y respaldos';
+
+  @override
+  String get settingsDataSectionImportExport => 'Importar/Exportar';
+
+  @override
+  String get settingsDataImportExcel => 'Importar Excel';
+
+  @override
+  String get settingsDataImportExcelSub =>
+      'Cargar archivo Excel de tu Estado Financiero';
+
+  @override
+  String get settingsDataExportExcel => 'Exportar a Excel';
+
+  @override
+  String get settingsDataExportExcelSub =>
+      'Guardar .xlsx en el dispositivo y abrir con Excel';
+
+  @override
+  String get settingsDataExportCsv => 'Exportar CSV';
+
+  @override
+  String get settingsDataExportCsvSub =>
+      'Transacciones en .csv (abre en Excel)';
+
+  @override
+  String get settingsDataExportPdf => 'Exportar PDF (reporte)';
+
+  @override
+  String get settingsDataExportPdfSub =>
+      'Reporte resumido del mes por categoría';
+
+  @override
+  String get settingsDataSectionBackup => 'Copia de seguridad';
+
+  @override
+  String get settingsDataBackupTitle => 'Respaldar datos';
+
+  @override
+  String get settingsDataBackupSub => 'Copia de seguridad local (.noova)';
+
+  @override
+  String get settingsDataRestoreTitle => 'Restaurar datos';
+
+  @override
+  String get settingsDataRestoreSub => 'Recuperar desde un respaldo .noova';
+
+  @override
+  String get settingsDataSectionDanger => 'Zona de peligro';
+
+  @override
+  String get settingsDataResetTitle => 'Borrar todos los datos';
+
+  @override
+  String get settingsDataResetSub =>
+      'Deja la app en cero: datos, categorías, metas y nombre';
+
+  @override
+  String get settingsDataExportReadyTitle => 'Exportación lista';
+
+  @override
+  String settingsDataFileSaved(String path) {
+    return 'Archivo guardado en:\n$path';
+  }
+
+  @override
+  String get settingsDataOpenButton => 'Abrir';
+
+  @override
+  String get settingsDataShareButton => 'Compartir';
+
+  @override
+  String get settingsDataShareBackupText => 'Respaldo Noova Finance';
+
+  @override
+  String settingsDataErrorExport(String e) {
+    return 'Error al exportar: $e';
+  }
+
+  @override
+  String get settingsDataResetBody =>
+      'Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.';
+
+  @override
+  String get settingsDataResetConfirm => 'Borrar todo';
+
+  @override
+  String get settingsDataResetDone =>
+      'App restablecida: todos los datos fueron eliminados';
+
+  @override
+  String get settingsDataPickRangeHelp => 'Elige el rango de meses a exportar';
+
+  @override
+  String settingsDataCsvGenerated(String name) {
+    return 'CSV generado: $name';
+  }
+
+  @override
+  String settingsDataErrorExportCsv(String e) {
+    return 'Error al exportar CSV: $e';
+  }
+
+  @override
+  String settingsDataPdfGenerated(String name) {
+    return 'PDF generado: $name';
+  }
+
+  @override
+  String settingsDataErrorExportPdf(String e) {
+    return 'Error al exportar PDF: $e';
+  }
+
+  @override
+  String settingsDataBackupCreated(String name) {
+    return 'Respaldo creado: $name';
+  }
+
+  @override
+  String settingsDataErrorBackup(String e) {
+    return 'Error al respaldar: $e';
+  }
+
+  @override
+  String get settingsDataRestoreBody =>
+      'Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?';
+
+  @override
+  String get settingsDataRestoreConfirm => 'Restaurar';
+
+  @override
+  String get settingsDataReadFileError =>
+      'No se pudo leer el archivo seleccionado';
+
+  @override
+  String get settingsDataRestoreDone => 'Datos restaurados';
+
+  @override
+  String settingsDataErrorRestore(String e) {
+    return 'Error al restaurar: $e';
+  }
+
+  @override
+  String get settingsDataNoBackups => 'Sin respaldos aún';
+
+  @override
+  String get settingsDataLastBackupToday => 'Último respaldo: hoy';
+
+  @override
+  String settingsDataLastBackupDays(int days) {
+    return 'Último respaldo: hace $days día(s)';
+  }
+
+  @override
+  String get settingsGeneralTitle => 'General';
+
+  @override
+  String get settingsGeneralSectionManagement => 'Gestión';
+
+  @override
+  String get settingsGeneralCategories => 'Categorías';
+
+  @override
+  String get settingsGeneralCategoriesSub => 'Principales y subcategorías';
+
+  @override
+  String get settingsGeneralBudgets => 'Presupuestos';
+
+  @override
+  String get settingsGeneralBudgetsSub => 'Límites por subcategoría';
+
+  @override
+  String get settingsGeneralRecurring => 'Recurrentes';
+
+  @override
+  String get settingsGeneralRecurringSub =>
+      'Movimientos automáticos y próximos pagos';
+
+  @override
+  String get settingsGeneralSubscriptions => 'Suscripciones';
+
+  @override
+  String get settingsGeneralSubscriptionsSub =>
+      'Total mensual/anual y recordatorios de cobro';
+
+  @override
+  String get settingsGeneralSectionSearch => 'Búsqueda';
+
+  @override
+  String get settingsGeneralSearch => 'Buscar movimientos';
+
+  @override
+  String get settingsGeneralSearchSub =>
+      'Filtros por texto, categoría, fecha e importe';
+
+  @override
+  String get settingsGeneralSectionVoice => 'Voz';
+
+  @override
+  String get settingsGeneralSecurity => 'Seguridad';
+
+  @override
+  String get settingsGeneralPinSub => 'PIN de acceso';
+
+  @override
+  String get settingsGeneralVoiceTitle => 'Registro por voz';
+
+  @override
+  String get settingsGeneralVoiceSub => 'Dicta una transacción y confírmala';
+
+  @override
+  String get settingsGeneralVoiceTest => 'Probar registro por voz';
+
+  @override
+  String get pinCurrent => 'PIN actual';
+
+  @override
+  String get pinNew => 'Nuevo PIN';
+
+  @override
+  String get pinContinue => 'Continuar';
+
+  @override
+  String get pinIncorrect => 'PIN incorrecto';
+
+  @override
+  String get pinConfirm => 'Confirmar PIN';
+
+  @override
+  String get pinMismatch => 'Los PIN no coinciden';
+
+  @override
+  String get pinSaved => 'PIN guardado';
+
+  @override
+  String get pinLabel => 'PIN (4-6 dígitos)';
+
+  @override
+  String get pinTitle => 'Seguridad';
+
+  @override
+  String get pinHasPin => 'Tienes un PIN configurado.';
+
+  @override
+  String get pinNoPin => 'Configura un PIN para bloquear la app.';
+
+  @override
+  String get pinChange => 'Cambiar PIN';
+
+  @override
+  String get pinRemove => 'Quitar PIN';
+
+  @override
+  String get pinConfigure => 'Configurar PIN';
+
+  @override
+  String get onboardWelcomeTitle => 'Bienvenido a Noova Finance';
+
+  @override
+  String get onboardWelcomeBody =>
+      'Controla tus finanzas personales, 100% offline. Registra gastos en segundos y entiende tu dinero por quincena, mes y año.';
+
+  @override
+  String get onboardStart => 'Comenzar';
+
+  @override
+  String get onboardHowToStartTitle => '¿Cómo quieres empezar?';
+
+  @override
+  String get onboardHowToStartBody =>
+      'Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.';
+
+  @override
+  String get onboardImportExcel => 'Importar mi Excel';
+
+  @override
+  String get onboardStartFromScratch => 'Empezar de cero';
+
+  @override
+  String get onboardProfileTitle => 'Tu perfil (opcional)';
+
+  @override
+  String get onboardProfileBody =>
+      'Agrega tu nombre y foto para personalizar el saludo en Inicio. Puedes cambiarlo luego tocando tu avatar.';
+
+  @override
+  String get onboardNameLabel => 'Tu nombre';
+
+  @override
+  String get onboardContinue => 'Continuar';
+
+  @override
+  String get onboardSkip => 'Omitir por ahora';
+
+  @override
+  String get onboardProtectTitle => 'Protege tu app (opcional)';
+
+  @override
+  String get onboardProtectBody =>
+      'Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.';
+
+  @override
+  String get onboardDone => 'Listo';
+
+  @override
+  String get importTitle => 'Importar Excel';
+
+  @override
+  String get importIntroBody =>
+      'Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.';
+
+  @override
+  String get importImporting => 'Importando…';
+
+  @override
+  String get importSelectFile => 'Seleccionar archivo';
+
+  @override
+  String get importCompleted => 'Importación completada';
+
+  @override
+  String importFileLabel(String name) {
+    return 'Archivo: $name';
+  }
+
+  @override
+  String importTransactionsImported(int count) {
+    return 'Transacciones importadas: $count';
+  }
+
+  @override
+  String importDuplicatesSkipped(int count) {
+    return 'Duplicados omitidos: $count';
+  }
+
+  @override
+  String importUnknownRows(String rows) {
+    return 'Filas no reconocidas: $rows';
+  }
+
+  @override
+  String get importBackToSettings => 'Volver a Ajustes';
+
+  @override
+  String importError(String error) {
+    return 'Error al importar: $error';
+  }
+
+  @override
+  String get importHistoryTitle => 'HISTORIAL DE IMPORTACIONES';
+
+  @override
+  String get importNoImports => 'Aún no has importado archivos.';
+
+  @override
+  String importRecordSubtitle(String date, int imported, int skipped) {
+    return '$date · $imported importadas · $skipped duplicadas';
+  }
+
+  @override
+  String get importDeleteHistoryTooltip => 'Borrar del historial';
+
+  @override
+  String get searchHint => 'Buscar en descripciones…';
+
+  @override
+  String searchCategoriesCount(int count) {
+    return 'Categorías ($count)';
+  }
+
+  @override
+  String get searchOnlyRecurring => 'Solo recurrentes';
+
+  @override
+  String get searchDatesLabel => 'Fechas';
+
+  @override
+  String get searchAmountLabel => 'Importe';
+
+  @override
+  String searchSummary(int count, String income, String expense) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimientos · Ingresos $income · Gastos $expense',
+      one: '1 movimiento · Ingresos $income · Gastos $expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNoResults => 'Sin resultados';
+
+  @override
+  String get searchNoResultsHint => 'Ajusta los filtros o busca otro término.';
+
+  @override
+  String get searchNoCategory => 'Sin categoría';
+
+  @override
+  String get searchRecurring => 'recurrente';
+
+  @override
+  String get searchAmountRange => 'Rango de importe';
+
+  @override
+  String get searchMin => 'Mínimo';
+
+  @override
+  String get searchMax => 'Máximo';
+
+  @override
+  String get subsPaymentScheduled => 'Pago programado';
+
+  @override
+  String get subsFallbackLabel => 'Suscripción';
+
+  @override
+  String get subsCharge => 'Cargo';
+
+  @override
+  String get subsTitle => 'Suscripciones';
+
+  @override
+  String get subsNew => 'Nueva suscripción';
+
+  @override
+  String get subsTotalMonthly => 'Total mensual';
+
+  @override
+  String get subsAnnualProjection => 'Proyección anual';
+
+  @override
+  String subsPossibleDuplicates(String names) {
+    return 'Posibles duplicadas: $names';
+  }
+
+  @override
+  String subsListHeader(int count) {
+    return 'SUSCRIPCIONES ($count)';
+  }
+
+  @override
+  String get subsEmptyTitle => 'Sin suscripciones';
+
+  @override
+  String get subsEmptyMessage =>
+      'Agrega tus servicios recurrentes para ver su costo real.';
+
+  @override
+  String get subsDeleteTitle => 'Borrar suscripción';
+
+  @override
+  String get subsDeleteConfirm => '¿Eliminar esta suscripción?';
+
+  @override
+  String get subsDeleteButton => 'Borrar';
+
+  @override
+  String get subsNoNext => 'Sin próxima';
+
+  @override
+  String subsSubtitle(String category, String freq, String next) {
+    return '$category · $freq · Próx: $next';
+  }
+
+  @override
+  String subsReminderSuffix(int days) {
+    return ' · aviso ${days}d antes';
+  }
+
+  @override
+  String get subsPausedSuffix => ' · PAUSADA';
+
+  @override
+  String get voiceNewSubcategory => 'Nueva subcategoría';
+
+  @override
+  String get voiceNewCategory => 'Nueva categoría';
+
+  @override
+  String get voiceParentCategory => 'Categoría principal';
+
+  @override
+  String get voiceSubcategoryCreated => 'Subcategoría creada';
+
+  @override
+  String get voiceCategoryCreated => 'Categoría creada';
+
+  @override
+  String get voiceFirstCreateExpenseCategory =>
+      'Primero crea una categoría de gasto.';
+
+  @override
+  String get voiceNewBudget => 'Nuevo presupuesto';
+
+  @override
+  String get voicePeriodBiweekly => 'Por quincena';
+
+  @override
+  String get voicePeriodRecurring => 'Recurrente';
+
+  @override
+  String get voiceBudgetSaved => 'Presupuesto guardado';
+
+  @override
+  String get voiceNewGoal => 'Nueva meta';
+
+  @override
+  String get voiceGoalName => 'Nombre de la meta';
+
+  @override
+  String get voiceGoalTarget => 'Objetivo';
+
+  @override
+  String get voicePeriodManual => 'Manual';
+
+  @override
+  String get voiceGoalCreated => 'Meta creada';
+
+  @override
+  String get voiceMicDenied =>
+      'Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.';
+
+  @override
+  String voiceError(String message) {
+    return 'Error de voz: $message';
+  }
+
+  @override
+  String get voiceUnavailable =>
+      'El reconocimiento de voz no está disponible en este dispositivo.';
+
+  @override
+  String get voiceNothingHeard => 'No se escuchó nada. Intenta de nuevo.';
+
+  @override
+  String get voiceAmountNotUnderstood =>
+      'No entendí el monto, intenta otra vez.';
+
+  @override
+  String get voiceTitle => 'Registro por voz';
+
+  @override
+  String get voiceHint => 'Di algo como “gasté 20.50 en supermercado”.';
+
+  @override
+  String get voiceListening => 'Escuchando…';
+
+  @override
+  String get voiceStop => 'Detener';
+
+  @override
+  String get txnDeleteTitle => 'Eliminar transacción';
+
+  @override
+  String get txnDeleteConfirm =>
+      '¿Seguro que deseas eliminar esta transacción?';
+
+  @override
+  String get txnTitle => 'Transacción';
+
+  @override
+  String get txnRecurringHint =>
+      'Recurrente mensual · cambiar el monto actualiza la regla automática';
+
+  @override
+  String get txnSaveChanges => 'Guardar cambios';
+
+  @override
+  String profileGreeting(String name) {
+    return 'Hola, $name!';
+  }
+
+  @override
+  String get profileYou => 'tú';
+
+  @override
+  String get profileTitle => 'Tu perfil';
+
+  @override
+  String get profileNamePrompt => '¿Cómo te llamas?';
+
+  @override
+  String get profileChangePhoto => 'Cambiar foto';
+
+  @override
+  String get periodQuincena => 'Quincena';
+
+  @override
+  String get periodMonth => 'Mes';
+
+  @override
+  String get periodYear => 'Año';
+
+  @override
+  String periodYearLabel(String year) {
+    return 'Año $year';
+  }
+
+  @override
+  String get periodPrev => 'Periodo anterior';
+
+  @override
+  String get periodNext => 'Periodo siguiente';
+
+  @override
+  String get errorStateDefault => 'Algo salió mal.';
+
+  @override
+  String get errorStateRetry => 'Reintentar';
+
+  @override
+  String get fabAddMove => 'Agregar movimiento (mantén presionado para mover)';
+
+  @override
+  String get categoriesNewTitle => 'Nueva categoría';
+
+  @override
+  String get categoriesIsGroup => 'Es categoría principal';
+
+  @override
+  String get categoriesIsGroupSub => 'Agrupa subcategorías';
+
+  @override
+  String get categoriesParentLabel => 'Categoría principal';
+
+  @override
+  String get categoriesNoParent => 'Sin principal';
+
+  @override
+  String get categoriesRename => 'Renombrar';
+
+  @override
+  String categoriesMoveTitle(String name) {
+    return 'Mover \"$name\"';
+  }
+
+  @override
+  String get categoriesNoParentTop => 'Sin principal (nivel superior)';
+
+  @override
+  String get categoriesDeleteTitle => 'Eliminar categoría';
+
+  @override
+  String categoriesDeleteConfirm(String name) {
+    return '¿Eliminar \"$name\"? Las transacciones existentes conservarán su registro.';
+  }
+
+  @override
+  String get categoriesMoveTo => 'Mover a...';
+
+  @override
+  String get categoriesHide => 'Ocultar';
+
+  @override
+  String get categoriesShow => 'Mostrar';
+
+  @override
+  String get categoriesUnfavorite => 'Quitar de favoritos';
+
+  @override
+  String get categoriesFavorite => 'Marcar favorito';
+
+  @override
+  String get categoriesTitle => 'Categorías';
+
+  @override
+  String categoriesSubcount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subcategorías',
+      one: '1 subcategoría',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoriesVariable => 'Variable';
+
+  @override
+  String get categoriesFixed => 'Fija';
+
+  @override
+  String get categoriesEmptySub => 'Sin subcategorías. Agrega una con +';
+
+  @override
+  String get budgetNeedCategory =>
+      'Primero crea una categoría principal en Ajustes > Categorías.';
+
+  @override
+  String get budgetNewTitle => 'Nuevo presupuesto';
+
+  @override
+  String get budgetEditTitle => 'Editar presupuesto';
+
+  @override
+  String get budgetCategoryPrincipal => 'Categoría (principal)';
+
+  @override
+  String get budgetSelectCategory => 'Selecciona la categoría';
+
+  @override
+  String get budgetNewCategory => '＋ Nueva categoría…';
+
+  @override
+  String get budgetNewPrincipalCategory => 'Nueva categoría principal';
+
+  @override
+  String get budgetSelectSubcategory => 'Selecciona la subcategoría';
+
+  @override
+  String get budgetNewSubcategory => '＋ Nueva subcategoría…';
+
+  @override
+  String get budgetNewSubcategoryTitle => 'Nueva subcategoría';
+
+  @override
+  String get budgetPeriod => 'Periodo';
+
+  @override
+  String get budgetPerBiweekly => 'Por quincena';
+
+  @override
+  String get budgetRecurring => 'Recurrente';
+
+  @override
+  String get budgetAmount => 'Monto del presupuesto';
+
+  @override
+  String get budgetAlertLimit => 'Límite de alerta (%)';
+
+  @override
+  String get budgetTitle => 'Presupuestos';
+
+  @override
+  String get budgetCreate => 'Crear presupuesto';
+
+  @override
+  String get budgetSummary => 'Resumen de presupuestos';
+
+  @override
+  String budgetAtRisk(int count) {
+    return '$count en riesgo';
+  }
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return 'Gastado $spent de $limit';
+  }
+
+  @override
+  String get budgetEmptyTitle => 'Crea tu primer presupuesto';
+
+  @override
+  String get budgetEmptyMessage =>
+      'Elige una subcategoría y define el monto y el límite de alerta.';
+
+  @override
+  String get budgetPeriodBiweek => 'quincena';
+
+  @override
+  String get budgetPeriodMonth => 'mes';
+
+  @override
+  String budgetSpentLimitPeriod(String spent, String limit, String period) {
+    return 'Gastado $spent · Límite $limit / $period';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return 'Queda $amount';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return 'Excedido $amount';
+  }
+
+  @override
+  String get budgetEditorTitle => 'Presupuestos por quincena';
+
+  @override
+  String get budgetEditorSubtitle =>
+      'Monto y límite de alerta (%) por subcategoría';
+
+  @override
+  String get budgetLimitPercent => 'Límite %';
+
+  @override
+  String get budgetSave => 'Guardar presupuestos';
+
+  @override
+  String get chartTitle => 'Análisis';
+
+  @override
+  String get chartLoadError => 'No pudimos cargar el análisis.';
+
+  @override
+  String get chartMonthJan => 'Ene';
+
+  @override
+  String get chartMonthFeb => 'Feb';
+
+  @override
+  String get chartMonthMar => 'Mar';
+
+  @override
+  String get chartMonthApr => 'Abr';
+
+  @override
+  String get chartMonthMay => 'May';
+
+  @override
+  String get chartMonthJun => 'Jun';
+
+  @override
+  String get chartMonthJul => 'Jul';
+
+  @override
+  String get chartMonthAug => 'Ago';
+
+  @override
+  String get chartMonthSep => 'Sep';
+
+  @override
+  String get chartMonthOct => 'Oct';
+
+  @override
+  String get chartMonthNov => 'Nov';
+
+  @override
+  String get chartMonthDec => 'Dic';
+
+  @override
+  String get chartOthers => 'Otros';
+
+  @override
+  String get chartExpensesByCategory => 'Gastos por categoría';
+
+  @override
+  String get chartNoExpenses => 'Sin gastos';
+
+  @override
+  String get chartNoExpensesMessage =>
+      'No hay gastos registrados en este periodo.';
+
+  @override
+  String get chartDonutSemantics => 'Gráfico de dona de gastos por categoría';
+
+  @override
+  String get chartCumulativeBalance => 'Saldo acumulado';
+
+  @override
+  String get chartLast12Months => 'Últimos 12 meses';
+
+  @override
+  String get chartLineSemantics => 'Gráfico de línea del saldo acumulado';
+
+  @override
+  String get chartIncomeVsExpenses => 'Ingresos vs Gastos';
+
+  @override
+  String get chartNoMovements => 'Sin movimientos';
+
+  @override
+  String get chartNoMovementsMessage =>
+      'No hay ingresos ni gastos en los últimos meses.';
+
+  @override
+  String get chartBarsSemantics =>
+      'Gráfico de barras de ingresos contra gastos por mes';
+
+  @override
+  String get chartIncomeLegend => 'Ingresos';
+
+  @override
+  String get chartExpensesLegend => 'Gastos';
+
+  @override
+  String get comparativeTitle => 'Comparativos';
+
+  @override
+  String comparativeVsPrevious(String label) {
+    return '$label vs periodo anterior';
+  }
+
+  @override
+  String get comparativeAvgDaily => 'Gasto promedio diario';
+
+  @override
+  String get comparativeAvgMonth3m => 'Gasto promedio por mes (3m)';
+
+  @override
+  String get comparativeAvgBiweek3m => 'Gasto promedio por quincena (3m)';
+
+  @override
+  String get comparativeAvgIncomeMonth3m => 'Ingreso promedio por mes (3m)';
+
+  @override
+  String comparativeSpendTrend(String pct) {
+    return 'Tendencia del gasto vs promedio 3 meses: $pct%';
+  }
+
+  @override
+  String comparativeTopRise(String name, String amount) {
+    return 'Subió más: $name (+$amount)';
+  }
+
+  @override
+  String comparativeTopFall(String name, String amount) {
+    return 'Bajó más: $name (-$amount)';
+  }
+
+  @override
+  String dashCatCardMonthSpend(String amount) {
+    return 'Gasto del mes: $amount';
+  }
+
+  @override
+  String get dashCatCardAddExpense => 'Agregar gasto';
+
+  @override
+  String get dashCatCardBudget => 'Presupuesto';
+
+  @override
+  String dashCatCardPercentOfMonth(String pct) {
+    return '$pct% del mes';
+  }
+
+  @override
+  String dashCatCardBudgetAmount(String amount) {
+    return 'Presupuesto: $amount';
+  }
+
+  @override
+  String get dashRecentEmpty =>
+      'Sin transacciones todavía.\n¡Registra la primera con el botón +!';
+
+  @override
+  String get dashRecentNoCategory => 'Sin categoría';
+
+  @override
+  String get goalsNewGoal => 'Nueva meta';
+
+  @override
+  String get goalsEditGoal => 'Editar meta';
+
+  @override
+  String get goalsNameLabel => 'Nombre (ej. Viaje, Fondo de emergencia)';
+
+  @override
+  String get goalsTargetAmountLabel => 'Monto objetivo';
+
+  @override
+  String get goalsPeriodMonthsLabel => 'Periodo en meses (opcional)';
+
+  @override
+  String get goalsContributionPeriod => 'Periodo de aporte';
+
+  @override
+  String get goalsPeriodManual => 'Manual';
+
+  @override
+  String get goalsPeriodBiweekly => 'Por quincena';
+
+  @override
+  String get goalsPeriodRecurring => 'Recurrente';
+
+  @override
+  String get goalsDeleteTitle => 'Eliminar meta';
+
+  @override
+  String goalsDeleteConfirm(String name) {
+    return '¿Eliminar \"$name\" y sus aportes?';
+  }
+
+  @override
+  String goalsContributeTo(String name) {
+    return 'Aportar a $name';
+  }
+
+  @override
+  String get goalsContributeAmountLabel => 'Monto a aportar';
+
+  @override
+  String get goalsContribute => 'Aportar';
+
+  @override
+  String goalsUseSavingsOf(String name) {
+    return 'Usar ahorro de $name';
+  }
+
+  @override
+  String get goalsUseAmountLabel => 'Monto a usar';
+
+  @override
+  String get goalsExpenseCategoryLabel => 'Categoría del gasto';
+
+  @override
+  String get goalsRegisterExpense => 'Registrar gasto';
+
+  @override
+  String goalsUseDescription(String name) {
+    return 'Uso de meta $name';
+  }
+
+  @override
+  String goalsContributionsTo(String name) {
+    return 'Aportes a $name';
+  }
+
+  @override
+  String get goalsNoContributions => 'Aún no hay aportes';
+
+  @override
+  String get goalsDeleteContributionTooltip => 'Eliminar aporte';
+
+  @override
+  String get goalsTitle => 'Metas de ahorro';
+
+  @override
+  String get goalsCreateGoal => 'Crear meta';
+
+  @override
+  String get goalsLoadError => 'No pudimos cargar tus metas.';
+
+  @override
+  String get goalsSummaryTitle => 'Resumen de metas';
+
+  @override
+  String goalsGlobalPercent(int pct) {
+    return '$pct% global';
+  }
+
+  @override
+  String goalsSavedOf(String saved, String target) {
+    return 'Ahorrado $saved de $target';
+  }
+
+  @override
+  String goalsCountSummary(int total, int done) {
+    return '$total metas · $done completadas';
+  }
+
+  @override
+  String get goalsEmptyTitle => 'Aún no tienes metas';
+
+  @override
+  String get goalsEmptyMessage => 'Crea tu primera meta con el botón de abajo.';
+
+  @override
+  String get goalsInProgressSection => 'METAS EN CURSO';
+
+  @override
+  String goalsCompletedSection(int count) {
+    return 'COMPLETADAS ($count)';
+  }
+
+  @override
+  String get goalsUseSavings => 'Usar ahorro';
+
+  @override
+  String get goalsModeAuto => 'Automático';
+
+  @override
+  String get goalsModeManual => 'Manual';
+
+  @override
+  String goalsMonthlyPlan(String mode, String amount, int months) {
+    return '$mode: $amount/mes · $months meses';
+  }
+
+  @override
+  String goalsNeededPerPeriod(String amount) {
+    return 'Aporte/quincena necesario: $amount';
+  }
+
+  @override
+  String goalsTargetDate(String date) {
+    return 'Fecha objetivo: $date';
+  }
+
+  @override
+  String get goalsContributions => 'Aportes';
+
+  @override
+  String get recurringDeleteTitle => 'Borrar regla';
+
+  @override
+  String get recurringDeleteConfirm =>
+      '¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.';
+
+  @override
+  String get recurringDelete => 'Borrar';
+
+  @override
+  String get recurringRule => 'Regla';
+
+  @override
+  String recurringCopyLabel(String name) {
+    return '$name (copia)';
+  }
+
+  @override
+  String get recurringTitle => 'Recurrentes';
+
+  @override
+  String get recurringNewRule => 'Nueva regla';
+
+  @override
+  String get recurringCommittedPerMonth => 'Comprometido por mes';
+
+  @override
+  String get recurringSearchHint => 'Buscar regla por nombre o categoría…';
+
+  @override
+  String recurringRulesCount(int count) {
+    return 'REGLAS ($count)';
+  }
+
+  @override
+  String get recurringEmptyTitle => 'Sin reglas recurrentes';
+
+  @override
+  String get recurringEmptyMessage =>
+      'Crea una regla para generar movimientos automáticamente.';
+
+  @override
+  String get recurringUpcomingSection => 'PRÓXIMOS PAGOS · vista 90 días';
+
+  @override
+  String get recurringNoUpcoming => 'Sin pagos programados.';
+
+  @override
+  String recurringFreqMonthly(int day) {
+    return 'Mensual · día $day';
+  }
+
+  @override
+  String recurringFreqBiweekly(int day) {
+    return 'Quincenal · día $day';
+  }
+
+  @override
+  String get recurringNoNextDate => 'Sin próxima fecha';
+
+  @override
+  String recurringNextDate(String date) {
+    return 'Próx: $date';
+  }
+
+  @override
+  String get recurringInactive => 'Pausada';
+
+  @override
+  String get recurringDuplicate => 'Duplicar';
+
+  @override
+  String get recurringSkipNext => 'Omitir siguiente';
+
+  @override
+  String get recurringNewCategory => 'Nueva categoría';
+
+  @override
+  String get recurringParentCategory => 'Categoría principal';
+
+  @override
+  String get recurringNewParentCategory => 'Nueva categoría principal';
+
+  @override
+  String recurringSubcategoryOf(String name) {
+    return 'Subcategoría de $name';
+  }
+
+  @override
+  String get recurringCategoryExisting => 'Categoría (existente)';
+
+  @override
+  String get recurringSelectCategory => 'Selecciona la categoría';
+
+  @override
+  String get recurringNewCategoryEllipsis => '＋ Nueva categoría…';
+
+  @override
+  String get recurringPeriodManual => 'Manual';
+
+  @override
+  String get recurringPeriodBiweekly => 'Por quincena';
+
+  @override
+  String get recurringPeriodRecurring => 'Recurrente';
+
+  @override
+  String get recurringNewSubscription => 'Nueva suscripción';
+
+  @override
+  String get recurringEditSubscription => 'Editar suscripción';
+
+  @override
+  String get recurringSubscriptionLabel => 'Suscripción (nueva subcategoría)';
+
+  @override
+  String get recurringSubscriptionHint => 'Ej. Netflix, Spotify, Seguro';
+
+  @override
+  String get recurringPeriodicity => 'Periodicidad';
+
+  @override
+  String get recurringActivationDay => 'Día de activación';
+
+  @override
+  String recurringDayN(int day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get recurringSaving => 'Guardando…';
+
+  @override
+  String get recurringNewRuleRecurring => 'Nueva regla recurrente';
+
+  @override
+  String get recurringEditRule => 'Editar regla';
+
+  @override
+  String get recurringLabelOptional => 'Etiqueta (opcional)';
+
+  @override
+  String get recurringLabelHint => 'Ej. Netflix, Renta, Seguro';
+
+  @override
+  String get recurringHasEndDate => 'Tiene fecha de fin';
+
+  @override
+  String quincenalYearLabel(int year) {
+    return 'Año $year';
+  }
+
+  @override
+  String get quincenalCategories => 'Categorías';
+
+  @override
+  String quincenalCategoriesCount(int count) {
+    return 'Categorías ($count)';
+  }
+
+  @override
+  String get quincenalAmountRange => 'Rango de importe';
+
+  @override
+  String get quincenalMin => 'Mínimo';
+
+  @override
+  String get quincenalMax => 'Máximo';
+
+  @override
+  String get quincenalLoadError => 'No pudimos cargar el consumo.';
+
+  @override
+  String get quincenalViewQuincena => 'Quincena';
+
+  @override
+  String get quincenalViewMonth => 'Mes';
+
+  @override
+  String get quincenalViewYear => 'Año';
+
+  @override
+  String get quincenalIncomeByCategory => 'INGRESOS POR CATEGORÍA';
+
+  @override
+  String get quincenalExpenseByCategory => 'GASTOS POR CATEGORÍA';
+
+  @override
+  String get quincenalNoDataInPeriod => 'Sin datos en el periodo';
+
+  @override
+  String get quincenalVsPrevious => 'VS PERÍODO ANTERIOR';
+
+  @override
+  String quincenalExpensesCompare(String cur, String prev, String pct) {
+    return 'Gastos $cur vs $prev ($pct)';
+  }
+
+  @override
+  String get quincenalNoIncreases => 'Sin aumentos vs el periodo anterior';
+
+  @override
+  String get quincenalDates => 'Fechas';
+
+  @override
+  String get quincenalAmount => 'Importe';
+
+  @override
+  String quincenalMovementsCount(int count) {
+    return 'MOVIMIENTOS ($count)';
+  }
+
+  @override
+  String get quincenalOnlyRecurring => 'Solo recurrentes';
+
+  @override
+  String get quincenalNoMovements => 'Sin movimientos con estos filtros';
+
+  @override
+  String quincenalNet(String amount) {
+    return 'Neto $amount';
+  }
+
+  @override
+  String get quincenalNoCategory => 'Sin categoría';
+
+  @override
+  String invNavDialogTitle(String name) {
+    return 'Valor de la cuota · $name';
+  }
+
+  @override
+  String get invFieldNavValue => 'Valor de la cuota';
+
+  @override
+  String invFieldDate(String date) {
+    return 'Fecha: $date';
+  }
+
+  @override
+  String invManualDialogTitle(String name) {
+    return 'Valor actual · $name';
+  }
+
+  @override
+  String get invFieldCurrentValue => 'Valor actual';
+
+  @override
+  String invContributionDialogTitle(String name) {
+    return 'Registrar aporte · $name';
+  }
+
+  @override
+  String get invFieldContributionAmount => 'Monto del aporte';
+
+  @override
+  String get invFieldMonthNavValue => 'Valor de la cuota del mes';
+
+  @override
+  String get invContributionCashTitle => 'Descontar del efectivo';
+
+  @override
+  String get invContributionCashSub => 'Registra transferencia (no es gasto)';
+
+  @override
+  String get invContributionSubmit => 'Aportar';
+
+  @override
+  String get invModeMarket => 'Mercado (ticker)';
+
+  @override
+  String get invModeNav => 'Fondo (valor de cuota)';
+
+  @override
+  String get invModeManual => 'Manual (valor fijo)';
+
+  @override
+  String get invAddAsset => 'Agregar activo';
+
+  @override
+  String get invEditAsset => 'Editar activo';
+
+  @override
+  String get invDeleteAsset => 'Eliminar activo';
+
+  @override
+  String invDeleteConfirm(String name) {
+    return '¿Eliminar $name? No borra los aportes ya registrados.';
+  }
+
+  @override
+  String get invFieldValuationType => 'Tipo de valoración';
+
+  @override
+  String get invSaving => 'Guardando…';
+
+  @override
+  String get invRegisterContribution => 'Registrar aporte';
+
+  @override
+  String get invUpdateNavValue => 'Actualizar valor de la cuota';
+
+  @override
+  String get invUpdateValue => 'Actualizar valor';
+
+  @override
+  String get invFieldTicker => 'Ticker';
+
+  @override
+  String get invFieldAssetClass => 'Clase de activo';
+
+  @override
+  String get invFieldCurrency => 'Moneda';
+
+  @override
+  String get invFieldBrokerOptional => 'Broker (opcional)';
+
+  @override
+  String get invFieldNameFundHint => 'Nombre (ej. Fondo Progreso)';
+
+  @override
+  String get invFieldNameManualHint => 'Nombre (ej. CD / Renta fija)';
+
+  @override
+  String get invFieldUnits => 'Nº de cuotas';
+
+  @override
+  String get invFieldInvestedCapital => 'Capital aportado';
+
+  @override
+  String invDateNavRow(String date) {
+    return 'Cuota: $date';
+  }
+
+  @override
+  String invDateValueRow(String date) {
+    return 'Valor: $date';
+  }
+
+  @override
+  String get invTitle => 'Inversiones';
+
+  @override
+  String get invMovementsTooltip => 'Movimientos';
+
+  @override
+  String get invRegisterDividend => 'Registrar dividendo';
+
+  @override
+  String get invRegisterSale => 'Registrar venta';
+
+  @override
+  String get invRefreshPrices => 'Refrescar precios';
+
+  @override
+  String get invNotifTitle => 'Actualizar valor de cuotas';
+
+  @override
+  String invNotifBody(String name) {
+    return 'Actualiza la cuota de $name';
+  }
+
+  @override
+  String get invPricesNotConfigured =>
+      'Precios no configurados (FINNHUB_API_KEY).';
+
+  @override
+  String get invPricesFetchFailed =>
+      'No se pudo obtener precios (revisa conexión o la API key).';
+
+  @override
+  String invPricesUpdated(int ok, int total) {
+    return 'Precios actualizados: $ok de $total.';
+  }
+
+  @override
+  String get invLoadError => 'No pudimos cargar tu portafolio.';
+
+  @override
+  String get invEmptyTitle => 'Aún no tienes inversiones';
+
+  @override
+  String get invEmptyMessage =>
+      'Agrega tu primer activo para ver su valor y rentabilidad.';
+
+  @override
+  String get invPortfolioValue => 'Valor del portafolio';
+
+  @override
+  String invPortfolioToday(String value, String pct) {
+    return 'Hoy $value ($pct%)';
+  }
+
+  @override
+  String invUpdatedAgo(String ago) {
+    return 'Actualizado $ago';
+  }
+
+  @override
+  String invOverdueNav(String name) {
+    return 'Actualiza la cuota de 「$name」';
+  }
+
+  @override
+  String invOverdueLastDays(int days) {
+    return '(última hace $days días)';
+  }
+
+  @override
+  String get invDistributionTitle => 'Distribución y rentabilidad';
+
+  @override
+  String invPnlCost(String pnl, String cost) {
+    return 'P&L $pnl · Costo $cost';
+  }
+
+  @override
+  String invPositionsHeader(int count) {
+    return 'POSICIONES ($count)';
+  }
+
+  @override
+  String invSubtitleNav(String units, String nav, String weight) {
+    return '$units cuotas · cuota $nav · peso $weight%';
+  }
+
+  @override
+  String invSubtitleManual(String weight) {
+    return 'Valor manual · peso $weight%';
+  }
+
+  @override
+  String get invUpdateNavShort => 'Actualizar cuota';
+
+  @override
+  String get invFieldAsset => 'Activo';
+
+  @override
+  String get invFieldTickerOptional => 'Ticker (opcional)';
+
+  @override
+  String get invDividendRecurringTitle => 'Recurrente (mensual)';
+
+  @override
+  String get invDividendRecurringSub => 'Se registra solo cada mes';
+
+  @override
+  String get invDividendSavedRecurring =>
+      'Dividendo recurrente registrado (mensual)';
+
+  @override
+  String get invDividendSaved => 'Dividendo registrado como ingreso';
+
+  @override
+  String get invFieldQtyToSell => 'Cantidad a vender';
+
+  @override
+  String get invFieldSalePrice => 'Precio de venta';
+
+  @override
+  String get invSell => 'Vender';
+
+  @override
+  String get invSaleRegistered => 'Venta registrada';
+
+  @override
+  String invSaleRegisteredWith(String kind, String amount) {
+    return 'Venta registrada · $kind $amount';
+  }
+
+  @override
+  String get invGain => 'plusvalía';
+
+  @override
+  String get invLoss => 'pérdida';
+
+  @override
+  String get invAgoMoments => 'hace instantes';
+
+  @override
+  String invAgoMins(int mins) {
+    return 'hace $mins min';
+  }
+
+  @override
+  String invAgoHours(int hours) {
+    return 'hace $hours h';
+  }
+
+  @override
+  String invAgoDays(int days) {
+    return 'hace $days día(s)';
+  }
+
+  @override
+  String get invHistoryTitle => 'Histórico de valor';
+
+  @override
+  String get invHistoryEmpty =>
+      'Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.';
+
+  @override
+  String get invPeriodAll => 'Todo';
+
+  @override
+  String get dashInsightPositiveTitle => 'Vas en positivo';
+
+  @override
+  String dashInsightPositiveSub(String amount) {
+    return 'Utilidad del año (incluye metas): $amount';
+  }
+
+  @override
+  String get dashInsightDeficitTitle => 'Gastos por encima de ingresos';
+
+  @override
+  String dashInsightDeficitSub(String amount) {
+    return 'Déficit del año (incluye metas): $amount';
+  }
+
+  @override
+  String dashInsightTopSpendTitle(String name) {
+    return 'Mayor gasto: $name';
+  }
+
+  @override
+  String dashInsightTopSpendSub(String amount) {
+    return '$amount esta quincena';
+  }
+
+  @override
+  String dashInsightOverTitle(String name) {
+    return '$name excedió el presupuesto';
+  }
+
+  @override
+  String dashInsightNearTitle(String name) {
+    return '$name cerca del límite';
+  }
+
+  @override
+  String dashInsightBudgetSub(int pct) {
+    return '$pct% del presupuesto';
+  }
+
+  @override
+  String get notifPaymentScheduled => 'Pago programado';
+
+  @override
+  String get notifRecurring => 'Recurrente';
+
+  @override
+  String get notifCharge => 'Cargo';
+
+  @override
+  String get notifIncome => 'Ingreso';
+
+  @override
+  String notifBillBody(String label, String kind) {
+    return '$label · $kind';
+  }
+
+  @override
+  String get notifBudgetExceededTitle => 'Presupuesto excedido';
+
+  @override
+  String get notifBudgetAlertTitle => 'Alerta de presupuesto';
+
+  @override
+  String notifBudgetBody(String name, int pct) {
+    return '$name: $pct% del presupuesto quincenal usado.';
+  }
+
+  @override
+  String get notifChannelBudgetDesc => 'Alertas de presupuesto y recordatorios';
+
+  @override
+  String get notifDailyChannelName => 'Recordatorio diario';
+
+  @override
+  String get notifDailyChannelDesc =>
+      'Aviso diario para registrar transacciones';
+
+  @override
+  String get notifDailyBody => '¿Registraste tus transacciones de hoy?';
+
+  @override
+  String get notifMonthlyChannelName => 'Actualizar valor de cuotas';
+
+  @override
+  String get notifMonthlyChannelDesc =>
+      'Recordatorio mensual de cuotas de fondos';
+
+  @override
+  String get notifBillsChannelName => 'Recordatorios de pago';
+
+  @override
+  String get notifBillsChannelDesc => 'Avisos de cobros y suscripciones';
+
+  @override
+  String get pdfReportTitle => 'Reporte Noova Finance';
+
+  @override
+  String pdfPeriod(String start, String end) {
+    return 'Periodo: $start - $end';
+  }
+
+  @override
+  String get pdfSummary => 'Resumen';
+
+  @override
+  String get pdfComparative => 'Comparativo vs mes anterior';
+
+  @override
+  String get pdfTopAnalysis => 'Análisis: top categorías de gasto';
+
+  @override
+  String get pdfDistribution => 'Distribución de gastos por categoría';
+
+  @override
+  String get pdfSuggestions => 'Sugerencias para mejorar tus finanzas';
+
+  @override
+  String pdfMovements(int count) {
+    return 'Movimientos ($count)';
+  }
+
+  @override
+  String get pdfSuggestionOver =>
+      'Tus gastos superan tus ingresos este periodo. Revisa las categorías con mayor gasto y define presupuestos.';
+
+  @override
+  String get pdfSuggestionPositive =>
+      'Vas en positivo: podrías destinar parte de la utilidad a una meta de ahorro para fortalecer tu fondo.';
+
+  @override
+  String pdfSuggestionTop(String name, int pct) {
+    return '\"$name\" concentra el $pct% de tus gastos. Es la categoría con mayor oportunidad de optimización.';
+  }
+
+  @override
+  String pdfSuggestionUp(int pct) {
+    return 'Tu gasto subió $pct% frente al mes anterior. Identifica qué cambió para controlarlo.';
+  }
+
+  @override
+  String pdfSuggestionDown(int pct) {
+    return '¡Bien! Tu gasto bajó $pct% frente al mes anterior.';
+  }
 }

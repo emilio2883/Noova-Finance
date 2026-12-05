@@ -1,0 +1,35 @@
+{
+  "commonSave": "Guardar",
+  "commonCancel": "Cancelar",
+  "commonDelete": "Eliminar",
+  "commonRemove": "Quitar",
+  "commonCreate": "Crear",
+  "commonSearch": "Buscar",
+  "commonApply": "Aplicar",
+  "commonChange": "Cambiar",
+  "commonEdit": "Editar",
+  "commonClose": "Cerrar",
+  "commonClear": "Limpiar",
+  "commonBack": "Volver",
+  "commonAdd": "Agregar",
+  "commonName": "Nombre",
+  "commonAmount": "Monto",
+  "commonType": "Tipo",
+  "commonCategory": "Categoría",
+  "commonSubcategory": "Subcategoría",
+  "commonDescription": "Descripción",
+  "commonMonthly": "Mensual",
+  "commonBiweekly": "Quincenal",
+  "commonExpense": "Gasto",
+  "commonIncome": "Ingreso",
+  "commonActive": "Activa",
+  "commonYes": "Sí",
+  "commonNo": "No",
+  "commonAll": "Todos",
+  "appErrorGeneric": "Error: {e}",
+  "@appErrorGeneric": {
+    "placeholders": {
+      "e": {"type": "String"}
+    }
+  }
+}

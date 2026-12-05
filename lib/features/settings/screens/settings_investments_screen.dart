@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../core/app_flags.dart';
 import '../../../data/providers.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
@@ -16,8 +17,9 @@ class SettingsInvestmentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsAsync = ref.watch(appSettingsProvider);
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Inversiones/Portafolio')),
+      appBar: AppBar(title: Text(l10n.settingsInvestmentsTitle)),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,9 +35,8 @@ class SettingsInvestmentsScreen extends ConsumerWidget {
                       key: const ValueKey('settings_item_investments_show'),
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 12),
-                      title: const Text('Mostrar Inversiones en Inicio'),
-                      subtitle: const Text(
-                          'Tarjetas de portafolio y patrimonio neto'),
+                      title: Text(l10n.settingsInvestmentsShow),
+                      subtitle: Text(l10n.settingsInvestmentsShowSub),
                       value: enabled,
                       onChanged: (v) async {
                         final repo =
@@ -54,9 +55,8 @@ class SettingsInvestmentsScreen extends ConsumerWidget {
                           'settings_item_investments_nav_reminder'),
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 12),
-                      title: const Text(
-                          'Recordarme actualizar el valor de las cuotas'),
-                      subtitle: const Text('Aviso mensual para fondos (nav)'),
+                      title: Text(l10n.settingsInvestmentsNavReminder),
+                      subtitle: Text(l10n.settingsInvestmentsNavReminderSub),
                       value: settings.navReminderEnabled,
                       onChanged: (v) async {
                         final repo =
@@ -72,8 +72,8 @@ class SettingsInvestmentsScreen extends ConsumerWidget {
                       key:
                           const ValueKey('settings_item_investments_portfolio'),
                       icon: Icons.trending_up,
-                      title: 'Inversiones',
-                      subtitle: 'Portafolio, valor y rentabilidad',
+                      title: l10n.settingsInvestmentsPortfolio,
+                      subtitle: l10n.settingsInvestmentsPortfolioSub,
                       enabled: enabled,
                       onTap: () => context.push('/investments'),
                     ),

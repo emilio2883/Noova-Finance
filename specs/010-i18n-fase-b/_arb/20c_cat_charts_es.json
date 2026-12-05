@@ -1,0 +1,182 @@
+{
+  "categoriesNewTitle": "Nueva categoría",
+  "categoriesIsGroup": "Es categoría principal",
+  "categoriesIsGroupSub": "Agrupa subcategorías",
+  "categoriesParentLabel": "Categoría principal",
+  "categoriesNoParent": "Sin principal",
+  "categoriesRename": "Renombrar",
+  "categoriesMoveTitle": "Mover \"{name}\"",
+  "@categoriesMoveTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "categoriesNoParentTop": "Sin principal (nivel superior)",
+  "categoriesDeleteTitle": "Eliminar categoría",
+  "categoriesDeleteConfirm": "¿Eliminar \"{name}\"? Las transacciones existentes conservarán su registro.",
+  "@categoriesDeleteConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "categoriesMoveTo": "Mover a...",
+  "categoriesHide": "Ocultar",
+  "categoriesShow": "Mostrar",
+  "categoriesUnfavorite": "Quitar de favoritos",
+  "categoriesFavorite": "Marcar favorito",
+  "categoriesTitle": "Categorías",
+  "categoriesSubcount": "{count, plural, =1{1 subcategoría} other{{count} subcategorías}}",
+  "@categoriesSubcount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "categoriesVariable": "Variable",
+  "categoriesFixed": "Fija",
+  "categoriesEmptySub": "Sin subcategorías. Agrega una con +",
+
+  "budgetNeedCategory": "Primero crea una categoría principal en Ajustes > Categorías.",
+  "budgetNewTitle": "Nuevo presupuesto",
+  "budgetEditTitle": "Editar presupuesto",
+  "budgetCategoryPrincipal": "Categoría (principal)",
+  "budgetSelectCategory": "Selecciona la categoría",
+  "budgetNewCategory": "＋ Nueva categoría…",
+  "budgetNewPrincipalCategory": "Nueva categoría principal",
+  "budgetSelectSubcategory": "Selecciona la subcategoría",
+  "budgetNewSubcategory": "＋ Nueva subcategoría…",
+  "budgetNewSubcategoryTitle": "Nueva subcategoría",
+  "budgetPeriod": "Periodo",
+  "budgetPerBiweekly": "Por quincena",
+  "budgetRecurring": "Recurrente",
+  "budgetAmount": "Monto del presupuesto",
+  "budgetAlertLimit": "Límite de alerta (%)",
+  "budgetTitle": "Presupuestos",
+  "budgetCreate": "Crear presupuesto",
+  "budgetSummary": "Resumen de presupuestos",
+  "budgetAtRisk": "{count} en riesgo",
+  "@budgetAtRisk": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "budgetSpentOf": "Gastado {spent} de {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {"type": "String"},
+      "limit": {"type": "String"}
+    }
+  },
+  "budgetEmptyTitle": "Crea tu primer presupuesto",
+  "budgetEmptyMessage": "Elige una subcategoría y define el monto y el límite de alerta.",
+  "budgetPeriodBiweek": "quincena",
+  "budgetPeriodMonth": "mes",
+  "budgetSpentLimitPeriod": "Gastado {spent} · Límite {limit} / {period}",
+  "@budgetSpentLimitPeriod": {
+    "placeholders": {
+      "spent": {"type": "String"},
+      "limit": {"type": "String"},
+      "period": {"type": "String"}
+    }
+  },
+  "budgetRemaining": "Queda {amount}",
+  "@budgetRemaining": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "budgetOver": "Excedido {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "budgetEditorTitle": "Presupuestos por quincena",
+  "budgetEditorSubtitle": "Monto y límite de alerta (%) por subcategoría",
+  "budgetLimitPercent": "Límite %",
+  "budgetSave": "Guardar presupuestos",
+
+  "chartTitle": "Análisis",
+  "chartLoadError": "No pudimos cargar el análisis.",
+  "chartMonthJan": "Ene",
+  "chartMonthFeb": "Feb",
+  "chartMonthMar": "Mar",
+  "chartMonthApr": "Abr",
+  "chartMonthMay": "May",
+  "chartMonthJun": "Jun",
+  "chartMonthJul": "Jul",
+  "chartMonthAug": "Ago",
+  "chartMonthSep": "Sep",
+  "chartMonthOct": "Oct",
+  "chartMonthNov": "Nov",
+  "chartMonthDec": "Dic",
+  "chartOthers": "Otros",
+  "chartExpensesByCategory": "Gastos por categoría",
+  "chartNoExpenses": "Sin gastos",
+  "chartNoExpensesMessage": "No hay gastos registrados en este periodo.",
+  "chartDonutSemantics": "Gráfico de dona de gastos por categoría",
+  "chartCumulativeBalance": "Saldo acumulado",
+  "chartLast12Months": "Últimos 12 meses",
+  "chartLineSemantics": "Gráfico de línea del saldo acumulado",
+  "chartIncomeVsExpenses": "Ingresos vs Gastos",
+  "chartNoMovements": "Sin movimientos",
+  "chartNoMovementsMessage": "No hay ingresos ni gastos en los últimos meses.",
+  "chartBarsSemantics": "Gráfico de barras de ingresos contra gastos por mes",
+  "chartIncomeLegend": "Ingresos",
+  "chartExpensesLegend": "Gastos",
+
+  "comparativeTitle": "Comparativos",
+  "comparativeVsPrevious": "{label} vs periodo anterior",
+  "@comparativeVsPrevious": {
+    "placeholders": {
+      "label": {"type": "String"}
+    }
+  },
+  "comparativeAvgDaily": "Gasto promedio diario",
+  "comparativeAvgMonth3m": "Gasto promedio por mes (3m)",
+  "comparativeAvgBiweek3m": "Gasto promedio por quincena (3m)",
+  "comparativeAvgIncomeMonth3m": "Ingreso promedio por mes (3m)",
+  "comparativeSpendTrend": "Tendencia del gasto vs promedio 3 meses: {pct}%",
+  "@comparativeSpendTrend": {
+    "placeholders": {
+      "pct": {"type": "String"}
+    }
+  },
+  "comparativeTopRise": "Subió más: {name} (+{amount})",
+  "@comparativeTopRise": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "amount": {"type": "String"}
+    }
+  },
+  "comparativeTopFall": "Bajó más: {name} (-{amount})",
+  "@comparativeTopFall": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "amount": {"type": "String"}
+    }
+  },
+
+  "dashCatCardMonthSpend": "Gasto del mes: {amount}",
+  "@dashCatCardMonthSpend": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "dashCatCardAddExpense": "Agregar gasto",
+  "dashCatCardBudget": "Presupuesto",
+  "dashCatCardPercentOfMonth": "{pct}% del mes",
+  "@dashCatCardPercentOfMonth": {
+    "placeholders": {
+      "pct": {"type": "String"}
+    }
+  },
+  "dashCatCardBudgetAmount": "Presupuesto: {amount}",
+  "@dashCatCardBudgetAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+
+  "dashRecentEmpty": "Sin transacciones todavía.\n¡Registra la primera con el botón +!",
+  "dashRecentNoCategory": "Sin categoría"
+}

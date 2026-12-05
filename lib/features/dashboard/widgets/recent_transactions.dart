@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/providers.dart';
@@ -19,13 +20,13 @@ class RecentTransactions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     if (transactions.isEmpty) {
-      return const Card(
+      return Card(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Center(
-            child: Text('Sin transacciones todavía.\n¡Registra la primera con el botón +!',
-              textAlign: TextAlign.center),
+            child: Text(l10n.dashRecentEmpty, textAlign: TextAlign.center),
           ),
         ),
       );
@@ -41,16 +42,15 @@ class RecentTransactions extends ConsumerWidget {
           children: [
             for (final t in transactions)
               FutureBuilder<String>(
-                future: _categoryName(ref, t.categoryId),
+                future: _categoryName(ref, t.categoryId, l10n),
                 builder: (context, snap) => ListTile(
                   dense: true,
                   leading: Icon(
                     t.type == TransactionType.income
                         ? Icons.arrow_downward
                         : Icons.arrow_upward,
-                    color: t.type == TransactionType.income
-                        ? c.income
-                        : c.expense,
+                    color:
+                        t.type == TransactionType.income ? c.income : c.expense,
                     size: 20,
                   ),
                   title: Text(snap.data ?? '…'),
@@ -77,9 +77,10 @@ class RecentTransactions extends ConsumerWidget {
     );
   }
 
-  Future<String> _categoryName(WidgetRef ref, int categoryId) async {
+  Future<String> _categoryName(
+      WidgetRef ref, int categoryId, AppLocalizations l10n) async {
     final repo = await ref.read(categoryRepoProvider.future);
     final cat = await repo.getById(categoryId);
-    return cat?.name ?? 'Sin categoría';
+    return cat?.name ?? l10n.dashRecentNoCategory;
   }
 }

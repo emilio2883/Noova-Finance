@@ -77,7 +77,9 @@ Map<String, Decimal> _principalTotals(
   final byLeaf = SaldoCalculator.gastosPorCategoria(txns, start, end);
   final result = <String, Decimal>{};
   for (final p in cats.values) {
-    if (!(p.isGroup && p.parentId == null && p.type == TransactionType.expense)) {
+    if (!(p.isGroup &&
+        p.parentId == null &&
+        p.type == TransactionType.expense)) {
       continue;
     }
     var total = byLeaf[p.id] ?? Decimal.zero;
@@ -143,9 +145,9 @@ ComparativesResult buildComparatives(
   }
 
   return ComparativesResult(
-    gasto: StatDelta('Gasto', gCur, gPrev),
-    ingreso: StatDelta('Ingreso', iCur, iPrev),
-    utilidad: StatDelta('Utilidad', uCur, uPrev),
+    gasto: StatDelta('', gCur, gPrev),
+    ingreso: StatDelta('', iCur, iPrev),
+    utilidad: StatDelta('', uCur, uPrev),
     gastoDiarioPromedio: gastoDiarioPromedio,
     gastoMesPromedio: gastoMesPromedio,
     gastoQuincenaPromedio: gastoQuincenaPromedio,

@@ -1,0 +1,46 @@
+{
+  "dashInsightPositiveTitle": "Vas en positivo",
+  "dashInsightPositiveSub": "Utilidad del año (incluye metas): {amount}",
+  "@dashInsightPositiveSub": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "dashInsightDeficitTitle": "Gastos por encima de ingresos",
+  "dashInsightDeficitSub": "Déficit del año (incluye metas): {amount}",
+  "@dashInsightDeficitSub": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "dashInsightTopSpendTitle": "Mayor gasto: {name}",
+  "@dashInsightTopSpendTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "dashInsightTopSpendSub": "{amount} esta quincena",
+  "@dashInsightTopSpendSub": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "dashInsightOverTitle": "{name} excedió el presupuesto",
+  "@dashInsightOverTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "dashInsightNearTitle": "{name} cerca del límite",
+  "@dashInsightNearTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "dashInsightBudgetSub": "{pct}% del presupuesto",
+  "@dashInsightBudgetSub": {
+    "placeholders": {"pct": {"type": "int"}}
+  },
+  "notifPaymentScheduled": "Pago programado",
+  "notifRecurring": "Recurrente",
+  "notifCharge": "Cargo",
+  "notifIncome": "Ingreso",
+  "notifBillBody": "{label} · {kind}",
+  "@notifBillBody": {
+    "placeholders": {"label": {"type": "String"}, "kind": {"type": "String"}}
+  },
+  "notifBudgetExceededTitle": "Presupuesto excedido",
+  "notifBudgetAlertTitle": "Alerta de presupuesto",
+  "notifBudgetBody": "{name}: {pct}% del presupuesto quincenal usado.",
+  "@notifBudgetBody": {
+    "placeholders": {"name": {"type": "String"}, "pct": {"type": "int"}}
+  }
+}

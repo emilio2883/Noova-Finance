@@ -9,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../../core/app_flags.dart';
 import '../../../core/utils/date_utils.dart';
@@ -31,64 +32,64 @@ class SettingsDataScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Datos y respaldos')),
+      appBar: AppBar(title: Text(l10n.settingsDataTitle)),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _backupStatusCard(context, ref),
-            const SettingsSectionLabel('Importar/Exportar'),
+            SettingsSectionLabel(l10n.settingsDataSectionImportExport),
             SettingsItemTile(
               key: const ValueKey('settings_item_import_excel'),
               icon: Icons.upload_file,
-              title: 'Importar Excel',
-              subtitle: 'Cargar archivo Excel de tu Estado Financiero',
+              title: l10n.settingsDataImportExcel,
+              subtitle: l10n.settingsDataImportExcelSub,
               onTap: () => context.push('/import'),
             ),
             SettingsItemTile(
               key: const ValueKey('settings_item_export_excel'),
               icon: Icons.download,
-              title: 'Exportar a Excel',
-              subtitle: 'Guardar .xlsx en el dispositivo y abrir con Excel',
+              title: l10n.settingsDataExportExcel,
+              subtitle: l10n.settingsDataExportExcelSub,
               onTap: () => _export(context, ref),
             ),
             SettingsItemTile(
               key: const ValueKey('settings_item_export_csv'),
               icon: Icons.table_view,
-              title: 'Exportar CSV',
-              subtitle: 'Transacciones en .csv (abre en Excel)',
+              title: l10n.settingsDataExportCsv,
+              subtitle: l10n.settingsDataExportCsvSub,
               onTap: () => _exportCsv(context, ref),
             ),
             SettingsItemTile(
               key: const ValueKey('settings_item_export_pdf'),
               icon: Icons.picture_as_pdf,
-              title: 'Exportar PDF (reporte)',
-              subtitle: 'Reporte resumido del mes por categoría',
+              title: l10n.settingsDataExportPdf,
+              subtitle: l10n.settingsDataExportPdfSub,
               onTap: () => _exportPdf(context, ref),
             ),
-            const SettingsSectionLabel('Copia de seguridad'),
+            SettingsSectionLabel(l10n.settingsDataSectionBackup),
             SettingsItemTile(
               key: const ValueKey('settings_item_backup'),
               icon: Icons.backup_outlined,
-              title: 'Respaldar datos',
-              subtitle: 'Copia de seguridad local (.noova)',
+              title: l10n.settingsDataBackupTitle,
+              subtitle: l10n.settingsDataBackupSub,
               onTap: () => _backup(context, ref),
             ),
             SettingsItemTile(
               key: const ValueKey('settings_item_restore'),
               icon: Icons.restore,
-              title: 'Restaurar datos',
-              subtitle: 'Recuperar desde un respaldo .noova',
+              title: l10n.settingsDataRestoreTitle,
+              subtitle: l10n.settingsDataRestoreSub,
               onTap: () => _restore(context, ref),
             ),
-            const SettingsSectionLabel('Zona de peligro'),
+            SettingsSectionLabel(l10n.settingsDataSectionDanger),
             SettingsItemTile(
               key: const ValueKey('settings_item_reset_data'),
               icon: Icons.delete_forever,
-              title: 'Borrar todos los datos',
-              subtitle:
-                  'Deja la app en cero: datos, categorías, metas y nombre',
+              title: l10n.settingsDataResetTitle,
+              subtitle: l10n.settingsDataResetSub,
               color: context.app.colors.expense,
               onTap: () => _resetData(context, ref),
             ),
@@ -100,6 +101,7 @@ class SettingsDataScreen extends ConsumerWidget {
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final range = await _pickRange(context);
@@ -123,48 +125,49 @@ class SettingsDataScreen extends ConsumerWidget {
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Exportación lista'),
-          content: Text('Archivo guardado en:\n${file.path}'),
+          title: Text(l10n.settingsDataExportReadyTitle),
+          content: Text(l10n.settingsDataFileSaved(file.path)),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 OpenFilex.open(file.path);
               },
-              child: const Text('Abrir'),
+              child: Text(l10n.settingsDataOpenButton),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 Share.shareXFiles([XFile(file.path)],
-                    text: 'Respaldo Noova Finance');
+                    text: l10n.settingsDataShareBackupText);
               },
-              child: const Text('Compartir'),
+              child: Text(l10n.settingsDataShareButton),
             ),
           ],
         ),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Error al exportar: $e')));
+      messenger.showSnackBar(
+          SnackBar(content: Text(l10n.settingsDataErrorExport(e.toString()))));
     }
   }
 
   Future<void> _resetData(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar todos los datos'),
-        content: const Text(
-            'Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.'),
+        title: Text(l10n.settingsDataResetTitle),
+        content: Text(l10n.settingsDataResetBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
                 backgroundColor: context.app.colors.expense),
-            child: const Text('Borrar todo'),
+            child: Text(l10n.settingsDataResetConfirm),
           ),
         ],
       ),
@@ -199,9 +202,7 @@ class SettingsDataScreen extends ConsumerWidget {
     ref.invalidate(dashboardProvider);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content:
-                Text('App restablecida: todos los datos fueron eliminados')),
+        SnackBar(content: Text(l10n.settingsDataResetDone)),
       );
     }
   }
@@ -211,6 +212,7 @@ class SettingsDataScreen extends ConsumerWidget {
   }
 
   Future<DateTimeRange?> _pickRange(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     return showDateRangePicker(
       context: context,
@@ -220,39 +222,52 @@ class SettingsDataScreen extends ConsumerWidget {
         start: QuincenaUtils.monthStart(now),
         end: QuincenaUtils.monthEnd(now),
       ),
-      helpText: 'Elige el rango de meses a exportar',
+      helpText: l10n.settingsDataPickRangeHelp,
     );
   }
 
   Future<void> _exportCsv(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final range = await _pickRange(context);
       if (range == null) return;
       final exp = await ref.read(csvExporterProvider.future);
       final f = await exp.saveAndShare(start: range.start, end: range.end);
-      _snack(messenger,
-          'CSV generado: ${f.path.split(Platform.pathSeparator).last}');
+      _snack(
+          messenger,
+          l10n.settingsDataCsvGenerated(
+              f.path.split(Platform.pathSeparator).last));
     } catch (e) {
-      _snack(messenger, 'Error al exportar CSV: $e');
+      _snack(messenger, l10n.settingsDataErrorExportCsv(e.toString()));
     }
   }
 
   Future<void> _exportPdf(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final locale = Localizations.localeOf(context);
     try {
       final range = await _pickRange(context);
       if (range == null) return;
       final exp = await ref.read(pdfExporterProvider.future);
-      final f = await exp.exportAndShare(start: range.start, end: range.end);
-      _snack(messenger,
-          'PDF generado: ${f.path.split(Platform.pathSeparator).last}');
+      final f = await exp.exportAndShare(
+        start: range.start,
+        end: range.end,
+        l10n: l10n,
+        locale: locale,
+      );
+      _snack(
+          messenger,
+          l10n.settingsDataPdfGenerated(
+              f.path.split(Platform.pathSeparator).last));
     } catch (e) {
-      _snack(messenger, 'Error al exportar PDF: $e');
+      _snack(messenger, l10n.settingsDataErrorExportPdf(e.toString()));
     }
   }
 
   Future<void> _backup(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final svc = await ref.read(backupServiceProvider.future);
@@ -261,14 +276,17 @@ class SettingsDataScreen extends ConsumerWidget {
       final settings = await settingsRepo.get();
       settings.lastBackupDate = DateTime.now();
       await settingsRepo.update(settings);
-      _snack(messenger,
-          'Respaldo creado: ${f.path.split(Platform.pathSeparator).last}');
+      _snack(
+          messenger,
+          l10n.settingsDataBackupCreated(
+              f.path.split(Platform.pathSeparator).last));
     } catch (e) {
-      _snack(messenger, 'Error al respaldar: $e');
+      _snack(messenger, l10n.settingsDataErrorBackup(e.toString()));
     }
   }
 
   Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final picked = await FilePicker.platform.pickFiles(
@@ -281,16 +299,15 @@ class SettingsDataScreen extends ConsumerWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Restaurar datos'),
-          content: const Text(
-              'Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?'),
+          title: Text(l10n.settingsDataRestoreTitle),
+          content: Text(l10n.settingsDataRestoreBody),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(l10n.commonCancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Restaurar')),
+                child: Text(l10n.settingsDataRestoreConfirm)),
           ],
         ),
       );
@@ -302,7 +319,7 @@ class SettingsDataScreen extends ConsumerWidget {
       } else if (chosen.path != null) {
         await svc.restoreFile(File(chosen.path!));
       } else {
-        _snack(messenger, 'No se pudo leer el archivo seleccionado');
+        _snack(messenger, l10n.settingsDataReadFileError);
         return;
       }
       ref.invalidate(categoryRepoProvider);
@@ -317,13 +334,14 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(holdingsProvider);
       ref.invalidate(latestPricesProvider);
       ref.invalidate(holdingLotsProvider);
-      _snack(messenger, 'Datos restaurados');
+      _snack(messenger, l10n.settingsDataRestoreDone);
     } catch (e) {
-      _snack(messenger, 'Error al restaurar: $e');
+      _snack(messenger, l10n.settingsDataErrorRestore(e.toString()));
     }
   }
 
   Widget _backupStatusCard(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final app = context.app;
     return Card(
       key: const ValueKey('settings_backup_status'),
@@ -337,12 +355,12 @@ class SettingsDataScreen extends ConsumerWidget {
             final last = st?.lastBackupDate;
             String msg;
             if (last == null) {
-              msg = 'Sin respaldos aún';
+              msg = l10n.settingsDataNoBackups;
             } else {
               final days = DateTime.now().difference(last).inDays;
               msg = days <= 0
-                  ? 'Último respaldo: hoy'
-                  : 'Último respaldo: hace $days día(s)';
+                  ? l10n.settingsDataLastBackupToday
+                  : l10n.settingsDataLastBackupDays(days);
             }
             final warn =
                 last == null || DateTime.now().difference(last).inDays >= 7;

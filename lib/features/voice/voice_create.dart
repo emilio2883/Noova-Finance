@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
@@ -40,6 +41,7 @@ Future<void> showVoiceCreate(
 
 Future<void> _createCategory(
     BuildContext context, WidgetRef ref, VoiceCommand cmd, bool sub) async {
+  final l10n = AppLocalizations.of(context);
   final repo = await ref.read(categoryRepoProvider.future);
   final all = await repo.getAll();
   var type = cmd.type ?? TransactionType.expense;
@@ -53,21 +55,27 @@ Future<void> _createCategory(
         final principals = all
             .where((c) => c.isGroup && c.type == type && c.parentId == null)
             .toList();
-        if (parentId == null && principals.isNotEmpty) parentId = principals.first.id;
+        if (parentId == null && principals.isNotEmpty) {
+          parentId = principals.first.id;
+        }
         return AlertDialog(
-          title: Text(sub ? 'Nueva subcategoría' : 'Nueva categoría'),
+          title: Text(sub ? l10n.voiceNewSubcategory : l10n.voiceNewCategory),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                   controller: nameCtrl,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Nombre')),
+                  decoration: InputDecoration(labelText: l10n.commonName)),
               const SizedBox(height: 8),
               SegmentedButton<TransactionType>(
-                segments: const [
-                  ButtonSegment(value: TransactionType.expense, label: Text('Gasto')),
-                  ButtonSegment(value: TransactionType.income, label: Text('Ingreso')),
+                segments: [
+                  ButtonSegment(
+                      value: TransactionType.expense,
+                      label: Text(l10n.commonExpense)),
+                  ButtonSegment(
+                      value: TransactionType.income,
+                      label: Text(l10n.commonIncome)),
                 ],
                 selected: {type},
                 onSelectionChanged: (s) => setSt(() => type = s.first),
@@ -75,9 +83,11 @@ Future<void> _createCategory(
               if (sub) ...[
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
-                  value: principals.any((p) => p.id == parentId) ? parentId : null,
+                  value:
+                      principals.any((p) => p.id == parentId) ? parentId : null,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Categoría principal'),
+                  decoration:
+                      InputDecoration(labelText: l10n.voiceParentCategory),
                   items: [
                     for (final p in principals)
                       DropdownMenuItem(value: p.id, child: Text(p.name)),
@@ -88,8 +98,12 @@ Future<void> _createCategory(
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Crear')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.commonCancel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.commonCreate)),
           ],
         );
       },
@@ -108,7 +122,8 @@ Future<void> _createCategory(
   ref.invalidate(categoryRepoProvider);
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(sub ? 'Subcategoría creada' : 'Categoría creada')));
+        content: Text(
+            sub ? l10n.voiceSubcategoryCreated : l10n.voiceCategoryCreated)));
   }
 }
 
@@ -120,13 +135,14 @@ BudgetPeriod _budgetPeriod(String p) {
 
 Future<void> _createBudget(
     BuildContext context, WidgetRef ref, VoiceCommand cmd) async {
+  final l10n = AppLocalizations.of(context);
   final catRepo = await ref.read(categoryRepoProvider.future);
   final budgetRepo = await ref.read(budgetRepoProvider.future);
   final leaves = await catRepo.getLeaves(TransactionType.expense);
   if (leaves.isEmpty) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Primero crea una categoría de gasto.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.voiceFirstCreateExpenseCategory)));
     }
     return;
   }
@@ -142,6 +158,11 @@ Future<void> _createBudget(
   }
   catId ??= leaves.first.id;
   var period = _budgetPeriod(cmd.period);
+  final periodOptions = <(BudgetPeriod, String)>[
+    (BudgetPeriod.quincena, l10n.voicePeriodBiweekly),
+    (BudgetPeriod.mes, l10n.commonMonthly),
+    (BudgetPeriod.recurrente, l10n.voicePeriodRecurring),
+  ];
   final amtCtrl = TextEditingController(
       text: cmd.amountBps != null
           ? DecimalUtils.fromBps(cmd.amountBps!).toStringAsFixed(2)
@@ -151,24 +172,21 @@ Future<void> _createBudget(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
-        title: const Text('Nuevo presupuesto'),
+        title: Text(l10n.voiceNewBudget),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<int>(
             value: catId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Subcategoría'),
+            decoration: InputDecoration(labelText: l10n.commonSubcategory),
             items: [
-              for (final c in leaves) DropdownMenuItem(value: c.id, child: Text(c.name)),
+              for (final c in leaves)
+                DropdownMenuItem(value: c.id, child: Text(c.name)),
             ],
             onChanged: (v) => setSt(() => catId = v),
           ),
           const SizedBox(height: 8),
           Wrap(spacing: 6, children: [
-            for (final p in const [
-              (BudgetPeriod.quincena, 'Por quincena'),
-              (BudgetPeriod.mes, 'Mensual'),
-              (BudgetPeriod.recurrente, 'Recurrente'),
-            ])
+            for (final p in periodOptions)
               ChoiceChip(
                 label: Text(p.$2),
                 selected: period == p.$1,
@@ -178,12 +196,18 @@ Future<void> _createBudget(
           const SizedBox(height: 8),
           TextField(
               controller: amtCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Monto', prefixText: r'$ ')),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                  labelText: l10n.commonAmount, prefixText: r'$ ')),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Crear')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonCreate)),
         ],
       ),
     ),
@@ -207,7 +231,7 @@ Future<void> _createBudget(
   ref.invalidate(dashboardProvider);
   if (context.mounted) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Presupuesto guardado')));
+        .showSnackBar(SnackBar(content: Text(l10n.voiceBudgetSaved)));
   }
 }
 
@@ -219,6 +243,7 @@ GoalPeriod _goalPeriod(String p) {
 
 Future<void> _createGoal(
     BuildContext context, WidgetRef ref, VoiceCommand cmd) async {
+  final l10n = AppLocalizations.of(context);
   final repo = await ref.read(savingsGoalRepoProvider.future);
   final nameCtrl = TextEditingController(text: cmd.name ?? '');
   final amtCtrl = TextEditingController(
@@ -226,29 +251,32 @@ Future<void> _createGoal(
           ? DecimalUtils.fromBps(cmd.amountBps!).toStringAsFixed(2)
           : '');
   var period = _goalPeriod(cmd.period);
+  final periodOptions = <(GoalPeriod, String)>[
+    (GoalPeriod.manual, l10n.voicePeriodManual),
+    (GoalPeriod.quincena, l10n.voicePeriodBiweekly),
+    (GoalPeriod.mes, l10n.commonMonthly),
+    (GoalPeriod.recurrente, l10n.voicePeriodRecurring),
+  ];
   if (!context.mounted) return;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
-        title: const Text('Nueva meta'),
+        title: Text(l10n.voiceNewGoal),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Nombre de la meta')),
+              decoration: InputDecoration(labelText: l10n.voiceGoalName)),
           const SizedBox(height: 8),
           TextField(
               controller: amtCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Objetivo', prefixText: r'$ ')),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                  labelText: l10n.voiceGoalTarget, prefixText: r'$ ')),
           const SizedBox(height: 8),
           Wrap(spacing: 6, children: [
-            for (final p in const [
-              (GoalPeriod.manual, 'Manual'),
-              (GoalPeriod.quincena, 'Por quincena'),
-              (GoalPeriod.mes, 'Mensual'),
-              (GoalPeriod.recurrente, 'Recurrente'),
-            ])
+            for (final p in periodOptions)
               ChoiceChip(
                 label: Text(p.$2),
                 selected: period == p.$1,
@@ -257,8 +285,12 @@ Future<void> _createGoal(
           ]),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Crear')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonCreate)),
         ],
       ),
     ),
@@ -276,7 +308,7 @@ Future<void> _createGoal(
   ref.invalidate(dashboardProvider);
   if (context.mounted) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Meta creada')));
+        .showSnackBar(SnackBar(content: Text(l10n.voiceGoalCreated)));
   }
 }
 

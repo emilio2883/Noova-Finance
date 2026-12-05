@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../data/providers.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
@@ -41,9 +41,10 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
   }
 
   Future<void> _promptPin({required bool isChange}) async {
+    final l10n = AppLocalizations.of(context);
     final first = await _askPin(
-      title: isChange ? 'PIN actual' : 'Nuevo PIN',
-      confirmLabel: 'Continuar',
+      title: isChange ? l10n.pinCurrent : l10n.pinNew,
+      confirmLabel: l10n.pinContinue,
     );
     if (first == null || first.length < 4) return;
 
@@ -54,14 +55,14 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
       if (first != settings.pinHash) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('PIN incorrecto')),
+            SnackBar(content: Text(l10n.pinIncorrect)),
           );
         }
         return;
       }
       final newPin = await _askPin(
-        title: 'Nuevo PIN',
-        confirmLabel: 'Guardar',
+        title: l10n.pinNew,
+        confirmLabel: l10n.commonSave,
       );
       if (newPin != null && newPin.length >= 4) {
         await _savePin(newPin);
@@ -70,26 +71,27 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     }
 
     final confirm = await _askPin(
-      title: 'Confirmar PIN',
-      confirmLabel: 'Guardar',
+      title: l10n.pinConfirm,
+      confirmLabel: l10n.commonSave,
     );
     if (confirm == first) {
       await _savePin(first);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Los PIN no coinciden')),
+        SnackBar(content: Text(l10n.pinMismatch)),
       );
     }
   }
 
   Future<void> _savePin(String pin) async {
+    final l10n = AppLocalizations.of(context);
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
     settings.pinHash = pin;
     await repo.update(settings);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('PIN guardado')),
+        SnackBar(content: Text(l10n.pinSaved)),
       );
       Navigator.pop(context, 'saved');
     }
@@ -99,6 +101,7 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
     required String title,
     required String confirmLabel,
   }) {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
     return showDialog<String>(
       context: context,
@@ -110,15 +113,15 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
           keyboardType: TextInputType.number,
           obscureText: true,
           maxLength: 6,
-          decoration: const InputDecoration(
-            labelText: 'PIN (4-6 dígitos)',
+          decoration: InputDecoration(
+            labelText: l10n.pinLabel,
             counterText: '',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, controller.text),
@@ -131,40 +134,39 @@ class _PinSetupDialogState extends ConsumerState<PinSetupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Seguridad'),
+      title: Text(l10n.pinTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_hasPin
-              ? 'Tienes un PIN configurado.'
-              : 'Configura un PIN para bloquear la app.'),
+          Text(_hasPin ? l10n.pinHasPin : l10n.pinNoPin),
           const SizedBox(height: 16),
           if (_hasPin) ...[
             FilledButton.icon(
               onPressed: () => _promptPin(isChange: true),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Cambiar PIN'),
+              label: Text(l10n.pinChange),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: _disablePin,
               icon: Icon(Icons.lock_open, color: context.app.colors.expense),
-              label: Text('Quitar PIN',
+              label: Text(l10n.pinRemove,
                   style: TextStyle(color: context.app.colors.expense)),
             ),
           ] else
             FilledButton.icon(
               onPressed: () => _promptPin(isChange: false),
               icon: const Icon(Icons.lock_outline),
-              label: const Text('Configurar PIN'),
+              label: Text(l10n.pinConfigure),
             ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cerrar'),
+          child: Text(l10n.commonClose),
         ),
       ],
     );

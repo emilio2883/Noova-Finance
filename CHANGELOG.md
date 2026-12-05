@@ -7,6 +7,23 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 ## [No publicar / Unreleased]
 
 ### Añadido
+- **i18n fase (b): resto de pantallas 100 % ES/EN (spec `010-i18n-fase-b`, ADR-010).**
+  Cierra la internacionalización **al 100 %**: los **17 grupos / 36 archivos** del inventario (auth/lock,
+  presupuestos, categorías, análisis/gráficas, dashboard-resto, metas, importar, inversiones-resto,
+  onboarding, consumo/quincenal, recurrentes, búsqueda, ajustes hijas + PIN, suscripciones, detalle de
+  transacción, voz-UI y shared-resto) obtienen su texto del catálogo `AppLocalizations` en `es` y `en`,
+  **reutilizando** la infraestructura de la fase (a) sin duplicarla. Se localizan además las **superficies
+  fuera de pantalla**: **notificaciones locales** (canales/cuerpo a claves `notif*`, con `AppLocalizations`
+  inyectado **por parámetro**) y el **reporte PDF** (`PdfExporter.buildReport(l10n, locale)`), manteniendo
+  los servicios de dominio sin `BuildContext` (Art. IV/VI). **Dinero exacto** (Art. V): `MoneyFormat` pasa a
+  locale-aware **sin `double`** (parte entera como `int` + fracción exacta —`$1.234,56` vs `$1,234.56`, misma
+  cifra) y las fechas de UI usan `AppDateFormat` por locale. Guardián **ampliado**
+  (`no_hardcoded_strings_test`) recorre todo `lib/` (allowlist ADR-010: datos semilla, CSV/Excel, marca,
+  `ValueKey`, léxico de voz) y detecta `channelDescription:`, argumentos posicionales de notificación y
+  literales devueltos por métodos `label()`, con self-test que falla con el código viejo de F1/F2. Nuevos
+  tests: render es/en **por pantalla** (17 grupos), **paridad** de catálogo es↔en (100 %), superficies **fuera
+  de pantalla** (PDF + notificaciones) y formato dinero/fecha por locale. **Fase (a) intacta**; sin RTL (solo
+  es/en LTR); sin cambios en keystore/CI/Obtainium.
 - **Backup/restore de inversiones y cobertura total de colecciones (schemaVersion 2 · spec `008-backup-inversiones`, ADR-008).**
   El respaldo local `.noova` pasa a incluir **todas** las colecciones de datos del usuario (12): añade
   `holdings`, `holdingContributions`, `priceSnapshots`, `investmentLots` e `importRecords`, y persiste

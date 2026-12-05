@@ -1,11 +1,15 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
+import 'package:decimal/decimal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
+import '../../core/utils/money_format.dart';
 import '../models/transaction.dart';
 import '../repositories/category_repo.dart';
 import '../repositories/transaction_repo.dart';
@@ -13,80 +17,83 @@ import 'saldo_calculator.dart';
 
 /// High-level PDF report: summary, period-vs-previous comparatives, top
 /// categories and educational suggestions, plus a movements table.
+///
+/// Localized (FR-007): receives [AppLocalizations] and [Locale] from the UI
+/// caller; money is formatted double-free per locale via [MoneyFormat] (Art. V).
 class PdfExporter {
   final TransactionRepository _txnRepo;
   final CategoryRepository _catRepo;
   PdfExporter(this._txnRepo, this._catRepo);
 
-  static String _m(double v) {
-    final s = v.abs().toStringAsFixed(2);
-    return '${v < 0 ? '-' : ''}USD $s';
-  }
-
   static String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
-  static double _pct(double cur, double prev) {
-    if (prev == 0) return cur == 0 ? 0 : 100;
-    return (cur - prev) / prev * 100;
+  static double _pct(Decimal cur, Decimal prev) {
+    if (prev == Decimal.zero) return cur == Decimal.zero ? 0 : 100;
+    return (cur.toDouble() - prev.toDouble()) / prev.toDouble() * 100;
+  }
+
+  static int _share(Decimal part, Decimal total) {
+    if (total == Decimal.zero) return 0;
+    return (part.toDouble() / total.toDouble() * 100).round();
   }
 
   Future<Uint8List> buildReport({
     required DateTime start,
     required DateTime end,
-    String title = 'Reporte Noova Finance',
+    required AppLocalizations l10n,
+    required Locale locale,
+    String? title,
   }) async {
+    final money = MoneyFormat.forLocale(locale);
+    String m(Decimal v) => money.amount(v);
+
     final txns = await _txnRepo.getByDateRange(start, end);
     final cats = await _catRepo.getAll();
     final byId = {for (final c in cats) c.id: c};
 
-    final ing = SaldoCalculator.ingresos(txns, start, end).toDouble();
-    final gas = SaldoCalculator.gastos(txns, start, end).toDouble();
+    final ing = SaldoCalculator.ingresos(txns, start, end);
+    final gas = SaldoCalculator.gastos(txns, start, end);
     final util = ing - gas;
 
     // Previous month for comparatives.
     final prevEndDay = start.subtract(const Duration(days: 1));
     final prevStart = DateTime(prevEndDay.year, prevEndDay.month, 1);
-    final prevEnd = DateTime(prevEndDay.year, prevEndDay.month, prevEndDay.day, 23, 59);
-    final ingPrev = SaldoCalculator.ingresos(txns, prevStart, prevEnd).toDouble();
-    final gasPrev = SaldoCalculator.gastos(txns, prevStart, prevEnd).toDouble();
+    final prevEnd =
+        DateTime(prevEndDay.year, prevEndDay.month, prevEndDay.day, 23, 59);
+    final ingPrev = SaldoCalculator.ingresos(txns, prevStart, prevEnd);
+    final gasPrev = SaldoCalculator.gastos(txns, prevStart, prevEnd);
     final utilPrev = ingPrev - gasPrev;
 
     // Top expense categories (principal rollup).
     final byLeaf = SaldoCalculator.gastosPorCategoria(txns, start, end);
-    final tops = <MapEntry<String, double>>[];
+    final tops = <MapEntry<String, Decimal>>[];
     for (final p in cats.where((c) =>
         c.isGroup && c.parentId == null && c.type == TransactionType.expense)) {
-      var total = (byLeaf[p.id]?.toDouble()) ?? 0;
+      var total = byLeaf[p.id] ?? Decimal.zero;
       for (final ch in cats.where((c) => c.parentId == p.id)) {
-        total += byLeaf[ch.id]?.toDouble() ?? 0;
+        total += byLeaf[ch.id] ?? Decimal.zero;
       }
-      if (total > 0) tops.add(MapEntry(p.name, total));
+      if (total > Decimal.zero) tops.add(MapEntry(p.name, total));
     }
     tops.sort((a, b) => b.value.compareTo(a.value));
     final topN = tops.take(3).toList();
 
     final suggestions = <String>[];
-    if (util < 0) {
-      suggestions.add('Tus gastos superan tus ingresos este periodo. '
-          'Revisa las categorías con mayor gasto y define presupuestos.');
-    } else if (util > 0) {
-      suggestions.add('Vas en positivo: podrías destinar parte de la utilidad '
-          'a una meta de ahorro para fortalecer tu fondo.');
+    if (util < Decimal.zero) {
+      suggestions.add(l10n.pdfSuggestionOver);
+    } else if (util > Decimal.zero) {
+      suggestions.add(l10n.pdfSuggestionPositive);
     }
-    if (topN.isNotEmpty && gas > 0) {
+    if (topN.isNotEmpty && gas > Decimal.zero) {
       final t = topN.first;
-      suggestions.add('"${t.key}" concentra el '
-          '${(t.value / gas * 100).toStringAsFixed(0)}% de tus gastos. '
-          'Es la categoría con mayor oportunidad de optimización.');
+      suggestions.add(l10n.pdfSuggestionTop(t.key, _share(t.value, gas)));
     }
-    if (gasPrev > 0) {
+    if (gasPrev > Decimal.zero) {
       final d = _pct(gas, gasPrev);
       if (d > 10) {
-        suggestions.add('Tu gasto subió ${d.toStringAsFixed(0)}% frente al mes '
-            'anterior. Identifica qué cambió para controlarlo.');
+        suggestions.add(l10n.pdfSuggestionUp(d.round().abs()));
       } else if (d < -10) {
-        suggestions.add('¡Bien! Tu gasto bajó ${d.abs().toStringAsFixed(0)}% '
-            'frente al mes anterior.');
+        suggestions.add(l10n.pdfSuggestionDown(d.abs().round()));
       }
     }
 
@@ -94,67 +101,77 @@ class PdfExporter {
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       build: (ctx) => [
-        pw.Header(level: 0, text: title),
-        pw.Text('Periodo: ${_date(start)} - ${_date(end)}'),
+        pw.Header(level: 0, text: title ?? l10n.pdfReportTitle),
+        pw.Text(l10n.pdfPeriod(_date(start), _date(end))),
         pw.SizedBox(height: 10),
-        pw.Text('Resumen', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
-        pw.SizedBox(height: 4),
-        _kv('Ingresos', _m(ing)),
-        _kv('Gastos', _m(gas)),
-        _kv('Utilidad', _m(util)),
-        pw.SizedBox(height: 12),
-        pw.Text('Comparativo vs mes anterior',
+        pw.Text(l10n.pdfSummary,
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
         pw.SizedBox(height: 4),
-        _kv('Gastos', '${_m(gas)}  (${_pct(gas, gasPrev).toStringAsFixed(0)}%)'),
-        _kv('Ingresos', '${_m(ing)}  (${_pct(ing, ingPrev).toStringAsFixed(0)}%)'),
-        _kv('Utilidad', '${_m(util)}  (${_pct(util, utilPrev).toStringAsFixed(0)}%)'),
+        _kv(l10n.utilidadIngresos, m(ing)),
+        _kv(l10n.utilidadGastos, m(gas)),
+        _kv(l10n.utilidadUtilidad, m(util)),
+        pw.SizedBox(height: 12),
+        pw.Text(l10n.pdfComparative,
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+        pw.SizedBox(height: 4),
+        _kv(l10n.utilidadGastos,
+            '${m(gas)}  (${_pct(gas, gasPrev).toStringAsFixed(0)}%)'),
+        _kv(l10n.utilidadIngresos,
+            '${m(ing)}  (${_pct(ing, ingPrev).toStringAsFixed(0)}%)'),
+        _kv(l10n.utilidadUtilidad,
+            '${m(util)}  (${_pct(util, utilPrev).toStringAsFixed(0)}%)'),
         if (topN.isNotEmpty) ...[
           pw.SizedBox(height: 12),
-          pw.Text('Análisis: top categorías de gasto',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+          pw.Text(l10n.pdfTopAnalysis,
+              style:
+                  pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
           pw.SizedBox(height: 4),
           for (var i = 0; i < topN.length; i++)
             _kv('${i + 1}. ${topN[i].key}',
-                '${_m(topN[i].value)}  (${(topN[i].value / (gas == 0 ? 1 : gas) * 100).toStringAsFixed(0)}%)'),
+                '${m(topN[i].value)}  (${_share(topN[i].value, gas)}%)'),
         ],
         if (tops.isNotEmpty) ...[
           pw.SizedBox(height: 12),
-          pw.Text('Distribución de gastos por categoría',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+          pw.Text(l10n.pdfDistribution,
+              style:
+                  pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
           pw.SizedBox(height: 4),
           pw.TableHelper.fromTextArray(
-            headers: ['Categoría', 'Monto', '%'],
+            headers: [l10n.commonCategory, l10n.commonAmount, '%'],
             data: [
               for (final t in tops)
-                [
-                  t.key,
-                  _m(t.value),
-                  '${(t.value / (gas == 0 ? 1 : gas) * 100).toStringAsFixed(0)}%',
-                ],
+                [t.key, m(t.value), '${_share(t.value, gas)}%'],
             ],
           ),
         ],
         if (suggestions.isNotEmpty) ...[
           pw.SizedBox(height: 12),
-          pw.Text('Sugerencias para mejorar tus finanzas',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+          pw.Text(l10n.pdfSuggestions,
+              style:
+                  pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
           pw.SizedBox(height: 4),
           for (final s in suggestions) pw.Bullet(text: s),
         ],
         pw.SizedBox(height: 16),
-        pw.Text('Movimientos (${txns.length})',
+        pw.Text(l10n.pdfMovements(txns.length),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
         pw.SizedBox(height: 6),
         pw.TableHelper.fromTextArray(
-          headers: ['Fecha', 'Tipo', 'Categoria', 'Monto'],
+          headers: [
+            l10n.dateLabel,
+            l10n.commonType,
+            l10n.commonCategory,
+            l10n.commonAmount,
+          ],
           data: [
             for (final t in txns)
               [
                 _date(t.date),
-                t.type == TransactionType.income ? 'Ingreso' : 'Gasto',
+                t.type == TransactionType.income
+                    ? l10n.commonIncome
+                    : l10n.commonExpense,
                 byId[t.categoryId]?.name ?? '',
-                _m(t.amount.toDouble() * (t.type == TransactionType.income ? 1 : -1)),
+                m(t.type == TransactionType.income ? t.amount : -t.amount),
               ],
           ],
         ),
@@ -174,15 +191,18 @@ class PdfExporter {
   Future<File> exportAndShare({
     required DateTime start,
     required DateTime end,
+    required AppLocalizations l10n,
+    required Locale locale,
   }) async {
-    final bytes = await buildReport(start: start, end: end);
+    final bytes =
+        await buildReport(start: start, end: end, l10n: l10n, locale: locale);
     final dir = await getApplicationDocumentsDirectory();
     final now = DateTime.now();
     final name =
         'noova_reporte_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.pdf';
     final f = File('${dir.path}/$name');
     await f.writeAsBytes(bytes);
-    await Share.shareXFiles([XFile(f.path)], text: 'Reporte Noova Finance');
+    await Share.shareXFiles([XFile(f.path)], text: l10n.pdfReportTitle);
     return f;
   }
 }

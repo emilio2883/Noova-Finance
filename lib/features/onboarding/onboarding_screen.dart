@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../shared/widgets/noova_logo.dart';
 import '../../theme/app_motion.dart';
@@ -38,7 +39,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     settings.onboardingDone = true;
     final v = _nameCtrl.text.trim();
     settings.userName = v.isEmpty ? null : v;
-    settings.avatarPath = (_avatarPath == null || _avatarPath!.isEmpty) ? null : _avatarPath;
+    settings.avatarPath =
+        (_avatarPath == null || _avatarPath!.isEmpty) ? null : _avatarPath;
     await repo.update(settings);
     AppFlags.onboardingDone = true;
     if (!mounted) return;
@@ -50,6 +52,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final app = context.app;
     return Scaffold(
       backgroundColor: app.colors.hero,
@@ -58,14 +61,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           padding: EdgeInsets.all(app.spacing.lg),
           child: AnimatedSwitcher(
             duration: AppMotion.medium,
-            child: _buildStep(app),
+            child: _buildStep(app, l10n),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStep(AppTheme app) {
+  Widget _buildStep(AppTheme app, AppLocalizations l10n) {
     switch (_step) {
       case 0:
         return _stepColumn(
@@ -73,12 +76,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           app: app,
           leading: const NoovaLogoImage(height: 44),
           icon: Icons.account_balance_wallet_outlined,
-          title: 'Bienvenido a Noova Finance',
-          body: 'Controla tus finanzas personales, 100% offline. '
-              'Registra gastos en segundos y entiende tu dinero por quincena, mes y año.',
+          title: l10n.onboardWelcomeTitle,
+          body: l10n.onboardWelcomeBody,
           action: FilledButton(
             onPressed: _next,
-            child: const Text('Comenzar'),
+            child: Text(l10n.onboardStart),
           ),
         );
       case 1:
@@ -86,8 +88,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           key: 's1',
           app: app,
           icon: Icons.rocket_launch_outlined,
-          title: '¿Cómo quieres empezar?',
-          body: 'Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.',
+          title: l10n.onboardHowToStartTitle,
+          body: l10n.onboardHowToStartBody,
           action: Column(
             children: [
               SizedBox(
@@ -98,7 +100,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     _step = 2;
                   }),
                   icon: const Icon(Icons.upload_file),
-                  label: const Text('Importar mi Excel'),
+                  label: Text(l10n.onboardImportExcel),
                 ),
               ),
               SizedBox(height: app.spacing.sm),
@@ -110,10 +112,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     _step = 2;
                   }),
                   icon: const Icon(Icons.edit_note),
-                  label: const Text('Empezar de cero'),
+                  label: Text(l10n.onboardStartFromScratch),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: app.colors.onHero,
-                    side: BorderSide(color: app.colors.onHero.withValues(alpha: 0.6)),
+                    side: BorderSide(
+                        color: app.colors.onHero.withValues(alpha: 0.6)),
                   ),
                 ),
               ),
@@ -128,23 +131,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           key: 's2',
           app: app,
           icon: Icons.person_outline,
-          title: 'Tu perfil (opcional)',
-          body: 'Agrega tu nombre y foto para personalizar el saludo en Inicio. '
-              'Puedes cambiarlo luego tocando tu avatar.',
+          title: l10n.onboardProfileTitle,
+          body: l10n.onboardProfileBody,
           action: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(
                 child: GestureDetector(
                   onTap: () async {
-                    final res = await FilePicker.platform.pickFiles(type: FileType.image);
+                    final res = await FilePicker.platform
+                        .pickFiles(type: FileType.image);
                     final p = res?.files.single.path;
                     if (p != null) setState(() => _avatarPath = p);
                   },
                   child: CircleAvatar(
                     radius: 32,
                     backgroundColor: app.colors.onHero.withValues(alpha: 0.15),
-                    backgroundImage: hasPhoto ? FileImage(File(_avatarPath!)) : null,
+                    backgroundImage:
+                        hasPhoto ? FileImage(File(_avatarPath!)) : null,
                     child: hasPhoto
                         ? null
                         : Icon(Icons.add_a_photo, color: app.colors.onHero),
@@ -156,19 +160,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 controller: _nameCtrl,
                 style: TextStyle(color: app.colors.onHero),
                 decoration: InputDecoration(
-                  labelText: 'Tu nombre',
-                  labelStyle: TextStyle(color: app.colors.onHero.withValues(alpha: 0.8)),
+                  labelText: l10n.onboardNameLabel,
+                  labelStyle: TextStyle(
+                      color: app.colors.onHero.withValues(alpha: 0.8)),
                   filled: true,
                   fillColor: app.colors.onHero.withValues(alpha: 0.08),
                   border: OutlineInputBorder(borderRadius: app.radii.brMd),
                 ),
               ),
               SizedBox(height: app.spacing.sm),
-              FilledButton(onPressed: _next, child: const Text('Continuar')),
+              FilledButton(onPressed: _next, child: Text(l10n.onboardContinue)),
               TextButton(
                 onPressed: _next,
-                child: Text('Omitir por ahora',
-                    style: TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),
+                child: Text(l10n.onboardSkip,
+                    style: TextStyle(
+                        color: app.colors.onHero.withValues(alpha: 0.8))),
               ),
             ],
           ),
@@ -178,12 +184,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           key: 's3',
           app: app,
           icon: Icons.lock_outline,
-          title: 'Protege tu app (opcional)',
-          body: 'Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. '
-              'Tus datos se guardan solo en tu dispositivo.',
+          title: l10n.onboardProtectTitle,
+          body: l10n.onboardProtectBody,
           action: FilledButton(
             onPressed: _finish,
-            child: const Text('Listo'),
+            child: Text(l10n.onboardDone),
           ),
         );
     }
@@ -226,7 +231,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ],
         ),
         const Spacer(),
-        Center(child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
+        Center(
+            child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
         SizedBox(height: app.spacing.lg),
         Text(title,
             textAlign: TextAlign.center,

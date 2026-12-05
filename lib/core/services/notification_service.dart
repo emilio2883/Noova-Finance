@@ -2,6 +2,29 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:noova_finance/l10n/app_localizations.dart';
+
+/// Localized, plugin-free notification payload (channel + visible texts).
+///
+/// Built from the injected [AppLocalizations] so the text can be unit-tested
+/// offline (SC-007) without touching the platform channel. The domain service
+/// stays free of `BuildContext` (ADR-010 §3.4): callers pass the catalog in.
+class NotificationContent {
+  final String channelId;
+  final String channelName;
+  final String channelDescription;
+  final String title;
+  final String body;
+
+  const NotificationContent({
+    required this.channelId,
+    required this.channelName,
+    required this.channelDescription,
+    required this.title,
+    required this.body,
+  });
+}
+
 /// Local notifications wrapper (budget alerts + registration reminders).
 /// Fully offline: notifications are scheduled locally, no push service.
 class NotificationService {
@@ -37,32 +60,92 @@ class NotificationService {
     }
   }
 
+  // --- Localized content builders (injected catalog) ---------------------
+
+  /// Budget-alert notification: shows the caller-supplied (already localized)
+  /// [title]/[body] with a localized channel description.
+  static NotificationContent budgetContent({
+    required AppLocalizations l10n,
+    required String title,
+    required String body,
+  }) =>
+      NotificationContent(
+        channelId: 'noova_channel',
+        channelName: 'Noova Finance',
+        channelDescription: l10n.notifChannelBudgetDesc,
+        title: title,
+        body: body,
+      );
+
+  /// Daily registration reminder (channel + visible body from the catalog).
+  static NotificationContent dailyReminderContent(AppLocalizations l10n) =>
+      NotificationContent(
+        channelId: 'noova_reminder',
+        channelName: l10n.notifDailyChannelName,
+        channelDescription: l10n.notifDailyChannelDesc,
+        title: 'Noova Finance',
+        body: l10n.notifDailyBody,
+      );
+
+  /// Monthly fund-installment reminder channel + caller-supplied texts.
+  static NotificationContent monthlyReminderContent({
+    required AppLocalizations l10n,
+    required String title,
+    required String body,
+  }) =>
+      NotificationContent(
+        channelId: 'noova_nav',
+        channelName: l10n.notifMonthlyChannelName,
+        channelDescription: l10n.notifMonthlyChannelDesc,
+        title: title,
+        body: body,
+      );
+
+  /// Bill/subscription reminder channel + caller-supplied texts.
+  static NotificationContent billReminderContent({
+    required AppLocalizations l10n,
+    required String title,
+    required String body,
+  }) =>
+      NotificationContent(
+        channelId: 'noova_bills',
+        channelName: l10n.notifBillsChannelName,
+        channelDescription: l10n.notifBillsChannelDesc,
+        title: title,
+        body: body,
+      );
+
+  // --- Scheduling --------------------------------------------------------
+
   /// Show an immediate notification.
   static Future<void> show({
     required int id,
     required String title,
     required String body,
+    required AppLocalizations l10n,
   }) async {
     if (!_initialized) await init();
-    const androidDetails = AndroidNotificationDetails(
-      'noova_channel',
-      'Noova Finance',
-      channelDescription: 'Alertas de presupuesto y recordatorios',
+    final content = budgetContent(l10n: l10n, title: title, body: body);
+    final androidDetails = AndroidNotificationDetails(
+      content.channelId,
+      content.channelName,
+      channelDescription: content.channelDescription,
       importance: Importance.high,
       priority: Priority.high,
     );
     const iosDetails = DarwinNotificationDetails();
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
-    await _plugin.show(id, title, body, details);
+    await _plugin.show(id, content.title, content.body, details);
   }
 
   /// Schedule a daily reminder at [hour]:[minute].
   static Future<void> scheduleDailyReminder({
     required int hour,
     required int minute,
+    required AppLocalizations l10n,
   }) async {
     if (!_initialized) await init();
     await _plugin.cancelAll();
@@ -71,22 +154,23 @@ class NotificationService {
     if (!scheduled.isAfter(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
-    const androidDetails = AndroidNotificationDetails(
-      'noova_reminder',
-      'Recordatorio diario',
-      channelDescription: 'Aviso diario para registrar transacciones',
+    final content = dailyReminderContent(l10n);
+    final androidDetails = AndroidNotificationDetails(
+      content.channelId,
+      content.channelName,
+      channelDescription: content.channelDescription,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
     );
     const iosDetails = DarwinNotificationDetails();
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
     await _plugin.zonedSchedule(
       1000,
-      'Noova Finance',
-      '¿Registraste tus transacciones de hoy?',
+      content.title,
+      content.body,
       tz.TZDateTime.from(scheduled, tz.local),
       details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -104,6 +188,7 @@ class NotificationService {
     required int minute,
     required String title,
     required String body,
+    required AppLocalizations l10n,
   }) async {
     if (!_initialized) await init();
     final now = DateTime.now();
@@ -111,19 +196,22 @@ class NotificationService {
     if (!scheduled.isAfter(now)) {
       scheduled = DateTime(now.year, now.month + 1, day, hour, minute);
     }
-    const androidDetails = AndroidNotificationDetails(
-      'noova_nav',
-      'Actualizar valor de cuotas',
-      channelDescription: 'Recordatorio mensual de cuotas de fondos',
+    final content =
+        monthlyReminderContent(l10n: l10n, title: title, body: body);
+    final androidDetails = AndroidNotificationDetails(
+      content.channelId,
+      content.channelName,
+      channelDescription: content.channelDescription,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
     );
     const iosDetails = DarwinNotificationDetails();
-    const details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+    final details =
+        NotificationDetails(android: androidDetails, iOS: iosDetails);
     await _plugin.zonedSchedule(
       id,
-      title,
-      body,
+      content.title,
+      content.body,
       tz.TZDateTime.from(scheduled, tz.local),
       details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -144,22 +232,25 @@ class NotificationService {
     required DateTime when,
     required String title,
     required String body,
+    required AppLocalizations l10n,
   }) async {
     if (!_initialized) await init();
     if (!when.isAfter(DateTime.now())) return;
-    const androidDetails = AndroidNotificationDetails(
-      'noova_bills',
-      'Recordatorios de pago',
-      channelDescription: 'Avisos de cobros y suscripciones',
+    final content = billReminderContent(l10n: l10n, title: title, body: body);
+    final androidDetails = AndroidNotificationDetails(
+      content.channelId,
+      content.channelName,
+      channelDescription: content.channelDescription,
       importance: Importance.high,
       priority: Priority.high,
     );
     const iosDetails = DarwinNotificationDetails();
-    const details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+    final details =
+        NotificationDetails(android: androidDetails, iOS: iosDetails);
     await _plugin.zonedSchedule(
       id,
-      title,
-      body,
+      content.title,
+      content.body,
       tz.TZDateTime.from(when, tz.local),
       details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

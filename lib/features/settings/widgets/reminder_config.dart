@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/notification_service.dart';
 
 import '../../../data/providers.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 /// Daily registration reminder config (US11).
@@ -41,6 +42,7 @@ class _ReminderConfigState extends ConsumerState<ReminderConfig> {
   }
 
   Future<void> _persist() async {
+    final l10n = AppLocalizations.of(context);
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
     settings.reminderEnabled = _enabled;
@@ -52,6 +54,7 @@ class _ReminderConfigState extends ConsumerState<ReminderConfig> {
       await NotificationService.scheduleDailyReminder(
         hour: _hour,
         minute: _minute,
+        l10n: l10n,
       );
     } else {
       await NotificationService.cancelReminders();
@@ -108,8 +111,8 @@ class _ReminderConfigState extends ConsumerState<ReminderConfig> {
               title: const Text('Hora del recordatorio'),
               trailing: Text(
                 _timeLabel,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 16),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               onTap: _pickTime,
             ),

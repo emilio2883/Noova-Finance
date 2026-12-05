@@ -1,0 +1,18 @@
+{
+  "settingsAboutTitle": "About",
+  "settingsAboutItemTitle": "About Noova Finance",
+  "settingsAboutVersion": "Version 1.1 · 100% offline, local data",
+  "settingsAboutBody": "100% offline personal finance. Your data never leaves the device.",
+  "settingsAppearanceTitle": "Appearance",
+  "settingsAppearanceDarkMode": "Dark mode",
+  "settingsAppearanceDarkModeSub": "Turn off for light mode",
+  "settingsInvestmentsTitle": "Investments/Portfolio",
+  "settingsInvestmentsShow": "Show Investments on Home",
+  "settingsInvestmentsShowSub": "Portfolio and net worth cards",
+  "settingsInvestmentsNavReminder": "Remind me to update installment values",
+  "settingsInvestmentsNavReminderSub": "Monthly reminder for funds (NAV)",
+  "settingsInvestmentsPortfolio": "Investments",
+  "settingsInvestmentsPortfolioSub": "Portfolio, value and return",
+  "lockEnterPin": "Enter your PIN",
+  "lockWaitSeconds": "Wait {seconds} s"
+}

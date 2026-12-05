@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 
 /// Category management with a 2-level tree (principal -> subcategory).
 class CategoriesScreen extends ConsumerStatefulWidget {
@@ -29,6 +29,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _addCategory() async {
+    final l10n = AppLocalizations.of(context);
     final repo = await ref.read(categoryRepoProvider.future);
     final principals = await _principals();
 
@@ -43,11 +44,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
-          final possibleParents = principals
-              .where((p) => p.isGroup && p.type == type)
-              .toList();
+          final possibleParents =
+              principals.where((p) => p.isGroup && p.type == type).toList();
           return AlertDialog(
-            title: const Text('Nueva categoría'),
+            title: Text(l10n.categoriesNewTitle),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -55,13 +55,17 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   TextField(
                     controller: nameCtrl,
                     autofocus: true,
-                    decoration: const InputDecoration(labelText: 'Nombre'),
+                    decoration: InputDecoration(labelText: l10n.commonName),
                   ),
                   const SizedBox(height: 12),
                   SegmentedButton<TransactionType>(
-                    segments: const [
-                      ButtonSegment(value: TransactionType.expense, label: Text('Gasto')),
-                      ButtonSegment(value: TransactionType.income, label: Text('Ingreso')),
+                    segments: [
+                      ButtonSegment(
+                          value: TransactionType.expense,
+                          label: Text(l10n.commonExpense)),
+                      ButtonSegment(
+                          value: TransactionType.income,
+                          label: Text(l10n.commonIncome)),
                     ],
                     selected: {type},
                     onSelectionChanged: (s) => setDialogState(() {
@@ -70,8 +74,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     }),
                   ),
                   CheckboxListTile(
-                    title: const Text('Es categoría principal'),
-                    subtitle: const Text('Agrupa subcategorías'),
+                    title: Text(l10n.categoriesIsGroup),
+                    subtitle: Text(l10n.categoriesIsGroupSub),
                     value: isGroup,
                     onChanged: (v) => setDialogState(() {
                       isGroup = v ?? false;
@@ -81,12 +85,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   if (!isGroup)
                     DropdownButtonFormField<int?>(
                       value: parentId,
-                      decoration: const InputDecoration(labelText: 'Categoría principal'),
+                      decoration: InputDecoration(
+                          labelText: l10n.categoriesParentLabel),
                       items: [
-                        const DropdownMenuItem<int?>(
-                            value: null, child: Text('Sin principal')),
+                        DropdownMenuItem<int?>(
+                            value: null, child: Text(l10n.categoriesNoParent)),
                         for (final p in possibleParents)
-                          DropdownMenuItem<int?>(value: p.id, child: Text(p.name)),
+                          DropdownMenuItem<int?>(
+                              value: p.id, child: Text(p.name)),
                       ],
                       onChanged: (v) => setDialogState(() => parentId = v),
                     ),
@@ -96,11 +102,11 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar'),
+                child: Text(l10n.commonCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Crear'),
+                child: Text(l10n.commonCreate),
               ),
             ],
           );
@@ -123,15 +129,20 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _rename(Category c) async {
+    final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController(text: c.name);
     final res = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Renombrar'),
+        title: Text(l10n.categoriesRename),
         content: TextField(controller: ctrl, autofocus: true),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Guardar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text),
+              child: Text(l10n.commonSave)),
         ],
       ),
     );
@@ -144,6 +155,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _move(Category c) async {
+    final l10n = AppLocalizations.of(context);
     final repo = await ref.read(categoryRepoProvider.future);
     final principals = (await _principals())
         .where((p) => p.isGroup && p.type == c.type && p.id != c.id)
@@ -152,13 +164,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final res = await showDialog<int?>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Mover "${c.name}"'),
+        title: Text(l10n.categoriesMoveTitle(c.name)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                title: const Text('Sin principal (nivel superior)'),
+                title: Text(l10n.categoriesNoParentTop),
                 onTap: () => Navigator.pop(ctx, -1),
               ),
               for (final p in principals)
@@ -170,7 +182,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonCancel)),
         ],
       ),
     );
@@ -181,17 +195,21 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _delete(Category c) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar categoría'),
-        content: Text('¿Eliminar "${c.name}"? Las transacciones existentes conservarán su registro.'),
+        title: Text(l10n.categoriesDeleteTitle),
+        content: Text(l10n.categoriesDeleteConfirm(c.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: context.app.colors.expense),
-            child: const Text('Eliminar'),
+            style: FilledButton.styleFrom(
+                backgroundColor: context.app.colors.expense),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -204,6 +222,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Widget _menu(Category c, {required bool isChild}) {
+    final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
       onSelected: (a) async {
         switch (a) {
@@ -230,23 +249,29 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         }
       },
       itemBuilder: (_) => [
-        const PopupMenuItem(value: 'rename', child: Text('Renombrar')),
+        PopupMenuItem(value: 'rename', child: Text(l10n.categoriesRename)),
         if (isChild)
-          const PopupMenuItem(value: 'move', child: Text('Mover a...')),
-        PopupMenuItem(value: 'hide', child: Text(c.isActive ? 'Ocultar' : 'Mostrar')),
+          PopupMenuItem(value: 'move', child: Text(l10n.categoriesMoveTo)),
+        PopupMenuItem(
+            value: 'hide',
+            child:
+                Text(c.isActive ? l10n.categoriesHide : l10n.categoriesShow)),
         PopupMenuItem(
             value: 'fav',
-            child: Text(c.isFavorite ? 'Quitar de favoritos' : 'Marcar favorito')),
-        const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
+            child: Text(c.isFavorite
+                ? l10n.categoriesUnfavorite
+                : l10n.categoriesFavorite)),
+        PopupMenuItem(value: 'delete', child: Text(l10n.commonDelete)),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Categorías'),
+        title: Text(l10n.categoriesTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
@@ -273,7 +298,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     builder: (context, cs) {
                       final children = cs.data ?? [];
                       return Card(
-                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 4),
                         child: ExpansionTile(
                           leading: Icon(
                             p.type == TransactionType.income
@@ -287,43 +313,58 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                             if (p.isFavorite)
                               const Padding(
                                 padding: EdgeInsets.only(right: 4),
-                                child: Icon(Icons.star, color: Colors.amber, size: 16),
+                                child: Icon(Icons.star,
+                                    color: Colors.amber, size: 16),
                               ),
                             Flexible(
                               child: Text(p.name,
                                   style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      color: p.isActive ? null : context.app.colors.textSecondary)),
+                                      color: p.isActive
+                                          ? null
+                                          : context.app.colors.textSecondary)),
                             ),
                           ]),
-                          subtitle: Text('${children.length} subcategorías',
+                          subtitle: Text(
+                              l10n.categoriesSubcount(children.length),
                               style: const TextStyle(fontSize: 11)),
                           trailing: _menu(p, isChild: false),
                           children: [
                             for (final c in children)
                               ListTile(
-                                contentPadding: const EdgeInsets.only(left: 40, right: 8),
+                                contentPadding:
+                                    const EdgeInsets.only(left: 40, right: 8),
                                 title: Row(children: [
                                   if (c.isFavorite)
                                     const Padding(
                                       padding: EdgeInsets.only(right: 4),
-                                      child: Icon(Icons.star, color: Colors.amber, size: 15),
+                                      child: Icon(Icons.star,
+                                          color: Colors.amber, size: 15),
                                     ),
                                   Flexible(
                                     child: Text(c.name,
                                         style: TextStyle(
-                                            color: c.isActive ? null : context.app.colors.textSecondary)),
+                                            color: c.isActive
+                                                ? null
+                                                : context
+                                                    .app.colors.textSecondary)),
                                   ),
                                 ]),
-                                subtitle: Text(c.isVariable ? 'Variable' : 'Fija',
+                                subtitle: Text(
+                                    c.isVariable
+                                        ? l10n.categoriesVariable
+                                        : l10n.categoriesFixed,
                                     style: const TextStyle(fontSize: 11)),
                                 trailing: _menu(c, isChild: true),
                               ),
                             if (children.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: Text('Sin subcategorías. Agrega una con +',
-                                    style: TextStyle(fontSize: 12, color: context.app.colors.textSecondary)),
+                                child: Text(l10n.categoriesEmptySub,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color:
+                                            context.app.colors.textSecondary)),
                               ),
                           ],
                         ),
@@ -332,7 +373,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   )
                 else
                   Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     child: ListTile(
                       leading: Icon(
                         p.type == TransactionType.income
@@ -346,11 +388,15 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                         if (p.isFavorite)
                           const Padding(
                             padding: EdgeInsets.only(right: 4),
-                            child: Icon(Icons.star, color: Colors.amber, size: 16),
+                            child:
+                                Icon(Icons.star, color: Colors.amber, size: 16),
                           ),
                         Flexible(child: Text(p.name)),
                       ]),
-                      subtitle: Text(p.isVariable ? 'Variable' : 'Fija',
+                      subtitle: Text(
+                          p.isVariable
+                              ? l10n.categoriesVariable
+                              : l10n.categoriesFixed,
                           style: const TextStyle(fontSize: 11)),
                       trailing: _menu(p, isChild: false),
                     ),

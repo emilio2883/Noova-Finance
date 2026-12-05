@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/recurring_rule.dart';
@@ -19,7 +20,8 @@ class _Data {
 }
 
 /// Occurrences of [r] within [from, to] (inclusive, day-granularity).
-List<DateTime> upcomingOccurrences(RecurringRule r, DateTime from, DateTime to) {
+List<DateTime> upcomingOccurrences(
+    RecurringRule r, DateTime from, DateTime to) {
   if (!r.isActive) return const [];
   final res = <DateTime>[];
   final fromDay = DateTime(from.year, from.month, from.day);
@@ -29,7 +31,8 @@ List<DateTime> upcomingOccurrences(RecurringRule r, DateTime from, DateTime to) 
     final day = r.activationDay > lastDay ? lastDay : r.activationDay;
     final d = DateTime(cursor.year, cursor.month, day);
     final okStart = !d.isBefore(r.startDate) && !d.isBefore(fromDay);
-    final okEnd = !d.isAfter(to) && (r.endDate == null || !d.isAfter(r.endDate!));
+    final okEnd =
+        !d.isAfter(to) && (r.endDate == null || !d.isAfter(r.endDate!));
     if (okStart && okEnd) res.add(d);
     cursor = DateTime(cursor.year, cursor.month + 1, 1);
   }
@@ -84,14 +87,19 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
   }
 
   Future<void> _delete(RecurringRule r) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar regla'),
-        content: const Text('¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.'),
+        title: Text(l10n.recurringDeleteTitle),
+        content: Text(l10n.recurringDeleteConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.recurringDelete)),
         ],
       ),
     );
@@ -104,6 +112,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
   }
 
   Future<void> _duplicate(RecurringRule r) async {
+    final l10n = AppLocalizations.of(context);
     final recRepo = await ref.read(recurringRepoProvider.future);
     await recRepo.insert(RecurringRule(
       categoryId: r.categoryId,
@@ -114,7 +123,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
       isActive: r.isActive,
       startDate: r.startDate,
       endDate: r.endDate,
-      label: '${r.label ?? 'Regla'} (copia)',
+      label: l10n.recurringCopyLabel(r.label ?? l10n.recurringRule),
       isSubscription: r.isSubscription,
       reminderDaysBefore: r.reminderDaysBefore,
     ));
@@ -134,13 +143,14 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final app = context.app;
     return Scaffold(
-      appBar: AppBar(title: const Text('Recurrentes')),
+      appBar: AppBar(title: Text(l10n.recurringTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editOrCreate(null),
         icon: const Icon(Icons.add),
-        label: const Text('Nueva regla'),
+        label: Text(l10n.recurringNewRule),
       ),
       body: FutureBuilder<_Data>(
         future: _future,
@@ -174,8 +184,8 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
           }
 
           return ListView(
-            padding: EdgeInsets.fromLTRB(
-                app.spacing.md, app.spacing.sm, app.spacing.md, app.spacing.xxl),
+            padding: EdgeInsets.fromLTRB(app.spacing.md, app.spacing.sm,
+                app.spacing.md, app.spacing.xxl),
             children: [
               Card(
                 child: Padding(
@@ -183,8 +193,8 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Comprometido por mes',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(l10n.recurringCommittedPerMonth,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       Text(MoneyFormat.format(committed),
                           style: TextStyle(
                               fontSize: 16,
@@ -197,29 +207,30 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
               SizedBox(height: app.spacing.sm),
               TextField(
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'Buscar regla por nombre o categoría…',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  hintText: l10n.recurringSearchHint,
+                  prefixIcon: const Icon(Icons.search),
                 ),
               ),
               SizedBox(height: app.spacing.sm),
-              Text('REGLAS (${filtered.length})',
+              Text(l10n.recurringRulesCount(filtered.length),
                   style: TextStyle(
                       color: app.colors.textSecondary,
                       fontSize: 12,
                       letterSpacing: 1.5)),
               SizedBox(height: app.spacing.sm),
               if (data.rules.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.autorenew,
-                  title: 'Sin reglas recurrentes',
-                  message: 'Crea una regla para generar movimientos automáticamente.',
+                  title: l10n.recurringEmptyTitle,
+                  message: l10n.recurringEmptyMessage,
                 )
               else
                 for (final r in filtered)
                   _RuleCard(
                     rule: r,
-                    categoryName: data.catName[r.categoryId] ?? 'Categoría',
+                    categoryName:
+                        data.catName[r.categoryId] ?? l10n.commonCategory,
                     onToggle: (v) => _toggle(r, v),
                     onEdit: () => _editOrCreate(r),
                     onDelete: () => _delete(r),
@@ -227,7 +238,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                     onSkip: () => _skipNext(r),
                   ),
               SizedBox(height: app.spacing.lg),
-              Text('PRÓXIMOS PAGOS · vista 90 días',
+              Text(l10n.recurringUpcomingSection,
                   style: TextStyle(
                       color: app.colors.textSecondary,
                       fontSize: 12,
@@ -236,7 +247,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
               if (upcoming.isEmpty)
                 Padding(
                   padding: EdgeInsets.all(app.spacing.md),
-                  child: Text('Sin pagos programados.',
+                  child: Text(l10n.recurringNoUpcoming,
                       style: TextStyle(color: app.colors.textSecondary)),
                 )
               else
@@ -244,7 +255,8 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                   _UpcomingRow(
                     date: entry.$1,
                     rule: entry.$2,
-                    categoryName: data.catName[entry.$2.categoryId] ?? 'Categoría',
+                    categoryName: data.catName[entry.$2.categoryId] ??
+                        l10n.commonCategory,
                   ),
             ],
           );
@@ -275,16 +287,18 @@ class _RuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final app = context.app;
     final freq = rule.frequency == RecurringFrequency.monthly
-        ? 'Mensual · día ${rule.activationDay}'
-        : 'Quincenal · día ${rule.activationDay}';
+        ? l10n.recurringFreqMonthly(rule.activationDay)
+        : l10n.recurringFreqBiweekly(rule.activationDay);
     final isIncome = rule.type == TransactionType.income;
     final next = upcomingOccurrences(
         rule, DateTime.now(), DateTime.now().add(const Duration(days: 366)));
     final nextLabel = next.isEmpty
-        ? 'Sin próxima fecha'
-        : 'Próx: ${next.first.day}/${next.first.month}/${next.first.year}';
+        ? l10n.recurringNoNextDate
+        : l10n.recurringNextDate(
+            '${next.first.day}/${next.first.month}/${next.first.year}');
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -311,20 +325,28 @@ class _RuleCard extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: isIncome ? app.colors.income : app.colors.expense)),
+                          color: isIncome
+                              ? app.colors.income
+                              : app.colors.expense)),
                 ],
               ),
               SizedBox(height: app.spacing.xs),
               Text('$categoryName · $freq',
-                  style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+                  style:
+                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
               Text(nextLabel,
-                  style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+                  style:
+                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
               SizedBox(height: app.spacing.xs),
               Row(
                 children: [
                   Switch(value: rule.isActive, onChanged: onToggle),
-                  Text(rule.isActive ? 'Activa' : 'Pausada',
-                      style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+                  Text(
+                      rule.isActive
+                          ? l10n.commonActive
+                          : l10n.recurringInactive,
+                      style: TextStyle(
+                          fontSize: 12, color: app.colors.textSecondary)),
                   const Spacer(),
                   PopupMenuButton<String>(
                     onSelected: (v) {
@@ -332,10 +354,13 @@ class _RuleCard extends StatelessWidget {
                       if (v == 'skip') onSkip();
                       if (v == 'delete') onDelete();
                     },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'dup', child: Text('Duplicar')),
-                      PopupMenuItem(value: 'skip', child: Text('Omitir siguiente')),
-                      PopupMenuItem(value: 'delete', child: Text('Borrar')),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                          value: 'dup', child: Text(l10n.recurringDuplicate)),
+                      PopupMenuItem(
+                          value: 'skip', child: Text(l10n.recurringSkipNext)),
+                      PopupMenuItem(
+                          value: 'delete', child: Text(l10n.recurringDelete)),
                     ],
                   ),
                 ],
@@ -370,7 +395,8 @@ class _UpcomingRow extends StatelessWidget {
           SizedBox(
             width: 64,
             child: Text('${date.day}/${date.month}',
-                style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+                style:
+                    TextStyle(fontSize: 12, color: app.colors.textSecondary)),
           ),
           Expanded(
             child: Text(rule.label ?? categoryName,

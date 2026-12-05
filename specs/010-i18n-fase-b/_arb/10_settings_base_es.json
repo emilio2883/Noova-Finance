@@ -1,0 +1,23 @@
+{
+  "settingsAboutTitle": "Acerca de",
+  "settingsAboutItemTitle": "Acerca de Noova Finance",
+  "settingsAboutVersion": "Versión 1.1 · 100% offline, datos locales",
+  "settingsAboutBody": "Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.",
+  "settingsAppearanceTitle": "Apariencia",
+  "settingsAppearanceDarkMode": "Modo oscuro",
+  "settingsAppearanceDarkModeSub": "Desactiva para modo claro",
+  "settingsInvestmentsTitle": "Inversiones/Portafolio",
+  "settingsInvestmentsShow": "Mostrar Inversiones en Inicio",
+  "settingsInvestmentsShowSub": "Tarjetas de portafolio y patrimonio neto",
+  "settingsInvestmentsNavReminder": "Recordarme actualizar el valor de las cuotas",
+  "settingsInvestmentsNavReminderSub": "Aviso mensual para fondos (nav)",
+  "settingsInvestmentsPortfolio": "Inversiones",
+  "settingsInvestmentsPortfolioSub": "Portafolio, valor y rentabilidad",
+  "lockEnterPin": "Ingresa tu PIN",
+  "lockWaitSeconds": "Espera {seconds} s",
+  "@lockWaitSeconds": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  }
+}

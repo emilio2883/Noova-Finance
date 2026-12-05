@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../core/utils/date_utils.dart';
 
@@ -16,35 +17,69 @@ extension PeriodRangeX on PeriodView {
           QuincenaUtils.quincenaEnd(anchor),
         );
       case PeriodView.mes:
-        return (QuincenaUtils.monthStart(anchor), QuincenaUtils.monthEnd(anchor));
+        return (
+          QuincenaUtils.monthStart(anchor),
+          QuincenaUtils.monthEnd(anchor)
+        );
       case PeriodView.anio:
         return (QuincenaUtils.yearStart(anchor), QuincenaUtils.yearEnd(anchor));
     }
   }
 
-  String label(DateTime anchor) {
-    const months = [
-      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
-    ];
+  /// Localized label for the anchored period. Reuses the [chartMonthJan..Dec]
+  /// catalog keys for month abbreviations and [periodYearLabel] for the year
+  /// title, so nothing is hardcoded in Spanish.
+  String label(AppLocalizations l10n, DateTime anchor) {
     switch (this) {
       case PeriodView.quincena:
-        return QuincenaUtils.quincenaLabel(anchor);
+        final month = _monthAbbr(l10n, anchor.month);
+        if (anchor.day <= 15) return '$month 1-15';
+        final lastDay = DateTime(anchor.year, anchor.month + 1, 0).day;
+        return '$month 16-$lastDay';
       case PeriodView.mes:
-        return '${months[anchor.month - 1]} ${anchor.year}';
+        return '${_monthAbbr(l10n, anchor.month)} ${anchor.year}';
       case PeriodView.anio:
-        return 'Año ${anchor.year}';
+        return l10n.periodYearLabel('${anchor.year}');
     }
   }
 
-  String get textLabel {
+  String _monthAbbr(AppLocalizations l10n, int month) {
+    switch (month) {
+      case 1:
+        return l10n.chartMonthJan;
+      case 2:
+        return l10n.chartMonthFeb;
+      case 3:
+        return l10n.chartMonthMar;
+      case 4:
+        return l10n.chartMonthApr;
+      case 5:
+        return l10n.chartMonthMay;
+      case 6:
+        return l10n.chartMonthJun;
+      case 7:
+        return l10n.chartMonthJul;
+      case 8:
+        return l10n.chartMonthAug;
+      case 9:
+        return l10n.chartMonthSep;
+      case 10:
+        return l10n.chartMonthOct;
+      case 11:
+        return l10n.chartMonthNov;
+      default:
+        return l10n.chartMonthDec;
+    }
+  }
+
+  String textLabel(AppLocalizations l10n) {
     switch (this) {
       case PeriodView.quincena:
-        return 'Quincena';
+        return l10n.periodQuincena;
       case PeriodView.mes:
-        return 'Mes';
+        return l10n.periodMonth;
       case PeriodView.anio:
-        return 'Año';
+        return l10n.periodYear;
     }
   }
 }
@@ -68,6 +103,7 @@ class PeriodSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: EdgeInsets.all(app.spacing.md),
@@ -77,7 +113,7 @@ class PeriodSelector extends StatelessWidget {
               showSelectedIcon: false,
               segments: [
                 for (final v in PeriodView.values)
-                  ButtonSegment(value: v, label: Text(v.textLabel)),
+                  ButtonSegment(value: v, label: Text(v.textLabel(l10n))),
               ],
               selected: {view},
               onSelectionChanged: (s) => onViewChanged(s.first),
@@ -89,15 +125,17 @@ class PeriodSelector extends StatelessWidget {
                 IconButton(
                   onPressed: () => onShift(-1),
                   icon: const Icon(Icons.chevron_left),
-                  tooltip: 'Periodo anterior',
+                  tooltip: l10n.periodPrev,
                 ),
                 Expanded(
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
-                      view.label(anchor),
+                      view.label(l10n, anchor),
                       textAlign: TextAlign.center,
-                      style: theme(context).textTheme.titleMedium
+                      style: theme(context)
+                          .textTheme
+                          .titleMedium
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -105,7 +143,7 @@ class PeriodSelector extends StatelessWidget {
                 IconButton(
                   onPressed: () => onShift(1),
                   icon: const Icon(Icons.chevron_right),
-                  tooltip: 'Periodo siguiente',
+                  tooltip: l10n.periodNext,
                 ),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
@@ -36,17 +37,23 @@ class _BudgetEditorSheetState extends ConsumerState<BudgetEditorSheet> {
           all.where((b) => b.categoryId == cat.id && b.isActive).firstOrNull;
       _ids[cat.id] = existing?.id ?? 0;
       _amount[cat.id] = TextEditingController(
-          text: existing != null ? existing.amountPerQuincena.toStringAsFixed(2) : '');
-      _threshold[cat.id] =
-          TextEditingController(text: (existing?.alertThreshold ?? 80).toString());
+          text: existing != null
+              ? existing.amountPerQuincena.toStringAsFixed(2)
+              : '');
+      _threshold[cat.id] = TextEditingController(
+          text: (existing?.alertThreshold ?? 80).toString());
     }
     if (mounted) setState(() => _loaded = true);
   }
 
   @override
   void dispose() {
-    for (final c in _amount.values) { c.dispose(); }
-    for (final c in _threshold.values) { c.dispose(); }
+    for (final c in _amount.values) {
+      c.dispose();
+    }
+    for (final c in _threshold.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -55,7 +62,8 @@ class _BudgetEditorSheetState extends ConsumerState<BudgetEditorSheet> {
     for (final cat in widget.categories) {
       final amount = DecimalUtils.tryParse(_amount[cat.id]?.text ?? '');
       final bps = amount == null ? 0 : amount.shift(4).toBigInt().toInt();
-      final thr = (int.tryParse(_threshold[cat.id]?.text.trim() ?? '') ?? 80).clamp(1, 100);
+      final thr = (int.tryParse(_threshold[cat.id]?.text.trim() ?? '') ?? 80)
+          .clamp(1, 100);
       final existingId = _ids[cat.id] ?? 0;
       if (bps <= 0) {
         if (existingId != 0) await repo.delete(existingId);
@@ -78,8 +86,10 @@ class _BudgetEditorSheetState extends ConsumerState<BudgetEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: _loaded
           ? SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -87,12 +97,14 @@ class _BudgetEditorSheetState extends ConsumerState<BudgetEditorSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Presupuestos por quincena',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(l10n.budgetEditorTitle,
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  Text('Monto y límite de alerta (%) por subcategoría',
+                  Text(l10n.budgetEditorSubtitle,
                       style: TextStyle(
-                          fontSize: 12, color: context.app.colors.textSecondary)),
+                          fontSize: 12,
+                          color: context.app.colors.textSecondary)),
                   const SizedBox(height: 16),
                   for (final cat in widget.categories) ...[
                     Row(
@@ -114,12 +126,12 @@ class _BudgetEditorSheetState extends ConsumerState<BudgetEditorSheet> {
                           child: TextField(
                             controller: _threshold[cat.id],
                             keyboardType: TextInputType.number,
-                            decoration:
-                                const InputDecoration(labelText: 'Límite %'),
+                            decoration: InputDecoration(
+                                labelText: l10n.budgetLimitPercent),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Eliminar',
+                          tooltip: l10n.commonDelete,
                           icon: Icon(Icons.delete_outline,
                               color: context.app.colors.expense),
                           onPressed: () =>
@@ -137,7 +149,7 @@ class _BudgetEditorSheetState extends ConsumerState<BudgetEditorSheet> {
                       foregroundColor: context.app.colors.textOnPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Guardar presupuestos'),
+                    child: Text(l10n.budgetSave),
                   ),
                 ],
               ),

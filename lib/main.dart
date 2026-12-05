@@ -5,6 +5,7 @@ import 'app.dart';
 import 'core/app_flags.dart';
 import 'core/router.dart';
 import 'core/services/notification_service.dart';
+import 'l10n/app_localizations.dart';
 import 'data/database.dart';
 import 'data/migrations/migration_runner.dart';
 import 'data/repositories/recurring_repo.dart';
@@ -51,6 +52,9 @@ Future<void> main() async {
     final recRepo = RecurringRepository(isar);
     final rules = await recRepo.getActive();
     final now = DateTime.now();
+    final sys = WidgetsBinding.instance.platformDispatcher.locale;
+    final l10n =
+        lookupAppLocalizations(Locale(sys.languageCode == 'en' ? 'en' : 'es'));
     for (final r in rules) {
       final when = _nextBillDate(r, now);
       if (when == null) continue;
@@ -59,9 +63,14 @@ Future<void> main() async {
         await NotificationService.scheduleBillReminder(
           id: 2000 + r.id,
           when: remind,
-          title: 'Pago programado',
-          body: '${r.label ?? 'Recurrente'} · '
-              '${r.type == TransactionType.expense ? 'Cargo' : 'Ingreso'}',
+          title: l10n.notifPaymentScheduled,
+          body: l10n.notifBillBody(
+            r.label ?? l10n.notifRecurring,
+            r.type == TransactionType.expense
+                ? l10n.notifCharge
+                : l10n.notifIncome,
+          ),
+          l10n: l10n,
         );
       }
     }

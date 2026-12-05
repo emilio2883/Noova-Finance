@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../core/utils/money_format.dart';
 import 'comparatives.dart';
 
@@ -9,14 +10,17 @@ import 'comparatives.dart';
 class ComparativesCard extends StatelessWidget {
   final ComparativesResult result;
   final String label;
-  const ComparativesCard({super.key, required this.result, required this.label});
+  const ComparativesCard(
+      {super.key, required this.result, required this.label});
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     final r = result;
 
-    Widget deltaRow(StatDelta s, {required bool inverse}) {
+    Widget deltaRow(StatDelta s,
+        {required bool inverse, required String label}) {
       final up = s.up;
       final good = inverse ? !up : up;
       final color = s.delta == Decimal.zero
@@ -29,9 +33,10 @@ class ComparativesCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: app.spacing.xs),
         child: Row(
           children: [
-            Expanded(child: Text(s.label, style: const TextStyle(fontSize: 13))),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
             Text(MoneyFormat.format(s.current),
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             SizedBox(width: app.spacing.sm),
             Icon(icon, size: 16, color: color),
             Text('${s.pct.abs().toStringAsFixed(0)}%',
@@ -49,32 +54,36 @@ class ComparativesCard extends StatelessWidget {
             children: [
               Text(l, style: const TextStyle(fontSize: 12)),
               Text(MoneyFormat.format(v),
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600)),
             ],
           ),
         );
 
     return Card(
-      margin: EdgeInsets.symmetric(horizontal: app.spacing.md, vertical: app.spacing.xs),
+      margin: EdgeInsets.symmetric(
+          horizontal: app.spacing.md, vertical: app.spacing.xs),
       child: Padding(
         padding: EdgeInsets.all(app.spacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Comparativos',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(l10n.comparativeTitle,
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             SizedBox(height: app.spacing.xxs),
-            Text('$label vs periodo anterior',
-                style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+            Text(l10n.comparativeVsPrevious(label),
+                style:
+                    TextStyle(fontSize: 12, color: app.colors.textSecondary)),
             SizedBox(height: app.spacing.sm),
-            deltaRow(r.gasto, inverse: true),
-            deltaRow(r.ingreso, inverse: false),
-            deltaRow(r.utilidad, inverse: false),
+            deltaRow(r.gasto, inverse: true, label: l10n.commonExpense),
+            deltaRow(r.ingreso, inverse: false, label: l10n.commonIncome),
+            deltaRow(r.utilidad, inverse: false, label: l10n.utilidadUtilidad),
             Divider(height: app.spacing.lg, color: app.colors.divider),
-            promedio('Gasto promedio diario', r.gastoDiarioPromedio),
-            promedio('Gasto promedio por mes (3m)', r.gastoMesPromedio),
-            promedio('Gasto promedio por quincena (3m)', r.gastoQuincenaPromedio),
-            promedio('Ingreso promedio por mes (3m)', r.ingresoMesPromedio),
+            promedio(l10n.comparativeAvgDaily, r.gastoDiarioPromedio),
+            promedio(l10n.comparativeAvgMonth3m, r.gastoMesPromedio),
+            promedio(l10n.comparativeAvgBiweek3m, r.gastoQuincenaPromedio),
+            promedio(l10n.comparativeAvgIncomeMonth3m, r.ingresoMesPromedio),
             Padding(
               padding: EdgeInsets.only(top: app.spacing.sm),
               child: Row(
@@ -90,7 +99,8 @@ class ComparativesCard extends StatelessWidget {
                   SizedBox(width: app.spacing.xs),
                   Expanded(
                     child: Text(
-                        'Tendencia del gasto vs promedio 3 meses: ${r.tendenciaGastoPct.abs().toStringAsFixed(0)}%',
+                        l10n.comparativeSpendTrend(
+                            r.tendenciaGastoPct.abs().toStringAsFixed(0)),
                         style: const TextStyle(fontSize: 12)),
                   ),
                 ],
@@ -101,11 +111,13 @@ class ComparativesCard extends StatelessWidget {
                 padding: EdgeInsets.only(top: app.spacing.xs),
                 child: Row(
                   children: [
-                    Icon(Icons.arrow_upward, size: 14, color: app.colors.expense),
+                    Icon(Icons.arrow_upward,
+                        size: 14, color: app.colors.expense),
                     SizedBox(width: app.spacing.xs),
                     Expanded(
                       child: Text(
-                          'Subió más: ${r.topSubidaNombre} (+${MoneyFormat.format(r.topSubidaMonto)})',
+                          l10n.comparativeTopRise(r.topSubidaNombre!,
+                              MoneyFormat.format(r.topSubidaMonto)),
                           style: TextStyle(
                               fontSize: 12, color: app.colors.expense)),
                     ),
@@ -117,13 +129,15 @@ class ComparativesCard extends StatelessWidget {
                 padding: EdgeInsets.only(top: app.spacing.xxs),
                 child: Row(
                   children: [
-                    Icon(Icons.arrow_downward, size: 14, color: app.colors.income),
+                    Icon(Icons.arrow_downward,
+                        size: 14, color: app.colors.income),
                     SizedBox(width: app.spacing.xs),
                     Expanded(
                       child: Text(
-                          'Bajó más: ${r.topBajadaNombre} (-${MoneyFormat.format(r.topBajadaMonto)})',
-                          style:
-                              TextStyle(fontSize: 12, color: app.colors.income)),
+                          l10n.comparativeTopFall(r.topBajadaNombre!,
+                              MoneyFormat.format(r.topBajadaMonto)),
+                          style: TextStyle(
+                              fontSize: 12, color: app.colors.income)),
                     ),
                   ],
                 ),

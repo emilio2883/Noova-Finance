@@ -1,0 +1,15 @@
+{
+  "pdfReportTitle": "Noova Finance Report",
+  "pdfPeriod": "Period: {start} - {end}",
+  "pdfSummary": "Summary",
+  "pdfComparative": "Comparison vs previous month",
+  "pdfTopAnalysis": "Analysis: top expense categories",
+  "pdfDistribution": "Expense distribution by category",
+  "pdfSuggestions": "Suggestions to improve your finances",
+  "pdfMovements": "Movements ({count})",
+  "pdfSuggestionOver": "Your expenses exceed your income this period. Review the categories with the highest spending and set budgets.",
+  "pdfSuggestionPositive": "You're in the positive: you could put part of the profit into a savings goal to strengthen your fund.",
+  "pdfSuggestionTop": "\"{name}\" accounts for {pct}% of your spending. It is the category with the greatest optimization opportunity.",
+  "pdfSuggestionUp": "Your spending rose {pct}% versus last month. Identify what changed to control it.",
+  "pdfSuggestionDown": "Great! Your spending fell {pct}% versus last month."
+}

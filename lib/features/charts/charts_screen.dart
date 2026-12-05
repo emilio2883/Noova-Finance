@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/decimal_utils.dart';
@@ -32,10 +33,20 @@ class _Slice {
   const _Slice(this.name, this.amount, this.color);
 }
 
-const _monthAbbr = [
-  'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-  'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
-];
+List<String> _monthAbbr(AppLocalizations l10n) => [
+      l10n.chartMonthJan,
+      l10n.chartMonthFeb,
+      l10n.chartMonthMar,
+      l10n.chartMonthApr,
+      l10n.chartMonthMay,
+      l10n.chartMonthJun,
+      l10n.chartMonthJul,
+      l10n.chartMonthAug,
+      l10n.chartMonthSep,
+      l10n.chartMonthOct,
+      l10n.chartMonthNov,
+      l10n.chartMonthDec,
+    ];
 
 class ChartsScreen extends ConsumerStatefulWidget {
   const ChartsScreen({super.key});
@@ -79,51 +90,52 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Análisis'),
+        title: Text(l10n.chartTitle),
       ),
       body: RepaintBoundary(
         key: _boundaryKey,
         child: ColoredBox(
           color: Theme.of(context).scaffoldBackgroundColor,
           child: FutureBuilder<_Data>(
-        future: _load(),
-        builder: (context, snap) {
-          if (snap.connectionState == ConnectionState.waiting) {
-            return const LoadingState();
-          }
-          if (snap.hasError) {
-            return ErrorState(
-              message: 'No pudimos cargar el análisis.',
-              onRetry: () => setState(() {}),
-            );
-          }
-          final data = snap.data!;
-          final range = _view.range(_anchor);
-          return ListView(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.app.spacing.md,
-              vertical: context.app.spacing.sm,
-            ),
-            children: [
-              PeriodSelector(
-                view: _view,
-                anchor: _anchor,
-                onViewChanged: (v) => setState(() => _view = v),
-                onShift: _shift,
-              ),
-              SizedBox(height: context.app.spacing.md),
-              _DonutCard(data: data, start: range.$1, end: range.$2),
-              SizedBox(height: context.app.spacing.md),
-              _SaldoLineCard(data: data, anchor: _anchor),
-              SizedBox(height: context.app.spacing.md),
-              _BarsCard(data: data, anchor: _anchor),
-              SizedBox(height: context.app.spacing.lg),
-            ],
-          );
-        },
-      ),
+            future: _load(),
+            builder: (context, snap) {
+              if (snap.connectionState == ConnectionState.waiting) {
+                return const LoadingState();
+              }
+              if (snap.hasError) {
+                return ErrorState(
+                  message: l10n.chartLoadError,
+                  onRetry: () => setState(() {}),
+                );
+              }
+              final data = snap.data!;
+              final range = _view.range(_anchor);
+              return ListView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.app.spacing.md,
+                  vertical: context.app.spacing.sm,
+                ),
+                children: [
+                  PeriodSelector(
+                    view: _view,
+                    anchor: _anchor,
+                    onViewChanged: (v) => setState(() => _view = v),
+                    onShift: _shift,
+                  ),
+                  SizedBox(height: context.app.spacing.md),
+                  _DonutCard(data: data, start: range.$1, end: range.$2),
+                  SizedBox(height: context.app.spacing.md),
+                  _SaldoLineCard(data: data, anchor: _anchor),
+                  SizedBox(height: context.app.spacing.md),
+                  _BarsCard(data: data, anchor: _anchor),
+                  SizedBox(height: context.app.spacing.lg),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -153,12 +165,13 @@ class _ChartCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             if (subtitle != null) ...[
               SizedBox(height: app.spacing.xxs),
               Text(subtitle!,
-                  style: TextStyle(
-                      fontSize: 12, color: app.colors.textSecondary)),
+                  style:
+                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
             ],
             SizedBox(height: app.spacing.md),
             body,
@@ -179,11 +192,18 @@ class _DonutCard extends StatelessWidget {
   final DateTime start;
   final DateTime end;
 
-  const _DonutCard({required this.data, required this.start, required this.end});
+  const _DonutCard(
+      {required this.data, required this.start, required this.end});
 
-  List<_Slice> _slices(AppColors colors) {
-    final palette = [colors.primary, colors.income, colors.expense, colors.warning,
-        colors.secondary, colors.hero];
+  List<_Slice> _slices(AppColors colors, AppLocalizations l10n) {
+    final palette = [
+      colors.primary,
+      colors.income,
+      colors.expense,
+      colors.warning,
+      colors.secondary,
+      colors.hero
+    ];
     final byLeaf = SaldoCalculator.gastosPorCategoria(data.txns, start, end);
     final principals = data.categories.values
         .where((c) =>
@@ -195,7 +215,8 @@ class _DonutCard extends StatelessWidget {
     final totals = <Category, Decimal>{};
     for (final p in principals) {
       var total = byLeaf[p.id] ?? Decimal.zero;
-      for (final ch in data.categories.values.where((c) => c.parentId == p.id)) {
+      for (final ch
+          in data.categories.values.where((c) => c.parentId == p.id)) {
         total += byLeaf[ch.id] ?? Decimal.zero;
       }
       if (total > Decimal.zero) totals[p] = total;
@@ -203,14 +224,17 @@ class _DonutCard extends StatelessWidget {
     final entries = totals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final top = entries.take(6).toList();
-    final rest = entries.skip(6).map((e) => e.value).fold<Decimal>(
-        Decimal.zero, (a, b) => a + b);
+    final rest = entries
+        .skip(6)
+        .map((e) => e.value)
+        .fold<Decimal>(Decimal.zero, (a, b) => a + b);
     final slices = <_Slice>[];
     for (var i = 0; i < top.length; i++) {
-      slices.add(_Slice(top[i].key.name, top[i].value, palette[i % palette.length]));
+      slices.add(
+          _Slice(top[i].key.name, top[i].value, palette[i % palette.length]));
     }
     if (rest > Decimal.zero) {
-      slices.add(_Slice('Otros', rest, colors.textSecondary));
+      slices.add(_Slice(l10n.chartOthers, rest, colors.textSecondary));
     }
     return slices;
   }
@@ -218,25 +242,26 @@ class _DonutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    final slices = _slices(app.colors);
+    final l10n = AppLocalizations.of(context);
+    final slices = _slices(app.colors, l10n);
     final total = slices.fold<Decimal>(Decimal.zero, (a, s) => a + s.amount);
     if (slices.isEmpty || total == Decimal.zero) {
       return _ChartCard(
-        title: 'Gastos por categoría',
-        body: const EmptyState(
+        title: l10n.chartExpensesByCategory,
+        body: EmptyState(
           icon: Icons.donut_large_outlined,
-          title: 'Sin gastos',
-          message: 'No hay gastos registrados en este periodo.',
+          title: l10n.chartNoExpenses,
+          message: l10n.chartNoExpensesMessage,
         ),
       );
     }
     return _ChartCard(
-      title: 'Gastos por categoría',
+      title: l10n.chartExpensesByCategory,
       subtitle: _viewLabel(),
       body: SizedBox(
         height: 220,
         child: Semantics(
-          label: 'Gráfico de dona de gastos por categoría',
+          label: l10n.chartDonutSemantics,
           child: PieChart(
             PieChartData(
               sectionsSpace: 2,
@@ -248,7 +273,8 @@ class _DonutCard extends StatelessWidget {
                     color: s.color,
                     radius: 58,
                     showTitle: (s.amount.toDouble() / total.toDouble()) > 0.07,
-                    title: '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
+                    title:
+                        '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
                     titleStyle: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -274,10 +300,14 @@ class _DonutCard extends StatelessWidget {
                         color: s.color, borderRadius: app.radii.brXs),
                   ),
                   SizedBox(width: app.spacing.sm),
-                  Expanded(child: Text(s.name, style: const TextStyle(fontSize: 13))),
-                  Text('${MoneyFormat.format(s.amount)}  ·  '
+                  Expanded(
+                      child:
+                          Text(s.name, style: const TextStyle(fontSize: 13))),
+                  Text(
+                      '${MoneyFormat.format(s.amount)}  ·  '
                       '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -301,6 +331,7 @@ class _SaldoLineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     final ends = QuincenaUtils.lastMonthEnds(anchor, 12);
     final series = SaldoCalculator.saldoMensual(data.txns, anchor, 12);
     final values = series.map((d) => d.toDouble()).toList();
@@ -314,12 +345,12 @@ class _SaldoLineCard extends StatelessWidget {
     final maxY = maxV + span * 0.1;
 
     return _ChartCard(
-      title: 'Saldo acumulado',
-      subtitle: 'Últimos 12 meses',
+      title: l10n.chartCumulativeBalance,
+      subtitle: l10n.chartLast12Months,
       body: SizedBox(
         height: 210,
         child: Semantics(
-          label: 'Gráfico de línea del saldo acumulado',
+          label: l10n.chartLineSemantics,
           child: LineChart(
             LineChartData(
               minX: 0,
@@ -358,7 +389,7 @@ class _SaldoLineCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) {
                       final i = v.round();
                       if (i >= 0 && i < ends.length) {
-                        return Text(_monthAbbr[ends[i].month - 1],
+                        return Text(_monthAbbr(l10n)[ends[i].month - 1],
                             style: TextStyle(
                                 fontSize: 10, color: app.colors.textSecondary));
                       }
@@ -406,6 +437,7 @@ class _BarsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     final ends = QuincenaUtils.lastMonthEnds(anchor, 12);
     final ing = <double>[];
     final gas = <double>[];
@@ -417,21 +449,21 @@ class _BarsCard extends StatelessWidget {
     final maxV = [...ing, ...gas].fold<double>(0, math.max);
     if (maxV <= 0) {
       return _ChartCard(
-        title: 'Ingresos vs Gastos',
-        body: const EmptyState(
+        title: l10n.chartIncomeVsExpenses,
+        body: EmptyState(
           icon: Icons.bar_chart_outlined,
-          title: 'Sin movimientos',
-          message: 'No hay ingresos ni gastos en los últimos meses.',
+          title: l10n.chartNoMovements,
+          message: l10n.chartNoMovementsMessage,
         ),
       );
     }
     return _ChartCard(
-      title: 'Ingresos vs Gastos',
-      subtitle: 'Últimos 12 meses',
+      title: l10n.chartIncomeVsExpenses,
+      subtitle: l10n.chartLast12Months,
       body: SizedBox(
         height: 220,
         child: Semantics(
-          label: 'Gráfico de barras de ingresos contra gastos por mes',
+          label: l10n.chartBarsSemantics,
           child: BarChart(
             BarChartData(
               alignment: BarChartAlignment.spaceAround,
@@ -468,7 +500,7 @@ class _BarsCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) {
                       final i = v.round();
                       if (i >= 0 && i < ends.length) {
-                        return Text(_monthAbbr[ends[i].month - 1],
+                        return Text(_monthAbbr(l10n)[ends[i].month - 1],
                             style: TextStyle(
                                 fontSize: 10, color: app.colors.textSecondary));
                       }
@@ -505,9 +537,9 @@ class _BarsCard extends StatelessWidget {
       legend: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _dot(context, app.colors.income, 'Ingresos'),
+          _dot(context, app.colors.income, l10n.chartIncomeLegend),
           SizedBox(width: app.spacing.md),
-          _dot(context, app.colors.expense, 'Gastos'),
+          _dot(context, app.colors.expense, l10n.chartExpensesLegend),
         ],
       ),
     );
@@ -518,8 +550,8 @@ class _BarsCard extends StatelessWidget {
           Container(
             width: 12,
             height: 12,
-            decoration:
-                BoxDecoration(color: color, borderRadius: context.app.radii.brXs),
+            decoration: BoxDecoration(
+                color: color, borderRadius: context.app.radii.brXs),
           ),
           SizedBox(width: context.app.spacing.xs),
           Text(label, style: const TextStyle(fontSize: 12)),

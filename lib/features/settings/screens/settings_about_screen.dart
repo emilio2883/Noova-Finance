@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
 
@@ -10,8 +11,9 @@ class SettingsAboutScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Acerca de')),
+      appBar: AppBar(title: Text(l10n.settingsAboutTitle)),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -19,15 +21,14 @@ class SettingsAboutScreen extends ConsumerWidget {
             SettingsItemTile(
               key: const ValueKey('settings_item_about'),
               icon: Icons.info_outline,
-              title: 'Acerca de Noova Finance',
-              subtitle: 'Versión 1.1 · 100% offline, datos locales',
+              title: l10n.settingsAboutItemTitle,
+              subtitle: l10n.settingsAboutVersion,
               onTap: () => showAboutDialog(
                 context: context,
                 applicationName: 'Noova Finance',
                 applicationVersion: '1.1',
-                children: const [
-                  Text(
-                      'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.'),
+                children: [
+                  Text(l10n.settingsAboutBody),
                 ],
               ),
             ),

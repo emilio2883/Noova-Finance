@@ -53,6 +53,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: NoovaTheme.lightTheme,
+          locale: const Locale('es'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
             body: LockScreen(
               pinHash: '1234',
@@ -73,6 +76,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: NoovaTheme.lightTheme,
+          locale: const Locale('es'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
             body: LockScreen(
               pinHash: '1234',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../core/utils/money_format.dart';
 import '../../budgets/budget_editor_sheet.dart';
 import '../../transaction/quick_add_modal.dart';
@@ -62,6 +63,7 @@ class CategoryDashboardCard extends ConsumerWidget {
   }
 
   void _openDetail(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -78,13 +80,13 @@ class CategoryDashboardCard extends ConsumerWidget {
           padding: const EdgeInsets.all(20),
           children: [
             Text(spend.parent.name,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text('Gasto del mes: ${MoneyFormat.format(spend.total)}',
+            Text(l10n.dashCatCardMonthSpend(MoneyFormat.format(spend.total)),
                 style: TextStyle(color: context.app.colors.textSecondary)),
             const SizedBox(height: 16),
-            for (final child in spend.children)
-              _ChildRow(child: child),
+            for (final child in spend.children) _ChildRow(child: child),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -95,7 +97,7 @@ class CategoryDashboardCard extends ConsumerWidget {
                       _openAdd(context);
                     },
                     icon: const Icon(Icons.add),
-                    label: const Text('Agregar gasto'),
+                    label: Text(l10n.dashCatCardAddExpense),
                     style: FilledButton.styleFrom(
                       backgroundColor: context.app.colors.income,
                       foregroundColor: Colors.black,
@@ -110,7 +112,7 @@ class CategoryDashboardCard extends ConsumerWidget {
                       _openBudgets(context);
                     },
                     icon: const Icon(Icons.savings_outlined),
-                    label: const Text('Presupuesto'),
+                    label: Text(l10n.dashCatCardBudget),
                     style: FilledButton.styleFrom(
                       backgroundColor: context.app.colors.primary,
                       foregroundColor: Colors.black,
@@ -127,91 +129,96 @@ class CategoryDashboardCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Card(
-        child: InkWell(
-          borderRadius: AppRadii.standard.brMd,
-          onTap: () => _openDetail(context),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+      child: InkWell(
+        borderRadius: AppRadii.standard.brMd,
+        onTap: () => _openDetail(context),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(spend.parent.name,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(MoneyFormat.format(spend.total),
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.bold)),
+                      if (periodTotal > 0)
+                        Text(
+                          l10n.dashCatCardPercentOfMonth(
+                              (spend.total.toDouble() / periodTotal * 100)
+                                  .toStringAsFixed(0)),
+                          style: TextStyle(
+                              fontSize: 10,
+                              color: context.app.colors.textSecondary),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              AnimatedProgressBar(
+                value: _fraction,
+                minHeight: 8,
+                borderRadius: AppRadii.standard.brXs,
+                backgroundColor:
+                    Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: context.app.colors.expense,
+              ),
+              if (spend.hasBudget) ...[
+                const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Text(spend.parent.name,
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
+                    Text(
+                      l10n.dashCatCardBudgetAmount(
+                          MoneyFormat.format(spend.budget)),
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: context.app.colors.textSecondary),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(MoneyFormat.format(spend.total),
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.bold)),
-                        if (periodTotal > 0)
-                          Text(
-                            '${(spend.total.toDouble() / periodTotal * 100).toStringAsFixed(0)}% del mes',
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: context.app.colors.textSecondary),
-                          ),
-                      ],
+                    Text(
+                      '${spend.percentUsed}%',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: spend.percentUsed >= 100
+                            ? context.app.colors.expense
+                            : spend.percentUsed >= 80
+                                ? context.app.colors.warning
+                                : context.app.colors.income,
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 AnimatedProgressBar(
-                  value: _fraction,
-                  minHeight: 8,
+                  value: (spend.percentUsed / 100).clamp(0.0, 1.0),
+                  minHeight: 5,
                   borderRadius: AppRadii.standard.brXs,
                   backgroundColor:
                       Theme.of(context).colorScheme.surfaceContainerHighest,
-                  color: context.app.colors.expense,
+                  color: spend.percentUsed >= 100
+                      ? context.app.colors.expense
+                      : spend.percentUsed >= 80
+                          ? context.app.colors.warning
+                          : context.app.colors.primary,
                 ),
-                if (spend.hasBudget) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Presupuesto: ${MoneyFormat.format(spend.budget)}',
-                        style: TextStyle(
-                            fontSize: 11, color: context.app.colors.textSecondary),
-                      ),
-                      Text(
-                        '${spend.percentUsed}%',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: spend.percentUsed >= 100
-                              ? context.app.colors.expense
-                              : spend.percentUsed >= 80
-                                  ? context.app.colors.warning
-                                  : context.app.colors.income,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  AnimatedProgressBar(
-                    value: (spend.percentUsed / 100).clamp(0.0, 1.0),
-                    minHeight: 5,
-                    borderRadius: AppRadii.standard.brXs,
-                    backgroundColor:
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
-                    color: spend.percentUsed >= 100
-                        ? context.app.colors.expense
-                        : spend.percentUsed >= 80
-                            ? context.app.colors.warning
-                            : context.app.colors.primary,
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
+      ),
     );
   }
 }

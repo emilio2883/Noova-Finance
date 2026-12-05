@@ -30,11 +30,7 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
     'Fondos',
     'Otros'
   ];
-  static const _modes = [
-    ('market', 'Mercado (ticker)'),
-    ('nav', 'Fondo (valor de cuota)'),
-    ('manual', 'Manual (valor fijo)'),
-  ];
+  static const _modes = ['market', 'nav', 'manual'];
   late final TextEditingController _ticker;
   late final TextEditingController _name;
   late final TextEditingController _qty;
@@ -116,6 +112,17 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
   int _bps(TextEditingController c) =>
       DecimalUtils.tryParse(c.text)?.shift(4).toBigInt().toInt() ?? 0;
 
+  String _modeLabel(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'market':
+        return l10n.invModeMarket;
+      case 'nav':
+        return l10n.invModeNav;
+      default:
+        return l10n.invModeManual;
+    }
+  }
+
   Future<void> _save() async {
     if (!_valid) return;
     setState(() => _saving = true);
@@ -158,21 +165,21 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
   Future<void> _delete() async {
     final h = widget.holding;
     if (h == null) return;
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar activo'),
-        content:
-            Text('¿Eliminar ${h.name}? No borra los aportes ya registrados.'),
+        title: Text(l10n.invDeleteAsset),
+        content: Text(l10n.invDeleteConfirm(h.name)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(
                   backgroundColor: context.app.colors.expense),
-              child: const Text('Eliminar')),
+              child: Text(l10n.commonDelete)),
         ],
       ),
     );
@@ -195,15 +202,18 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
     if (d != null) setSt(() => set(d));
   }
 
-  Widget _dateRow(String label, DateTime d, VoidCallback onChange) => Row(
+  Widget _dateRow(String text, VoidCallback onChange) => Row(
         children: [
-          Expanded(child: Text('$label: ${d.day}/${d.month}/${d.year}')),
-          TextButton(onPressed: onChange, child: const Text('Cambiar')),
+          Expanded(child: Text(text)),
+          TextButton(
+              onPressed: onChange,
+              child: Text(AppLocalizations.of(context).commonChange)),
         ],
       );
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final app = context.app;
     return Padding(
       padding:
@@ -217,17 +227,20 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                    widget.holding == null ? 'Agregar activo' : 'Editar activo',
+                    widget.holding == null
+                        ? l10n.invAddAsset
+                        : l10n.invEditAsset,
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.bold)),
                 SizedBox(height: app.spacing.md),
                 DropdownButtonFormField<String>(
                   value: _mode,
                   decoration:
-                      const InputDecoration(labelText: 'Tipo de valoración'),
+                      InputDecoration(labelText: l10n.invFieldValuationType),
                   items: [
                     for (final m in _modes)
-                      DropdownMenuItem(value: m.$1, child: Text(m.$2)),
+                      DropdownMenuItem(
+                          value: m, child: Text(_modeLabel(m, l10n))),
                   ],
                   onChanged: (v) => setSt(() => _mode = v ?? 'market'),
                 ),
@@ -238,7 +251,7 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
                 SizedBox(height: app.spacing.md),
                 FilledButton(
                   onPressed: _valid && !_saving ? _save : null,
-                  child: Text(_saving ? 'Guardando…' : 'Guardar'),
+                  child: Text(_saving ? l10n.invSaving : l10n.commonSave),
                 ),
                 if (widget.holding != null &&
                     widget.holding!.valuationMode == 'nav')
@@ -249,7 +262,7 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
                           context, ref, widget.holding!);
                       if (changed && mounted) navigator.pop(true);
                     },
-                    child: const Text('Registrar aporte'),
+                    child: Text(l10n.invRegisterContribution),
                   ),
                 if (widget.holding != null &&
                     (widget.holding!.valuationMode == 'nav' ||
@@ -264,13 +277,13 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
                       }
                     },
                     child: Text(widget.holding!.valuationMode == 'nav'
-                        ? 'Actualizar valor de la cuota'
-                        : 'Actualizar valor'),
+                        ? l10n.invUpdateNavValue
+                        : l10n.invUpdateValue),
                   ),
                 if (widget.holding != null)
                   TextButton(
                     onPressed: _delete,
-                    child: Text('Eliminar activo',
+                    child: Text(l10n.invDeleteAsset,
                         style: TextStyle(color: app.colors.expense)),
                   ),
               ],
@@ -281,32 +294,35 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
     );
   }
 
-  List<Widget> _marketFields(StateSetter setSt) => [
-        Row(children: [
-          Expanded(
-            flex: 2,
-            child: TextField(
-              controller: _ticker,
-              textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Ticker'),
-              onChanged: (_) => setSt(() {}),
-            ),
+  List<Widget> _marketFields(StateSetter setSt) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      Row(children: [
+        Expanded(
+          flex: 2,
+          child: TextField(
+            controller: _ticker,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(labelText: l10n.invFieldTicker),
+            onChanged: (_) => setSt(() {}),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 3,
-            child: TextField(
-                controller: _name,
-                decoration: const InputDecoration(labelText: 'Nombre')),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        _classDropdown(setSt),
-        const SizedBox(height: 8),
-        _currencyBroker(),
-        const SizedBox(height: 8),
-        _lotsManager(context),
-      ];
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 3,
+          child: TextField(
+              controller: _name,
+              decoration: InputDecoration(labelText: l10n.commonName)),
+        ),
+      ]),
+      const SizedBox(height: 8),
+      _classDropdown(setSt),
+      const SizedBox(height: 8),
+      _currencyBroker(),
+      const SizedBox(height: 8),
+      _lotsManager(context),
+    ];
+  }
 
   Widget _lotsManager(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -342,100 +358,114 @@ class _InvestmentEditorSheetState extends ConsumerState<InvestmentEditorSheet> {
     );
   }
 
-  List<Widget> _navFields(StateSetter setSt) => [
-        TextField(
-            controller: _name,
-            decoration: const InputDecoration(
-                labelText: 'Nombre (ej. Fondo Progreso)')),
-        const SizedBox(height: 8),
-        _classDropdown(setSt),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: TextField(
-                controller: _qty,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Nº de cuotas'),
-                onChanged: (_) => setSt(() {})),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-                controller: _navValue,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Valor de la cuota', prefixText: r'$ '),
-                onChanged: (_) => setSt(() {})),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        _dateRow('Cuota', _navDate,
-            () => _pickDate(_navDate, (d) => _navDate = d, setSt)),
-        TextField(
-            controller: _invested,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-                labelText: 'Capital aportado', prefixText: r'$ '),
-            onChanged: (_) => setSt(() {})),
-        const SizedBox(height: 8),
-        _currencyBroker(),
-      ];
-
-  List<Widget> _manualFields(StateSetter setSt) => [
-        TextField(
-            controller: _name,
-            decoration: const InputDecoration(
-                labelText: 'Nombre (ej. CD / Renta fija)')),
-        const SizedBox(height: 8),
-        _classDropdown(setSt),
-        const SizedBox(height: 8),
-        TextField(
-            controller: _manualValue,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-                labelText: 'Valor actual', prefixText: r'$ '),
-            onChanged: (_) => setSt(() {})),
-        _dateRow('Valor', _manualDate,
-            () => _pickDate(_manualDate, (d) => _manualDate = d, setSt)),
-        TextField(
-            controller: _invested,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-                labelText: 'Capital aportado', prefixText: r'$ '),
-            onChanged: (_) => setSt(() {})),
-        const SizedBox(height: 8),
-        _currencyBroker(),
-      ];
-
-  Widget _classDropdown(StateSetter setSt) => DropdownButtonFormField<String>(
-        value: _assetClass,
-        decoration: const InputDecoration(labelText: 'Clase de activo'),
-        items: [
-          for (final c in _classes) DropdownMenuItem(value: c, child: Text(c))
-        ],
-        onChanged: (v) => setSt(() => _assetClass = v ?? 'Acciones'),
-      );
-
-  Widget _currencyBroker() => Row(children: [
+  List<Widget> _navFields(StateSetter setSt) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      TextField(
+          controller: _name,
+          decoration: InputDecoration(labelText: l10n.invFieldNameFundHint)),
+      const SizedBox(height: 8),
+      _classDropdown(setSt),
+      const SizedBox(height: 8),
+      Row(children: [
         Expanded(
-          child: DropdownButtonFormField<String>(
-            value: _currency,
-            decoration: const InputDecoration(labelText: 'Moneda'),
-            items: const [
-              DropdownMenuItem(value: 'USD', child: Text('USD')),
-              DropdownMenuItem(value: 'PAB', child: Text('PAB')),
-            ],
-            onChanged: (v) => setState(() => _currency = v ?? 'USD'),
-          ),
+          child: TextField(
+              controller: _qty,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.invFieldUnits),
+              onChanged: (_) => setSt(() {})),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
-              controller: _broker,
-              decoration:
-                  const InputDecoration(labelText: 'Broker (opcional)')),
+              controller: _navValue,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                  labelText: l10n.invFieldNavValue, prefixText: r'$ '),
+              onChanged: (_) => setSt(() {})),
         ),
-      ]);
+      ]),
+      const SizedBox(height: 8),
+      _dateRow(
+          l10n.invDateNavRow(
+              '${_navDate.day}/${_navDate.month}/${_navDate.year}'),
+          () => _pickDate(_navDate, (d) => _navDate = d, setSt)),
+      TextField(
+          controller: _invested,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+              labelText: l10n.invFieldInvestedCapital, prefixText: r'$ '),
+          onChanged: (_) => setSt(() {})),
+      const SizedBox(height: 8),
+      _currencyBroker(),
+    ];
+  }
+
+  List<Widget> _manualFields(StateSetter setSt) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      TextField(
+          controller: _name,
+          decoration: InputDecoration(labelText: l10n.invFieldNameManualHint)),
+      const SizedBox(height: 8),
+      _classDropdown(setSt),
+      const SizedBox(height: 8),
+      TextField(
+          controller: _manualValue,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+              labelText: l10n.invFieldCurrentValue, prefixText: r'$ '),
+          onChanged: (_) => setSt(() {})),
+      _dateRow(
+          l10n.invDateValueRow(
+              '${_manualDate.day}/${_manualDate.month}/${_manualDate.year}'),
+          () => _pickDate(_manualDate, (d) => _manualDate = d, setSt)),
+      TextField(
+          controller: _invested,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+              labelText: l10n.invFieldInvestedCapital, prefixText: r'$ '),
+          onChanged: (_) => setSt(() {})),
+      const SizedBox(height: 8),
+      _currencyBroker(),
+    ];
+  }
+
+  Widget _classDropdown(StateSetter setSt) {
+    final l10n = AppLocalizations.of(context);
+    return DropdownButtonFormField<String>(
+      value: _assetClass,
+      decoration: InputDecoration(labelText: l10n.invFieldAssetClass),
+      items: [
+        for (final c in _classes) DropdownMenuItem(value: c, child: Text(c))
+      ],
+      onChanged: (v) => setSt(() => _assetClass = v ?? 'Acciones'),
+    );
+  }
+
+  Widget _currencyBroker() {
+    final l10n = AppLocalizations.of(context);
+    return Row(children: [
+      Expanded(
+        child: DropdownButtonFormField<String>(
+          value: _currency,
+          decoration: InputDecoration(labelText: l10n.invFieldCurrency),
+          items: const [
+            DropdownMenuItem(value: 'USD', child: Text('USD')),
+            DropdownMenuItem(value: 'PAB', child: Text('PAB')),
+          ],
+          onChanged: (v) => setState(() => _currency = v ?? 'USD'),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: TextField(
+            controller: _broker,
+            decoration:
+                InputDecoration(labelText: l10n.invFieldBrokerOptional)),
+      ),
+    ]);
+  }
 }

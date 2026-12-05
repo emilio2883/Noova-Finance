@@ -1,14 +1,12 @@
 {
   "@@locale": "es",
   "appTitle": "Noova Finance",
-
   "navConsumo": "Consumo",
   "navPresupuestos": "Presupuestos",
   "navInicio": "Inicio",
   "navInicioLongPressHint": "Inicio (mantén para voz)",
   "navMetas": "Metas",
   "navAjustes": "Ajustes",
-
   "settingsTitle": "Ajustes",
   "settingsGroupGeneral": "General",
   "settingsGroupGeneralSub": "Gestión, búsqueda, seguridad y voz",
@@ -22,14 +20,12 @@
   "settingsGroupIdiomaSub": "Idioma de la aplicación",
   "settingsGroupAcerca": "Acerca de",
   "settingsGroupAcercaSub": "Información y versión",
-
   "langTitle": "Idioma",
   "langDescription": "Elige el idioma de la aplicación.",
   "langModeSystem": "Auto (seguir el sistema)",
   "langModeSpanish": "Español",
   "langModeEnglish": "English",
   "langHelper": "Con «Auto» la app usa el idioma del sistema; si no es español ni inglés, usa español.",
-
   "dashViewAnalysisTooltip": "Ver análisis",
   "dashLoadError": "No pudimos cargar tu dashboard.",
   "dashSectionComparativas": "COMPARATIVOS",
@@ -39,108 +35,149 @@
   "dashGlobalBudgetUsed": "{pct}% del presupuesto usado",
   "@dashGlobalBudgetUsed": {
     "placeholders": {
-      "pct": {"type": "int"}
+      "pct": {
+        "type": "int"
+      }
     }
   },
   "dashBudgetAlert": "{name}: {percent}% (límite {threshold}%)",
   "@dashBudgetAlert": {
     "placeholders": {
-      "name": {"type": "String"},
-      "percent": {"type": "int"},
-      "threshold": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "threshold": {
+        "type": "int"
+      }
     }
   },
   "dashGoalsTitle": "Metas de ahorro",
   "dashGoalsCount": "{count} metas",
   "@dashGoalsCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "dashGoalsOf": "{saved} de {target}",
   "@dashGoalsOf": {
     "placeholders": {
-      "saved": {"type": "String"},
-      "target": {"type": "String"}
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "dashGoalExceeded": "{name}: meta superada ({pct}%)",
   "@dashGoalExceeded": {
     "placeholders": {
-      "name": {"type": "String"},
-      "pct": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
     }
   },
   "dashGoalReached": "{name}: meta alcanzada (100%)",
   "@dashGoalReached": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "dashGoalAlmost": "{name}: {pct}% (¡casi!)",
   "@dashGoalAlmost": {
     "placeholders": {
-      "name": {"type": "String"},
-      "pct": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
     }
   },
   "dashGoalProgress": "{name}: {pct}%",
   "@dashGoalProgress": {
     "placeholders": {
-      "name": {"type": "String"},
-      "pct": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
     }
   },
   "dashInvestments": "Inversiones",
   "dashInvestmentValue": "Valor {value}",
   "@dashInvestmentValue": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
   "dashInvestmentToday": "Hoy {value}",
   "@dashInvestmentToday": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
   "dashNetWorth": "Patrimonio neto",
   "dashCashInvestments": "Efectivo {cash} · Inversiones {inv}",
   "@dashCashInvestments": {
     "placeholders": {
-      "cash": {"type": "String"},
-      "inv": {"type": "String"}
+      "cash": {
+        "type": "String"
+      },
+      "inv": {
+        "type": "String"
+      }
     }
   },
-
   "saldoDisponible": "DISPONIBLE PARA GASTAR",
   "saldoTotal": "Saldo total: {value}",
   "@saldoTotal": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
   "saldoPending": "Comprometido esta quincena: {value}",
   "@saldoPending": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
-
   "utilidadIngresos": "Ingresos",
   "utilidadGastos": "Gastos",
   "utilidadUtilidad": "Utilidad",
   "utilidadAhorro": "Incluye ahorro en metas: {value}",
   "@utilidadAhorro": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
-
   "quickAddBanner": "Dijiste: \"{text}\"",
   "@quickAddBanner": {
     "placeholders": {
-      "text": {"type": "String"}
+      "text": {
+        "type": "String"
+      }
     }
   },
   "quickAddExpense": "Gasto",
@@ -153,21 +190,19 @@
   "quickAddSaveAndAnotherSub": "Mantén la ventana abierta para seguir registrando",
   "quickAddSave": "Guardar",
   "quickAddSavedNext": "Guardado. Registra el siguiente.",
-
   "amountHint": "0.00",
   "amountPrefix": "$ ",
-
   "categoryHint": "Categorías",
   "categoryEmpty": "Sin categorías",
   "categoryError": "Error: {e}",
   "@categoryError": {
     "placeholders": {
-      "e": {"type": "String"}
+      "e": {
+        "type": "String"
+      }
     }
   },
-
   "dateLabel": "Fecha",
-
   "invLotSectionTitle": "Lotes",
   "invLotAdd": "Agregar lote",
   "invLotEdit": "Editar lote",
@@ -197,10 +232,1339 @@
   "invLotCount": "{count} lotes",
   "@invLotCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "lockBiometricUnlock": "Desbloquear con biometría",
-  "lockBiometricReason": "Desbloquea Noova Finance"
+  "lockBiometricReason": "Desbloquea Noova Finance",
+  "commonSave": "Guardar",
+  "commonCancel": "Cancelar",
+  "commonDelete": "Eliminar",
+  "commonRemove": "Quitar",
+  "commonCreate": "Crear",
+  "commonSearch": "Buscar",
+  "commonApply": "Aplicar",
+  "commonChange": "Cambiar",
+  "commonEdit": "Editar",
+  "commonClose": "Cerrar",
+  "commonClear": "Limpiar",
+  "commonBack": "Volver",
+  "commonAdd": "Agregar",
+  "commonName": "Nombre",
+  "commonAmount": "Monto",
+  "commonType": "Tipo",
+  "commonCategory": "Categoría",
+  "commonSubcategory": "Subcategoría",
+  "commonDescription": "Descripción",
+  "commonMonthly": "Mensual",
+  "commonBiweekly": "Quincenal",
+  "commonExpense": "Gasto",
+  "commonIncome": "Ingreso",
+  "commonActive": "Activa",
+  "commonYes": "Sí",
+  "commonNo": "No",
+  "commonAll": "Todos",
+  "appErrorGeneric": "Error: {e}",
+  "@appErrorGeneric": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutTitle": "Acerca de",
+  "settingsAboutItemTitle": "Acerca de Noova Finance",
+  "settingsAboutVersion": "Versión 1.1 · 100% offline, datos locales",
+  "settingsAboutBody": "Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.",
+  "settingsAppearanceTitle": "Apariencia",
+  "settingsAppearanceDarkMode": "Modo oscuro",
+  "settingsAppearanceDarkModeSub": "Desactiva para modo claro",
+  "settingsInvestmentsTitle": "Inversiones/Portafolio",
+  "settingsInvestmentsShow": "Mostrar Inversiones en Inicio",
+  "settingsInvestmentsShowSub": "Tarjetas de portafolio y patrimonio neto",
+  "settingsInvestmentsNavReminder": "Recordarme actualizar el valor de las cuotas",
+  "settingsInvestmentsNavReminderSub": "Aviso mensual para fondos (nav)",
+  "settingsInvestmentsPortfolio": "Inversiones",
+  "settingsInvestmentsPortfolioSub": "Portafolio, valor y rentabilidad",
+  "lockEnterPin": "Ingresa tu PIN",
+  "lockWaitSeconds": "Espera {seconds} s",
+  "@lockWaitSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDataTitle": "Datos y respaldos",
+  "settingsDataSectionImportExport": "Importar/Exportar",
+  "settingsDataImportExcel": "Importar Excel",
+  "settingsDataImportExcelSub": "Cargar archivo Excel de tu Estado Financiero",
+  "settingsDataExportExcel": "Exportar a Excel",
+  "settingsDataExportExcelSub": "Guardar .xlsx en el dispositivo y abrir con Excel",
+  "settingsDataExportCsv": "Exportar CSV",
+  "settingsDataExportCsvSub": "Transacciones en .csv (abre en Excel)",
+  "settingsDataExportPdf": "Exportar PDF (reporte)",
+  "settingsDataExportPdfSub": "Reporte resumido del mes por categoría",
+  "settingsDataSectionBackup": "Copia de seguridad",
+  "settingsDataBackupTitle": "Respaldar datos",
+  "settingsDataBackupSub": "Copia de seguridad local (.noova)",
+  "settingsDataRestoreTitle": "Restaurar datos",
+  "settingsDataRestoreSub": "Recuperar desde un respaldo .noova",
+  "settingsDataSectionDanger": "Zona de peligro",
+  "settingsDataResetTitle": "Borrar todos los datos",
+  "settingsDataResetSub": "Deja la app en cero: datos, categorías, metas y nombre",
+  "settingsDataExportReadyTitle": "Exportación lista",
+  "settingsDataFileSaved": "Archivo guardado en:\n{path}",
+  "@settingsDataFileSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataOpenButton": "Abrir",
+  "settingsDataShareButton": "Compartir",
+  "settingsDataShareBackupText": "Respaldo Noova Finance",
+  "settingsDataErrorExport": "Error al exportar: {e}",
+  "@settingsDataErrorExport": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataResetBody": "Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.",
+  "settingsDataResetConfirm": "Borrar todo",
+  "settingsDataResetDone": "App restablecida: todos los datos fueron eliminados",
+  "settingsDataPickRangeHelp": "Elige el rango de meses a exportar",
+  "settingsDataCsvGenerated": "CSV generado: {name}",
+  "@settingsDataCsvGenerated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataErrorExportCsv": "Error al exportar CSV: {e}",
+  "@settingsDataErrorExportCsv": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataPdfGenerated": "PDF generado: {name}",
+  "@settingsDataPdfGenerated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataErrorExportPdf": "Error al exportar PDF: {e}",
+  "@settingsDataErrorExportPdf": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataBackupCreated": "Respaldo creado: {name}",
+  "@settingsDataBackupCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataErrorBackup": "Error al respaldar: {e}",
+  "@settingsDataErrorBackup": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataRestoreBody": "Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?",
+  "settingsDataRestoreConfirm": "Restaurar",
+  "settingsDataReadFileError": "No se pudo leer el archivo seleccionado",
+  "settingsDataRestoreDone": "Datos restaurados",
+  "settingsDataErrorRestore": "Error al restaurar: {e}",
+  "@settingsDataErrorRestore": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataNoBackups": "Sin respaldos aún",
+  "settingsDataLastBackupToday": "Último respaldo: hoy",
+  "settingsDataLastBackupDays": "Último respaldo: hace {days} día(s)",
+  "@settingsDataLastBackupDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGeneralTitle": "General",
+  "settingsGeneralSectionManagement": "Gestión",
+  "settingsGeneralCategories": "Categorías",
+  "settingsGeneralCategoriesSub": "Principales y subcategorías",
+  "settingsGeneralBudgets": "Presupuestos",
+  "settingsGeneralBudgetsSub": "Límites por subcategoría",
+  "settingsGeneralRecurring": "Recurrentes",
+  "settingsGeneralRecurringSub": "Movimientos automáticos y próximos pagos",
+  "settingsGeneralSubscriptions": "Suscripciones",
+  "settingsGeneralSubscriptionsSub": "Total mensual/anual y recordatorios de cobro",
+  "settingsGeneralSectionSearch": "Búsqueda",
+  "settingsGeneralSearch": "Buscar movimientos",
+  "settingsGeneralSearchSub": "Filtros por texto, categoría, fecha e importe",
+  "settingsGeneralSectionVoice": "Voz",
+  "settingsGeneralSecurity": "Seguridad",
+  "settingsGeneralPinSub": "PIN de acceso",
+  "settingsGeneralVoiceTitle": "Registro por voz",
+  "settingsGeneralVoiceSub": "Dicta una transacción y confírmala",
+  "settingsGeneralVoiceTest": "Probar registro por voz",
+  "pinCurrent": "PIN actual",
+  "pinNew": "Nuevo PIN",
+  "pinContinue": "Continuar",
+  "pinIncorrect": "PIN incorrecto",
+  "pinConfirm": "Confirmar PIN",
+  "pinMismatch": "Los PIN no coinciden",
+  "pinSaved": "PIN guardado",
+  "pinLabel": "PIN (4-6 dígitos)",
+  "pinTitle": "Seguridad",
+  "pinHasPin": "Tienes un PIN configurado.",
+  "pinNoPin": "Configura un PIN para bloquear la app.",
+  "pinChange": "Cambiar PIN",
+  "pinRemove": "Quitar PIN",
+  "pinConfigure": "Configurar PIN",
+  "onboardWelcomeTitle": "Bienvenido a Noova Finance",
+  "onboardWelcomeBody": "Controla tus finanzas personales, 100% offline. Registra gastos en segundos y entiende tu dinero por quincena, mes y año.",
+  "onboardStart": "Comenzar",
+  "onboardHowToStartTitle": "¿Cómo quieres empezar?",
+  "onboardHowToStartBody": "Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.",
+  "onboardImportExcel": "Importar mi Excel",
+  "onboardStartFromScratch": "Empezar de cero",
+  "onboardProfileTitle": "Tu perfil (opcional)",
+  "onboardProfileBody": "Agrega tu nombre y foto para personalizar el saludo en Inicio. Puedes cambiarlo luego tocando tu avatar.",
+  "onboardNameLabel": "Tu nombre",
+  "onboardContinue": "Continuar",
+  "onboardSkip": "Omitir por ahora",
+  "onboardProtectTitle": "Protege tu app (opcional)",
+  "onboardProtectBody": "Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.",
+  "onboardDone": "Listo",
+  "importTitle": "Importar Excel",
+  "importIntroBody": "Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.",
+  "importImporting": "Importando…",
+  "importSelectFile": "Seleccionar archivo",
+  "importCompleted": "Importación completada",
+  "importFileLabel": "Archivo: {name}",
+  "@importFileLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importTransactionsImported": "Transacciones importadas: {count}",
+  "@importTransactionsImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDuplicatesSkipped": "Duplicados omitidos: {count}",
+  "@importDuplicatesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importUnknownRows": "Filas no reconocidas: {rows}",
+  "@importUnknownRows": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "importBackToSettings": "Volver a Ajustes",
+  "importError": "Error al importar: {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importHistoryTitle": "HISTORIAL DE IMPORTACIONES",
+  "importNoImports": "Aún no has importado archivos.",
+  "importRecordSubtitle": "{date} · {imported} importadas · {skipped} duplicadas",
+  "@importRecordSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeleteHistoryTooltip": "Borrar del historial",
+  "searchHint": "Buscar en descripciones…",
+  "searchCategoriesCount": "Categorías ({count})",
+  "@searchCategoriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchOnlyRecurring": "Solo recurrentes",
+  "searchDatesLabel": "Fechas",
+  "searchAmountLabel": "Importe",
+  "searchSummary": "{count, plural, =1{1 movimiento · Ingresos {income} · Gastos {expense}} other{{count} movimientos · Ingresos {income} · Gastos {expense}}}",
+  "@searchSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoResults": "Sin resultados",
+  "searchNoResultsHint": "Ajusta los filtros o busca otro término.",
+  "searchNoCategory": "Sin categoría",
+  "searchRecurring": "recurrente",
+  "searchAmountRange": "Rango de importe",
+  "searchMin": "Mínimo",
+  "searchMax": "Máximo",
+  "subsPaymentScheduled": "Pago programado",
+  "subsFallbackLabel": "Suscripción",
+  "subsCharge": "Cargo",
+  "subsTitle": "Suscripciones",
+  "subsNew": "Nueva suscripción",
+  "subsTotalMonthly": "Total mensual",
+  "subsAnnualProjection": "Proyección anual",
+  "subsPossibleDuplicates": "Posibles duplicadas: {names}",
+  "@subsPossibleDuplicates": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "subsListHeader": "SUSCRIPCIONES ({count})",
+  "@subsListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subsEmptyTitle": "Sin suscripciones",
+  "subsEmptyMessage": "Agrega tus servicios recurrentes para ver su costo real.",
+  "subsDeleteTitle": "Borrar suscripción",
+  "subsDeleteConfirm": "¿Eliminar esta suscripción?",
+  "subsDeleteButton": "Borrar",
+  "subsNoNext": "Sin próxima",
+  "subsSubtitle": "{category} · {freq} · Próx: {next}",
+  "@subsSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "subsReminderSuffix": " · aviso {days}d antes",
+  "@subsReminderSuffix": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subsPausedSuffix": " · PAUSADA",
+  "voiceNewSubcategory": "Nueva subcategoría",
+  "voiceNewCategory": "Nueva categoría",
+  "voiceParentCategory": "Categoría principal",
+  "voiceSubcategoryCreated": "Subcategoría creada",
+  "voiceCategoryCreated": "Categoría creada",
+  "voiceFirstCreateExpenseCategory": "Primero crea una categoría de gasto.",
+  "voiceNewBudget": "Nuevo presupuesto",
+  "voicePeriodBiweekly": "Por quincena",
+  "voicePeriodRecurring": "Recurrente",
+  "voiceBudgetSaved": "Presupuesto guardado",
+  "voiceNewGoal": "Nueva meta",
+  "voiceGoalName": "Nombre de la meta",
+  "voiceGoalTarget": "Objetivo",
+  "voicePeriodManual": "Manual",
+  "voiceGoalCreated": "Meta creada",
+  "voiceMicDenied": "Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.",
+  "voiceError": "Error de voz: {message}",
+  "@voiceError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceUnavailable": "El reconocimiento de voz no está disponible en este dispositivo.",
+  "voiceNothingHeard": "No se escuchó nada. Intenta de nuevo.",
+  "voiceAmountNotUnderstood": "No entendí el monto, intenta otra vez.",
+  "voiceTitle": "Registro por voz",
+  "voiceHint": "Di algo como “gasté 20.50 en supermercado”.",
+  "voiceListening": "Escuchando…",
+  "voiceStop": "Detener",
+  "txnDeleteTitle": "Eliminar transacción",
+  "txnDeleteConfirm": "¿Seguro que deseas eliminar esta transacción?",
+  "txnTitle": "Transacción",
+  "txnRecurringHint": "Recurrente mensual · cambiar el monto actualiza la regla automática",
+  "txnSaveChanges": "Guardar cambios",
+  "profileGreeting": "Hola, {name}!",
+  "@profileGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileYou": "tú",
+  "profileTitle": "Tu perfil",
+  "profileNamePrompt": "¿Cómo te llamas?",
+  "profileChangePhoto": "Cambiar foto",
+  "periodQuincena": "Quincena",
+  "periodMonth": "Mes",
+  "periodYear": "Año",
+  "periodYearLabel": "Año {year}",
+  "@periodYearLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "periodPrev": "Periodo anterior",
+  "periodNext": "Periodo siguiente",
+  "errorStateDefault": "Algo salió mal.",
+  "errorStateRetry": "Reintentar",
+  "fabAddMove": "Agregar movimiento (mantén presionado para mover)",
+  "categoriesNewTitle": "Nueva categoría",
+  "categoriesIsGroup": "Es categoría principal",
+  "categoriesIsGroupSub": "Agrupa subcategorías",
+  "categoriesParentLabel": "Categoría principal",
+  "categoriesNoParent": "Sin principal",
+  "categoriesRename": "Renombrar",
+  "categoriesMoveTitle": "Mover \"{name}\"",
+  "@categoriesMoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesNoParentTop": "Sin principal (nivel superior)",
+  "categoriesDeleteTitle": "Eliminar categoría",
+  "categoriesDeleteConfirm": "¿Eliminar \"{name}\"? Las transacciones existentes conservarán su registro.",
+  "@categoriesDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesMoveTo": "Mover a...",
+  "categoriesHide": "Ocultar",
+  "categoriesShow": "Mostrar",
+  "categoriesUnfavorite": "Quitar de favoritos",
+  "categoriesFavorite": "Marcar favorito",
+  "categoriesTitle": "Categorías",
+  "categoriesSubcount": "{count, plural, =1{1 subcategoría} other{{count} subcategorías}}",
+  "@categoriesSubcount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesVariable": "Variable",
+  "categoriesFixed": "Fija",
+  "categoriesEmptySub": "Sin subcategorías. Agrega una con +",
+  "budgetNeedCategory": "Primero crea una categoría principal en Ajustes > Categorías.",
+  "budgetNewTitle": "Nuevo presupuesto",
+  "budgetEditTitle": "Editar presupuesto",
+  "budgetCategoryPrincipal": "Categoría (principal)",
+  "budgetSelectCategory": "Selecciona la categoría",
+  "budgetNewCategory": "＋ Nueva categoría…",
+  "budgetNewPrincipalCategory": "Nueva categoría principal",
+  "budgetSelectSubcategory": "Selecciona la subcategoría",
+  "budgetNewSubcategory": "＋ Nueva subcategoría…",
+  "budgetNewSubcategoryTitle": "Nueva subcategoría",
+  "budgetPeriod": "Periodo",
+  "budgetPerBiweekly": "Por quincena",
+  "budgetRecurring": "Recurrente",
+  "budgetAmount": "Monto del presupuesto",
+  "budgetAlertLimit": "Límite de alerta (%)",
+  "budgetTitle": "Presupuestos",
+  "budgetCreate": "Crear presupuesto",
+  "budgetSummary": "Resumen de presupuestos",
+  "budgetAtRisk": "{count} en riesgo",
+  "@budgetAtRisk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetSpentOf": "Gastado {spent} de {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetEmptyTitle": "Crea tu primer presupuesto",
+  "budgetEmptyMessage": "Elige una subcategoría y define el monto y el límite de alerta.",
+  "budgetPeriodBiweek": "quincena",
+  "budgetPeriodMonth": "mes",
+  "budgetSpentLimitPeriod": "Gastado {spent} · Límite {limit} / {period}",
+  "@budgetSpentLimitPeriod": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRemaining": "Queda {amount}",
+  "@budgetRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "Excedido {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetEditorTitle": "Presupuestos por quincena",
+  "budgetEditorSubtitle": "Monto y límite de alerta (%) por subcategoría",
+  "budgetLimitPercent": "Límite %",
+  "budgetSave": "Guardar presupuestos",
+  "chartTitle": "Análisis",
+  "chartLoadError": "No pudimos cargar el análisis.",
+  "chartMonthJan": "Ene",
+  "chartMonthFeb": "Feb",
+  "chartMonthMar": "Mar",
+  "chartMonthApr": "Abr",
+  "chartMonthMay": "May",
+  "chartMonthJun": "Jun",
+  "chartMonthJul": "Jul",
+  "chartMonthAug": "Ago",
+  "chartMonthSep": "Sep",
+  "chartMonthOct": "Oct",
+  "chartMonthNov": "Nov",
+  "chartMonthDec": "Dic",
+  "chartOthers": "Otros",
+  "chartExpensesByCategory": "Gastos por categoría",
+  "chartNoExpenses": "Sin gastos",
+  "chartNoExpensesMessage": "No hay gastos registrados en este periodo.",
+  "chartDonutSemantics": "Gráfico de dona de gastos por categoría",
+  "chartCumulativeBalance": "Saldo acumulado",
+  "chartLast12Months": "Últimos 12 meses",
+  "chartLineSemantics": "Gráfico de línea del saldo acumulado",
+  "chartIncomeVsExpenses": "Ingresos vs Gastos",
+  "chartNoMovements": "Sin movimientos",
+  "chartNoMovementsMessage": "No hay ingresos ni gastos en los últimos meses.",
+  "chartBarsSemantics": "Gráfico de barras de ingresos contra gastos por mes",
+  "chartIncomeLegend": "Ingresos",
+  "chartExpensesLegend": "Gastos",
+  "comparativeTitle": "Comparativos",
+  "comparativeVsPrevious": "{label} vs periodo anterior",
+  "@comparativeVsPrevious": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "comparativeAvgDaily": "Gasto promedio diario",
+  "comparativeAvgMonth3m": "Gasto promedio por mes (3m)",
+  "comparativeAvgBiweek3m": "Gasto promedio por quincena (3m)",
+  "comparativeAvgIncomeMonth3m": "Ingreso promedio por mes (3m)",
+  "comparativeSpendTrend": "Tendencia del gasto vs promedio 3 meses: {pct}%",
+  "@comparativeSpendTrend": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "comparativeTopRise": "Subió más: {name} (+{amount})",
+  "@comparativeTopRise": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comparativeTopFall": "Bajó más: {name} (-{amount})",
+  "@comparativeTopFall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashCatCardMonthSpend": "Gasto del mes: {amount}",
+  "@dashCatCardMonthSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashCatCardAddExpense": "Agregar gasto",
+  "dashCatCardBudget": "Presupuesto",
+  "dashCatCardPercentOfMonth": "{pct}% del mes",
+  "@dashCatCardPercentOfMonth": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "dashCatCardBudgetAmount": "Presupuesto: {amount}",
+  "@dashCatCardBudgetAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashRecentEmpty": "Sin transacciones todavía.\n¡Registra la primera con el botón +!",
+  "dashRecentNoCategory": "Sin categoría",
+  "goalsNewGoal": "Nueva meta",
+  "goalsEditGoal": "Editar meta",
+  "goalsNameLabel": "Nombre (ej. Viaje, Fondo de emergencia)",
+  "goalsTargetAmountLabel": "Monto objetivo",
+  "goalsPeriodMonthsLabel": "Periodo en meses (opcional)",
+  "goalsContributionPeriod": "Periodo de aporte",
+  "goalsPeriodManual": "Manual",
+  "goalsPeriodBiweekly": "Por quincena",
+  "goalsPeriodRecurring": "Recurrente",
+  "goalsDeleteTitle": "Eliminar meta",
+  "goalsDeleteConfirm": "¿Eliminar \"{name}\" y sus aportes?",
+  "goalsContributeTo": "Aportar a {name}",
+  "goalsContributeAmountLabel": "Monto a aportar",
+  "goalsContribute": "Aportar",
+  "goalsUseSavingsOf": "Usar ahorro de {name}",
+  "goalsUseAmountLabel": "Monto a usar",
+  "goalsExpenseCategoryLabel": "Categoría del gasto",
+  "goalsRegisterExpense": "Registrar gasto",
+  "goalsUseDescription": "Uso de meta {name}",
+  "goalsContributionsTo": "Aportes a {name}",
+  "goalsNoContributions": "Aún no hay aportes",
+  "goalsDeleteContributionTooltip": "Eliminar aporte",
+  "goalsTitle": "Metas de ahorro",
+  "goalsCreateGoal": "Crear meta",
+  "goalsLoadError": "No pudimos cargar tus metas.",
+  "goalsSummaryTitle": "Resumen de metas",
+  "goalsGlobalPercent": "{pct}% global",
+  "goalsSavedOf": "Ahorrado {saved} de {target}",
+  "goalsCountSummary": "{total} metas · {done} completadas",
+  "goalsEmptyTitle": "Aún no tienes metas",
+  "goalsEmptyMessage": "Crea tu primera meta con el botón de abajo.",
+  "goalsInProgressSection": "METAS EN CURSO",
+  "goalsCompletedSection": "COMPLETADAS ({count})",
+  "goalsUseSavings": "Usar ahorro",
+  "goalsModeAuto": "Automático",
+  "goalsModeManual": "Manual",
+  "goalsMonthlyPlan": "{mode}: {amount}/mes · {months} meses",
+  "goalsNeededPerPeriod": "Aporte/quincena necesario: {amount}",
+  "goalsTargetDate": "Fecha objetivo: {date}",
+  "goalsContributions": "Aportes",
+  "recurringDeleteTitle": "Borrar regla",
+  "recurringDeleteConfirm": "¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.",
+  "recurringDelete": "Borrar",
+  "recurringRule": "Regla",
+  "recurringCopyLabel": "{name} (copia)",
+  "recurringTitle": "Recurrentes",
+  "recurringNewRule": "Nueva regla",
+  "recurringCommittedPerMonth": "Comprometido por mes",
+  "recurringSearchHint": "Buscar regla por nombre o categoría…",
+  "recurringRulesCount": "REGLAS ({count})",
+  "recurringEmptyTitle": "Sin reglas recurrentes",
+  "recurringEmptyMessage": "Crea una regla para generar movimientos automáticamente.",
+  "recurringUpcomingSection": "PRÓXIMOS PAGOS · vista 90 días",
+  "recurringNoUpcoming": "Sin pagos programados.",
+  "recurringFreqMonthly": "Mensual · día {day}",
+  "recurringFreqBiweekly": "Quincenal · día {day}",
+  "recurringNoNextDate": "Sin próxima fecha",
+  "recurringNextDate": "Próx: {date}",
+  "recurringInactive": "Pausada",
+  "recurringDuplicate": "Duplicar",
+  "recurringSkipNext": "Omitir siguiente",
+  "recurringNewCategory": "Nueva categoría",
+  "recurringParentCategory": "Categoría principal",
+  "recurringNewParentCategory": "Nueva categoría principal",
+  "recurringSubcategoryOf": "Subcategoría de {name}",
+  "recurringCategoryExisting": "Categoría (existente)",
+  "recurringSelectCategory": "Selecciona la categoría",
+  "recurringNewCategoryEllipsis": "＋ Nueva categoría…",
+  "recurringPeriodManual": "Manual",
+  "recurringPeriodBiweekly": "Por quincena",
+  "recurringPeriodRecurring": "Recurrente",
+  "recurringNewSubscription": "Nueva suscripción",
+  "recurringEditSubscription": "Editar suscripción",
+  "recurringSubscriptionLabel": "Suscripción (nueva subcategoría)",
+  "recurringSubscriptionHint": "Ej. Netflix, Spotify, Seguro",
+  "recurringPeriodicity": "Periodicidad",
+  "recurringActivationDay": "Día de activación",
+  "recurringDayN": "Día {day}",
+  "recurringSaving": "Guardando…",
+  "recurringNewRuleRecurring": "Nueva regla recurrente",
+  "recurringEditRule": "Editar regla",
+  "recurringLabelOptional": "Etiqueta (opcional)",
+  "recurringLabelHint": "Ej. Netflix, Renta, Seguro",
+  "recurringHasEndDate": "Tiene fecha de fin",
+  "quincenalYearLabel": "Año {year}",
+  "quincenalCategories": "Categorías",
+  "quincenalCategoriesCount": "Categorías ({count})",
+  "quincenalAmountRange": "Rango de importe",
+  "quincenalMin": "Mínimo",
+  "quincenalMax": "Máximo",
+  "quincenalLoadError": "No pudimos cargar el consumo.",
+  "quincenalViewQuincena": "Quincena",
+  "quincenalViewMonth": "Mes",
+  "quincenalViewYear": "Año",
+  "quincenalIncomeByCategory": "INGRESOS POR CATEGORÍA",
+  "quincenalExpenseByCategory": "GASTOS POR CATEGORÍA",
+  "quincenalNoDataInPeriod": "Sin datos en el periodo",
+  "quincenalVsPrevious": "VS PERÍODO ANTERIOR",
+  "quincenalExpensesCompare": "Gastos {cur} vs {prev} ({pct})",
+  "quincenalNoIncreases": "Sin aumentos vs el periodo anterior",
+  "quincenalDates": "Fechas",
+  "quincenalAmount": "Importe",
+  "quincenalMovementsCount": "MOVIMIENTOS ({count})",
+  "quincenalOnlyRecurring": "Solo recurrentes",
+  "quincenalNoMovements": "Sin movimientos con estos filtros",
+  "quincenalNet": "Neto {amount}",
+  "quincenalNoCategory": "Sin categoría",
+  "@goalsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsContributeTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsUseSavingsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsUseDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsContributionsTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsGlobalPercent": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsSavedOf": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsCountSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsCompletedSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsMonthlyPlan": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsNeededPerPeriod": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsTargetDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringCopyLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@recurringFreqMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@recurringFreqBiweekly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@recurringNextDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringSubcategoryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalYearLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalCategoriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalExpensesCompare": {
+    "placeholders": {
+      "cur": {
+        "type": "String"
+      },
+      "prev": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "@quincenalMovementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalNet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invNavDialogTitle": "Valor de la cuota · {name}",
+  "invFieldNavValue": "Valor de la cuota",
+  "invFieldDate": "Fecha: {date}",
+  "invManualDialogTitle": "Valor actual · {name}",
+  "invFieldCurrentValue": "Valor actual",
+  "invContributionDialogTitle": "Registrar aporte · {name}",
+  "invFieldContributionAmount": "Monto del aporte",
+  "invFieldMonthNavValue": "Valor de la cuota del mes",
+  "invContributionCashTitle": "Descontar del efectivo",
+  "invContributionCashSub": "Registra transferencia (no es gasto)",
+  "invContributionSubmit": "Aportar",
+  "invModeMarket": "Mercado (ticker)",
+  "invModeNav": "Fondo (valor de cuota)",
+  "invModeManual": "Manual (valor fijo)",
+  "invAddAsset": "Agregar activo",
+  "invEditAsset": "Editar activo",
+  "invDeleteAsset": "Eliminar activo",
+  "invDeleteConfirm": "¿Eliminar {name}? No borra los aportes ya registrados.",
+  "invFieldValuationType": "Tipo de valoración",
+  "invSaving": "Guardando…",
+  "invRegisterContribution": "Registrar aporte",
+  "invUpdateNavValue": "Actualizar valor de la cuota",
+  "invUpdateValue": "Actualizar valor",
+  "invFieldTicker": "Ticker",
+  "invFieldAssetClass": "Clase de activo",
+  "invFieldCurrency": "Moneda",
+  "invFieldBrokerOptional": "Broker (opcional)",
+  "invFieldNameFundHint": "Nombre (ej. Fondo Progreso)",
+  "invFieldNameManualHint": "Nombre (ej. CD / Renta fija)",
+  "invFieldUnits": "Nº de cuotas",
+  "invFieldInvestedCapital": "Capital aportado",
+  "invDateNavRow": "Cuota: {date}",
+  "invDateValueRow": "Valor: {date}",
+  "invTitle": "Inversiones",
+  "invMovementsTooltip": "Movimientos",
+  "invRegisterDividend": "Registrar dividendo",
+  "invRegisterSale": "Registrar venta",
+  "invRefreshPrices": "Refrescar precios",
+  "invNotifTitle": "Actualizar valor de cuotas",
+  "invNotifBody": "Actualiza la cuota de {name}",
+  "invPricesNotConfigured": "Precios no configurados (FINNHUB_API_KEY).",
+  "invPricesFetchFailed": "No se pudo obtener precios (revisa conexión o la API key).",
+  "invPricesUpdated": "Precios actualizados: {ok} de {total}.",
+  "invLoadError": "No pudimos cargar tu portafolio.",
+  "invEmptyTitle": "Aún no tienes inversiones",
+  "invEmptyMessage": "Agrega tu primer activo para ver su valor y rentabilidad.",
+  "invPortfolioValue": "Valor del portafolio",
+  "invPortfolioToday": "Hoy {value} ({pct}%)",
+  "invUpdatedAgo": "Actualizado {ago}",
+  "invOverdueNav": "Actualiza la cuota de 「{name}」",
+  "invOverdueLastDays": "(última hace {days} días)",
+  "invDistributionTitle": "Distribución y rentabilidad",
+  "invPnlCost": "P&L {pnl} · Costo {cost}",
+  "invPositionsHeader": "POSICIONES ({count})",
+  "invSubtitleNav": "{units} cuotas · cuota {nav} · peso {weight}%",
+  "invSubtitleManual": "Valor manual · peso {weight}%",
+  "invUpdateNavShort": "Actualizar cuota",
+  "invFieldAsset": "Activo",
+  "invFieldTickerOptional": "Ticker (opcional)",
+  "invDividendRecurringTitle": "Recurrente (mensual)",
+  "invDividendRecurringSub": "Se registra solo cada mes",
+  "invDividendSavedRecurring": "Dividendo recurrente registrado (mensual)",
+  "invDividendSaved": "Dividendo registrado como ingreso",
+  "invFieldQtyToSell": "Cantidad a vender",
+  "invFieldSalePrice": "Precio de venta",
+  "invSell": "Vender",
+  "invSaleRegistered": "Venta registrada",
+  "invSaleRegisteredWith": "Venta registrada · {kind} {amount}",
+  "invGain": "plusvalía",
+  "invLoss": "pérdida",
+  "invAgoMoments": "hace instantes",
+  "invAgoMins": "hace {mins} min",
+  "invAgoHours": "hace {hours} h",
+  "invAgoDays": "hace {days} día(s)",
+  "invHistoryTitle": "Histórico de valor",
+  "invHistoryEmpty": "Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.",
+  "invPeriodAll": "Todo",
+  "@invNavDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invFieldDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@invManualDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invContributionDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invDateNavRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@invDateValueRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@invNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invPricesUpdated": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@invPortfolioToday": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "@invUpdatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "@invOverdueNav": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invOverdueLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@invPnlCost": {
+    "placeholders": {
+      "pnl": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "@invPositionsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@invSubtitleNav": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "nav": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@invSubtitleManual": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@invSaleRegisteredWith": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@invAgoMins": {
+    "placeholders": {
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "@invAgoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@invAgoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dashInsightPositiveTitle": "Vas en positivo",
+  "dashInsightPositiveSub": "Utilidad del año (incluye metas): {amount}",
+  "@dashInsightPositiveSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightDeficitTitle": "Gastos por encima de ingresos",
+  "dashInsightDeficitSub": "Déficit del año (incluye metas): {amount}",
+  "@dashInsightDeficitSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightTopSpendTitle": "Mayor gasto: {name}",
+  "@dashInsightTopSpendTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightTopSpendSub": "{amount} esta quincena",
+  "@dashInsightTopSpendSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightOverTitle": "{name} excedió el presupuesto",
+  "@dashInsightOverTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightNearTitle": "{name} cerca del límite",
+  "@dashInsightNearTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightBudgetSub": "{pct}% del presupuesto",
+  "@dashInsightBudgetSub": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "notifPaymentScheduled": "Pago programado",
+  "notifRecurring": "Recurrente",
+  "notifCharge": "Cargo",
+  "notifIncome": "Ingreso",
+  "notifBillBody": "{label} · {kind}",
+  "@notifBillBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBudgetExceededTitle": "Presupuesto excedido",
+  "notifBudgetAlertTitle": "Alerta de presupuesto",
+  "notifBudgetBody": "{name}: {pct}% del presupuesto quincenal usado.",
+  "@notifBudgetBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "notifChannelBudgetDesc": "Alertas de presupuesto y recordatorios",
+  "notifDailyChannelName": "Recordatorio diario",
+  "notifDailyChannelDesc": "Aviso diario para registrar transacciones",
+  "notifDailyBody": "¿Registraste tus transacciones de hoy?",
+  "notifMonthlyChannelName": "Actualizar valor de cuotas",
+  "notifMonthlyChannelDesc": "Recordatorio mensual de cuotas de fondos",
+  "notifBillsChannelName": "Recordatorios de pago",
+  "notifBillsChannelDesc": "Avisos de cobros y suscripciones",
+  "pdfReportTitle": "Reporte Noova Finance",
+  "pdfPeriod": "Periodo: {start} - {end}",
+  "@pdfPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSummary": "Resumen",
+  "pdfComparative": "Comparativo vs mes anterior",
+  "pdfTopAnalysis": "Análisis: top categorías de gasto",
+  "pdfDistribution": "Distribución de gastos por categoría",
+  "pdfSuggestions": "Sugerencias para mejorar tus finanzas",
+  "pdfMovements": "Movimientos ({count})",
+  "@pdfMovements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSuggestionOver": "Tus gastos superan tus ingresos este periodo. Revisa las categorías con mayor gasto y define presupuestos.",
+  "pdfSuggestionPositive": "Vas en positivo: podrías destinar parte de la utilidad a una meta de ahorro para fortalecer tu fondo.",
+  "pdfSuggestionTop": "\"{name}\" concentra el {pct}% de tus gastos. Es la categoría con mayor oportunidad de optimización.",
+  "@pdfSuggestionTop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSuggestionUp": "Tu gasto subió {pct}% frente al mes anterior. Identifica qué cambió para controlarlo.",
+  "@pdfSuggestionUp": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSuggestionDown": "¡Bien! Tu gasto bajó {pct}% frente al mes anterior.",
+  "@pdfSuggestionDown": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  }
 }

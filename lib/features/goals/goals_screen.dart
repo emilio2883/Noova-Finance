@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
@@ -21,12 +22,17 @@ import 'goals_providers.dart';
 class GoalsScreen extends ConsumerWidget {
   const GoalsScreen({super.key});
 
-  Future<SavingsGoal?> _dialog(BuildContext context, {SavingsGoal? goal}) async {
+  Future<SavingsGoal?> _dialog(BuildContext context,
+      {SavingsGoal? goal}) async {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
     final targetCtrl = TextEditingController(
-        text: goal != null ? DecimalUtils.fromBps(goal.targetBps).toString() : '');
+        text: goal != null
+            ? DecimalUtils.fromBps(goal.targetBps).toString()
+            : '');
     final monthsCtrl = TextEditingController(
-        text: (goal?.periodMonths ?? 0) > 0 ? goal!.periodMonths.toString() : '');
+        text:
+            (goal?.periodMonths ?? 0) > 0 ? goal!.periodMonths.toString() : '');
     var period = goal?.period ??
         ((goal?.isRecurring ?? false) ? GoalPeriod.mes : GoalPeriod.manual);
     var deadline = goal?.deadline;
@@ -34,41 +40,41 @@ class GoalsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
-          title: Text(goal == null ? 'Nueva meta' : 'Editar meta'),
+          title: Text(goal == null ? l10n.goalsNewGoal : l10n.goalsEditGoal),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Nombre (ej. Viaje, Fondo de emergencia)')),
+                  decoration: InputDecoration(labelText: l10n.goalsNameLabel)),
               const SizedBox(height: 8),
               TextField(
                   controller: targetCtrl,
                   keyboardType: TextInputType.number,
                   decoration:
-                      const InputDecoration(labelText: 'Monto objetivo')),
+                      InputDecoration(labelText: l10n.goalsTargetAmountLabel)),
               const SizedBox(height: 8),
               TextField(
                   controller: monthsCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                      labelText: 'Periodo en meses (opcional)')),
+                  decoration:
+                      InputDecoration(labelText: l10n.goalsPeriodMonthsLabel)),
               DatePickerField(
                 value: deadline ?? DateTime(DateTime.now().year + 1, 12, 31),
                 onChanged: (d) => setSt(() => deadline = d),
               ),
-              Text('Periodo de aporte',
-                  style: TextStyle(fontSize: 12, color: context.app.colors.textSecondary)),
+              Text(l10n.goalsContributionPeriod,
+                  style: TextStyle(
+                      fontSize: 12, color: context.app.colors.textSecondary)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final p in const [
-                    (GoalPeriod.manual, 'Manual'),
-                    (GoalPeriod.quincena, 'Por quincena'),
-                    (GoalPeriod.mes, 'Mensual'),
-                    (GoalPeriod.recurrente, 'Recurrente'),
+                  for (final p in [
+                    (GoalPeriod.manual, l10n.goalsPeriodManual),
+                    (GoalPeriod.quincena, l10n.goalsPeriodBiweekly),
+                    (GoalPeriod.mes, l10n.commonMonthly),
+                    (GoalPeriod.recurrente, l10n.goalsPeriodRecurring),
                   ])
                     ChoiceChip(
                       label: Text(p.$2),
@@ -82,10 +88,11 @@ class GoalsScreen extends ConsumerWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(l10n.commonCancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: Text(goal == null ? 'Crear' : 'Guardar')),
+                child:
+                    Text(goal == null ? l10n.commonCreate : l10n.commonSave)),
           ],
         ),
       ),
@@ -116,7 +123,8 @@ class GoalsScreen extends ConsumerWidget {
     ref.invalidate(dashboardProvider);
   }
 
-  Future<void> _edit(BuildContext context, WidgetRef ref, SavingsGoal goal) async {
+  Future<void> _edit(
+      BuildContext context, WidgetRef ref, SavingsGoal goal) async {
     final updated = await _dialog(context, goal: goal);
     if (updated == null) return;
     final repo = await ref.read(savingsGoalRepoProvider.future);
@@ -132,21 +140,23 @@ class GoalsScreen extends ConsumerWidget {
     ref.invalidate(dashboardProvider);
   }
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, SavingsGoal goal) async {
+  Future<void> _delete(
+      BuildContext context, WidgetRef ref, SavingsGoal goal) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar meta'),
-        content: Text('¿Eliminar "${goal.name}" y sus aportes?'),
+        title: Text(l10n.goalsDeleteTitle),
+        content: Text(l10n.goalsDeleteConfirm(goal.name)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style:
-                  FilledButton.styleFrom(backgroundColor: context.app.colors.expense),
-              child: const Text('Eliminar')),
+              style: FilledButton.styleFrom(
+                  backgroundColor: context.app.colors.expense),
+              child: Text(l10n.commonDelete)),
         ],
       ),
     );
@@ -157,23 +167,26 @@ class GoalsScreen extends ConsumerWidget {
     ref.invalidate(dashboardProvider);
   }
 
-  Future<void> _contribute(BuildContext context, WidgetRef ref, SavingsGoal g) async {
+  Future<void> _contribute(
+      BuildContext context, WidgetRef ref, SavingsGoal g) async {
+    final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Aportar a ${g.name}'),
+        title: Text(l10n.goalsContributeTo(g.name)),
         content: TextField(
             controller: ctrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Monto a aportar')),
+            decoration:
+                InputDecoration(labelText: l10n.goalsContributeAmountLabel)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Aportar')),
+              child: Text(l10n.goalsContribute)),
         ],
       ),
     );
@@ -187,6 +200,7 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   Future<void> _use(BuildContext context, WidgetRef ref, SavingsGoal g) async {
+    final l10n = AppLocalizations.of(context);
     final catRepo = await ref.read(categoryRepoProvider.future);
     final leaves = await catRepo.getLeaves(TransactionType.expense);
     if (!context.mounted) return;
@@ -196,20 +210,21 @@ class GoalsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
-          title: Text('Usar ahorro de ${g.name}'),
+          title: Text(l10n.goalsUseSavingsOf(g.name)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Monto a usar')),
+                  decoration:
+                      InputDecoration(labelText: l10n.goalsUseAmountLabel)),
               const SizedBox(height: 8),
               DropdownButtonFormField<int>(
                 value: catId,
                 isExpanded: true,
                 decoration:
-                    const InputDecoration(labelText: 'Categoría del gasto'),
+                    InputDecoration(labelText: l10n.goalsExpenseCategoryLabel),
                 items: [
                   for (final cat in leaves)
                     DropdownMenuItem(value: cat.id, child: Text(cat.name)),
@@ -221,10 +236,10 @@ class GoalsScreen extends ConsumerWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(l10n.commonCancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Registrar gasto')),
+                child: Text(l10n.goalsRegisterExpense)),
           ],
         ),
       ),
@@ -238,7 +253,7 @@ class GoalsScreen extends ConsumerWidget {
       amountBps: DecimalUtils.toBps(amount),
       type: TransactionType.expense,
       categoryId: catId!,
-      description: 'Uso de meta ${g.name}',
+      description: l10n.goalsUseDescription(g.name),
     ));
     final repo = await ref.read(savingsGoalRepoProvider.future);
     g.savedBps -= DecimalUtils.toBps(amount);
@@ -250,6 +265,7 @@ class GoalsScreen extends ConsumerWidget {
 
   Future<void> _showContributions(
       BuildContext context, WidgetRef ref, SavingsGoal g) async {
+    final l10n = AppLocalizations.of(context);
     final repo = await ref.read(savingsGoalRepoProvider.future);
     if (!context.mounted) return;
     await showModalBottomSheet(
@@ -271,25 +287,26 @@ class GoalsScreen extends ConsumerWidget {
               controller: controller,
               padding: const EdgeInsets.all(20),
               children: [
-                Text('Aportes a ${g.name}',
+                Text(l10n.goalsContributionsTo(g.name),
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 if (list.isEmpty)
-                  const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: Text('Aún no hay aportes')))
+                  Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Center(child: Text(l10n.goalsNoContributions)))
                 else
                   for (final c in list)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.savings_outlined,
                           color: context.app.colors.income),
-                      title: Text(
-                          MoneyFormat.format(DecimalUtils.fromBps(c.amountBps))),
-                      subtitle: Text('${c.date.day}/${c.date.month}/${c.date.year}'),
+                      title: Text(MoneyFormat.format(
+                          DecimalUtils.fromBps(c.amountBps))),
+                      subtitle:
+                          Text('${c.date.day}/${c.date.month}/${c.date.year}'),
                       trailing: IconButton(
-                        tooltip: 'Eliminar aporte',
+                        tooltip: l10n.goalsDeleteContributionTooltip,
                         icon: Icon(Icons.delete_outline,
                             color: context.app.colors.expense),
                         onPressed: () async {
@@ -310,19 +327,20 @@ class GoalsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(savingsGoalsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Metas de ahorro')),
+      appBar: AppBar(title: Text(l10n.goalsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _create(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Crear meta'),
+        label: Text(l10n.goalsCreateGoal),
       ),
       bottomNavigationBar: const MainNavBar(location: '/goals'),
       body: async.when(
         loading: () => const LoadingState(),
         error: (e, _) => ErrorState(
-            message: 'No pudimos cargar tus metas.',
+            message: l10n.goalsLoadError,
             onRetry: () => ref.invalidate(savingsGoalsProvider)),
         data: (goals) {
           final active = goals
@@ -344,7 +362,8 @@ class GoalsScreen extends ConsumerWidget {
                 child: _GoalCard(
                   goal: g,
                   onContribute: () => _contribute(context, ref, g),
-                  onShowContributions: () => _showContributions(context, ref, g),
+                  onShowContributions: () =>
+                      _showContributions(context, ref, g),
                   onEdit: () => _edit(context, ref, g),
                   onDelete: () => _delete(context, ref, g),
                   onUse: () => _use(context, ref, g),
@@ -362,9 +381,11 @@ class GoalsScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Resumen de metas',
-                              style: TextStyle(fontWeight: FontWeight.w600)),
-                          Text('${(pctTotal * 100).round()}% global',
+                          Text(l10n.goalsSummaryTitle,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(
+                              l10n.goalsGlobalPercent((pctTotal * 100).round()),
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -373,7 +394,11 @@ class GoalsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                          'Ahorrado ${MoneyFormat.format(DecimalUtils.fromBps(sumSavedBps))} de ${MoneyFormat.format(DecimalUtils.fromBps(sumTargetBps))}',
+                          l10n.goalsSavedOf(
+                              MoneyFormat.format(
+                                  DecimalUtils.fromBps(sumSavedBps)),
+                              MoneyFormat.format(
+                                  DecimalUtils.fromBps(sumTargetBps))),
                           style: TextStyle(
                               fontSize: 12,
                               color: context.app.colors.textSecondary)),
@@ -385,7 +410,9 @@ class GoalsScreen extends ConsumerWidget {
                         color: context.app.colors.income,
                       ),
                       const SizedBox(height: 4),
-                      Text('${goals.length} metas · ${completed.length} completadas',
+                      Text(
+                          l10n.goalsCountSummary(
+                              goals.length, completed.length),
                           style: TextStyle(
                               fontSize: 11,
                               color: context.app.colors.textSecondary)),
@@ -398,18 +425,17 @@ class GoalsScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
                   child: Column(
-                    children: const [
-                      Icon(Icons.savings_outlined, size: 48),
-                      SizedBox(height: 8),
-                      Text('Aún no tienes metas'),
-                      SizedBox(height: 4),
-                      Text('Crea tu primera meta con el botón de abajo.',
-                          textAlign: TextAlign.center),
+                    children: [
+                      const Icon(Icons.savings_outlined, size: 48),
+                      const SizedBox(height: 8),
+                      Text(l10n.goalsEmptyTitle),
+                      const SizedBox(height: 4),
+                      Text(l10n.goalsEmptyMessage, textAlign: TextAlign.center),
                     ],
                   ),
                 ),
               if (goals.isNotEmpty && active.isNotEmpty) ...[
-                Text('METAS EN CURSO',
+                Text(l10n.goalsInProgressSection,
                     style: TextStyle(
                         color: context.app.colors.textSecondary,
                         fontSize: 12,
@@ -419,7 +445,7 @@ class GoalsScreen extends ConsumerWidget {
               ],
               if (goals.isNotEmpty && completed.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text('COMPLETADAS (${completed.length})',
+                Text(l10n.goalsCompletedSection(completed.length),
                     style: TextStyle(
                         color: context.app.colors.textSecondary,
                         fontSize: 12,
@@ -454,6 +480,7 @@ class _GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final c = context.app.colors;
     final target = DecimalUtils.fromBps(goal.targetBps);
     final saved = DecimalUtils.fromBps(goal.savedBps);
@@ -486,10 +513,12 @@ class _GoalCard extends StatelessWidget {
                     if (v == 'edit') onEdit();
                     if (v == 'delete') onDelete();
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'usar', child: Text('Usar ahorro')),
-                    PopupMenuItem(value: 'edit', child: Text('Editar')),
-                    PopupMenuItem(value: 'delete', child: Text('Eliminar')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                        value: 'usar', child: Text(l10n.goalsUseSavings)),
+                    PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
+                    PopupMenuItem(
+                        value: 'delete', child: Text(l10n.commonDelete)),
                   ],
                 ),
               ],
@@ -501,19 +530,28 @@ class _GoalCard extends StatelessWidget {
                 borderRadius: AppRadii.standard.brXs,
                 color: done ? c.income : c.primary),
             const SizedBox(height: 8),
-            Text('${MoneyFormat.format(saved)} de ${MoneyFormat.format(target)}',
+            Text(
+                l10n.dashGoalsOf(
+                    MoneyFormat.format(saved), MoneyFormat.format(target)),
                 style: TextStyle(fontSize: 12, color: c.textSecondary)),
             if (goal.periodMonths > 0)
               Text(
-                  '${goal.isRecurring ? "Automático" : "Manual"}: ${MoneyFormat.format(DecimalUtils.fromBps(goal.targetBps ~/ goal.periodMonths))}/mes · ${goal.periodMonths} meses',
+                  l10n.goalsMonthlyPlan(
+                      goal.isRecurring
+                          ? l10n.goalsModeAuto
+                          : l10n.goalsModeManual,
+                      MoneyFormat.format(DecimalUtils.fromBps(
+                          goal.targetBps ~/ goal.periodMonths)),
+                      goal.periodMonths),
                   style: TextStyle(fontSize: 11, color: c.textSecondary)),
             if (!done)
               Builder(builder: (_) {
                 final remaining = target - saved;
                 int monthsLeft = 0;
                 if (goal.deadline != null) {
-                  monthsLeft = (goal.deadline!.year - DateTime.now().year) * 12 +
-                      (goal.deadline!.month - DateTime.now().month);
+                  monthsLeft =
+                      (goal.deadline!.year - DateTime.now().year) * 12 +
+                          (goal.deadline!.month - DateTime.now().month);
                   if (monthsLeft < 0) monthsLeft = 0;
                 } else if (goal.periodMonths > 0) {
                   monthsLeft = goal.periodMonths;
@@ -523,12 +561,16 @@ class _GoalCard extends StatelessWidget {
                   children: [
                     if (remaining > Decimal.zero && monthsLeft > 0)
                       Text(
-                        'Aporte/quincena necesario: ${MoneyFormat.format(Decimal.parse((remaining.toDouble() / (monthsLeft * 2)).toStringAsFixed(2)))}',
+                        l10n.goalsNeededPerPeriod(MoneyFormat.format(
+                            Decimal.parse(
+                                (remaining.toDouble() / (monthsLeft * 2))
+                                    .toStringAsFixed(2)))),
                         style: TextStyle(fontSize: 11, color: c.primary),
                       ),
                     if (goal.deadline != null)
                       Text(
-                        'Fecha objetivo: ${goal.deadline!.day}/${goal.deadline!.month}/${goal.deadline!.year}',
+                        l10n.goalsTargetDate(
+                            '${goal.deadline!.day}/${goal.deadline!.month}/${goal.deadline!.year}'),
                         style: TextStyle(fontSize: 11, color: c.textSecondary),
                       ),
                   ],
@@ -541,11 +583,11 @@ class _GoalCard extends StatelessWidget {
                 TextButton.icon(
                     onPressed: onShowContributions,
                     icon: const Icon(Icons.receipt_long, size: 16),
-                    label: const Text('Aportes')),
+                    label: Text(l10n.goalsContributions)),
                 TextButton.icon(
                     onPressed: onContribute,
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Aportar')),
+                    label: Text(l10n.goalsContribute)),
               ],
             ),
           ],

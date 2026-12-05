@@ -1,0 +1,30 @@
+{
+  "pdfReportTitle": "Reporte Noova Finance",
+  "pdfPeriod": "Periodo: {start} - {end}",
+  "@pdfPeriod": {
+    "placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}
+  },
+  "pdfSummary": "Resumen",
+  "pdfComparative": "Comparativo vs mes anterior",
+  "pdfTopAnalysis": "Análisis: top categorías de gasto",
+  "pdfDistribution": "Distribución de gastos por categoría",
+  "pdfSuggestions": "Sugerencias para mejorar tus finanzas",
+  "pdfMovements": "Movimientos ({count})",
+  "@pdfMovements": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pdfSuggestionOver": "Tus gastos superan tus ingresos este periodo. Revisa las categorías con mayor gasto y define presupuestos.",
+  "pdfSuggestionPositive": "Vas en positivo: podrías destinar parte de la utilidad a una meta de ahorro para fortalecer tu fondo.",
+  "pdfSuggestionTop": "\"{name}\" concentra el {pct}% de tus gastos. Es la categoría con mayor oportunidad de optimización.",
+  "@pdfSuggestionTop": {
+    "placeholders": {"name": {"type": "String"}, "pct": {"type": "int"}}
+  },
+  "pdfSuggestionUp": "Tu gasto subió {pct}% frente al mes anterior. Identifica qué cambió para controlarlo.",
+  "@pdfSuggestionUp": {
+    "placeholders": {"pct": {"type": "int"}}
+  },
+  "pdfSuggestionDown": "¡Bien! Tu gasto bajó {pct}% frente al mes anterior.",
+  "@pdfSuggestionDown": {
+    "placeholders": {"pct": {"type": "int"}}
+  }
+}

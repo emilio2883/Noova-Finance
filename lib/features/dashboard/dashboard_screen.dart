@@ -89,7 +89,7 @@ class DashboardScreen extends ConsumerWidget {
                     utilidadPositiva: d.utilidadTotalAnio >= Decimal.zero,
                   ),
                   _InvestmentsCards(cash: d.saldo),
-                  _InsightsSection(insights: buildInsights(d)),
+                  _InsightsSection(insights: buildInsights(d, l10n)),
                   _UpcomingPaymentsCard(upcoming: d.upcoming7),
                   if (d.globalBudget > Decimal.zero) _GlobalBudgetCard(data: d),
                   const _GoalsSummary(),
@@ -103,7 +103,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   ComparativesCard(
                     result: d.comparatives,
-                    label: PeriodView.mes.label(DateTime.now()),
+                    label: PeriodView.mes.label(l10n, DateTime.now()),
                   ),
                 ],
               ),

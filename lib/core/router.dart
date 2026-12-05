@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/providers.dart';
+import '../l10n/app_localizations.dart';
 import 'app_flags.dart';
 import '../features/auth/lock_screen.dart';
 import '../features/budgets/budgets_screen.dart';
@@ -164,7 +165,9 @@ class LockGate extends ConsumerWidget {
       loading: () => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),
-      error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
+      error: (e, _) => Scaffold(
+          body: Center(
+              child: Text(AppLocalizations.of(context).appErrorGeneric('$e')))),
       data: (repo) => FutureBuilder(
         future: repo.get(),
         builder: (context, snap) {

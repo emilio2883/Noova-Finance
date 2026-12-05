@@ -1,0 +1,19 @@
+{
+  "dashInsightPositiveTitle": "You're in the positive",
+  "dashInsightPositiveSub": "Yearly profit (includes goals): {amount}",
+  "dashInsightDeficitTitle": "Spending above income",
+  "dashInsightDeficitSub": "Yearly deficit (includes goals): {amount}",
+  "dashInsightTopSpendTitle": "Top spending: {name}",
+  "dashInsightTopSpendSub": "{amount} this fortnight",
+  "dashInsightOverTitle": "{name} exceeded the budget",
+  "dashInsightNearTitle": "{name} near the limit",
+  "dashInsightBudgetSub": "{pct}% of budget",
+  "notifPaymentScheduled": "Scheduled payment",
+  "notifRecurring": "Recurring",
+  "notifCharge": "Charge",
+  "notifIncome": "Income",
+  "notifBillBody": "{label} · {kind}",
+  "notifBudgetExceededTitle": "Budget exceeded",
+  "notifBudgetAlertTitle": "Budget alert",
+  "notifBudgetBody": "{name}: {pct}% of the biweekly budget used."
+}

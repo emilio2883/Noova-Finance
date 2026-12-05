@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
@@ -65,17 +66,17 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
   }
 
   Future<void> _init() async {
+    final l10n = AppLocalizations.of(context);
     final status = await Permission.microphone.request();
     if (!status.isGranted) {
       if (mounted) {
-        setState(() => _error =
-            'Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.');
+        setState(() => _error = l10n.voiceMicDenied);
       }
       return;
     }
     final ok = await _speech.initialize(
       onError: (e) {
-        if (mounted) setState(() => _error = 'Error de voz: ${e.errorMsg}');
+        if (mounted) setState(() => _error = l10n.voiceError(e.errorMsg));
       },
       onStatus: (s) {
         if (s == 'done' && _listening) _finish();
@@ -83,8 +84,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
     );
     if (!ok) {
       if (mounted) {
-        setState(() => _error =
-            'El reconocimiento de voz no está disponible en este dispositivo.');
+        setState(() => _error = l10n.voiceUnavailable);
       }
       return;
     }
@@ -147,7 +147,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
     final text = _transcript.trim();
     if (text.isEmpty) {
       if (mounted) {
-        setState(() => _error = 'No se escuchó nada. Intenta de nuevo.');
+        setState(() => _error = AppLocalizations.of(context).voiceNothingHeard);
         _finished = false;
       }
       return;
@@ -157,10 +157,11 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
     final draft = parseVoice(text, cats);
     final command = parseVoiceCommand(text, cats);
     final isTx = command?.intent == VoiceIntent.transaction;
-    if (command == null || (isTx && (draft == null || draft.amountBps == null))) {
+    if (command == null ||
+        (isTx && (draft == null || draft.amountBps == null))) {
       if (mounted) {
         setState(() {
-          _error = 'No entendí el monto, intenta otra vez.';
+          _error = AppLocalizations.of(context).voiceAmountNotUnderstood;
           _finished = false;
         });
       }
@@ -178,16 +179,18 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.all(app.spacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Registro por voz',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(l10n.voiceTitle,
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           SizedBox(height: app.spacing.sm),
-          Text('Di algo como “gasté 20.50 en supermercado”.',
+          Text(l10n.voiceHint,
               style: TextStyle(fontSize: 12, color: app.colors.textSecondary)),
           SizedBox(height: app.spacing.lg),
           Center(
@@ -207,7 +210,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
           ),
           SizedBox(height: app.spacing.md),
           if (_listening)
-            Text('Escuchando…',
+            Text(l10n.voiceListening,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: app.colors.expense, fontSize: 13)),
           if (_transcript.isNotEmpty)
@@ -225,13 +228,13 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet> {
                   style: TextStyle(color: app.colors.expense, fontSize: 12)),
             ),
           if (_listening)
-            TextButton(onPressed: _stop, child: const Text('Detener')),
+            TextButton(onPressed: _stop, child: Text(l10n.voiceStop)),
           TextButton(
             onPressed: () async {
               await _speech.cancel();
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
         ],
       ),

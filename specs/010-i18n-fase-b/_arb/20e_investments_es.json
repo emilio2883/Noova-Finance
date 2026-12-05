@@ -1,0 +1,244 @@
+{
+  "invNavDialogTitle": "Valor de la cuota · {name}",
+  "invFieldNavValue": "Valor de la cuota",
+  "invFieldDate": "Fecha: {date}",
+  "invManualDialogTitle": "Valor actual · {name}",
+  "invFieldCurrentValue": "Valor actual",
+  "invContributionDialogTitle": "Registrar aporte · {name}",
+  "invFieldContributionAmount": "Monto del aporte",
+  "invFieldMonthNavValue": "Valor de la cuota del mes",
+  "invContributionCashTitle": "Descontar del efectivo",
+  "invContributionCashSub": "Registra transferencia (no es gasto)",
+  "invContributionSubmit": "Aportar",
+  "invModeMarket": "Mercado (ticker)",
+  "invModeNav": "Fondo (valor de cuota)",
+  "invModeManual": "Manual (valor fijo)",
+  "invAddAsset": "Agregar activo",
+  "invEditAsset": "Editar activo",
+  "invDeleteAsset": "Eliminar activo",
+  "invDeleteConfirm": "¿Eliminar {name}? No borra los aportes ya registrados.",
+  "invFieldValuationType": "Tipo de valoración",
+  "invSaving": "Guardando…",
+  "invRegisterContribution": "Registrar aporte",
+  "invUpdateNavValue": "Actualizar valor de la cuota",
+  "invUpdateValue": "Actualizar valor",
+  "invFieldTicker": "Ticker",
+  "invFieldAssetClass": "Clase de activo",
+  "invFieldCurrency": "Moneda",
+  "invFieldBrokerOptional": "Broker (opcional)",
+  "invFieldNameFundHint": "Nombre (ej. Fondo Progreso)",
+  "invFieldNameManualHint": "Nombre (ej. CD / Renta fija)",
+  "invFieldUnits": "Nº de cuotas",
+  "invFieldInvestedCapital": "Capital aportado",
+  "invDateNavRow": "Cuota: {date}",
+  "invDateValueRow": "Valor: {date}",
+  "invTitle": "Inversiones",
+  "invMovementsTooltip": "Movimientos",
+  "invRegisterDividend": "Registrar dividendo",
+  "invRegisterSale": "Registrar venta",
+  "invRefreshPrices": "Refrescar precios",
+  "invNotifTitle": "Actualizar valor de cuotas",
+  "invNotifBody": "Actualiza la cuota de {name}",
+  "invPricesNotConfigured": "Precios no configurados (FINNHUB_API_KEY).",
+  "invPricesFetchFailed": "No se pudo obtener precios (revisa conexión o la API key).",
+  "invPricesUpdated": "Precios actualizados: {ok} de {total}.",
+  "invLoadError": "No pudimos cargar tu portafolio.",
+  "invEmptyTitle": "Aún no tienes inversiones",
+  "invEmptyMessage": "Agrega tu primer activo para ver su valor y rentabilidad.",
+  "invPortfolioValue": "Valor del portafolio",
+  "invPortfolioToday": "Hoy {value} ({pct}%)",
+  "invUpdatedAgo": "Actualizado {ago}",
+  "invOverdueNav": "Actualiza la cuota de 「{name}」",
+  "invOverdueLastDays": "(última hace {days} días)",
+  "invDistributionTitle": "Distribución y rentabilidad",
+  "invPnlCost": "P&L {pnl} · Costo {cost}",
+  "invPositionsHeader": "POSICIONES ({count})",
+  "invSubtitleNav": "{units} cuotas · cuota {nav} · peso {weight}%",
+  "invSubtitleManual": "Valor manual · peso {weight}%",
+  "invUpdateNavShort": "Actualizar cuota",
+  "invFieldAsset": "Activo",
+  "invFieldTickerOptional": "Ticker (opcional)",
+  "invDividendRecurringTitle": "Recurrente (mensual)",
+  "invDividendRecurringSub": "Se registra solo cada mes",
+  "invDividendSavedRecurring": "Dividendo recurrente registrado (mensual)",
+  "invDividendSaved": "Dividendo registrado como ingreso",
+  "invFieldQtyToSell": "Cantidad a vender",
+  "invFieldSalePrice": "Precio de venta",
+  "invSell": "Vender",
+  "invSaleRegistered": "Venta registrada",
+  "invSaleRegisteredWith": "Venta registrada · {kind} {amount}",
+  "invGain": "plusvalía",
+  "invLoss": "pérdida",
+  "invAgoMoments": "hace instantes",
+  "invAgoMins": "hace {mins} min",
+  "invAgoHours": "hace {hours} h",
+  "invAgoDays": "hace {days} día(s)",
+  "invHistoryTitle": "Histórico de valor",
+  "invHistoryEmpty": "Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.",
+  "invPeriodAll": "Todo",
+  "@invNavDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invFieldDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@invManualDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invContributionDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invDateNavRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@invDateValueRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@invNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invPricesUpdated": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@invPortfolioToday": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "@invUpdatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "@invOverdueNav": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invOverdueLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@invPnlCost": {
+    "placeholders": {
+      "pnl": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "@invPositionsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@invSubtitleNav": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "nav": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@invSubtitleManual": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "@invSaleRegisteredWith": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@invAgoMins": {
+    "placeholders": {
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "@invAgoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@invAgoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
+}

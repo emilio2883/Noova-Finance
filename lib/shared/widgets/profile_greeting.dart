@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../data/providers.dart';
 
@@ -15,6 +16,7 @@ class ProfileGreeting extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.app.colors;
+    final l10n = AppLocalizations.of(context);
     final settingsAsync = ref.watch(settingsRepoProvider);
     return settingsAsync.maybeWhen(
       data: (repo) => FutureBuilder(
@@ -24,11 +26,12 @@ class ProfileGreeting extends ConsumerWidget {
           final avatar = snap.data?.avatarPath;
           final trimmed = (user ?? '').trim();
           final hasName = trimmed.isNotEmpty;
-          final display = hasName ? trimmed : 'tú';
+          final display = hasName ? trimmed : l10n.profileYou;
           final initial = hasName ? trimmed.substring(0, 1).toUpperCase() : 'U';
-          final hasPhoto = avatar != null && avatar.isNotEmpty && File(avatar).existsSync();
+          final hasPhoto =
+              avatar != null && avatar.isNotEmpty && File(avatar).existsSync();
           return Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('Hola, $display!',
+            Text(l10n.profileGreeting(display),
                 style: TextStyle(
                     color: c.onHero,
                     fontWeight: FontWeight.w600,
@@ -44,7 +47,8 @@ class ProfileGreeting extends ConsumerWidget {
                     ? null
                     : Text(initial,
                         style: TextStyle(
-                            color: c.textOnPrimary, fontWeight: FontWeight.bold)),
+                            color: c.textOnPrimary,
+                            fontWeight: FontWeight.bold)),
               ),
             ),
           ]);
@@ -58,19 +62,21 @@ class ProfileGreeting extends ConsumerWidget {
     final repo = await ref.read(settingsRepoProvider.future);
     final s = await repo.get();
     if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController(text: s.userName ?? '');
     String? pickedPath = s.avatarPath;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
-          title: const Text('Tu perfil'),
+          title: Text(l10n.profileTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                   controller: ctrl,
-                  decoration: const InputDecoration(labelText: '¿Cómo te llamas?')),
+                  decoration:
+                      InputDecoration(labelText: l10n.profileNamePrompt)),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -82,12 +88,12 @@ class ProfileGreeting extends ConsumerWidget {
                       if (p != null) setSt(() => pickedPath = p);
                     },
                     icon: const Icon(Icons.photo),
-                    label: const Text('Cambiar foto'),
+                    label: Text(l10n.profileChangePhoto),
                   ),
                   if (pickedPath != null && pickedPath!.isNotEmpty)
                     TextButton(
                       onPressed: () => setSt(() => pickedPath = null),
-                      child: const Text('Quitar'),
+                      child: Text(l10n.commonRemove),
                     ),
                 ],
               ),
@@ -96,10 +102,10 @@ class ProfileGreeting extends ConsumerWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(l10n.commonCancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Guardar')),
+                child: Text(l10n.commonSave)),
           ],
         ),
       ),
@@ -107,7 +113,8 @@ class ProfileGreeting extends ConsumerWidget {
     if (ok == true) {
       final v = ctrl.text.trim();
       s.userName = v.isEmpty ? null : v;
-      s.avatarPath = (pickedPath == null || pickedPath!.isEmpty) ? null : pickedPath;
+      s.avatarPath =
+          (pickedPath == null || pickedPath!.isEmpty) ? null : pickedPath;
       await repo.update(s);
       ref.invalidate(settingsRepoProvider);
     }

@@ -1,0 +1,295 @@
+{
+  "goalsNewGoal": "Nueva meta",
+  "goalsEditGoal": "Editar meta",
+  "goalsNameLabel": "Nombre (ej. Viaje, Fondo de emergencia)",
+  "goalsTargetAmountLabel": "Monto objetivo",
+  "goalsPeriodMonthsLabel": "Periodo en meses (opcional)",
+  "goalsContributionPeriod": "Periodo de aporte",
+  "goalsPeriodManual": "Manual",
+  "goalsPeriodBiweekly": "Por quincena",
+  "goalsPeriodRecurring": "Recurrente",
+  "goalsDeleteTitle": "Eliminar meta",
+  "goalsDeleteConfirm": "¿Eliminar \"{name}\" y sus aportes?",
+  "goalsContributeTo": "Aportar a {name}",
+  "goalsContributeAmountLabel": "Monto a aportar",
+  "goalsContribute": "Aportar",
+  "goalsUseSavingsOf": "Usar ahorro de {name}",
+  "goalsUseAmountLabel": "Monto a usar",
+  "goalsExpenseCategoryLabel": "Categoría del gasto",
+  "goalsRegisterExpense": "Registrar gasto",
+  "goalsUseDescription": "Uso de meta {name}",
+  "goalsContributionsTo": "Aportes a {name}",
+  "goalsNoContributions": "Aún no hay aportes",
+  "goalsDeleteContributionTooltip": "Eliminar aporte",
+  "goalsTitle": "Metas de ahorro",
+  "goalsCreateGoal": "Crear meta",
+  "goalsLoadError": "No pudimos cargar tus metas.",
+  "goalsSummaryTitle": "Resumen de metas",
+  "goalsGlobalPercent": "{pct}% global",
+  "goalsSavedOf": "Ahorrado {saved} de {target}",
+  "goalsCountSummary": "{total} metas · {done} completadas",
+  "goalsEmptyTitle": "Aún no tienes metas",
+  "goalsEmptyMessage": "Crea tu primera meta con el botón de abajo.",
+  "goalsInProgressSection": "METAS EN CURSO",
+  "goalsCompletedSection": "COMPLETADAS ({count})",
+  "goalsUseSavings": "Usar ahorro",
+  "goalsModeAuto": "Automático",
+  "goalsModeManual": "Manual",
+  "goalsMonthlyPlan": "{mode}: {amount}/mes · {months} meses",
+  "goalsNeededPerPeriod": "Aporte/quincena necesario: {amount}",
+  "goalsTargetDate": "Fecha objetivo: {date}",
+  "goalsContributions": "Aportes",
+  "recurringDeleteTitle": "Borrar regla",
+  "recurringDeleteConfirm": "¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.",
+  "recurringDelete": "Borrar",
+  "recurringRule": "Regla",
+  "recurringCopyLabel": "{name} (copia)",
+  "recurringTitle": "Recurrentes",
+  "recurringNewRule": "Nueva regla",
+  "recurringCommittedPerMonth": "Comprometido por mes",
+  "recurringSearchHint": "Buscar regla por nombre o categoría…",
+  "recurringRulesCount": "REGLAS ({count})",
+  "recurringEmptyTitle": "Sin reglas recurrentes",
+  "recurringEmptyMessage": "Crea una regla para generar movimientos automáticamente.",
+  "recurringUpcomingSection": "PRÓXIMOS PAGOS · vista 90 días",
+  "recurringNoUpcoming": "Sin pagos programados.",
+  "recurringFreqMonthly": "Mensual · día {day}",
+  "recurringFreqBiweekly": "Quincenal · día {day}",
+  "recurringNoNextDate": "Sin próxima fecha",
+  "recurringNextDate": "Próx: {date}",
+  "recurringInactive": "Pausada",
+  "recurringDuplicate": "Duplicar",
+  "recurringSkipNext": "Omitir siguiente",
+  "recurringNewCategory": "Nueva categoría",
+  "recurringParentCategory": "Categoría principal",
+  "recurringNewParentCategory": "Nueva categoría principal",
+  "recurringSubcategoryOf": "Subcategoría de {name}",
+  "recurringCategoryExisting": "Categoría (existente)",
+  "recurringSelectCategory": "Selecciona la categoría",
+  "recurringNewCategoryEllipsis": "＋ Nueva categoría…",
+  "recurringPeriodManual": "Manual",
+  "recurringPeriodBiweekly": "Por quincena",
+  "recurringPeriodRecurring": "Recurrente",
+  "recurringNewSubscription": "Nueva suscripción",
+  "recurringEditSubscription": "Editar suscripción",
+  "recurringSubscriptionLabel": "Suscripción (nueva subcategoría)",
+  "recurringSubscriptionHint": "Ej. Netflix, Spotify, Seguro",
+  "recurringPeriodicity": "Periodicidad",
+  "recurringActivationDay": "Día de activación",
+  "recurringDayN": "Día {day}",
+  "recurringSaving": "Guardando…",
+  "recurringNewRuleRecurring": "Nueva regla recurrente",
+  "recurringEditRule": "Editar regla",
+  "recurringLabelOptional": "Etiqueta (opcional)",
+  "recurringLabelHint": "Ej. Netflix, Renta, Seguro",
+  "recurringHasEndDate": "Tiene fecha de fin",
+  "quincenalYearLabel": "Año {year}",
+  "quincenalCategories": "Categorías",
+  "quincenalCategoriesCount": "Categorías ({count})",
+  "quincenalAmountRange": "Rango de importe",
+  "quincenalMin": "Mínimo",
+  "quincenalMax": "Máximo",
+  "quincenalLoadError": "No pudimos cargar el consumo.",
+  "quincenalViewQuincena": "Quincena",
+  "quincenalViewMonth": "Mes",
+  "quincenalViewYear": "Año",
+  "quincenalIncomeByCategory": "INGRESOS POR CATEGORÍA",
+  "quincenalExpenseByCategory": "GASTOS POR CATEGORÍA",
+  "quincenalNoDataInPeriod": "Sin datos en el periodo",
+  "quincenalVsPrevious": "VS PERÍODO ANTERIOR",
+  "quincenalExpensesCompare": "Gastos {cur} vs {prev} ({pct})",
+  "quincenalNoIncreases": "Sin aumentos vs el periodo anterior",
+  "quincenalDates": "Fechas",
+  "quincenalAmount": "Importe",
+  "quincenalMovementsCount": "MOVIMIENTOS ({count})",
+  "quincenalOnlyRecurring": "Solo recurrentes",
+  "quincenalNoMovements": "Sin movimientos con estos filtros",
+  "quincenalNet": "Neto {amount}",
+  "quincenalNoCategory": "Sin categoría",
+  "@goalsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsContributeTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsUseSavingsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsUseDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsContributionsTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsGlobalPercent": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsSavedOf": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsCountSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsCompletedSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsMonthlyPlan": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalsNeededPerPeriod": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@goalsTargetDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringCopyLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@recurringFreqMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@recurringFreqBiweekly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@recurringNextDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringSubcategoryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurringDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalYearLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalCategoriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalExpensesCompare": {
+    "placeholders": {
+      "cur": {
+        "type": "String"
+      },
+      "prev": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "@quincenalMovementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@quincenalNet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

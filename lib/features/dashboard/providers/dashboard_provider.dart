@@ -72,7 +72,11 @@ class BudgetAlert {
   final int percent;
   final int threshold;
   final bool exceeded;
-  BudgetAlert({required this.name, required this.percent, required this.threshold, required this.exceeded});
+  BudgetAlert(
+      {required this.name,
+      required this.percent,
+      required this.threshold,
+      required this.exceeded});
 }
 
 /// Aggregated dashboard state.
@@ -121,7 +125,8 @@ class DashboardData {
 }
 
 /// Recomputes on every mutation.
-final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async {
+final dashboardProvider =
+    FutureProvider.autoDispose<DashboardData>((ref) async {
   final txnRepo = await ref.watch(transactionRepoProvider.future);
   final catRepo = await ref.watch(categoryRepoProvider.future);
   final allCats = await catRepo.getAll();
@@ -139,7 +144,8 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   final budgetById = <int, Budget>{for (final b in budgets) b.categoryId: b};
 
   // Expense totals per category: month (Inicio) and current quincena (budgets).
-  final spentByCat = SaldoCalculator.gastosPorCategoria(all, monthStart, monthEnd);
+  final spentByCat =
+      SaldoCalculator.gastosPorCategoria(all, monthStart, monthEnd);
   final spentQuinByCat = SaldoCalculator.gastosPorCategoria(
       all, QuincenaUtils.quincenaStart(now), QuincenaUtils.quincenaEnd(now));
 
@@ -223,7 +229,8 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
   var pending = Decimal.zero;
   for (final r in activeRules) {
     if (r.type != TransactionType.expense) continue;
-    pending += r.amount * Decimal.fromInt(_ruleOccurrences(r, today, qEndDay).length);
+    pending +=
+        r.amount * Decimal.fromInt(_ruleOccurrences(r, today, qEndDay).length);
   }
   final disponible = saldoNow - pending;
   final prevQEnd =
@@ -235,7 +242,7 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
     for (final d in _ruleOccurrences(r, today, in7)) {
       upcoming.add(UpcomingPayment(
         d,
-        r.label ?? nameById[r.categoryId] ?? 'Recurrente',
+        r.label ?? nameById[r.categoryId] ?? '—',
         r.amount,
         r.type == TransactionType.income,
       ));
@@ -255,7 +262,7 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
         (spent.shift(4).toBigInt().toInt() * 100) ~/ b.amountPerQuincenaBps;
     if (pct >= b.alertThreshold && b.alertThreshold > 0) {
       budgetAlerts.add(BudgetAlert(
-        name: nameById[b.categoryId] ?? 'Categoría',
+        name: nameById[b.categoryId] ?? '—',
         percent: pct,
         threshold: b.alertThreshold,
         exceeded: pct >= 100,
@@ -275,7 +282,8 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) async 
     utilidadAnio: SaldoCalculator.utilidad(all, yStart, yEnd),
     budgetAlerts: budgetAlerts,
     ahorroMetasAnio: ahorroMetasAnio,
-    utilidadTotalAnio: SaldoCalculator.utilidad(all, yStart, yEnd) + ahorroMetasAnio,
+    utilidadTotalAnio:
+        SaldoCalculator.utilidad(all, yStart, yEnd) + ahorroMetasAnio,
     categorySpending: categorySpending,
     globalBudget: globalBudget,
     globalSpent: globalSpent,
@@ -293,7 +301,6 @@ void refreshDashboard(Ref ref) {
   ref.invalidate(dashboardProvider);
 }
 
-
 /// Occurrences of [r] within [from, to] (day granularity).
 List<DateTime> _ruleOccurrences(RecurringRule r, DateTime from, DateTime to) {
   if (!r.isActive) return const [];
@@ -305,7 +312,8 @@ List<DateTime> _ruleOccurrences(RecurringRule r, DateTime from, DateTime to) {
     final day = r.activationDay > lastDay ? lastDay : r.activationDay;
     final d = DateTime(cursor.year, cursor.month, day);
     final okStart = !d.isBefore(r.startDate) && !d.isBefore(fromDay);
-    final okEnd = !d.isAfter(to) && (r.endDate == null || !d.isAfter(r.endDate!));
+    final okEnd =
+        !d.isAfter(to) && (r.endDate == null || !d.isAfter(r.endDate!));
     if (okStart && okEnd) res.add(d);
     cursor = DateTime(cursor.year, cursor.month + 1, 1);
   }

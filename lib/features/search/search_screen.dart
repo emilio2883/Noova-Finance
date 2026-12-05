@@ -4,6 +4,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/category.dart';
@@ -62,11 +63,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     final filters = ref.watch(searchFiltersProvider);
     final notifier = ref.read(searchFiltersProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Buscar')),
+      appBar: AppBar(title: Text(l10n.commonSearch)),
       body: FutureBuilder<List<Category>>(
         future: _catsFuture,
         builder: (context, catsSnap) {
@@ -82,7 +84,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onChanged: _onTextChanged,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Buscar en descripciones…',
+                    hintText: l10n.searchHint,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: filters.text.isEmpty
                         ? null
@@ -102,35 +104,38 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     horizontal: app.spacing.md, vertical: app.spacing.sm),
                 child: Row(
                   children: [
-                    _typeChip('Todos', null, filters, notifier),
+                    _typeChip(l10n.commonAll, null, filters, notifier),
                     SizedBox(width: app.spacing.xs),
-                    _typeChip('Ingresos', TransactionType.income, filters, notifier),
+                    _typeChip(l10n.utilidadIngresos, TransactionType.income,
+                        filters, notifier),
                     SizedBox(width: app.spacing.xs),
-                    _typeChip('Gastos', TransactionType.expense, filters, notifier),
+                    _typeChip(l10n.utilidadGastos, TransactionType.expense,
+                        filters, notifier),
                     SizedBox(width: app.spacing.sm),
                     ActionChip(
                       avatar: const Icon(Icons.category_outlined, size: 16),
                       label: Text(filters.categoryIds.isEmpty
-                          ? 'Categorías'
-                          : 'Categorías (${filters.categoryIds.length})'),
+                          ? l10n.categoryHint
+                          : l10n.searchCategoriesCount(
+                              filters.categoryIds.length)),
                       onPressed: () => _pickCategories(cats),
                     ),
                     SizedBox(width: app.spacing.xs),
                     ActionChip(
                       avatar: const Icon(Icons.date_range, size: 16),
-                      label: Text(_dateLabel(filters)),
+                      label: Text(_dateLabel(filters, l10n)),
                       onPressed: _pickDates,
                     ),
                     SizedBox(width: app.spacing.xs),
                     FilterChip(
-                      label: const Text('Solo recurrentes'),
+                      label: Text(l10n.searchOnlyRecurring),
                       selected: filters.onlyRecurring,
                       onSelected: notifier.setOnlyRecurring,
                     ),
                     SizedBox(width: app.spacing.xs),
                     ActionChip(
                       avatar: const Icon(Icons.tune, size: 16),
-                      label: Text(_amountLabel(filters)),
+                      label: Text(_amountLabel(filters, l10n)),
                       onPressed: _pickAmount,
                     ),
                     if (!filters.isEmpty) ...[
@@ -141,7 +146,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           notifier.reset();
                         },
                         icon: const Icon(Icons.restart_alt, size: 16),
-                        label: const Text('Limpiar'),
+                        label: Text(l10n.commonClear),
                       ),
                     ],
                   ],
@@ -156,10 +161,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     }
                     final txns = snap.data ?? const <Transaction>[];
                     if (txns.isEmpty) {
-                      return const EmptyState(
+                      return EmptyState(
                         icon: Icons.search_off,
-                        title: 'Sin resultados',
-                        message: 'Ajusta los filtros o busca otro término.',
+                        title: l10n.searchNoResults,
+                        message: l10n.searchNoResultsHint,
                       );
                     }
                     final catName = {for (final c in cats) c.id: c.name};
@@ -182,9 +187,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               horizontal: app.spacing.md,
                               vertical: app.spacing.sm),
                           child: Text(
-                            '${txns.length} movimientos · '
-                            'Ingresos ${MoneyFormat.format(ing)} · '
-                            'Gastos ${MoneyFormat.format(gas)}',
+                            l10n.searchSummary(
+                              txns.length,
+                              MoneyFormat.format(ing),
+                              MoneyFormat.format(gas),
+                            ),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -192,7 +199,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                         ),
                         for (final t in txns)
-                          _ResultTile(txn: t, categoryName: catName[t.categoryId]),
+                          _ResultTile(
+                              txn: t, categoryName: catName[t.categoryId]),
                       ],
                     );
                   },
@@ -214,14 +222,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  String _dateLabel(SearchFilters f) {
-    if (f.from == null && f.to == null) return 'Fechas';
+  String _dateLabel(SearchFilters f, AppLocalizations l10n) {
+    if (f.from == null && f.to == null) return l10n.searchDatesLabel;
     String d(DateTime? x) => x == null ? '…' : '${x.day}/${x.month}/${x.year}';
     return '${d(f.from)}–${d(f.to)}';
   }
 
-  String _amountLabel(SearchFilters f) {
-    if (f.minBps == null && f.maxBps == null) return 'Importe';
+  String _amountLabel(SearchFilters f, AppLocalizations l10n) {
+    if (f.minBps == null && f.maxBps == null) return l10n.searchAmountLabel;
     String m(int? b) => b == null
         ? '…'
         : MoneyFormat.format(Decimal.parse((b / 10000).toStringAsFixed(2)));
@@ -229,6 +237,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _pickCategories(List<Category> cats) async {
+    final l10n = AppLocalizations.of(context);
     final notifier = ref.read(searchFiltersProvider.notifier);
     final selected = {...ref.read(searchFiltersProvider).categoryIds};
     await showModalBottomSheet<void>(
@@ -246,15 +255,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Categorías',
-                        style: TextStyle(
+                    Text(l10n.categoryHint,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold)),
                     TextButton(
                       onPressed: () {
                         notifier.setCategories(selected);
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Aplicar'),
+                      child: Text(l10n.commonApply),
                     ),
                   ],
                 ),
@@ -303,6 +312,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _pickAmount() async {
+    final l10n = AppLocalizations.of(context);
     final notifier = ref.read(searchFiltersProvider.notifier);
     final f = ref.read(searchFiltersProvider);
     final minCtrl = TextEditingController(
@@ -312,19 +322,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Rango de importe'),
+        title: Text(l10n.searchAmountRange),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: minCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Mínimo'),
+              decoration: InputDecoration(labelText: l10n.searchMin),
             ),
             TextField(
               controller: maxCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Máximo'),
+              decoration: InputDecoration(labelText: l10n.searchMax),
             ),
           ],
         ),
@@ -334,7 +344,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               notifier.setAmountRange(null, null);
               Navigator.pop(ctx);
             },
-            child: const Text('Quitar'),
+            child: Text(l10n.commonRemove),
           ),
           FilledButton(
             onPressed: () {
@@ -346,7 +356,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               notifier.setAmountRange(toBps(minCtrl.text), toBps(maxCtrl.text));
               Navigator.pop(ctx);
             },
-            child: const Text('Aplicar'),
+            child: Text(l10n.commonApply),
           ),
         ],
       ),
@@ -362,6 +372,7 @@ class _ResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
+    final l10n = AppLocalizations.of(context);
     final isIncome = txn.type == TransactionType.income;
     final d = txn.date;
     return ListTile(
@@ -370,11 +381,11 @@ class _ResultTile extends StatelessWidget {
         color: isIncome ? c.income : c.expense,
         size: 20,
       ),
-      title: Text(categoryName ?? 'Sin categoría'),
+      title: Text(categoryName ?? l10n.searchNoCategory),
       subtitle: Text(
         '${d.day}/${d.month}/${d.year}'
         '${(txn.description ?? '').isNotEmpty ? ' · ${txn.description}' : ''}'
-        '${txn.isRecurring ? ' · recurrente' : ''}',
+        '${txn.isRecurring ? ' · ${l10n.searchRecurring}' : ''}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

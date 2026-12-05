@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:isar/isar.dart';
 
-
 import '../../data/models/import_record.dart';
 import '../../data/providers.dart';
 import '../../data/services/excel_importer.dart';
 import '../dashboard/providers/dashboard_provider.dart';
+import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 /// Excel import: pick file -> import -> log + history (US2).
@@ -90,28 +90,29 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final result = _result;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Importar Excel'),
+        title: Text(l10n.importTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/settings'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/settings'),
         ),
         actions: [
           TextButton(
-            onPressed: () => context.canPop() ? context.pop() : context.go('/settings'),
-            child: const Text('Ajustes'),
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go('/settings'),
+            child: Text(l10n.settingsTitle),
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Selecciona tu archivo Excel de finanzas. Puedes importar varios '
-            'archivos; cada importación queda registrada y no duplica datos '
-            'del mismo archivo.',
+          Text(
+            l10n.importIntroBody,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
@@ -124,7 +125,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.upload_file),
-            label: Text(_importing ? 'Importando…' : 'Seleccionar archivo'),
+            label:
+                Text(_importing ? l10n.importImporting : l10n.importSelectFile),
           ),
           if (result != null) ...[
             const SizedBox(height: 20),
@@ -137,10 +139,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.check_circle, color: context.app.colors.income),
+                          Icon(Icons.check_circle,
+                              color: context.app.colors.income),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text('Importación completada',
+                            child: Text(l10n.importCompleted,
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -149,22 +152,27 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text('Archivo: ${_lastFile ?? ''}'),
-                      Text('Transacciones importadas: ${result.imported}'),
-                      Text('Duplicados omitidos: ${result.skippedDuplicates}'),
+                      Text(l10n.importFileLabel(_lastFile ?? '')),
+                      Text(l10n.importTransactionsImported(result.imported)),
+                      Text(l10n
+                          .importDuplicatesSkipped(result.skippedDuplicates)),
                       if (result.unknownRows.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text('Filas no reconocidas: ${result.unknownRows.join(", ")}',
-                            style: TextStyle(color: context.app.colors.textSecondary)),
+                        Text(
+                            l10n.importUnknownRows(
+                                result.unknownRows.join(", ")),
+                            style: TextStyle(
+                                color: context.app.colors.textSecondary)),
                       ],
                       const SizedBox(height: 12),
                       Align(
                         alignment: Alignment.centerRight,
                         child: FilledButton.icon(
-                          onPressed: () =>
-                              context.canPop() ? context.pop() : context.go('/settings'),
+                          onPressed: () => context.canPop()
+                              ? context.pop()
+                              : context.go('/settings'),
                           icon: const Icon(Icons.check),
-                          label: const Text('Volver a Ajustes'),
+                          label: Text(l10n.importBackToSettings),
                         ),
                       ),
                     ],
@@ -175,13 +183,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Error al importar: ${result.error}',
+                  child: Text(l10n.importError(result.error.toString()),
                       style: TextStyle(color: context.app.colors.expense)),
                 ),
               ),
           ],
           const SizedBox(height: 24),
-          Text('HISTORIAL DE IMPORTACIONES',
+          Text(l10n.importHistoryTitle,
               style: TextStyle(
                   color: context.app.colors.textSecondary,
                   fontSize: 12,
@@ -190,26 +198,33 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           if (_records.isEmpty)
             Padding(
               padding: const EdgeInsets.all(12),
-              child: Text('Aún no has importado archivos.',
-                  style: TextStyle(fontSize: 12, color: context.app.colors.textSecondary)),
+              child: Text(l10n.importNoImports,
+                  style: TextStyle(
+                      fontSize: 12, color: context.app.colors.textSecondary)),
             )
           else
             for (final r in _records)
               Card(
                 child: ListTile(
-                  leading: Icon(Icons.description_outlined, color: context.app.colors.primary),
+                  leading: Icon(Icons.description_outlined,
+                      color: context.app.colors.primary),
                   title: Text(r.fileName, style: const TextStyle(fontSize: 14)),
                   subtitle: Text(
-                    '${r.importedAt.day}/${r.importedAt.month}/${r.importedAt.year} · '
-                    '${r.imported} importadas · ${r.skipped} duplicadas',
+                    l10n.importRecordSubtitle(
+                      '${r.importedAt.day}/${r.importedAt.month}/${r.importedAt.year}',
+                      r.imported,
+                      r.skipped,
+                    ),
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: IconButton(
-                    tooltip: 'Borrar del historial',
-                    icon: Icon(Icons.delete_outline, color: context.app.colors.expense),
+                    tooltip: l10n.importDeleteHistoryTooltip,
+                    icon: Icon(Icons.delete_outline,
+                        color: context.app.colors.expense),
                     onPressed: () async {
                       final isar = await ref.read(isarProvider.future);
-                      await isar.writeTxn(() => isar.importRecords.delete(r.id));
+                      await isar
+                          .writeTxn(() => isar.importRecords.delete(r.id));
                       await _loadRecords();
                     },
                   ),

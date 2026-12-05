@@ -127,6 +127,7 @@ class _LockScreenState extends State<LockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -138,7 +139,9 @@ class _LockScreenState extends State<LockScreen> {
                     size: 48, color: context.app.colors.primary),
                 const SizedBox(height: 16),
                 Text(
-                  _locked ? 'Espera \$_cooldownSeconds s' : 'Ingresa tu PIN',
+                  _locked
+                      ? l10n.lockWaitSeconds(_cooldownSeconds)
+                      : l10n.lockEnterPin,
                   style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 24),

@@ -211,10 +211,8 @@ void main() {
         (tester) async {
       const cases = <List<String>>[
         ['general', 'categories', 'categories'],
-        ['general', 'budgets', 'budgets'],
         ['general', 'recurring', 'recurring'],
         ['general', 'subscriptions', 'subscriptions'],
-        ['general', 'search', 'search'],
         ['datos', 'import_excel', 'import'],
         ['inversiones', 'investments_portfolio', 'investments'],
       ];
@@ -296,11 +294,10 @@ void main() {
         'backup',
         'restore',
         'reset_data',
+        'sample_data',
         'categories',
-        'budgets',
         'recurring',
         'subscriptions',
-        'search',
         'pin',
         'voice',
         'voice_test',

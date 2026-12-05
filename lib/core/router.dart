@@ -131,27 +131,33 @@ GoRouter buildRouter() {
         routes: [
           GoRoute(
             path: 'general',
-            builder: (context, state) => const SettingsGeneralScreen(),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsGeneralScreen()),
           ),
           GoRoute(
             path: 'apariencia',
-            builder: (context, state) => const SettingsAppearanceScreen(),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsAppearanceScreen()),
           ),
           GoRoute(
             path: 'inversiones',
-            builder: (context, state) => const SettingsInvestmentsScreen(),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsInvestmentsScreen()),
           ),
           GoRoute(
             path: 'datos',
-            builder: (context, state) => const SettingsDataScreen(),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsDataScreen()),
           ),
           GoRoute(
             path: 'idioma',
-            builder: (context, state) => const SettingsLanguageScreen(),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsLanguageScreen()),
           ),
           GoRoute(
             path: 'acerca',
-            builder: (context, state) => const SettingsAboutScreen(),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsAboutScreen()),
           ),
         ],
       ),

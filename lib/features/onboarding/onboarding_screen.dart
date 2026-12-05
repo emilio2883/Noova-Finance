@@ -8,11 +8,12 @@ import 'package:go_router/go_router.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../shared/widgets/noova_logo.dart';
-import '../../theme/app_motion.dart';
 import '../../core/app_flags.dart';
+import '../../theme/app_motion.dart';
 import '../../data/providers.dart';
 
-/// First-run guided onboarding (4 steps). Sets AppSettings.onboardingDone=true.
+/// First-run guided onboarding (5 pages). Swipe or use the buttons to move
+/// forward; swipe back to return. No arrow or progress bar (cleaner look).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -21,14 +22,15 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const _totalSteps = 4;
-  int _step = 0;
+  static const _totalSteps = 5;
+  final PageController _controller = PageController();
   bool _wantsImport = false;
   final TextEditingController _nameCtrl = TextEditingController();
   String? _avatarPath;
 
   @override
   void dispose() {
+    _controller.dispose();
     _nameCtrl.dispose();
     super.dispose();
   }
@@ -47,226 +49,270 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     context.go(_wantsImport ? '/import' : '/dashboard');
   }
 
-  void _next() => setState(() => _step = (_step + 1).clamp(0, _totalSteps - 1));
-  void _back() => setState(() => _step = (_step - 1).clamp(0, _totalSteps - 1));
+  void _go(int page) {
+    _controller.animateToPage(page, duration: AppMotion.medium, curve: Curves.easeOutCubic);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final app = context.app;
     return Scaffold(
       backgroundColor: app.colors.hero,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(app.spacing.lg),
-          child: AnimatedSwitcher(
-            duration: AppMotion.medium,
-            child: _buildStep(app, l10n),
-          ),
+        child: PageView(
+          controller: _controller,
+          children: [
+            _page(app, 0,
+                leading: const NoovaLogoImage(height: 44),
+                icon: Icons.account_balance_wallet_outlined,
+                title: AppLocalizations.of(context).onboardWelcomeTitle,
+                body: AppLocalizations.of(context).onboardWelcomeBody,
+                action: FilledButton(
+                    onPressed: () => _go(1),
+                    child: Text(AppLocalizations.of(context).onboardStart))),
+            _featuresPage(app),
+            _page(app, 2,
+                icon: Icons.rocket_launch_outlined,
+                title: AppLocalizations.of(context).onboardHowToStartTitle,
+                body: AppLocalizations.of(context).onboardHowToStartBody,
+                action: Column(children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        setState(() => _wantsImport = true);
+                        _go(3);
+                      },
+                      icon: const Icon(Icons.upload_file),
+                      label: Text(AppLocalizations.of(context).onboardImportExcel),
+                    ),
+                  ),
+                  SizedBox(height: app.spacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        setState(() => _wantsImport = false);
+                        _go(3);
+                      },
+                      icon: const Icon(Icons.edit_note),
+                      label:
+                          Text(AppLocalizations.of(context).onboardStartFromScratch),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: app.colors.onHero,
+                        side: BorderSide(
+                            color: app.colors.onHero.withValues(alpha: 0.6)),
+                      ),
+                    ),
+                  ),
+                ])),
+            _profilePage(app),
+            _page(app, 4,
+                icon: Icons.lock_outline,
+                title: AppLocalizations.of(context).onboardProtectTitle,
+                body: AppLocalizations.of(context).onboardProtectBody,
+                action: FilledButton(
+                    onPressed: _finish,
+                    child: Text(AppLocalizations.of(context).onboardDone))),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildStep(AppTheme app, AppLocalizations l10n) {
-    switch (_step) {
-      case 0:
-        return _stepColumn(
-          key: 's0',
-          app: app,
-          leading: const NoovaLogoImage(height: 44),
-          icon: Icons.account_balance_wallet_outlined,
-          title: l10n.onboardWelcomeTitle,
-          body: l10n.onboardWelcomeBody,
-          action: FilledButton(
-            onPressed: _next,
-            child: Text(l10n.onboardStart),
-          ),
-        );
-      case 1:
-        return _stepColumn(
-          key: 's1',
-          app: app,
-          icon: Icons.rocket_launch_outlined,
-          title: l10n.onboardHowToStartTitle,
-          body: l10n.onboardHowToStartBody,
-          action: Column(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => setState(() {
-                    _wantsImport = true;
-                    _step = 2;
-                  }),
-                  icon: const Icon(Icons.upload_file),
-                  label: Text(l10n.onboardImportExcel),
-                ),
-              ),
-              SizedBox(height: app.spacing.sm),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => setState(() {
-                    _wantsImport = false;
-                    _step = 2;
-                  }),
-                  icon: const Icon(Icons.edit_note),
-                  label: Text(l10n.onboardStartFromScratch),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: app.colors.onHero,
-                    side: BorderSide(
-                        color: app.colors.onHero.withValues(alpha: 0.6)),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      case 2:
-        final hasPhoto = _avatarPath != null &&
-            _avatarPath!.isNotEmpty &&
-            File(_avatarPath!).existsSync();
-        return _stepColumn(
-          key: 's2',
-          app: app,
-          icon: Icons.person_outline,
-          title: l10n.onboardProfileTitle,
-          body: l10n.onboardProfileBody,
-          action: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: GestureDetector(
-                  onTap: () async {
-                    final res = await FilePicker.platform
-                        .pickFiles(type: FileType.image);
-                    final p = res?.files.single.path;
-                    if (p != null) setState(() => _avatarPath = p);
-                  },
-                  child: CircleAvatar(
-                    radius: 32,
-                    backgroundColor: app.colors.onHero.withValues(alpha: 0.15),
-                    backgroundImage:
-                        hasPhoto ? FileImage(File(_avatarPath!)) : null,
-                    child: hasPhoto
-                        ? null
-                        : Icon(Icons.add_a_photo, color: app.colors.onHero),
-                  ),
-                ),
-              ),
-              SizedBox(height: app.spacing.md),
-              TextField(
-                controller: _nameCtrl,
-                style: TextStyle(color: app.colors.onHero),
-                decoration: InputDecoration(
-                  labelText: l10n.onboardNameLabel,
-                  labelStyle: TextStyle(
-                      color: app.colors.onHero.withValues(alpha: 0.8)),
-                  filled: true,
-                  fillColor: app.colors.onHero.withValues(alpha: 0.08),
-                  border: OutlineInputBorder(borderRadius: app.radii.brMd),
-                ),
-              ),
-              SizedBox(height: app.spacing.sm),
-              FilledButton(onPressed: _next, child: Text(l10n.onboardContinue)),
-              TextButton(
-                onPressed: _next,
-                child: Text(l10n.onboardSkip,
-                    style: TextStyle(
-                        color: app.colors.onHero.withValues(alpha: 0.8))),
-              ),
-            ],
-          ),
-        );
-      default:
-        return _stepColumn(
-          key: 's3',
-          app: app,
-          icon: Icons.lock_outline,
-          title: l10n.onboardProtectTitle,
-          body: l10n.onboardProtectBody,
-          action: FilledButton(
-            onPressed: _finish,
-            child: Text(l10n.onboardDone),
-          ),
-        );
-    }
-  }
-
-  Widget _stepColumn({
-    required String key,
-    required AppTheme app,
+  Widget _page(
+    AppTheme app,
+    int index, {
     required IconData icon,
     required String title,
     required String body,
     required Widget action,
     Widget? leading,
   }) {
-    return Column(
-      key: ValueKey(key),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            if (_step > 0)
-              IconButton(
-                icon: Icon(Icons.arrow_back, color: app.colors.onHero),
-                onPressed: _back,
-              )
-            else
-              const SizedBox(width: 48),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: app.radii.brXs,
-                child: LinearProgressIndicator(
-                  value: (_step + 1) / _totalSteps,
-                  minHeight: 6,
-                  backgroundColor: app.colors.onHero.withValues(alpha: 0.2),
-                  valueColor: AlwaysStoppedAnimation(app.colors.onHero),
-                ),
-              ),
-            ),
-            const SizedBox(width: 48),
-          ],
-        ),
-        const Spacer(),
-        Center(
-            child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
-        SizedBox(height: app.spacing.lg),
-        Text(title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: app.colors.onHero)),
-        SizedBox(height: app.spacing.md),
-        Text(body,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontSize: 14,
-                color: app.colors.onHero.withValues(alpha: 0.85))),
-        const Spacer(),
-        action,
-        SizedBox(height: app.spacing.md),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < _totalSteps; i++)
-              Container(
-                width: 8,
-                height: 8,
-                margin: EdgeInsets.symmetric(horizontal: app.spacing.xs),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == _step
-                      ? app.colors.onHero
-                      : app.colors.onHero.withValues(alpha: 0.3),
-                ),
-              ),
-          ],
-        ),
-      ],
+    return Padding(
+      padding: EdgeInsets.all(app.spacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Spacer(),
+          Center(
+              child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
+          SizedBox(height: app.spacing.lg),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: app.colors.onHero)),
+          SizedBox(height: app.spacing.md),
+          Text(body,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 14,
+                  color: app.colors.onHero.withValues(alpha: 0.85))),
+          const Spacer(),
+          action,
+          SizedBox(height: app.spacing.md),
+          _dots(app, index),
+        ],
+      ),
     );
   }
+
+  Widget _profilePage(AppTheme app) {
+    final l10n = AppLocalizations.of(context);
+    final hasPhoto = _avatarPath != null &&
+        _avatarPath!.isNotEmpty &&
+        File(_avatarPath!).existsSync();
+    return _page(
+      app,
+      3,
+      icon: Icons.person_outline,
+      title: l10n.onboardProfileTitle,
+      body: l10n.onboardProfileBody,
+      action: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: GestureDetector(
+              onTap: () async {
+                final res =
+                    await FilePicker.platform.pickFiles(type: FileType.image);
+                final p = res?.files.single.path;
+                if (p != null) setState(() => _avatarPath = p);
+              },
+              child: CircleAvatar(
+                radius: 32,
+                backgroundColor: app.colors.onHero.withValues(alpha: 0.15),
+                backgroundImage: hasPhoto ? FileImage(File(_avatarPath!)) : null,
+                child: hasPhoto
+                    ? null
+                    : Icon(Icons.add_a_photo, color: app.colors.onHero),
+              ),
+            ),
+          ),
+          SizedBox(height: app.spacing.md),
+          TextField(
+            controller: _nameCtrl,
+            style: TextStyle(color: app.colors.onHero),
+            decoration: InputDecoration(
+              labelText: l10n.onboardNameLabel,
+              labelStyle:
+                  TextStyle(color: app.colors.onHero.withValues(alpha: 0.8)),
+              filled: true,
+              fillColor: app.colors.onHero.withValues(alpha: 0.08),
+              border: OutlineInputBorder(borderRadius: app.radii.brMd),
+            ),
+          ),
+          SizedBox(height: app.spacing.sm),
+          FilledButton(onPressed: () => _go(4), child: Text(l10n.onboardContinue)),
+          TextButton(
+            onPressed: () => _go(4),
+            child: Text(l10n.onboardSkip,
+                style:
+                    TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _featuresPage(AppTheme app) {
+    const features = [
+      (Icons.flash_on, 'Registro rápido', 'Anota gastos e ingresos en segundos.'),
+      (Icons.pie_chart_outline, 'Presupuestos', 'Límites por categoría con alertas.'),
+      (Icons.savings_outlined, 'Metas de ahorro', 'Aparta dinero y sigue tu progreso.'),
+      (Icons.autorenew, 'Suscripciones', 'Controla cobros recurrentes y su costo anual.'),
+      (Icons.trending_up, 'Inversiones', 'Portafolio, fondos (nav) y patrimonio neto.'),
+      (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
+      (Icons.mic_none, 'Registro por voz', 'Dicta tus movimientos, 100% local.'),
+      (Icons.backup_outlined, 'Respaldo', 'Exporta e importa todos tus datos.'),
+    ];
+    return Padding(
+      padding: EdgeInsets.all(app.spacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: app.spacing.md),
+          Text('Todo lo que puedes hacer',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: app.colors.onHero)),
+          SizedBox(height: app.spacing.sm),
+          Text('Herramientas pensadas para tus finanzas personales.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 13,
+                  color: app.colors.onHero.withValues(alpha: 0.85))),
+          SizedBox(height: app.spacing.md),
+          Expanded(
+            child: GridView.count(
+              crossAxisCount: 2,
+              childAspectRatio: 1.15,
+              mainAxisSpacing: app.spacing.sm,
+              crossAxisSpacing: app.spacing.sm,
+              children: [
+                for (final f in features)
+                  Container(
+                    padding: EdgeInsets.all(app.spacing.sm),
+                    decoration: BoxDecoration(
+                      color: app.colors.onHero.withValues(alpha: 0.08),
+                      borderRadius: app.radii.brMd,
+                      border: Border.all(
+                          color: app.colors.onHero.withValues(alpha: 0.12)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(f.$1, color: app.colors.onHero, size: 24),
+                        const SizedBox(height: 6),
+                        Text(f.$2,
+                            style: TextStyle(
+                                color: app.colors.onHero,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13)),
+                        const SizedBox(height: 2),
+                        Expanded(
+                          child: Text(f.$3,
+                              style: TextStyle(
+                                  color:
+                                      app.colors.onHero.withValues(alpha: 0.75),
+                                  fontSize: 11)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(height: app.spacing.sm),
+          FilledButton(
+              onPressed: () => _go(2),
+              child: const Text('Continuar')),
+          SizedBox(height: app.spacing.md),
+          _dots(app, 1),
+        ],
+      ),
+    );
+  }
+
+  Widget _dots(AppTheme app, int index) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < _totalSteps; i++)
+            Container(
+              width: 8,
+              height: 8,
+              margin: EdgeInsets.symmetric(horizontal: app.spacing.xs),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i == index
+                    ? app.colors.onHero
+                    : app.colors.onHero.withValues(alpha: 0.3),
+              ),
+            ),
+        ],
+      );
 }

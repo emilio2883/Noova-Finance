@@ -369,110 +369,134 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
               const SizedBox(height: 6),
               for (final v in p.valuations)
                 Card(
-                  child: ListTile(
-                    title: Text(
-                        v.holding.ticker.isEmpty
-                            ? v.holding.name
-                            : '${v.holding.ticker} · ${v.holding.name}',
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(
-                      v.mode == 'nav'
-                          ? l.invSubtitleNav(
-                              (v.holding.quantityBps / 10000)
-                                  .toStringAsFixed(2),
-                              _money(v.priceBps),
-                              (v.weight * 100).toStringAsFixed(1))
-                          : v.mode == 'manual'
-                              ? l.invSubtitleManual(
-                                  (v.weight * 100).toStringAsFixed(1))
-                              : '${DecimalUtils.fromBps(v.holding.quantityBps)} ${l.invLotSummaryShares} · '
-                                  '${l.invLotSummaryAvgPrice} ${_money(v.holding.avgCostBps)} · '
-                                  '${l.invLotSummaryTotalCost} ${_money(v.holding.investedBps)}',
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(_money(v.marketValueBps),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                            Text(
-                              '${v.pnlBps >= 0 ? '+' : ''}${_money(v.pnlBps)} '
-                              '(${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%)',
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: v.pnlBps >= 0
-                                      ? app.colors.income
-                                      : app.colors.expense),
-                            ),
-                            if (prices
-                                .containsKey(v.holding.ticker.toUpperCase()))
-                              Builder(builder: (_) {
-                                final snap =
-                                    prices[v.holding.ticker.toUpperCase()]!;
-                                final dayBps = v.marketValueBps *
-                                    snap.changePctBps ~/
-                                    10000;
-                                final dayPct = snap.changePctBps / 100.0;
-                                final up = dayBps >= 0;
-                                return Text(
-                                  l.invPortfolioToday(
-                                      '${up ? '+' : ''}${_money(dayBps)}',
-                                      '${up ? '+' : ''}${dayPct.toStringAsFixed(2)}'),
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      color: up
-                                          ? app.colors.income
-                                          : app.colors.expense),
-                                );
-                              }),
-                          ],
-                        ),
-                        PopupMenuButton<String>(
-                          onSelected: (a) async {
-                            final h = v.holding;
-                            if (a == 'edit') {
-                              await _editHolding(h);
-                            } else if (a == 'del') {
-                              await _deleteHolding(h);
-                            } else if (a == 'lotes') {
-                              await _manageLots(h);
-                            } else if (a == 'nav') {
-                              await updateNavValue(context, ref, h);
-                            } else if (a == 'man') {
-                              await updateManualValue(context, ref, h);
-                            } else if (a == 'ap') {
-                              await registerContribution(context, ref, h);
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            if (v.mode == 'market')
-                              PopupMenuItem(
-                                  value: 'lotes', child: Text(l.invLotManage)),
-                            if (v.mode == 'nav')
-                              PopupMenuItem(
-                                  value: 'nav',
-                                  child: Text(l.invUpdateNavShort)),
-                            if (v.mode == 'nav')
-                              PopupMenuItem(
-                                  value: 'ap',
-                                  child: Text(l.invRegisterContribution)),
-                            if (v.mode == 'manual')
-                              PopupMenuItem(
-                                  value: 'man', child: Text(l.invUpdateValue)),
-                            PopupMenuItem(
-                                value: 'edit', child: Text(l.commonEdit)),
-                            PopupMenuItem(
-                                value: 'del', child: Text(l.commonDelete)),
-                          ],
-                        ),
-                      ],
-                    ),
+                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  child: InkWell(
                     onTap: () => _editHolding(v.holding),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _AssetAvatar(
+                                  ticker: v.holding.ticker, name: v.holding.name),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                        v.holding.ticker.isEmpty
+                                            ? v.holding.name
+                                            : v.holding.ticker,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14)),
+                                    Text(
+                                        v.holding.ticker.isEmpty
+                                            ? (v.mode == 'nav'
+                                                ? '${(v.holding.quantityBps / 10000).toStringAsFixed(2)} cuotas'
+                                                : 'Manual')
+                                            : '${v.holding.name} · ${(v.weight * 100).toStringAsFixed(0)}%',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 11,
+                                            color: app.colors.textSecondary)),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuButton<String>(
+                                onSelected: (a) async {
+                                  final h = v.holding;
+                                  if (a == 'edit') {
+                                    await _editHolding(h);
+                                  } else if (a == 'del') {
+                                    await _deleteHolding(h);
+                                  } else if (a == 'lotes') {
+                                    await _manageLots(h);
+                                  } else if (a == 'nav') {
+                                    await updateNavValue(context, ref, h);
+                                  } else if (a == 'man') {
+                                    await updateManualValue(context, ref, h);
+                                  } else if (a == 'ap') {
+                                    await registerContribution(context, ref, h);
+                                  }
+                                },
+                                itemBuilder: (_) => [
+                                  if (v.mode == 'market')
+                                    PopupMenuItem(
+                                        value: 'lotes', child: Text(l.invLotManage)),
+                                  if (v.mode == 'nav')
+                                    PopupMenuItem(
+                                        value: 'nav',
+                                        child: Text(l.invUpdateNavShort)),
+                                  if (v.mode == 'nav')
+                                    PopupMenuItem(
+                                        value: 'ap',
+                                        child: Text(l.invRegisterContribution)),
+                                  if (v.mode == 'manual')
+                                    PopupMenuItem(
+                                        value: 'man', child: Text(l.invUpdateValue)),
+                                  PopupMenuItem(
+                                      value: 'edit', child: Text(l.commonEdit)),
+                                  PopupMenuItem(
+                                      value: 'del', child: Text(l.commonDelete)),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(_money(v.marketValueBps),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold, fontSize: 16)),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${v.pnlBps >= 0 ? '+' : ''}${_money(v.pnlBps)} '
+                                    '(${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%)',
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: v.pnlBps >= 0
+                                            ? app.colors.income
+                                            : app.colors.expense),
+                                  ),
+                                  if (prices.containsKey(
+                                      v.holding.ticker.toUpperCase()))
+                                    Builder(builder: (_) {
+                                      final snap = prices[
+                                          v.holding.ticker.toUpperCase()]!;
+                                      final dayBps = v.marketValueBps *
+                                          snap.changePctBps ~/
+                                          10000;
+                                      final dayPct = snap.changePctBps / 100.0;
+                                      final up = dayBps >= 0;
+                                      return Text(
+                                        l.invPortfolioToday(
+                                            '${up ? '+' : ''}${_money(dayBps)}',
+                                            '${up ? '+' : ''}${dayPct.toStringAsFixed(2)}'),
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            color: up
+                                                ? app.colors.income
+                                                : app.colors.expense),
+                                      );
+                                    }),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -864,6 +888,38 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AssetAvatar extends StatelessWidget {
+  final String ticker;
+  final String name;
+  const _AssetAvatar({required this.ticker, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final src = ticker.isNotEmpty ? ticker : name;
+    final label = src.isEmpty
+        ? '?'
+        : (src.length >= 2 ? src.substring(0, 2) : src.substring(0, 1))
+            .toUpperCase();
+    final palette = [
+      Colors.teal,
+      Colors.indigo,
+      Colors.orange,
+      Colors.purple,
+      Colors.blueGrey,
+      Colors.green,
+      Colors.brown,
+    ];
+    final color = palette[name.hashCode.abs() % palette.length];
+    return CircleAvatar(
+      radius: 18,
+      backgroundColor: color.withValues(alpha: 0.9),
+      child: Text(label,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
     );
   }
 }

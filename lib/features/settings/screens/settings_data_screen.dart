@@ -19,9 +19,13 @@ import '../../../data/models/recurring_rule.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/import_record.dart';
 import '../../../data/models/holding.dart';
+import '../../../data/models/holding_contribution.dart';
+import '../../../data/models/price_snapshot.dart';
+import '../../../data/models/investment_lot.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/savings_goal.dart';
 import '../../../data/providers.dart';
+import '../../../data/services/sample_data_service.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
@@ -84,6 +88,14 @@ class SettingsDataScreen extends ConsumerWidget {
               title: l10n.settingsDataRestoreTitle,
               subtitle: l10n.settingsDataRestoreSub,
               onTap: () => _restore(context, ref),
+            ),
+            SettingsSectionLabel('PRUEBAS'),
+            SettingsItemTile(
+              key: const ValueKey('settings_item_sample_data'),
+              icon: Icons.science_outlined,
+              title: 'Cargar datos de ejemplo',
+              subtitle: 'Rellena la app con datos de prueba (para tester)',
+              onTap: () => _loadSample(context, ref),
             ),
             SettingsSectionLabel(l10n.settingsDataSectionDanger),
             SettingsItemTile(
@@ -199,6 +211,10 @@ class SettingsDataScreen extends ConsumerWidget {
       await isar.savingsContributions.clear();
       await isar.savingsGoals.clear();
       await isar.importRecords.clear();
+      await isar.holdings.clear();
+      await isar.holdingContributions.clear();
+      await isar.priceSnapshots.clear();
+      await isar.investmentLots.clear();
       await isar.categorys.clear();
     });
     // Reset profile/preferences so the app behaves like a brand-new install.
@@ -219,6 +235,15 @@ class SettingsDataScreen extends ConsumerWidget {
     ref.invalidate(budgetRepoProvider);
     ref.invalidate(recurringRepoProvider);
     ref.invalidate(savingsGoalRepoProvider);
+    ref.invalidate(holdingRepoProvider);
+    ref.invalidate(holdingContributionRepoProvider);
+    ref.invalidate(priceSnapshotRepoProvider);
+    ref.invalidate(investmentLotRepoProvider);
+    ref.invalidate(holdingsProvider);
+    ref.invalidate(latestPricesProvider);
+    ref.invalidate(holdingLotsProvider);
+    ref.invalidate(portfolioProvider);
+    ref.invalidate(priceHistoryProvider);
     ref.invalidate(dashboardProvider);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -374,6 +399,61 @@ class SettingsDataScreen extends ConsumerWidget {
           'El archivo no es un respaldo válido de Noova Finance (.noova).');
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorRestore(e.toString()));
+    }
+  }
+
+  Future<void> _loadSample(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cargar datos de ejemplo'),
+        content: const Text(
+            'Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. '
+            'Úsalo en una instalación de prueba. ¿Continuar?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Cargar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final isar = await ref.read(isarProvider.future);
+      final added = await SampleDataService(isar).seed();
+      final settingsRepo = await ref.read(settingsRepoProvider.future);
+      final s = await settingsRepo.get();
+      s.onboardingDone = true;
+      s.investmentsEnabled = true;
+      s.voiceEntryEnabled = true;
+      await settingsRepo.update(s);
+      AppFlags.onboardingDone = true;
+      AppFlags.investmentsEnabled = true;
+      AppFlags.voiceEntryEnabled = true;
+      ref.read(investmentsEnabledProvider.notifier).state = true;
+      ref.read(voiceEntryEnabledProvider.notifier).state = true;
+      ref.invalidate(settingsRepoProvider);
+      ref.invalidate(categoryRepoProvider);
+      ref.invalidate(transactionRepoProvider);
+      ref.invalidate(budgetRepoProvider);
+      ref.invalidate(recurringRepoProvider);
+      ref.invalidate(savingsGoalRepoProvider);
+      ref.invalidate(holdingRepoProvider);
+      ref.invalidate(holdingContributionRepoProvider);
+      ref.invalidate(priceSnapshotRepoProvider);
+      ref.invalidate(investmentLotRepoProvider);
+      ref.invalidate(holdingsProvider);
+      ref.invalidate(latestPricesProvider);
+      ref.invalidate(holdingLotsProvider);
+      ref.invalidate(portfolioProvider);
+      ref.invalidate(priceHistoryProvider);
+      ref.invalidate(dashboardProvider);
+      messenger.showSnackBar(SnackBar(
+          content: Text(added
+              ? 'Datos de ejemplo cargados ✓'
+              : 'Ya existen datos de ejemplo; no se duplicaron.')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Error al cargar ejemplos: $e')));
     }
   }
 

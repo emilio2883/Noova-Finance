@@ -347,7 +347,7 @@ void main() {
       await _checkBilingual(
         t,
         () => const SettingsGeneralScreen(),
-        'Buscar movimientos',
+        'Categorías',
         overrides: _repos(),
       );
     });

@@ -35,13 +35,6 @@ class SettingsGeneralScreen extends ConsumerWidget {
               onTap: () => context.push('/categories'),
             ),
             SettingsItemTile(
-              key: const ValueKey('settings_item_budgets'),
-              icon: Icons.savings_outlined,
-              title: l10n.settingsGeneralBudgets,
-              subtitle: l10n.settingsGeneralBudgetsSub,
-              onTap: () => context.push('/budgets'),
-            ),
-            SettingsItemTile(
               key: const ValueKey('settings_item_recurring'),
               icon: Icons.autorenew,
               title: l10n.settingsGeneralRecurring,
@@ -54,14 +47,6 @@ class SettingsGeneralScreen extends ConsumerWidget {
               title: l10n.settingsGeneralSubscriptions,
               subtitle: l10n.settingsGeneralSubscriptionsSub,
               onTap: () => context.push('/subscriptions'),
-            ),
-            SettingsSectionLabel(l10n.settingsGeneralSectionSearch),
-            SettingsItemTile(
-              key: const ValueKey('settings_item_search'),
-              icon: Icons.search,
-              title: l10n.settingsGeneralSearch,
-              subtitle: l10n.settingsGeneralSearchSub,
-              onTap: () => context.push('/search'),
             ),
             SettingsSectionLabel(l10n.settingsGeneralSectionVoice),
             const _VoiceBlock(),

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
@@ -15,6 +18,7 @@ import 'data/repositories/transaction_repo.dart';
 import 'data/models/recurring_rule.dart';
 import 'data/models/transaction.dart';
 import 'data/services/recurring_generator.dart';
+import 'data/services/backup_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +36,19 @@ Future<void> main() async {
   );
   await generator.generateDue();
   await SavingsGoalRepository(isar).generateRecurring();
+
+  // Auto-backup on open (offline safety net): keep a rolling local snapshot.
+  // Best-effort; never blocks startup.
+  try {
+    final backupSvc = BackupService(isar);
+    final json = await backupSvc.exportJson();
+    final dir = await getApplicationDocumentsDirectory();
+    final f = File('${dir.path}/noova_auto_backup.noova');
+    if (await f.exists()) {
+      await f.copy('${dir.path}/noova_auto_backup.prev.noova');
+    }
+    await f.writeAsString(json);
+  } catch (_) {}
 
   final settingsRepo = SettingsRepository(isar);
   final settings = await settingsRepo.get();

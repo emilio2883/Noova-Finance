@@ -76,6 +76,8 @@ class BackupService {
             'categoryId': t.categoryId,
             'description': t.description,
             'isRecurring': t.isRecurring,
+            'isTransfer': t.isTransfer,
+            'holdingId': t.holdingId,
             'recurringRuleId': t.recurringRuleId,
             'importHash': t.importHash,
             'createdAt': _d(t.createdAt),
@@ -103,6 +105,7 @@ class BackupService {
             'categoryId': b.categoryId,
             'amountPerQuincenaBps': b.amountPerQuincenaBps,
             'alertThreshold': b.alertThreshold,
+            'period': b.period.name,
             'isActive': b.isActive,
             'createdAt': _d(b.createdAt),
           }
@@ -278,6 +281,17 @@ class BackupService {
     }
   }
 
+  BudgetPeriod _budgetPeriod(String? s) {
+    switch (s) {
+      case 'mes':
+        return BudgetPeriod.mes;
+      case 'recurrente':
+        return BudgetPeriod.recurrente;
+      default:
+        return BudgetPeriod.quincena;
+    }
+  }
+
   RecurringFrequency _freq(String s) => s == 'quincenal'
       ? RecurringFrequency.quincenal
       : RecurringFrequency.monthly;
@@ -307,6 +321,8 @@ class BackupService {
           categoryId: m['categoryId'] as int,
           description: m['description'] as String?,
           isRecurring: m['isRecurring'] as bool? ?? false,
+          isTransfer: m['isTransfer'] as bool? ?? false,
+          holdingId: m['holdingId'] as int?,
           recurringRuleId: m['recurringRuleId'] as int?,
           importHash: m['importHash'] as String?,
         ))
@@ -332,6 +348,7 @@ class BackupService {
           categoryId: m['categoryId'] as int,
           amountPerQuincenaBps: m['amountPerQuincenaBps'] as int,
           alertThreshold: m['alertThreshold'] as int? ?? 80,
+          period: _budgetPeriod(m['period'] as String?),
           isActive: m['isActive'] as bool? ?? true,
         ))
           ..id = m['id'] as int

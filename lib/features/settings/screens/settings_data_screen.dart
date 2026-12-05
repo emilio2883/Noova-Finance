@@ -18,6 +18,7 @@ import '../../../data/models/category.dart';
 import '../../../data/models/recurring_rule.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/import_record.dart';
+import '../../../data/models/holding.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/savings_goal.dart';
 import '../../../data/providers.dart';
@@ -92,6 +93,23 @@ class SettingsDataScreen extends ConsumerWidget {
               subtitle: l10n.settingsDataResetSub,
               color: context.app.colors.expense,
               onTap: () => _resetData(context, ref),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Row(
+                children: [
+                  Icon(Icons.lock_outline,
+                      size: 16, color: context.app.colors.textSecondary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.',
+                      style: TextStyle(
+                          fontSize: 12, color: context.app.colors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -316,14 +334,17 @@ class SettingsDataScreen extends ConsumerWidget {
       if (ok != true) return;
       final svc = await ref.read(backupServiceProvider.future);
       final bytes = chosen.bytes;
+      String? raw;
       if (bytes != null) {
-        await svc.restoreJson(utf8.decode(bytes));
+        raw = utf8.decode(bytes, allowMalformed: true);
       } else if (chosen.path != null) {
-        await svc.restoreFile(File(chosen.path!));
+        raw = await File(chosen.path!).readAsString();
       } else {
         _snack(messenger, l10n.settingsDataReadFileError);
         return;
       }
+      if (raw.startsWith('\uFEFF')) raw = raw.substring(1);
+      await svc.restoreJson(raw);
       ref.invalidate(categoryRepoProvider);
       ref.invalidate(transactionRepoProvider);
       ref.invalidate(dashboardProvider);
@@ -336,9 +357,21 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(holdingsProvider);
       ref.invalidate(latestPricesProvider);
       ref.invalidate(holdingLotsProvider);
+      final isar2 = await ref.read(isarProvider.future);
+      final nTx = await isar2.transactions.count();
+      final nCat = await isar2.categorys.count();
+      final nGoal = await isar2.savingsGoals.count();
+      final nHold = await isar2.holdings.count();
       _snack(messenger, l10n.settingsDataRestoreDone);
+      _snack(
+          messenger,
+          'Restaurado: $nTx movimientos · $nCat categorías · '
+          '$nGoal metas · $nHold activos');
       // The PIN is local to the device and is never restored (FR-014).
       _snack(messenger, l10n.settingsDataPinReconfigureAfterRestore);
+    } on FormatException {
+      _snack(messenger,
+          'El archivo no es un respaldo válido de Noova Finance (.noova).');
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorRestore(e.toString()));
     }

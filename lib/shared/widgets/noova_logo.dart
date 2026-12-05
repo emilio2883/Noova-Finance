@@ -55,7 +55,8 @@ class NoovaLogoImage extends StatelessWidget {
       height: height,
       fit: BoxFit.contain,
       alignment: Alignment.centerLeft,
-      errorBuilder: (_, __, ___) => Row(mainAxisSize: MainAxisSize.min, children: [
+      errorBuilder: (_, __, ___) =>
+          Row(mainAxisSize: MainAxisSize.min, children: [
         NoovaMark(size: 24, background: c.primary, foreground: c.textOnPrimary),
         const SizedBox(width: 8),
         Text('Noova',

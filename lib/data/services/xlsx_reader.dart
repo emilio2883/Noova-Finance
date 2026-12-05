@@ -25,8 +25,12 @@ class XlsxReader {
       }
       if (file == null) return null;
       final content = file.content;
-      if (content is Uint8List) return utf8.decode(content, allowMalformed: true);
-      if (content is List<int>) return utf8.decode(content, allowMalformed: true);
+      if (content is Uint8List) {
+        return utf8.decode(content, allowMalformed: true);
+      }
+      if (content is List<int>) {
+        return utf8.decode(content, allowMalformed: true);
+      }
       return content.toString();
     }
 
@@ -73,7 +77,7 @@ class XlsxReader {
       var path = target.startsWith('/') ? target.substring(1) : 'xl/$target';
       var sheetXml = readText(path);
       if (sheetXml == null) {
-        // try resolving ../ 
+        // try resolving ../
         final clean = target.replaceFirst('../', '');
         sheetXml = readText('xl/$clean');
       }

@@ -32,12 +32,15 @@ void main() {
   };
 
   test('deltaPeriodo y pctCambio', () {
-    expect(SaldoCalculator.deltaPeriodo(Decimal.parse('300'), Decimal.parse('200')),
+    expect(
+        SaldoCalculator.deltaPeriodo(
+            Decimal.parse('300'), Decimal.parse('200')),
         Decimal.parse('100'));
     expect(
         SaldoCalculator.pctCambio(Decimal.parse('300'), Decimal.parse('200')),
         closeTo(50, 0.0001));
-    expect(SaldoCalculator.pctCambio(Decimal.parse('0'), Decimal.parse('0')), 0);
+    expect(
+        SaldoCalculator.pctCambio(Decimal.parse('0'), Decimal.parse('0')), 0);
     expect(
         SaldoCalculator.pctCambio(Decimal.parse('5'), Decimal.parse('0')), 100);
   });
@@ -58,7 +61,8 @@ void main() {
       _t(DateTime(2026, 4, 10), TransactionType.expense, 2, 200),
       _t(DateTime(2026, 4, 5), TransactionType.income, 11, 800),
     ];
-    final r = buildComparatives(txns, cats, PeriodView.mes, DateTime(2026, 5, 15));
+    final r =
+        buildComparatives(txns, cats, PeriodView.mes, DateTime(2026, 5, 15));
 
     expect(r.gasto.current, Decimal.parse('300'));
     expect(r.gasto.previous, Decimal.parse('200'));

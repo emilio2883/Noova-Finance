@@ -10,5 +10,6 @@ class HoldingRepository {
   Future<Holding?> getById(int id) => _isar.holdings.get(id);
   Future<int> insert(Holding h) => _isar.writeTxn(() => _isar.holdings.put(h));
   Future<void> update(Holding h) => _isar.writeTxn(() => _isar.holdings.put(h));
-  Future<void> delete(int id) => _isar.writeTxn(() => _isar.holdings.delete(id));
+  Future<void> delete(int id) =>
+      _isar.writeTxn(() => _isar.holdings.delete(id));
 }

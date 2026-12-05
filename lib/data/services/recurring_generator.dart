@@ -24,7 +24,8 @@ class RecurringGenerator {
       // Avoid duplicates across the whole period (not just the exact day),
       // so a restored backup never re-generates an existing occurrence.
       final bounds = _periodBounds(rule, date);
-      final existing = await _transactionRepo.getByDateRange(bounds.$1, bounds.$2);
+      final existing =
+          await _transactionRepo.getByDateRange(bounds.$1, bounds.$2);
       final alreadyThere = existing.any(
         (t) =>
             (t.recurringRuleId == rule.id && t.isRecurring) ||

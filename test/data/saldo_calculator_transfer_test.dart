@@ -17,7 +17,8 @@ void main() {
         isTransfer: transfer,
       );
 
-  test('transfers move saldo but are excluded from ingresos/gastos/utilidad', () {
+  test('transfers move saldo but are excluded from ingresos/gastos/utilidad',
+      () {
     final list = [
       t(1000000, TransactionType.income), // 100.0000 ingreso real
       t(300000, TransactionType.expense), // 30.0000 gasto real

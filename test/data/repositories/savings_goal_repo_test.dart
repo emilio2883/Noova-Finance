@@ -30,7 +30,8 @@ void main() {
   });
 
   test('insert + getActive', () async {
-    final id = await repo.insert(SavingsGoal(name: 'Viaje', targetBps: 1000000));
+    final id =
+        await repo.insert(SavingsGoal(name: 'Viaje', targetBps: 1000000));
     expect(id, greaterThan(0));
     final all = await repo.getActive();
     expect(all.length, 1);

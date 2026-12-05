@@ -21,7 +21,13 @@ class VoiceDraft {
 }
 
 const _accentMap = {
-  'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ü': 'u', 'ñ': 'n',
+  'á': 'a',
+  'é': 'e',
+  'í': 'i',
+  'ó': 'o',
+  'ú': 'u',
+  'ü': 'u',
+  'ñ': 'n',
 };
 
 String _norm(String s) {
@@ -32,12 +38,29 @@ String _norm(String s) {
 }
 
 const _incomeWords = [
-  'ingreso', 'ingrese', 'recibi', 'cobre', 'deposito', 'salario', 'sueldo',
-  'pago de', 'me pagaron', 'gane',
+  'ingreso',
+  'ingrese',
+  'recibi',
+  'cobre',
+  'deposito',
+  'salario',
+  'sueldo',
+  'pago de',
+  'me pagaron',
+  'gane',
 ];
 const _expenseWords = [
-  'gaste', 'gasto', 'pague', 'pago', 'compre', 'compra', 'saque', 'retire',
-  'abone', 'cuota', 'costo',
+  'gaste',
+  'gasto',
+  'pague',
+  'pago',
+  'compre',
+  'compra',
+  'saque',
+  'retire',
+  'abone',
+  'cuota',
+  'costo',
 ];
 
 TransactionType? _parseType(String n) {
@@ -85,8 +108,14 @@ int? _matchCategory(String n, List<Category> cats) {
     (['panapass'], ['panapass']),
     (['supermercado', 'mercado', 'super'], ['supermercado']),
     (['gasolina', 'combustible'], ['gasolina', 'combustible']),
-    (['restaurante', 'cafe', 'comida', 'almuerzo', 'cena'], ['restaurante', 'cafe']),
-    (['farmacia', 'medico', 'doctor', 'salud'], ['medico', 'farmacia', 'salud', 'medic']),
+    (
+      ['restaurante', 'cafe', 'comida', 'almuerzo', 'cena'],
+      ['restaurante', 'cafe']
+    ),
+    (
+      ['farmacia', 'medico', 'doctor', 'salud'],
+      ['medico', 'farmacia', 'salud', 'medic']
+    ),
     (['salario', 'sueldo', 'nomina'], ['salario', 'sueldo', 'nomina']),
     (['freelance', 'freelancer'], ['otros ingresos', 'freelance']),
   ];
@@ -109,14 +138,46 @@ int? _matchCategory(String n, List<Category> cats) {
 
 String? _description(String n) {
   final stop = {
-    'en', 'de', 'por', 'para', 'a', 'el', 'la', 'los', 'las', 'un', 'una',
-    'gaste', 'gasto', 'pague', 'pago', 'compre', 'compra', 'recibi', 'ingreso',
-    'ingrese', 'cobre', 'saque', 'retire', 'abone', 'cuota', 'hoy', 'ayer',
-    'anteayer', 'me', 'ganaron', 'gane', 'costo', 'deposito',
+    'en',
+    'de',
+    'por',
+    'para',
+    'a',
+    'el',
+    'la',
+    'los',
+    'las',
+    'un',
+    'una',
+    'gaste',
+    'gasto',
+    'pague',
+    'pago',
+    'compre',
+    'compra',
+    'recibi',
+    'ingreso',
+    'ingrese',
+    'cobre',
+    'saque',
+    'retire',
+    'abone',
+    'cuota',
+    'hoy',
+    'ayer',
+    'anteayer',
+    'me',
+    'ganaron',
+    'gane',
+    'costo',
+    'deposito',
   };
   final words = n
       .split(' ')
-      .where((w) => w.isNotEmpty && !stop.contains(w) && !RegExp(r'^[\d.,]+$').hasMatch(w))
+      .where((w) =>
+          w.isNotEmpty &&
+          !stop.contains(w) &&
+          !RegExp(r'^[\d.,]+$').hasMatch(w))
       .toList();
   if (words.isEmpty) return null;
   return words.join(' ');
@@ -139,7 +200,14 @@ VoiceDraft? parseVoice(String transcript, List<Category> categories) {
   );
 }
 
-enum VoiceIntent { transaction, category, subcategory, budget, goal, subscription }
+enum VoiceIntent {
+  transaction,
+  category,
+  subcategory,
+  budget,
+  goal,
+  subscription
+}
 
 class VoiceCommand {
   final VoiceIntent intent;
@@ -160,21 +228,53 @@ class VoiceCommand {
 
 String _parsePeriod(String n) {
   if (n.contains('quincena') || n.contains('quincenal')) return 'quincena';
-  if (n.contains('anual') || n.contains('al ano') || n.contains('por ano')) return 'anual';
+  if (n.contains('anual') || n.contains('al ano') || n.contains('por ano')) {
+    return 'anual';
+  }
   return 'mensual';
 }
 
 const _intentStop = {
-  'categoria', 'subcategoria', 'presupuesto', 'meta', 'ahorro', 'objetivo',
-  'suscripcion', 'crear', 'crea', 'nueva', 'nuevo', 'agregar', 'registrar',
-  'un', 'una', 'de', 'por', 'para', 'en', 'el', 'la', 'con', 'mi', 'mio',
-  'dolar', 'dolares', 'mensual', 'quincenal', 'quincena', 'anual', 'mes',
+  'categoria',
+  'subcategoria',
+  'presupuesto',
+  'meta',
+  'ahorro',
+  'objetivo',
+  'suscripcion',
+  'crear',
+  'crea',
+  'nueva',
+  'nuevo',
+  'agregar',
+  'registrar',
+  'un',
+  'una',
+  'de',
+  'por',
+  'para',
+  'en',
+  'el',
+  'la',
+  'con',
+  'mi',
+  'mio',
+  'dolar',
+  'dolares',
+  'mensual',
+  'quincenal',
+  'quincena',
+  'anual',
+  'mes',
 };
 
 String? _extractName(String n) {
   final words = n
       .split(' ')
-      .where((w) => w.isNotEmpty && !_intentStop.contains(w) && !RegExp(r'^[\d.,]+$').hasMatch(w))
+      .where((w) =>
+          w.isNotEmpty &&
+          !_intentStop.contains(w) &&
+          !RegExp(r'^[\d.,]+$').hasMatch(w))
       .toList();
   if (words.isEmpty) return null;
   final joined = words.join(' ').trim();

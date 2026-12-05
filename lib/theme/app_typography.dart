@@ -34,13 +34,17 @@ class AppTypography {
   ];
 
   static const AppTypography base = AppTypography(
-    display: TextStyle(fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: -0.6),
-    headline: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.4),
-    title: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.2),
+    display: TextStyle(
+        fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+    headline: TextStyle(
+        fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.4),
+    title: TextStyle(
+        fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.2),
     subtitle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
     body: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
     bodySmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
-    label: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.2),
+    label: TextStyle(
+        fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.2),
     caption: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
     moneyHero: TextStyle(
       fontSize: 34,

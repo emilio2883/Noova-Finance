@@ -9,6 +9,7 @@ List<Category> cats() {
     x.id = id;
     return x;
   }
+
   return [
     c(1, 'Supermercado', TransactionType.expense),
     c(2, 'Gasolina', TransactionType.expense),

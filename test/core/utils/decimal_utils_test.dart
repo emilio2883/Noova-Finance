@@ -20,8 +20,10 @@ void main() {
     });
 
     test('round2 rounds half-up to 2 decimals', () {
-      expect(DecimalUtils.round2(Decimal.parse('1.005')), Decimal.parse('1.01'));
-      expect(DecimalUtils.round2(Decimal.parse('1.004')), Decimal.parse('1.00'));
+      expect(
+          DecimalUtils.round2(Decimal.parse('1.005')), Decimal.parse('1.01'));
+      expect(
+          DecimalUtils.round2(Decimal.parse('1.004')), Decimal.parse('1.00'));
     });
 
     test('sum adds a list of Decimals', () {

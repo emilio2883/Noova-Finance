@@ -43,8 +43,7 @@ class TransactionRepository {
   Future<List<Transaction>> getUpTo(DateTime date) =>
       _isar.transactions.filter().dateLessThan(date, include: true).findAll();
 
-  Future<List<Transaction>> getAll() =>
-      _isar.transactions.where().findAll();
+  Future<List<Transaction>> getAll() => _isar.transactions.where().findAll();
 
   /// True if a transaction with this import hash already exists (idempotency).
   Future<bool> existsByImportHash(String hash) =>
@@ -84,13 +83,17 @@ class TransactionRepository {
     final end = f.to != null
         ? DateTime(f.to!.year, f.to!.month, f.to!.day, 23, 59, 59, 999)
         : DateTime(2999, 12, 31, 23, 59, 59, 999);
-    var results =
-        await _isar.transactions.filter().dateBetween(start, end).sortByDateDesc().findAll();
+    var results = await _isar.transactions
+        .filter()
+        .dateBetween(start, end)
+        .sortByDateDesc()
+        .findAll();
     if (f.type != null) {
       results = results.where((t) => t.type == f.type).toList();
     }
     if (f.categoryIds.isNotEmpty) {
-      results = results.where((t) => f.categoryIds.contains(t.categoryId)).toList();
+      results =
+          results.where((t) => f.categoryIds.contains(t.categoryId)).toList();
     }
     if (f.onlyRecurring) {
       results = results.where((t) => t.isRecurring).toList();

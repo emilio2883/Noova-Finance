@@ -20,7 +20,8 @@ class ExcelExporter {
       transactions = transactions.where((t) {
         final afterStart = start == null || !t.date.isBefore(start);
         final beforeEnd = end == null ||
-            !t.date.isAfter(DateTime(end.year, end.month, end.day, 23, 59, 59, 999));
+            !t.date.isAfter(
+                DateTime(end.year, end.month, end.day, 23, 59, 59, 999));
         return afterStart && beforeEnd;
       }).toList();
     }
@@ -42,8 +43,18 @@ class ExcelExporter {
 
       // Header: month names + quincena sub-headers (cols 2..25)
       const months = [
-        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        'Enero',
+        'Febrero',
+        'Marzo',
+        'Abril',
+        'Mayo',
+        'Junio',
+        'Julio',
+        'Agosto',
+        'Septiembre',
+        'Octubre',
+        'Noviembre',
+        'Diciembre'
       ];
       sheet.getRangeByIndex(1, 2).setText(months[0]);
       sheet.getRangeByIndex(2, 2).setText('1-15');
@@ -69,7 +80,8 @@ class ExcelExporter {
         for (final t in rowTxns) {
           final quincena = t.date.day <= 15 ? 1 : 2;
           final colIndex = 2 + (t.date.month - 1) * 2 + (quincena - 1);
-          final signed = t.type == TransactionType.income ? t.amount : -t.amount;
+          final signed =
+              t.type == TransactionType.income ? t.amount : -t.amount;
           final cell = sheet.getRangeByIndex(row, colIndex + 1);
           cell.setNumber(double.parse(signed.toString()));
           totalsPerQuincena[colIndex] =

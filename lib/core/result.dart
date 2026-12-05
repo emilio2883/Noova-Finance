@@ -23,7 +23,9 @@ extension ResultX<T, E> on Result<T, E> {
 
   R fold<R>(R Function(T value) onOk, R Function(E error) onErr) {
     final self = this;
-    return self is Ok<T, E> ? onOk(self.value) : onErr((self as Err<T, E>).error);
+    return self is Ok<T, E>
+        ? onOk(self.value)
+        : onErr((self as Err<T, E>).error);
   }
 }
 

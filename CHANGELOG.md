@@ -65,6 +65,10 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   rápida y sus widgets de monto/categoría/fecha). El resto de pantallas permanece en español (fase b).
 
 ### Cambiado
+- **Formato normalizado repo-wide (chore `G4b`, tarea `t_59d33b54`).** `dart format` aplicado a `lib/`,
+  `test/`, `integration_test/` y `tool/` (185 archivos escaneados, 33 reformateados) y corrección de 3 lints
+  `curly_braces_in_flow_control_structures` añadiendo llaves. Cambio **semánticamente nulo** (sin cambios de
+  lógica). `flutter analyze` = 0 issues y suite `+381` en verde. Sin cambios en keystore/CI/Obtainium.
 - **Re-bloqueo de PIN al volver del segundo plano (G3 · spec `009-relock-pin-resume`, ADR-009).**
   Con PIN configurado, un `paused`→`resumed` (con `hidden` como equivalente de plataforma) vuelve a exigir
   el desbloqueo (`/lock`) antes de exponer cualquier contenido, cerrando la fuga de la deuda de ADR-004 §D9

@@ -36,7 +36,9 @@ void main() {
     repo = CategoryRepository(isar);
   });
 
-  test('seedDefaults builds the Categorias tab tree (8 groups + 26 leaves = 34)', () async {
+  test(
+      'seedDefaults builds the Categorias tab tree (8 groups + 26 leaves = 34)',
+      () async {
     await repo.seedDefaults();
     final all = await repo.getAll();
     expect(all.length, 34);
@@ -53,8 +55,8 @@ void main() {
 
   test('getChildren returns subcategories of a principal', () async {
     await repo.seedDefaults();
-    final casa = (await repo.getAll())
-        .firstWhere((c) => c.name == 'Casa' && c.isGroup);
+    final casa =
+        (await repo.getAll()).firstWhere((c) => c.name == 'Casa' && c.isGroup);
     final children = await repo.getChildren(casa.id);
     expect(children.length, 4);
     expect(children.map((c) => c.name), contains('Agua IDAAN'));

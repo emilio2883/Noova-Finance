@@ -45,7 +45,8 @@ void main() {
       for (final entry in _rules.entries) {
         if (entry.value.hasMatch(line)) {
           final isWarn = entry.key.startsWith('EdgeInsets');
-          final msg = '${isWarn ? '' : '✗ '}$rel:${i + 1}  [${entry.key}]  ${line.trim()}';
+          final msg =
+              '${isWarn ? '' : '✗ '}$rel:${i + 1}  [${entry.key}]  ${line.trim()}';
           (isWarn ? warnings : violations).add(msg);
         }
       }
@@ -60,11 +61,13 @@ void main() {
   }
 
   if (violations.isEmpty) {
-    stdout.writeln('\n✅ check_raw_values: no raw Color(0x/Duration/BorderRadius.circular outside lib/theme/.');
+    stdout.writeln(
+        '\n✅ check_raw_values: no raw Color(0x/Duration/BorderRadius.circular outside lib/theme/.');
     exit(0);
   }
 
-  stdout.writeln('\n❌ check_raw_values: ${violations.length} raw value(s) outside lib/theme/:');
+  stdout.writeln(
+      '\n❌ check_raw_values: ${violations.length} raw value(s) outside lib/theme/:');
   for (final v in violations) {
     stdout.writeln('  $v');
   }

@@ -26,13 +26,15 @@ void main() {
 
     test('quincenaEnd for first quincena is day 15', () {
       final d = DateTime(2026, 3, 10);
-      expect(QuincenaUtils.quincenaEnd(d), DateTime(2026, 3, 15, 23, 59, 59, 999));
+      expect(
+          QuincenaUtils.quincenaEnd(d), DateTime(2026, 3, 15, 23, 59, 59, 999));
     });
 
     test('quincenaEnd for second quincena is last day of month', () {
       // February 2026 has 28 days
       final d = DateTime(2026, 2, 20);
-      expect(QuincenaUtils.quincenaEnd(d), DateTime(2026, 2, 28, 23, 59, 59, 999));
+      expect(
+          QuincenaUtils.quincenaEnd(d), DateTime(2026, 2, 28, 23, 59, 59, 999));
     });
 
     test('quincenaLabel formats correctly', () {
@@ -43,7 +45,8 @@ void main() {
     test('monthStart and monthEnd', () {
       final d = DateTime(2026, 11, 17);
       expect(QuincenaUtils.monthStart(d), DateTime(2026, 11, 1));
-      expect(QuincenaUtils.monthEnd(d), DateTime(2026, 11, 30, 23, 59, 59, 999));
+      expect(
+          QuincenaUtils.monthEnd(d), DateTime(2026, 11, 30, 23, 59, 59, 999));
     });
 
     test('lastMonthEnds returns month-end dates oldest first', () {

@@ -5,9 +5,12 @@ import 'package:noova_finance/features/investments/portfolio_history.dart';
 
 void main() {
   test('builds value history and return across snapshot days', () {
-    final h = Holding(ticker: 'A', name: 'A', quantityBps: 10000, avgCostBps: 10000);
-    final s1 = PriceSnapshot(ticker: 'A', priceBps: 10000)..asOf = DateTime(2026, 1, 1);
-    final s2 = PriceSnapshot(ticker: 'A', priceBps: 20000)..asOf = DateTime(2026, 1, 2);
+    final h =
+        Holding(ticker: 'A', name: 'A', quantityBps: 10000, avgCostBps: 10000);
+    final s1 = PriceSnapshot(ticker: 'A', priceBps: 10000)
+      ..asOf = DateTime(2026, 1, 1);
+    final s2 = PriceSnapshot(ticker: 'A', priceBps: 20000)
+      ..asOf = DateTime(2026, 1, 2);
     final pts = buildPortfolioHistory([h], [s1, s2]);
     expect(pts.length, 2);
     expect(pts.first.valueBps, 10000);

@@ -25,8 +25,18 @@ class QuincenaUtils {
   /// Human-readable quincena label, e.g. "Nov 1-15" or "Nov 16-30".
   static String quincenaLabel(DateTime date) {
     const monthNames = [
-      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+      'Ene',
+      'Feb',
+      'Mar',
+      'Abr',
+      'May',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dic'
     ];
     final month = monthNames[date.month - 1];
     if (date.day <= 15) return '$month 1-15';
@@ -35,7 +45,8 @@ class QuincenaUtils {
   }
 
   /// Start of the current month.
-  static DateTime monthStart(DateTime date) => DateTime(date.year, date.month, 1);
+  static DateTime monthStart(DateTime date) =>
+      DateTime(date.year, date.month, 1);
 
   /// End (inclusive) of the current month.
   static DateTime monthEnd(DateTime date) {

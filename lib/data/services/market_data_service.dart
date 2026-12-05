@@ -74,8 +74,7 @@ class CloudflareQuoteProvider implements QuoteProvider {
     if (!configured) return null;
     final client = HttpClient();
     try {
-      final uri =
-          Uri.parse('$baseUrl/quote?symbol=${ticker.toUpperCase()}');
+      final uri = Uri.parse('$baseUrl/quote?symbol=${ticker.toUpperCase()}');
       final req = await client.getUrl(uri).timeout(const Duration(seconds: 8));
       final res = await req.close().timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;

@@ -8,9 +8,11 @@ class SavingsGoalRepository {
   final Isar _isar;
   SavingsGoalRepository(this._isar);
 
-  Future<int> insert(SavingsGoal g) => _isar.writeTxn(() => _isar.savingsGoals.put(g));
+  Future<int> insert(SavingsGoal g) =>
+      _isar.writeTxn(() => _isar.savingsGoals.put(g));
 
-  Future<void> update(SavingsGoal g) => _isar.writeTxn(() => _isar.savingsGoals.put(g));
+  Future<void> update(SavingsGoal g) =>
+      _isar.writeTxn(() => _isar.savingsGoals.put(g));
 
   Future<void> delete(int id) async {
     await _isar.writeTxn(() async {
@@ -70,7 +72,8 @@ class SavingsGoalRepository {
       final have = <int>{};
       for (final c in existing) {
         final half = c.date.day <= 15 ? 1 : 2;
-        have.add(isQuin ? mkey(c.date, half) : c.date.year * 100 + c.date.month);
+        have.add(
+            isQuin ? mkey(c.date, half) : c.date.year * 100 + c.date.month);
       }
 
       var y = 0, m = 0;

@@ -16,7 +16,8 @@ class SaldoCalculator {
   }
 
   /// Total income in a period.
-  static Decimal ingresos(List<Transaction> transactions, DateTime start, DateTime end) {
+  static Decimal ingresos(
+      List<Transaction> transactions, DateTime start, DateTime end) {
     final income = transactions
         .where((t) =>
             t.type == TransactionType.income &&
@@ -28,7 +29,8 @@ class SaldoCalculator {
   }
 
   /// Total expenses in a period (positive result).
-  static Decimal gastos(List<Transaction> transactions, DateTime start, DateTime end) {
+  static Decimal gastos(
+      List<Transaction> transactions, DateTime start, DateTime end) {
     final expenses = transactions
         .where((t) =>
             t.type == TransactionType.expense &&
@@ -40,14 +42,16 @@ class SaldoCalculator {
   }
 
   /// Utilidad neta for a period: ingresos - gastos.
-  static Decimal utilidad(List<Transaction> transactions, DateTime start, DateTime end) {
+  static Decimal utilidad(
+      List<Transaction> transactions, DateTime start, DateTime end) {
     final ing = ingresos(transactions, start, end);
     final gas = gastos(transactions, start, end);
     return ing - gas;
   }
 
   /// Utilidad for the quincena containing [date].
-  static Decimal utilidadQuincena(List<Transaction> transactions, DateTime date) {
+  static Decimal utilidadQuincena(
+      List<Transaction> transactions, DateTime date) {
     return utilidad(
       transactions,
       QuincenaUtils.quincenaStart(date),

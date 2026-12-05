@@ -22,10 +22,8 @@ class CategoryRepository {
             .and()
             .isGroupEqualTo(true)
             .findFirst();
-        existing ??= await _isar.categorys
-            .filter()
-            .nameEqualTo(d.name)
-            .findFirst();
+        existing ??=
+            await _isar.categorys.filter().nameEqualTo(d.name).findFirst();
         final cat = existing ?? Category(name: d.name, type: d.type);
         cat
           ..name = d.name
@@ -50,10 +48,8 @@ class CategoryRepository {
               .importKeyEqualTo(d.importKey!)
               .findFirst();
         }
-        existing ??= await _isar.categorys
-            .filter()
-            .nameEqualTo(d.name)
-            .findFirst();
+        existing ??=
+            await _isar.categorys.filter().nameEqualTo(d.name).findFirst();
         final cat = existing ?? Category(name: d.name, type: d.type);
         cat
           ..name = d.name
@@ -118,12 +114,11 @@ class CategoryRepository {
   }
 
   /// Children of a principal category.
-  Future<List<Category>> getChildren(int parentId) =>
-      _isar.categorys
-          .filter()
-          .parentIdEqualTo(parentId)
-          .sortByOrder()
-          .findAll();
+  Future<List<Category>> getChildren(int parentId) => _isar.categorys
+      .filter()
+      .parentIdEqualTo(parentId)
+      .sortByOrder()
+      .findAll();
 
   /// Active LEAF categories of a type (for the transaction selector).
   /// Excludes principal groups so transactions attach to subcategories.
@@ -174,6 +169,5 @@ class CategoryRepository {
       _isar.writeTxn(() => _isar.categorys.delete(id));
 
   /// Wipe all categories (used by full data reset).
-  Future<void> clearAll() =>
-      _isar.writeTxn(() => _isar.categorys.clear());
+  Future<void> clearAll() => _isar.writeTxn(() => _isar.categorys.clear());
 }

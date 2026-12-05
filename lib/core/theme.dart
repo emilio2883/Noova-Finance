@@ -27,8 +27,8 @@ class NoovaTheme {
         ? ThemeData.dark(useMaterial3: true)
         : ThemeData.light(useMaterial3: true);
     final radii = AppRadii.standard;
-    final scheme = ColorScheme.fromSeed(seedColor: c.primary, brightness: b)
-        .copyWith(
+    final scheme =
+        ColorScheme.fromSeed(seedColor: c.primary, brightness: b).copyWith(
       primary: c.primary,
       secondary: c.secondary,
       error: c.expense,

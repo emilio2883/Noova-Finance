@@ -21,8 +21,7 @@ List<HistoryPoint> buildPortfolioHistory(
     byDay.putIfAbsent(k, () => []).add(s);
   }
   final days = byDay.keys.toList()
-    ..sort((a, b) =>
-        byDay[a]!.first.asOf.compareTo(byDay[b]!.first.asOf));
+    ..sort((a, b) => byDay[a]!.first.asOf.compareTo(byDay[b]!.first.asOf));
   final lastPrice = <String, int>{};
   final out = <HistoryPoint>[];
   for (final k in days) {
@@ -31,7 +30,8 @@ List<HistoryPoint> buildPortfolioHistory(
     }
     var total = 0;
     for (final h in holdings) {
-      total += h.quantityBps * (lastPrice[h.ticker.toUpperCase()] ?? 0) ~/ 10000;
+      total +=
+          h.quantityBps * (lastPrice[h.ticker.toUpperCase()] ?? 0) ~/ 10000;
     }
     out.add(HistoryPoint(byDay[k]!.first.asOf, total));
   }

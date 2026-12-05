@@ -38,8 +38,8 @@ void main() {
 
   test('does not duplicate an existing equal movement in the period', () async {
     final now = DateTime(2026, 11, 20, 12);
-    final catId = await isar.writeTxn(() => isar.categorys.put(
-        Category(name: 'Salario', type: TransactionType.income)));
+    final catId = await isar.writeTxn(() => isar.categorys
+        .put(Category(name: 'Salario', type: TransactionType.income)));
     await isar.writeTxn(() => isar.recurringRules.put(RecurringRule(
           categoryId: catId,
           amountBps: 28000000,
@@ -64,8 +64,8 @@ void main() {
 
   test('generates when no equal movement exists', () async {
     final now = DateTime(2026, 12, 20, 12);
-    final catId = await isar.writeTxn(() => isar.categorys.put(
-        Category(name: 'Salario', type: TransactionType.income)));
+    final catId = await isar.writeTxn(() => isar.categorys
+        .put(Category(name: 'Salario', type: TransactionType.income)));
     await isar.writeTxn(() => isar.recurringRules.put(RecurringRule(
           categoryId: catId,
           amountBps: 28000000,

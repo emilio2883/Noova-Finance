@@ -71,26 +71,31 @@ void main() {
 
     test('utilidadQuincena uses quincena 1 (days 1-15)', () {
       // Feb quincena 1: income 2800, expense 300 => 2500
-      final u = SaldoCalculator.utilidadQuincena(transactions, DateTime(2026, 2, 10));
+      final u =
+          SaldoCalculator.utilidadQuincena(transactions, DateTime(2026, 2, 10));
       expect(u, Decimal.parse('2500.00'));
     });
 
     test('utilidadMes uses whole month', () {
-      final u = SaldoCalculator.utilidadMes(transactions, DateTime(2026, 2, 15));
+      final u =
+          SaldoCalculator.utilidadMes(transactions, DateTime(2026, 2, 15));
       expect(u, Decimal.parse('2000.00'));
     });
 
     test('saldoMensual returns saldo at end of each month', () {
-      final saldos = SaldoCalculator.saldoMensual(transactions, DateTime(2026, 3, 15), 3);
+      final saldos =
+          SaldoCalculator.saldoMensual(transactions, DateTime(2026, 3, 15), 3);
       expect(saldos.length, 3);
       expect(saldos[0], Decimal.parse('2450.00')); // end of Jan
       expect(saldos[1], Decimal.parse('4450.00')); // end of Feb
-      expect(saldos[2], Decimal.parse('7130.00')); // end of Mar (projected to Mar 31)
+      expect(saldos[2],
+          Decimal.parse('7130.00')); // end of Mar (projected to Mar 31)
     });
 
     test('gastosPorCategoria groups by categoryId', () {
       final txns = [
-        txn(DateTime(2026, 3, 5), '100', TransactionType.expense, categoryId: 1),
+        txn(DateTime(2026, 3, 5), '100', TransactionType.expense,
+            categoryId: 1),
         txn(DateTime(2026, 3, 6), '50', TransactionType.expense, categoryId: 2),
         txn(DateTime(2026, 3, 7), '25', TransactionType.expense, categoryId: 1),
         txn(DateTime(2026, 3, 8), '999', TransactionType.income, categoryId: 1),

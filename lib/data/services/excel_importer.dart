@@ -60,7 +60,15 @@ class ExcelImporter {
 
   String _norm(String s) {
     var t = s.toLowerCase();
-    const accents = {'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ñ': 'n', 'ü': 'u'};
+    const accents = {
+      'á': 'a',
+      'é': 'e',
+      'í': 'i',
+      'ó': 'o',
+      'ú': 'u',
+      'ñ': 'n',
+      'ü': 'u'
+    };
     accents.forEach((k, v) => t = t.replaceAll(k, v));
     t = t.replaceAll(RegExp(r'\s+'), ' ').trim();
     return t;
@@ -271,7 +279,8 @@ class ExcelImporter {
         if (value == null || value == 0) continue;
         final (month, quincena) = entry.value;
         final day = quincena == 1 ? 1 : 16;
-        final amountBps = DecimalUtils.toBps(DecimalUtils.fromDouble(value.abs()));
+        final amountBps =
+            DecimalUtils.toBps(DecimalUtils.fromDouble(value.abs()));
         final hash = '$_source|$sheetName|$rowName|$col';
         toInsert.add(Transaction(
           date: DateTime(year, month, day),

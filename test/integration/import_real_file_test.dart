@@ -64,7 +64,8 @@ void main() {
     final hipoteca = await catRepo.getByImportKey('Casa - Augusta/GG');
     final qlu = await catRepo.getByImportKey('QLU MBA - IFARHU');
     // ignore: avoid_print
-    print('IDAAN->${idaan?.name}, Casa-Augusta->${hipoteca?.name}, QLU->${qlu?.name}');
+    print(
+        'IDAAN->${idaan?.name}, Casa-Augusta->${hipoteca?.name}, QLU->${qlu?.name}');
     expect(idaan?.name, 'Agua IDAAN');
     expect(hipoteca?.name, 'Hipoteca Augusta');
     expect(qlu?.name, 'QLU MBA - IFARHU');

@@ -714,6 +714,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsGeneralVoiceTest => 'Probar registro por voz';
 
   @override
+  String get settingsBiometricTitle => 'Desbloquear con biometría';
+
+  @override
+  String get settingsBiometricSub => 'Huella o rostro para desbloquear';
+
+  @override
+  String get settingsBiometricNeedsPin => 'Configura un PIN primero';
+
+  @override
+  String get settingsBiometricUnsupported =>
+      'Este dispositivo no admite biometría';
+
+  @override
+  String get settingsBiometricNotEnrolled =>
+      'Añade una huella o rostro en los ajustes del sistema';
+
+  @override
+  String get settingsBiometricActivateReason =>
+      'Confirma tu identidad para activar la biometría';
+
+  @override
+  String get settingsBiometricEnableFailed => 'No se pudo activar la biometría';
+
+  @override
   String get pinCurrent => 'PIN actual';
 
   @override

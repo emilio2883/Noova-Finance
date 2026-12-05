@@ -27,6 +27,7 @@ import 'services/excel_importer.dart';
 import 'services/pdf_exporter.dart';
 import 'services/recurring_generator.dart';
 import 'services/saldo_calculator.dart';
+import 'services/biometric_service.dart';
 
 /// Opens the Isar database lazily.
 final isarProvider = FutureProvider<Isar>((ref) async {
@@ -184,3 +185,9 @@ final priceHistoryProvider = FutureProvider<List<PriceSnapshot>>((ref) async {
 
 final voiceEntryEnabledProvider =
     StateProvider<bool>((ref) => AppFlags.voiceEntryEnabled);
+
+/// Seam biométrico único (ADR-012), compartido por el toggle de Ajustes y el
+/// `LockScreen`. Overridable en tests con un fake.
+final biometricServiceProvider = Provider<BiometricService>((ref) {
+  return BiometricService();
+});

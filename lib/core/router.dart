@@ -252,6 +252,9 @@ class LockGate extends ConsumerWidget {
               await PinLockout(repo: repo).recordSuccess(s);
             },
             biometricEnabled: settings.biometricEnabled,
+            authenticateBiometric: () => ref
+                .read(biometricServiceProvider)
+                .authenticate(AppLocalizations.of(context).lockBiometricReason),
             onUnlocked: () {
               UnlockState.instance.unlocked = true;
               context.go('/dashboard');

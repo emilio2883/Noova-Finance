@@ -7,6 +7,19 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 ## [No publicar / Unreleased]
 
 ### Seguridad
+- **Activación biométrica como conveniencia sobre el PIN (spec `012-biometric-activation`, ADR-012).**
+  Habilita **activar/desactivar biometría** desde *Ajustes → General → Seguridad* y **desbloquear con
+  huella/rostro** en el *lock*, sin cambiar que el **PIN siga siendo la credencial**. Al **activar** se exige
+  una **verificación biométrica real** (`local_auth.authenticate`, `biometricOnly:true`); **solo con éxito**
+  se persiste `AppSettings.biometricEnabled = true` (campo existente, sin migración). Si el SO cancela/bloquea
+  o falla la autenticación, **no** se persiste, se informa al usuario y **no** cuenta como fallo de PIN.
+  Dispositivo **sin hardware o sin enrolamiento** ⇒ opción **deshabilitada con explicación** (sin PIN,
+  “Configura un PIN primero”). En el lock, con biometría activa aparece un **botón explícito** con **fallback
+  seguro a PIN**; con **lockout de PIN vigente** la acción biométrica está **deshabilitada** y **no** salta ni
+  reinicia el lockout (fallos biométricos no tocan `pinFailedAttempts`/`pinLockoutUntil`). Se encapsula en un
+  seam único `BiometricService` (falla cerrada). Setup nativo Android obligatorio: `MainActivity` →
+  `FlutterFragmentActivity` (conserva `FLAG_SECURE`), permiso `USE_BIOMETRIC` y `minSdk = 23`. Nuevas cadenas
+  i18n es/en. Offline (Art. I/II), sin `double` (Art. V N/A); sin tocar keystore/CI/Obtainium.
 - **Endurecer PIN + privacidad de pantalla + lockout persistente (spec `011-pin-security-harden`, ADR-011, P1).**
   El PIN deja de guardarse en claro: `AppSettings.pinHash` pasa a almacenar una **credencial v2** versionada y
   auto-descriptiva (`pbkdf2-sha256$v1$<iter>$<salt>$<dk>$<kid>$<len>`) derivada con **PBKDF2-HMAC-SHA256**

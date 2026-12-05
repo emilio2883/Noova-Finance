@@ -11,8 +11,20 @@ import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/providers.dart';
 import 'package:noova_finance/data/services/pin_hasher.dart';
 import 'package:noova_finance/data/services/pin_lockout.dart';
+import 'package:noova_finance/data/services/biometric_service.dart';
 import 'package:noova_finance/data/repositories/settings_repo.dart';
 import 'package:noova_finance/features/auth/lock_screen.dart';
+
+/// Fake del seam biométrico para el cableado de `LockGate`.
+class _FakeBiometric implements BiometricService {
+  const _FakeBiometric();
+
+  @override
+  Future<BiometricStatus> status() async => BiometricStatus.supportedEnrolled;
+
+  @override
+  Future<bool> authenticate(String reason) async => true;
+}
 
 /// Fake settings repo so `LockGate` gets settings without a real database.
 /// It persists mutations in-memory so lockout state survives within a test.
@@ -274,6 +286,94 @@ void main() {
     });
   });
 
+  group('LockScreen — biometría no salta lockout (FR-012/013)', () {
+    testWidgets(
+        'lockout vigente ⇒ botón biométrico deshabilitado y no '
+        'desbloquea (no bypass)', (tester) async {
+      var now = DateTime(2026, 1, 1, 12, 0, 0);
+      var unlocked = false;
+      await tester.pumpWidget(_wrap(LockScreen(
+        verifyPin: (pin) async => pin == '1234',
+        pinLength: 4,
+        onUnlocked: () => unlocked = true,
+        clock: () => now,
+        biometricEnabled: true,
+        authenticateBiometric: () async => true,
+        initialLockout: const LockoutSnapshot(
+          locked: true,
+          remaining: Duration(seconds: 30),
+          attempts: 5,
+        ),
+      )));
+      await tester.pump();
+
+      final btnFinder = find.byKey(const Key('lock-biometric-button'));
+      expect(btnFinder, findsOneWidget);
+      expect(tester.widget<OutlinedButton>(btnFinder).onPressed, isNull);
+
+      await tester.tap(btnFinder, warnIfMissed: false);
+      await _frames(tester);
+      expect(unlocked, isFalse);
+      expect(find.byType(LockScreen), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('fallo biométrico NO cuenta como fallo de PIN (FR-013)',
+        (tester) async {
+      var unlocked = false;
+      var failures = 0;
+      var successes = 0;
+      await tester.pumpWidget(_wrap(LockScreen(
+        verifyPin: (pin) async => false,
+        pinLength: 4,
+        onUnlocked: () => unlocked = true,
+        onFailure: () async {
+          failures++;
+          return null;
+        },
+        onSuccess: () async {
+          successes++;
+        },
+        biometricEnabled: true,
+        authenticateBiometric: () async => false,
+      )));
+      await _frames(tester);
+
+      await tester.tap(find.byKey(const Key('lock-biometric-button')));
+      await _frames(tester);
+
+      expect(unlocked, isFalse);
+      expect(failures, 0);
+      expect(successes, 0);
+      expect(find.byType(LockScreen), findsOneWidget);
+    });
+
+    testWidgets(
+        'éxito biométrico desbloquea sin invocar onSuccess del PIN '
+        '(FR-010/013)', (tester) async {
+      var unlocked = false;
+      var successes = 0;
+      await tester.pumpWidget(_wrap(LockScreen(
+        verifyPin: (pin) async => false,
+        pinLength: 4,
+        onUnlocked: () => unlocked = true,
+        onSuccess: () async {
+          successes++;
+        },
+        biometricEnabled: true,
+        authenticateBiometric: () async => true,
+      )));
+      await _frames(tester);
+
+      await tester.tap(find.byKey(const Key('lock-biometric-button')));
+      await _frames(tester);
+
+      expect(unlocked, isTrue);
+      expect(successes, 0);
+    });
+  });
+
   group('LockGate sobre el router real (desbloquear→Inicio)', () {
     Future<GoRouter> pumpGate(WidgetTester tester) async {
       UnlockState.instance.pinRequired = true;
@@ -322,6 +422,40 @@ void main() {
 
       expect(_path(router), '/lock');
       expect(find.byType(LockScreen), findsOneWidget);
+    });
+
+    testWidgets('biometría activada + auth OK navega a /dashboard (FR-009/010)',
+        (tester) async {
+      UnlockState.instance.pinRequired = true;
+      UnlockState.instance.unlocked = false;
+      final router = buildRouter();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsRepoProvider.overrideWith((ref) async => _FakeSettingsRepo(
+                AppSettings(pinHash: '1234', biometricEnabled: true))),
+            biometricServiceProvider.overrideWithValue(_FakeBiometric()),
+          ],
+          child: MaterialApp.router(
+            theme: NoovaTheme.lightTheme,
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await _frames(tester);
+      router.go('/lock');
+      await _frames(tester);
+      expect(_path(router), '/lock');
+
+      final btn = find.byKey(const Key('lock-biometric-button'));
+      expect(btn, findsOneWidget);
+      await tester.tap(btn);
+      await _frames(tester);
+
+      expect(_path(router), '/dashboard');
     });
   });
 }

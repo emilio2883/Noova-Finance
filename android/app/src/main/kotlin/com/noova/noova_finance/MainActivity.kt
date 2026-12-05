@@ -2,9 +2,12 @@ package com.noova.noova_finance
 
 import android.os.Bundle
 import android.view.WindowManager
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity: FlutterActivity() {
+// FlutterFragmentActivity (no FlutterActivity): local_auth monta el
+// BiometricPrompt del SO sobre un FragmentActivity; con FlutterActivity lanza
+// `no_fragment_activity` en runtime (ADR-012 / plan 012 D6).
+class MainActivity: FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Global FLAG_SECURE: block screenshots and hide the app-switcher

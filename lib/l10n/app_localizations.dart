@@ -1340,6 +1340,48 @@ abstract class AppLocalizations {
   /// **'Probar registro por voz'**
   String get settingsGeneralVoiceTest;
 
+  /// No description provided for @settingsBiometricTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear con biometría'**
+  String get settingsBiometricTitle;
+
+  /// No description provided for @settingsBiometricSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Huella o rostro para desbloquear'**
+  String get settingsBiometricSub;
+
+  /// No description provided for @settingsBiometricNeedsPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Configura un PIN primero'**
+  String get settingsBiometricNeedsPin;
+
+  /// No description provided for @settingsBiometricUnsupported.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dispositivo no admite biometría'**
+  String get settingsBiometricUnsupported;
+
+  /// No description provided for @settingsBiometricNotEnrolled.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade una huella o rostro en los ajustes del sistema'**
+  String get settingsBiometricNotEnrolled;
+
+  /// No description provided for @settingsBiometricActivateReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu identidad para activar la biometría'**
+  String get settingsBiometricActivateReason;
+
+  /// No description provided for @settingsBiometricEnableFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo activar la biometría'**
+  String get settingsBiometricEnableFailed;
+
   /// No description provided for @pinCurrent.
   ///
   /// In es, this message translates to:

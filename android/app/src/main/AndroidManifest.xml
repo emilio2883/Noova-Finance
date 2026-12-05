@@ -2,6 +2,8 @@
     <!-- Network needed for market prices (Inversiones). Only tickers are sent. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- BiometricPrompt via local_auth (Activación biométrica, spec 012). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Noova"
         android:name="${applicationName}"

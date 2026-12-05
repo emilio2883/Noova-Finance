@@ -708,6 +708,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGeneralVoiceTest => 'Test voice entry';
 
   @override
+  String get settingsBiometricTitle => 'Unlock with biometrics';
+
+  @override
+  String get settingsBiometricSub => 'Fingerprint or face to unlock';
+
+  @override
+  String get settingsBiometricNeedsPin => 'Set up a PIN first';
+
+  @override
+  String get settingsBiometricUnsupported =>
+      'This device doesn\'t support biometrics';
+
+  @override
+  String get settingsBiometricNotEnrolled =>
+      'Add a fingerprint or face in system settings';
+
+  @override
+  String get settingsBiometricActivateReason =>
+      'Confirm your identity to enable biometrics';
+
+  @override
+  String get settingsBiometricEnableFailed => 'Couldn\'t enable biometrics';
+
+  @override
   String get pinCurrent => 'Current PIN';
 
   @override

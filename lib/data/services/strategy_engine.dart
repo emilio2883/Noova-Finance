@@ -132,6 +132,66 @@ class StrategyEngine {
   }) =>
       LoanCalculator.requiredMonthlyExtra(loan, conds, meta, pagos: pagos);
 
+
+  /// Auto-generated, sensible strategies to show as starting points. The user
+  /// can save/modify any of them. All figures are computed by the calculator.
+  static List<Strategy> suggestedStrategies(
+      Loan loan, List<ConditionSegment> conds) {
+    final cuotaBps = conds.isEmpty
+        ? 0
+        : conds
+            .reduce((a, b) => b.fechaInicio.isAfter(a.fechaInicio) ? b : a)
+            .cuotaBps;
+    final saldo = loan.saldoInicialBps ?? loan.principalBps;
+    final now = DateTime.now();
+    final out = <Strategy>[];
+    String m0(int bpsVal) => (bpsVal / 10000).toStringAsFixed(0);
+
+    for (final pct in [5, 10, 20]) {
+      final monto = (cuotaBps * pct / 100).round();
+      if (monto <= 0) continue;
+      out.add(Strategy(
+        loanId: loan.id,
+        nombre: 'Abono +\$${m0(monto)}/mes',
+        tipo: TipoEstrategia.abonoMensual,
+        paramsJson: jsonEncode({'montoBps': monto}),
+      ));
+    }
+    for (final pct in [10, 25]) {
+      out.add(Strategy(
+        loanId: loan.id,
+        nombre: 'Abonar $pct% de la cuota',
+        tipo: TipoEstrategia.cuotaPct,
+        paramsJson: jsonEncode({'pctBps': pct * 100}),
+      ));
+    }
+    final one = (saldo * 10 / 100).round();
+    if (one > 0) {
+      final d = DateTime(now.year, now.month + 3, now.day);
+      out.add(Strategy(
+        loanId: loan.id,
+        nombre: 'Pago único 10% del saldo',
+        tipo: TipoEstrategia.pagoUnico,
+        paramsJson: jsonEncode({
+          'montoBps': one,
+          'fecha':
+              '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+        }),
+      ));
+    }
+    final meta = DateTime(now.year + 2, now.month, now.day);
+    out.add(Strategy(
+      loanId: loan.id,
+      nombre: 'Liquidar en 2 años',
+      tipo: TipoEstrategia.metaFecha,
+      paramsJson: jsonEncode({
+        'fecha':
+            '${meta.year.toString().padLeft(4, '0')}-${meta.month.toString().padLeft(2, '0')}-${meta.day.toString().padLeft(2, '0')}',
+      }),
+    ));
+    return out;
+  }
+
   // ---------------------------------------------------------------------------
   // Descriptions (Spanish)
   // ---------------------------------------------------------------------------

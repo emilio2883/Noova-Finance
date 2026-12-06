@@ -188,7 +188,94 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
             ],
           ),
         ),
+        const SizedBox(height: 8),
+        _suggestionsSection(context, l10n),
       ],
+    );
+  }
+
+  Future<void> _saveSuggestion(Strategy s) async {
+    await widget.onAddStrategy?.call(s);
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).loansStrategyApplied)));
+    }
+  }
+
+  Widget _suggestionsSection(BuildContext context, AppLocalizations l10n) {
+    final c = context.app.colors;
+    final existing = widget.strategies.map((e) => e.nombre).toSet();
+    final suggestions =
+        StrategyEngine.suggestedStrategies(widget.loan, widget.conds)
+            .where((s) => !existing.contains(s.nombre))
+            .toList();
+    if (suggestions.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Sugerencias automáticas',
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: c.textPrimary)),
+        Text('Guarda y ajusta cualquiera.',
+            style: TextStyle(fontSize: 11, color: c.textSecondary)),
+        const SizedBox(height: 6),
+        for (final s in suggestions) _suggestionCard(context, s, l10n),
+      ],
+    );
+  }
+
+  Widget _suggestionCard(
+      BuildContext context, Strategy s, AppLocalizations l10n) {
+    final c = context.app.colors;
+    final cmp = StrategyEngine.compareStrategies(widget.loan, widget.conds,
+        pagos: widget.pagos, strategies: [s]);
+    if (cmp.resultados.isEmpty) return const SizedBox.shrink();
+    final r = cmp.resultados.first;
+    final hasImpact = r.interesFuturoAhorrado > Decimal.zero;
+    return LoanSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(s.nombre,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: c.textPrimary)),
+              ),
+              TextButton(
+                key: ValueKey('saveSuggestion_${s.nombre}'),
+                onPressed: () => _saveSuggestion(s),
+                child: Text(l10n.loansApplyStrategy),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 18,
+            runSpacing: 4,
+            children: [
+              _metric(context, l10n.loansColLiquida,
+                  r.fechaLiquidacion == null
+                      ? l10n.loansSinLiquidacion
+                      : loanDate(r.fechaLiquidacion!)),
+              _metric(context, l10n.loansColTiempoGanado,
+                  '${r.mesesAhorrados} ${l10n.loansMonthsUnit}'),
+              _metric(
+                  context,
+                  l10n.loansColInteresAhorrado,
+                  hasImpact
+                      ? loanMoney(r.interesFuturoAhorrado)
+                      : l10n.loansNoImpact,
+                  color: hasImpact ? c.success : c.textSecondary),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

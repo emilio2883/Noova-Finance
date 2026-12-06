@@ -218,7 +218,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: c.success.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: context.app.radii.brXl,
                   ),
                   child: Text(
                     l10n.loansStrategyBest,

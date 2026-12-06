@@ -141,7 +141,7 @@ class _WarningBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.app.radii.brMd,
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(
@@ -182,7 +182,7 @@ class _SplitBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: context.app.radii.brSm,
           child: SizedBox(
             height: 14,
             child: Row(

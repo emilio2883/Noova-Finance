@@ -481,6 +481,26 @@ class _UpcomingHeatmap extends StatelessWidget {
   }
 }
 
+class _LoansEntryCard extends StatelessWidget {
+  const _LoansEntryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    return Card(
+      child: ListTile(
+        leading:
+            Icon(Icons.account_balance_outlined, color: app.colors.primary),
+        title: const Text('Préstamos'),
+        subtitle: const Text('Agrega y controla tus préstamos',
+            style: TextStyle(fontSize: 12)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/loans'),
+      ),
+    );
+  }
+}
+
 class _InvestmentsCards extends ConsumerWidget {
   final Decimal cash;
   const _InvestmentsCards({required this.cash});
@@ -499,11 +519,13 @@ class _InvestmentsCards extends ConsumerWidget {
     // Investments off: still surface the explicit "Deuda" card when there is
     // debt, alongside a net-worth card that subtracts it.
     if (!enabled) {
-      if (debt <= Decimal.zero) return const SizedBox.shrink();
       return Column(
         children: [
-          NetWorthCard(cash: cash, invValue: Decimal.zero, debt: debt),
-          DebtCard(debt: debt, onTap: () => context.push('/loans')),
+          if (debt > Decimal.zero) ...[
+            NetWorthCard(cash: cash, invValue: Decimal.zero, debt: debt),
+            DebtCard(debt: debt, onTap: () => context.push('/loans')),
+          ] else
+            const _LoansEntryCard(),
         ],
       );
     }
@@ -541,7 +563,10 @@ class _InvestmentsCards extends ConsumerWidget {
             ),
             // Net worth = cash + investments − loans debt (see NetWorthCard).
             NetWorthCard(cash: cash, invValue: invValue, debt: debt),
-            DebtCard(debt: debt, onTap: () => context.push('/loans')),
+            if (debt > Decimal.zero)
+              DebtCard(debt: debt, onTap: () => context.push('/loans'))
+            else
+              const _LoansEntryCard(),
           ],
         );
       },

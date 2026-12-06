@@ -180,7 +180,7 @@ class _LoanConditionsEditorState extends State<LoanConditionsEditor> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.app.radii.brMd,
         border: Border.all(color: c.border),
       ),
       child: Column(

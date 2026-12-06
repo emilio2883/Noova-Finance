@@ -33,7 +33,7 @@ class LoanKpiCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: context.app.radii.brMd,
         border: Border.all(color: c.border),
       ),
       child: Column(
@@ -78,7 +78,7 @@ class LoanModeBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.app.radii.brXl,
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
@@ -106,7 +106,7 @@ class LoanSectionCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.app.radii.brLg,
         border: Border.all(color: c.border),
       ),
       child: Column(

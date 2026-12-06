@@ -99,7 +99,7 @@ class _LoanCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: context.app.radii.brMd,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -152,7 +152,7 @@ class _LoanCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: context.app.radii.brXs,
                 child: LinearProgressIndicator(
                   value: pct,
                   minHeight: 7,

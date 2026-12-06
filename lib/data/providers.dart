@@ -12,6 +12,9 @@ import 'repositories/holding_repo.dart';
 import 'repositories/price_snapshot_repo.dart';
 import 'repositories/holding_contribution_repo.dart';
 import 'repositories/investment_lot_repo.dart';
+import 'repositories/loan_repo.dart';
+import 'repositories/condition_segment_repo.dart';
+import 'repositories/loan_payment_repo.dart';
 import 'services/portfolio_calculator.dart';
 import 'services/holding_lots_service.dart';
 import 'services/market_data_service.dart';
@@ -79,7 +82,14 @@ final recurringGeneratorProvider =
     FutureProvider<RecurringGenerator>((ref) async {
   final recurringRepo = await ref.watch(recurringRepoProvider.future);
   final transactionRepo = await ref.watch(transactionRepoProvider.future);
-  return RecurringGenerator(recurringRepo, transactionRepo);
+  final isar = await ref.watch(isarProvider.future);
+  return RecurringGenerator(
+    recurringRepo,
+    transactionRepo,
+    loanRepo: LoanRepository(isar),
+    conditionSegmentRepo: ConditionSegmentRepository(isar),
+    loanPaymentRepo: LoanPaymentRepository(isar),
+  );
 });
 
 final budgetCheckerProvider = FutureProvider<BudgetChecker>((ref) async {

@@ -48,6 +48,11 @@ class RecurringRule {
   /// Days before the charge to remind (0 = same day).
   int reminderDaysBefore;
 
+  /// If non-null, this rule is bound to a loan; when the period is confirmed,
+  /// `RecurringGenerator` also creates a `LoanPayment` (origin=recurrente).
+  /// Additive/optional (null for all pre-existing rules).
+  int? loanId;
+
   /// Decimal view of [amountBps]. Not stored.
   @ignore
   Decimal get amount => DecimalUtils.fromBps(amountBps);
@@ -65,5 +70,6 @@ class RecurringRule {
     this.label,
     this.isSubscription = false,
     this.reminderDaysBefore = 0,
+    this.loanId,
   });
 }

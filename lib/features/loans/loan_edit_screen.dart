@@ -1,0 +1,348 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:noova_finance/l10n/app_localizations.dart';
+import 'package:noova_finance/theme/app_theme.dart';
+
+import '../../core/utils/decimal_utils.dart';
+import '../../data/models/condition_segment.dart';
+import '../../data/models/loan.dart';
+import '../../shared/ui/loading_state.dart';
+import '../../shared/widgets/date_picker_field.dart';
+import 'loans_providers.dart';
+import 'widgets/loan_condiciones_tab.dart';
+
+/// Registro / edición de un préstamo (campos + tramos de condición).
+class LoanEditScreen extends ConsumerWidget {
+  final int? loanId;
+  const LoanEditScreen({super.key, this.loanId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (loanId == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.loansNewTitle)),
+        body: LoanEditForm(
+          initial: null,
+          initialConds: const [],
+          onSave: (loan, conds) => _persistNew(context, ref, loan, conds),
+        ),
+      );
+    }
+    final async = ref.watch(loanDetailProvider(loanId!));
+    return async.when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: Text(l10n.loansEditTitle)),
+        body: const LoadingState(),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: Text(l10n.loansEditTitle)),
+        body: Center(child: Text(l10n.loansLoadError)),
+      ),
+      data: (detail) => Scaffold(
+        appBar: AppBar(title: Text(l10n.loansEditTitle)),
+        body: detail == null
+            ? Center(child: Text(l10n.loansLoadError))
+            : LoanEditForm(
+                initial: detail.loan,
+                initialConds: detail.conds,
+                onSave: (loan, conds) =>
+                    _persistEdit(context, ref, loan, conds),
+              ),
+      ),
+    );
+  }
+
+  Future<void> _persistNew(
+    BuildContext context,
+    WidgetRef ref,
+    Loan loan,
+    List<ConditionSegment> conds,
+  ) async {
+    final loanRepo = await ref.read(loanRepoProvider.future);
+    final condRepo = await ref.read(conditionSegmentRepoProvider.future);
+    final id = await loanRepo.insert(loan);
+    for (final c in conds) {
+      c.loanId = id;
+      await condRepo.insert(c);
+    }
+    ref.invalidate(loansListProvider);
+    ref.invalidate(loansDebtProvider);
+    if (context.mounted) context.pop();
+  }
+
+  Future<void> _persistEdit(
+    BuildContext context,
+    WidgetRef ref,
+    Loan loan,
+    List<ConditionSegment> conds,
+  ) async {
+    final loanRepo = await ref.read(loanRepoProvider.future);
+    final condRepo = await ref.read(conditionSegmentRepoProvider.future);
+    await loanRepo.update(loan);
+    final existing = await condRepo.byLoan(loan.id);
+    for (final c in existing) {
+      await condRepo.delete(c.id);
+    }
+    for (final c in conds) {
+      c.loanId = loan.id;
+      await condRepo.insert(c);
+    }
+    ref.invalidate(loansListProvider);
+    ref.invalidate(loansDebtProvider);
+    ref.invalidate(loanDetailProvider(loan.id));
+    if (context.mounted) context.pop();
+  }
+}
+
+class LoanEditForm extends StatefulWidget {
+  final Loan? initial;
+  final List<ConditionSegment> initialConds;
+  final Future<void> Function(Loan loan, List<ConditionSegment> conds) onSave;
+
+  const LoanEditForm({
+    super.key,
+    required this.initial,
+    required this.initialConds,
+    required this.onSave,
+  });
+
+  @override
+  State<LoanEditForm> createState() => _LoanEditFormState();
+}
+
+class _LoanEditFormState extends State<LoanEditForm> {
+  late final TextEditingController _nombre;
+  late final TextEditingController _banco;
+  late final TextEditingController _monto;
+  late final TextEditingController _saldoInicial;
+  late final TextEditingController _ajuste;
+  late final TextEditingController _feci;
+  late final TextEditingController _diaPago;
+
+  late int _base;
+  late Convencion _conv;
+  late ModoPrestamo _modo;
+  late DateTime _emision;
+  List<ConditionSegment> _conds = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.initial;
+    _nombre = TextEditingController(text: l?.nombre ?? '');
+    _banco = TextEditingController(text: l?.banco ?? '');
+    _monto = TextEditingController(
+        text: l == null
+            ? ''
+            : DecimalUtils.fromBps(l.principalBps).toStringAsFixed(2));
+    _saldoInicial = TextEditingController(
+        text: l?.saldoInicialBps == null
+            ? ''
+            : DecimalUtils.fromBps(l!.saldoInicialBps!).toStringAsFixed(2));
+    _ajuste = TextEditingController(
+        text:
+            DecimalUtils.fromBps(l?.ajusteInicialBps ?? 0).toStringAsFixed(2));
+    _feci = TextEditingController(
+        text: (DecimalUtils.fromBps(l?.feciBps ?? 0) * Decimal.fromInt(100))
+            .toStringAsFixed(2));
+    _diaPago = TextEditingController(text: '${l?.diaPago ?? 1}');
+    _base = l?.baseAnual ?? 360;
+    _conv = l?.convencion ?? Convencion.conv30360;
+    _modo = l?.modo ?? ModoPrestamo.calc;
+    _emision = l?.fechaEmision ??
+        DateTime(DateTime.now().year, DateTime.now().month, 1);
+    _conds = widget.initialConds;
+  }
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    _banco.dispose();
+    _monto.dispose();
+    _saldoInicial.dispose();
+    _ajuste.dispose();
+    _feci.dispose();
+    _diaPago.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final nombre = _nombre.text.trim();
+    if (nombre.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.loansErrorNombre)));
+      return;
+    }
+    final monto = DecimalUtils.tryParse(_monto.text) ?? Decimal.zero;
+    final saldo = _saldoInicial.text.trim().isEmpty
+        ? null
+        : DecimalUtils.tryParse(_saldoInicial.text);
+    if ((monto <= Decimal.zero) && (saldo == null || saldo <= Decimal.zero)) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.loansErrorMonto)));
+      return;
+    }
+    if (_conds.isEmpty ||
+        _conds.every((c) => c.cuotaBps <= 0 && c.tasaBps <= 0)) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.loansErrorCondicion)));
+      return;
+    }
+    final base = widget.initial ?? Loan();
+    base
+      ..nombre = nombre
+      ..banco = _banco.text.trim().isEmpty ? null : _banco.text.trim()
+      ..principalBps =
+          DecimalUtils.toBps(monto < Decimal.zero ? Decimal.zero : monto)
+      ..saldoInicialBps = saldo == null || saldo <= Decimal.zero
+          ? null
+          : DecimalUtils.toBps(saldo)
+      ..ajusteInicialBps = DecimalUtils.toBps(
+          DecimalUtils.tryParse(_ajuste.text) ?? Decimal.zero)
+      ..feciBps = _pctBps(_feci.text)
+      ..diaPago = int.tryParse(_diaPago.text.trim()) ?? 1
+      ..baseAnual = _base
+      ..convencion = _conv
+      ..modo = _modo
+      ..fechaEmision = _emision;
+    await widget.onSave(base, _conds);
+  }
+
+  static int _pctBps(String s) {
+    final v = DecimalUtils.tryParse(s);
+    if (v == null) return 0;
+    return DecimalUtils.toBps(v.shift(-2));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = context.app.colors;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          l10n.loansSectionDatos,
+          style: TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w700, color: c.textPrimary),
+        ),
+        const SizedBox(height: 10),
+        _text(_nombre, l10n.loansFieldNombre, key: 'loanNombreField'),
+        _text(_banco, l10n.loansFieldBanco, key: 'loanBancoField'),
+        _text(_monto, l10n.loansFieldMonto,
+            key: 'loanMontoField', number: true),
+        const SizedBox(height: 6),
+        DatePickerField(
+          value: _emision,
+          onChanged: (d) => setState(() => _emision = d),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _text(_diaPago, l10n.loansFieldDiaPago,
+                  key: 'loanDiaPagoField', number: true),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                value: _base,
+                decoration: InputDecoration(
+                    labelText: l10n.loansFieldBase, isDense: true),
+                items: const [
+                  DropdownMenuItem(value: 360, child: Text('360')),
+                  DropdownMenuItem(value: 365, child: Text('365')),
+                ],
+                onChanged: (v) => setState(() => _base = v ?? 360),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<Convencion>(
+          value: _conv,
+          isExpanded: true,
+          decoration: InputDecoration(
+              labelText: l10n.loansFieldConvencion, isDense: true),
+          items: [
+            DropdownMenuItem(
+                value: Convencion.conv30360,
+                child: Text(l10n.loansConvencion30360)),
+            DropdownMenuItem(
+                value: Convencion.actual360,
+                child: Text(l10n.loansConvencionActual360)),
+            DropdownMenuItem(
+                value: Convencion.actual365,
+                child: Text(l10n.loansConvencionActual365)),
+          ],
+          onChanged: (v) => setState(() => _conv = v ?? _conv),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<ModoPrestamo>(
+          value: _modo,
+          isExpanded: true,
+          decoration:
+              InputDecoration(labelText: l10n.loansFieldModo, isDense: true),
+          items: [
+            DropdownMenuItem(
+                value: ModoPrestamo.real, child: Text(l10n.loansModoReal)),
+            DropdownMenuItem(
+                value: ModoPrestamo.calc, child: Text(l10n.loansModoCalc)),
+          ],
+          onChanged: (v) => setState(() => _modo = v ?? _modo),
+        ),
+        const SizedBox(height: 12),
+        _text(_saldoInicial, l10n.loansFieldSaldoInicial,
+            key: 'loanSaldoInicialField', number: true),
+        _text(_ajuste, l10n.loansFieldAjuste,
+            key: 'loanAjusteField', number: true),
+        _text(_feci, l10n.loansFieldFeci, key: 'loanFeciField', number: true),
+        const SizedBox(height: 16),
+        Text(
+          l10n.loansSectionCondiciones,
+          style: TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w700, color: c.textPrimary),
+        ),
+        Text(
+          l10n.loansSectionCondicionesSub,
+          style: TextStyle(fontSize: 12, color: c.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        LoanConditionsEditor(
+          loanId: widget.initial?.id ?? 0,
+          initial: widget.initialConds,
+          onChanged: (l) => _conds = l,
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          key: const ValueKey('loanSaveButton'),
+          onPressed: _save,
+          icon: const Icon(Icons.save_outlined, size: 18),
+          label: Text(l10n.commonSave),
+        ),
+      ],
+    );
+  }
+
+  Widget _text(
+    TextEditingController controller,
+    String label, {
+    required String key,
+    bool number = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        key: ValueKey(key),
+        controller: controller,
+        keyboardType: number
+            ? const TextInputType.numberWithOptions(decimal: true)
+            : TextInputType.text,
+        decoration: InputDecoration(labelText: label, isDense: true),
+      ),
+    );
+  }
+}

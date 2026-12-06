@@ -1,0 +1,449 @@
+import 'dart:convert';
+
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+
+import 'package:noova_finance/l10n/app_localizations.dart';
+import 'package:noova_finance/theme/app_theme.dart';
+
+import '../../../core/utils/decimal_utils.dart';
+import '../../../data/models/condition_segment.dart';
+import '../../../data/models/loan.dart';
+import '../../../data/models/loan_payment.dart';
+import '../../../data/models/strategy.dart';
+import '../../../data/services/strategy_engine.dart';
+import 'loan_widgets.dart';
+
+/// "Estrategias" tab: comparator of payoff scenarios, a target-date solver and
+/// apply/add actions. All math comes from [StrategyEngine] (T3).
+class LoanEstrategiasTab extends StatefulWidget {
+  final Loan loan;
+  final List<ConditionSegment> conds;
+  final List<LoanPayment> pagos;
+  final List<Strategy> strategies;
+  final Future<void> Function(Strategy strategy)? onAddStrategy;
+  final Future<void> Function(Strategy strategy)? onApplyStrategy;
+
+  const LoanEstrategiasTab({
+    super.key,
+    required this.loan,
+    required this.conds,
+    required this.pagos,
+    required this.strategies,
+    this.onAddStrategy,
+    this.onApplyStrategy,
+  });
+
+  @override
+  State<LoanEstrategiasTab> createState() => _LoanEstrategiasTabState();
+}
+
+class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
+  late DateTime _meta;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _meta = DateTime(now.year + 1, now.month, 1);
+  }
+
+  StrategyComparison get _comparison => StrategyEngine.compareStrategies(
+        widget.loan,
+        widget.conds,
+        pagos: widget.pagos,
+        strategies: widget.strategies,
+      );
+
+  Decimal get _requiredExtra => StrategyEngine.requiredMonthlyExtra(
+        widget.loan,
+        widget.conds,
+        _meta,
+        pagos: widget.pagos,
+      );
+
+  Future<void> _addStrategy() async {
+    final l10n = AppLocalizations.of(context);
+    final strategy = await showDialog<Strategy>(
+      context: context,
+      builder: (ctx) => _StrategyFormDialog(
+        loanId: widget.loan.id,
+        l10n: l10n,
+      ),
+    );
+    if (strategy == null) return;
+    await widget.onAddStrategy?.call(strategy);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _applyMeta() async {
+    final strategy = Strategy(
+      loanId: widget.loan.id,
+      nombre: AppLocalizations.of(context).loansMetaFechaTitle,
+      tipo: TipoEstrategia.metaFecha,
+      paramsJson: jsonEncode({'fecha': _isoDate(_meta)}),
+    );
+    await widget.onApplyStrategy?.call(strategy);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(AppLocalizations.of(context).loansStrategyApplied)),
+      );
+    }
+  }
+
+  static String _isoDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = context.app.colors;
+    final cmp = _comparison;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.loansColEstrategia,
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: c.textPrimary),
+              ),
+            ),
+            TextButton.icon(
+              key: const ValueKey('loansAddStrategyButton'),
+              onPressed: _addStrategy,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l10n.loansAddStrategy),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        if (!cmp.hayResultados)
+          LoanSectionCard(
+            child: Text(
+              l10n.loansEstrategiasEmpty,
+              style: TextStyle(fontSize: 12, color: c.textSecondary),
+            ),
+          )
+        else
+          for (final r in cmp.resultados) _resultCard(context, r, l10n),
+        const SizedBox(height: 8),
+        LoanSectionCard(
+          title: l10n.loansMetaFechaTitle,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.loansMetaFechaHelp,
+                style: TextStyle(fontSize: 12, color: c.textSecondary),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('loansMetaDateButton'),
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _meta,
+                          firstDate: DateTime(
+                              DateTime.now().year, DateTime.now().month, 1),
+                          lastDate: DateTime(DateTime.now().year + 40, 12, 31),
+                        );
+                        if (picked != null) setState(() => _meta = picked);
+                      },
+                      icon: const Icon(Icons.event, size: 18),
+                      label: Text(loanDate(_meta)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  FilledButton(
+                    key: const ValueKey('loansApplyStrategyButton'),
+                    onPressed: _applyMeta,
+                    child: Text(l10n.loansApplyStrategy),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _requiredExtra <= Decimal.zero
+                  ? Text(
+                      l10n.loansMetaUnreachable,
+                      style: TextStyle(fontSize: 12, color: c.warning),
+                    )
+                  : Text(
+                      l10n.loansRequiredExtra(loanMoney(_requiredExtra)),
+                      key: const ValueKey('loansRequiredExtraText'),
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: c.primary),
+                    ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _resultCard(
+      BuildContext context, StrategyResult r, AppLocalizations l10n) {
+    final c = context.app.colors;
+    final ahorro = r.interesFuturoAhorrado;
+    final hasImpact = ahorro > Decimal.zero;
+    return LoanSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  r.nombre,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: c.textPrimary),
+                ),
+              ),
+              if (r.esMejor)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: c.success.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    l10n.loansStrategyBest,
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: c.success),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 18,
+            runSpacing: 6,
+            children: [
+              _metric(
+                  context,
+                  l10n.loansColLiquida,
+                  r.fechaLiquidacion == null
+                      ? l10n.loansSinLiquidacion
+                      : loanDate(r.fechaLiquidacion!)),
+              _metric(context, l10n.loansColTiempoGanado,
+                  '${r.mesesAhorrados} ${l10n.loansMonthsUnit}'),
+              _metric(context, l10n.loansColInteresAhorrado,
+                  hasImpact ? loanMoney(ahorro) : l10n.loansNoImpact,
+                  color: hasImpact ? c.success : c.textSecondary),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            r.descripcion,
+            key: ValueKey('loansStrategyDesc_${r.nombre}'),
+            style: TextStyle(fontSize: 12, color: c.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _metric(BuildContext context, String label, String value,
+      {Color? color}) {
+    final c = context.app.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: TextStyle(fontSize: 10, color: c.textSecondary)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: color ?? c.textPrimary),
+        ),
+      ],
+    );
+  }
+}
+
+/// Dialog to create a strategy. Supports abonoMensual, cuotaPct, abonoAnual and
+/// pagoUnico (v1).
+class _StrategyFormDialog extends StatefulWidget {
+  final int loanId;
+  final AppLocalizations l10n;
+
+  const _StrategyFormDialog({required this.loanId, required this.l10n});
+
+  @override
+  State<_StrategyFormDialog> createState() => _StrategyFormDialogState();
+}
+
+class _StrategyFormDialogState extends State<_StrategyFormDialog> {
+  TipoEstrategia _tipo = TipoEstrategia.abonoMensual;
+  final _nombre = TextEditingController();
+  final _monto = TextEditingController();
+  final _pct = TextEditingController();
+  final _mes = TextEditingController(text: '12');
+  DateTime _fecha = DateTime.now().add(const Duration(days: 30));
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    _monto.dispose();
+    _pct.dispose();
+    super.dispose();
+  }
+
+  List<(TipoEstrategia, String)> _types(AppLocalizations l10n) => [
+        (TipoEstrategia.abonoMensual, l10n.loansStrategyAbonoMensual),
+        (TipoEstrategia.cuotaPct, l10n.loansStrategyCuotaPct),
+        (TipoEstrategia.abonoAnual, l10n.loansStrategyAbonoAnual),
+        (TipoEstrategia.pagoUnico, l10n.loansStrategyPagoUnico),
+      ];
+
+  void _submit() {
+    final l10n = widget.l10n;
+    final params = <String, dynamic>{};
+    final name = _nombre.text.trim();
+    switch (_tipo) {
+      case TipoEstrategia.abonoMensual:
+      case TipoEstrategia.abonoAnual:
+        final m = DecimalUtils.tryParse(_monto.text);
+        if (m == null || m <= Decimal.zero) return;
+        params['montoBps'] = DecimalUtils.toBps(m);
+        if (_tipo == TipoEstrategia.abonoAnual) {
+          params['mes'] = int.tryParse(_mes.text.trim()) ?? 12;
+        }
+        break;
+      case TipoEstrategia.cuotaPct:
+        final p = DecimalUtils.tryParse(_pct.text);
+        if (p == null || p <= Decimal.zero) return;
+        params['pctBps'] = DecimalUtils.toBps(p);
+        break;
+      case TipoEstrategia.pagoUnico:
+        final m = DecimalUtils.tryParse(_monto.text);
+        if (m == null || m <= Decimal.zero) return;
+        params['montoBps'] = DecimalUtils.toBps(m);
+        params['fecha'] =
+            '${_fecha.year.toString().padLeft(4, '0')}-${_fecha.month.toString().padLeft(2, '0')}-${_fecha.day.toString().padLeft(2, '0')}';
+        break;
+      default:
+        return;
+    }
+    final tipoLabel = _types(l10n)
+        .firstWhere((e) => e.$1 == _tipo, orElse: () => (_tipo, ''))
+        .$2;
+    final strategy = Strategy(
+      loanId: widget.loanId,
+      nombre: name.isEmpty ? tipoLabel : name,
+      tipo: _tipo,
+      paramsJson: jsonEncode(params),
+    );
+    Navigator.pop(context, strategy);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
+    return AlertDialog(
+      title: Text(l10n.loansNewStrategyTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const ValueKey('strategyNameField'),
+              controller: _nombre,
+              decoration:
+                  InputDecoration(labelText: l10n.loansStrategyNameLabel),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<TipoEstrategia>(
+              key: const ValueKey('strategyTypeField'),
+              value: _tipo,
+              isExpanded: true,
+              decoration:
+                  InputDecoration(labelText: l10n.loansStrategyTypeLabel),
+              items: [
+                for (final t in _types(l10n))
+                  DropdownMenuItem(value: t.$1, child: Text(t.$2)),
+              ],
+              onChanged: (v) => setState(() => _tipo = v ?? _tipo),
+            ),
+            const SizedBox(height: 8),
+            if (_tipo == TipoEstrategia.abonoMensual ||
+                _tipo == TipoEstrategia.abonoAnual ||
+                _tipo == TipoEstrategia.pagoUnico)
+              TextField(
+                key: const ValueKey('strategyMontoField'),
+                controller: _monto,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration:
+                    InputDecoration(labelText: l10n.loansStrategyMontoLabel),
+              ),
+            if (_tipo == TipoEstrategia.cuotaPct)
+              TextField(
+                key: const ValueKey('strategyPctField'),
+                controller: _pct,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration:
+                    InputDecoration(labelText: l10n.loansStrategyPctLabel),
+              ),
+            if (_tipo == TipoEstrategia.abonoAnual)
+              TextField(
+                key: const ValueKey('strategyMesField'),
+                controller: _mes,
+                keyboardType: TextInputType.number,
+                decoration:
+                    InputDecoration(labelText: l10n.loansStrategyMesLabel),
+              ),
+            if (_tipo == TipoEstrategia.pagoUnico) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _fecha,
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime(DateTime.now().year + 40, 12, 31),
+                  );
+                  if (picked != null) setState(() => _fecha = picked);
+                },
+                icon: const Icon(Icons.event, size: 18),
+                label: Text(
+                    '${l10n.loansStrategyFechaLabel}: ${loanDate(_fecha)}'),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          key: const ValueKey('strategySaveButton'),
+          onPressed: _submit,
+          child: Text(l10n.commonSave),
+        ),
+      ],
+    );
+  }
+}

@@ -34,6 +34,22 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   Sin tocar dinero (Art. V N/A), keystore de firma, CI ni Obtainium.
 
 ### Añadido
+- **Módulo Préstamos: plan de amortización, conciliación con banco y estrategias (spec `013-prestamos`, ADR-013, P1).**
+  Nuevo módulo con **motor de amortización de doble modo**: `real` reproduce el estado del banco **al centavo**
+  usando el **interés real registrado por pago** (`capital = cuota − interésReal − FECI − seguro − comisión`,
+  con el `ajusteInicial` aplicado **solo** en el primer pago real), y `calc` calcula el interés por fórmula
+  (**30/360** o **días reales** actual360/365) sobre el saldo. Registra `Loan`, `ConditionSegment` (tramos por
+  fecha), `LoanPayment` y `Strategy` como **colecciones Isar aditivas** con dinero/tasas en **`int` bps** y
+  aritmética **`Decimal`** (redondeo half-up a 2 decimales **por período**, cierre de la última cuota a saldo
+  `0.00`; **cero `double`** en cálculo — Art. V). Guardas de **amortización negativa** (`negAmort`) y **tope de
+  1500 períodos**. Migración **V2 → V3 idempotente** (`LoansMigration` + `MigrationRunner`, sin pérdida de
+  datos). **UI** con lista (saldo/cuota/% pagado/badge) y detalle en **4 tabs** (Resumen/Plan/Condiciones/
+  Estrategias), con **interés editable** por pago real en Plan (recalcula el plan) y **KPI Total Pagado
+  acumulado**; **estrategias** (`abonoMensual`, `cuotaPct`, `abonoAnual`, `pagoUnico`, `metaFecha` por
+  **búsqueda binaria**) sobre la porción proyectada con descripción e impacto. **Export Excel** (10 columnas,
+  syncfusion), integración **recurrente → `LoanPayment`** (idempotente por período, sin duplicar Transaction),
+  **dashboard de deuda consolidada** reflejada en el patrimonio neto y **backup** que incluye las 4 colecciones
+  nuevas (16 totales, compatible hacia atrás). i18n es/en; offline; sin tocar keystore/CI/Obtainium.
 - **i18n fase (b): resto de pantallas 100 % ES/EN (spec `010-i18n-fase-b`, ADR-010).**
   Cierra la internacionalización **al 100 %**: los **17 grupos / 36 archivos** del inventario (auth/lock,
   presupuestos, categorías, análisis/gráficas, dashboard-resto, metas, importar, inversiones-resto,
@@ -120,6 +136,12 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   restaurar, PIN y accesos de navegación intactos; back regresa al hub y la pestaña Ajustes sigue activa).
 
 ### Corregido
+- **Base 100 % verde: i18n de presupuestos, onboarding y datos de ejemplo (saneamiento [PR-S]).**
+  Se localizan las cadenas que aún estaban hardcodeadas en `budgets_screen` (enfoque de presupuesto),
+  `onboarding_screen` (diálogo de datos de ejemplo y cabecera de features) y `settings_data_screen` (sección
+  de pruebas, tiles y diálogos cargar/borrar), y se ajustan `phase_a_render_test` (viewport realista del hub de
+  Ajustes de 7 grupos) y `lock_screen_test` (biometría con auth OK desbloquea; nuevo caso de fallo biométrico).
+  Deja verdes los 6 tests heredados de la base, sin relajar la seguridad.
 - La app ya no reabre en la última pantalla (p. ej. Metas) tras un cold start o un resume.
 - **Falso-borrador al usar «Guardar y otro».** Tras guardar, el formulario solo limpiaba importe
   y descripción; la categoría se volvía a autoseleccionar y el modal quedaba registrado como

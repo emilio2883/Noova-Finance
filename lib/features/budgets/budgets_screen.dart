@@ -357,8 +357,8 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
             if (pct >= b.alertThreshold) risk++;
           }
 
-          final monthIncome = SaldoCalculator.ingresos(
-                  d.txns, QuincenaUtils.monthStart(now), QuincenaUtils.monthEnd(now))
+          final monthIncome = SaldoCalculator.ingresos(d.txns,
+                  QuincenaUtils.monthStart(now), QuincenaUtils.monthEnd(now))
               .toDouble();
           var allocMonthly = 0.0;
           for (final b in budgets) {
@@ -379,9 +379,10 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Enfoque de presupuesto',
+                          Text(l10n.budgetFocusTitle,
                               style: TextStyle(fontWeight: FontWeight.w600)),
-                          Text(monthIncome <= 0 ? '' : 'Base cero',
+                          Text(
+                              monthIncome <= 0 ? '' : l10n.budgetFocusZeroBased,
                               style: TextStyle(
                                   fontSize: 12, color: c.textSecondary)),
                         ],
@@ -389,17 +390,26 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                       const SizedBox(height: 6),
                       Text(
                         monthIncome <= 0
-                            ? 'Registra ingresos este mes para ver la guía Base cero y 50/30/20.'
-                            : 'Base cero: asignado ${money(allocMonthly)} de ${money(monthIncome)} · '
-                                '${unassigned >= 0 ? 'sin asignar' : 'excedido'} ${money(unassigned.abs())}',
+                            ? l10n.budgetFocusEmptyGuide
+                            : unassigned >= 0
+                                ? l10n.budgetFocusAssigned(money(allocMonthly),
+                                    money(monthIncome), money(unassigned.abs()))
+                                : l10n.budgetFocusExceeded(
+                                    money(allocMonthly),
+                                    money(monthIncome),
+                                    money(unassigned.abs())),
                         style: TextStyle(fontSize: 12, color: c.textSecondary),
                       ),
                       if (monthIncome > 0) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Regla 50/30/20 → Necesidades ${money(monthIncome * 0.5)} · '
-                          'Gustos ${money(monthIncome * 0.3)} · Ahorro ${money(monthIncome * 0.2)}',
-                          style: TextStyle(fontSize: 12, color: c.textSecondary),
+                          l10n.budgetRule503020(
+                            money(monthIncome * 0.5),
+                            money(monthIncome * 0.3),
+                            money(monthIncome * 0.2),
+                          ),
+                          style:
+                              TextStyle(fontSize: 12, color: c.textSecondary),
                         ),
                       ],
                     ],

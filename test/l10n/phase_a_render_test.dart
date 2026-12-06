@@ -108,6 +108,15 @@ void main() {
 
   group('Settings hub carga es/en', () {
     testWidgets('ES', (t) async {
+      // El hub actual tiene 7 grupos; con el viewport por defecto (600px) el
+      // ListView perezoso no llega a construir el último tile ("Acerca de").
+      // Damos una altura realista para que se pinten todos los grupos.
+      t.view.physicalSize = const Size(900, 1400);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        t.view.resetPhysicalSize();
+        t.view.resetDevicePixelRatio();
+      });
       await t.pumpWidget(_app(const SettingsScreen(), const Locale('es')));
       await _frames(t);
       expect(find.text('Ajustes'), findsWidgets); // título + nav
@@ -116,6 +125,12 @@ void main() {
       expect(find.text('Acerca de'), findsOneWidget);
     });
     testWidgets('EN', (t) async {
+      t.view.physicalSize = const Size(900, 1400);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        t.view.resetPhysicalSize();
+        t.view.resetDevicePixelRatio();
+      });
       await t.pumpWidget(_app(const SettingsScreen(), const Locale('en')));
       await _frames(t);
       expect(find.text('Settings'), findsWidgets);

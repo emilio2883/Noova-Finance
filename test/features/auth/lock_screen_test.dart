@@ -26,6 +26,18 @@ class _FakeBiometric implements BiometricService {
   Future<bool> authenticate(String reason) async => true;
 }
 
+/// Fake que siempre falla la autenticación (para verificar que un fallo
+/// biométrico NO otorga acceso: la seguridad no se relaja).
+class _FailingBiometric implements BiometricService {
+  const _FailingBiometric();
+
+  @override
+  Future<BiometricStatus> status() async => BiometricStatus.supportedEnrolled;
+
+  @override
+  Future<bool> authenticate(String reason) async => false;
+}
+
 /// Fake settings repo so `LockGate` gets settings without a real database.
 /// It persists mutations in-memory so lockout state survives within a test.
 class _FakeSettingsRepo implements SettingsRepository {
@@ -447,15 +459,43 @@ void main() {
       );
       await _frames(tester);
       router.go('/lock');
+      // Con PIN y biometría activada, el LockScreen dispara la biometría al
+      // montar (prioridad biométrica, ADR-009). Auth OK ⇒ desbloquea y navega
+      // a Inicio sin necesidad de pulsar el botón manualmente.
       await _frames(tester);
-      expect(_path(router), '/lock');
-
-      final btn = find.byKey(const Key('lock-biometric-button'));
-      expect(btn, findsOneWidget);
-      await tester.tap(btn);
-      await _frames(tester);
-
       expect(_path(router), '/dashboard');
+      expect(UnlockState.instance.unlocked, isTrue);
+    });
+
+    testWidgets(
+        'biometría activada + auth falla permanece en /lock (FR-012/013)',
+        (tester) async {
+      UnlockState.instance.pinRequired = true;
+      UnlockState.instance.unlocked = false;
+      final router = buildRouter();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsRepoProvider.overrideWith((ref) async => _FakeSettingsRepo(
+                AppSettings(pinHash: '1234', biometricEnabled: true))),
+            biometricServiceProvider.overrideWithValue(_FailingBiometric()),
+          ],
+          child: MaterialApp.router(
+            theme: NoovaTheme.lightTheme,
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await _frames(tester);
+      router.go('/lock');
+      await _frames(tester);
+      // Un fallo biométrico no concede acceso: sigue bloqueado en /lock.
+      expect(_path(router), '/lock');
+      expect(find.byType(LockScreen), findsOneWidget);
+      expect(UnlockState.instance.unlocked, isFalse);
     });
   });
 }

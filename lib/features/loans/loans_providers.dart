@@ -1,0 +1,192 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/utils/decimal_utils.dart';
+import '../../data/models/condition_segment.dart';
+import '../../data/models/loan.dart';
+import '../../data/models/loan_payment.dart';
+import '../../data/models/strategy.dart';
+import '../../data/providers.dart';
+import '../../data/repositories/condition_segment_repo.dart';
+import '../../data/repositories/loan_payment_repo.dart';
+import '../../data/repositories/loan_repo.dart';
+import '../../data/repositories/strategy_repo.dart';
+import '../../data/services/loan_calculator.dart';
+import '../../data/services/loan_excel_exporter.dart';
+
+// ── Repositories ────────────────────────────────────────────────────────────
+final loanRepoProvider = FutureProvider<LoanRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return LoanRepository(isar);
+});
+
+final conditionSegmentRepoProvider =
+    FutureProvider<ConditionSegmentRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return ConditionSegmentRepository(isar);
+});
+
+final loanPaymentRepoProvider =
+    FutureProvider<LoanPaymentRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return LoanPaymentRepository(isar);
+});
+
+final strategyRepoProvider = FutureProvider<StrategyRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return StrategyRepository(isar);
+});
+
+final loanExcelExporterProvider = Provider<LoanExcelExporter>((ref) {
+  return const LoanExcelExporter();
+});
+
+// ── Derived data ────────────────────────────────────────────────────────────
+
+/// One row of the loans list: the loan plus its derived reconciliation figures.
+class LoanListEntry {
+  final Loan loan;
+  final LoanPlan plan;
+
+  /// Starting balance used by the calculator (saldoInicial ?? principal).
+  final Decimal saldoInicial;
+
+  /// Principal already repaid with REAL bank payments.
+  final Decimal capitalPagado;
+
+  /// Current outstanding balance: last REAL row's balance, else the start.
+  final Decimal saldoActual;
+
+  /// 0..1 fraction already repaid.
+  final Decimal pctPagado;
+
+  const LoanListEntry({
+    required this.loan,
+    required this.plan,
+    required this.saldoInicial,
+    required this.capitalPagado,
+    required this.saldoActual,
+    required this.pctPagado,
+  });
+
+  bool get isReal => loan.modo == ModoPrestamo.real;
+
+  int get pctPagadoInt => (pctPagado * Decimal.fromInt(100))
+      .round(scale: 0)
+      .toBigInt()
+      .toInt()
+      .clamp(0, 100);
+
+  factory LoanListEntry.from(
+    Loan loan,
+    List<ConditionSegment> conds,
+    List<LoanPayment> pagos,
+  ) {
+    final plan = LoanCalculator.build(loan, conds, pagos: pagos);
+    final saldoInicial =
+        DecimalUtils.fromBps(loan.saldoInicialBps ?? loan.principalBps);
+    final realRows = plan.rows.where((r) => r.real).toList();
+    var capitalPagado = Decimal.zero;
+    for (final r in realRows) {
+      capitalPagado += r.capital;
+    }
+    final saldoActual =
+        realRows.isNotEmpty ? realRows.last.saldo : saldoInicial;
+    var pct = Decimal.zero;
+    if (saldoInicial > Decimal.zero) {
+      pct = (capitalPagado.toRational() / saldoInicial.toRational())
+          .toDecimal(scaleOnInfinitePrecision: 6);
+      if (pct < Decimal.zero) pct = Decimal.zero;
+      if (pct > Decimal.one) pct = Decimal.one;
+    }
+    return LoanListEntry(
+      loan: loan,
+      plan: plan,
+      saldoInicial: saldoInicial,
+      capitalPagado: capitalPagado,
+      saldoActual: saldoActual,
+      pctPagado: pct,
+    );
+  }
+}
+
+/// All loans with their computed plans/summaries (for the list screen).
+final loansListProvider = FutureProvider<List<LoanListEntry>>((ref) async {
+  final loanRepo = await ref.watch(loanRepoProvider.future);
+  final condRepo = await ref.watch(conditionSegmentRepoProvider.future);
+  final payRepo = await ref.watch(loanPaymentRepoProvider.future);
+
+  final loans = await loanRepo.getAll();
+  final conds = await condRepo.getAll();
+  final pagos = await payRepo.getAll();
+
+  final condsByLoan = <int, List<ConditionSegment>>{};
+  for (final c in conds) {
+    condsByLoan.putIfAbsent(c.loanId, () => []).add(c);
+  }
+  final pagosByLoan = <int, List<LoanPayment>>{};
+  for (final p in pagos) {
+    pagosByLoan.putIfAbsent(p.loanId, () => []).add(p);
+  }
+
+  return loans
+      .map((l) => LoanListEntry.from(
+            l,
+            condsByLoan[l.id] ?? const [],
+            pagosByLoan[l.id] ?? const [],
+          ))
+      .toList();
+});
+
+/// Consolidated outstanding debt across active loans (D9).
+final loansDebtProvider = FutureProvider<Decimal>((ref) async {
+  final entries = await ref.watch(loansListProvider.future);
+  var total = Decimal.zero;
+  for (final e in entries) {
+    if (e.loan.estado == EstadoPrestamo.activo) {
+      total += e.saldoActual;
+    }
+  }
+  return total;
+});
+
+/// Full detail bundle for one loan's detail screen.
+class LoanDetail {
+  final Loan loan;
+  final List<ConditionSegment> conds;
+  final List<LoanPayment> pagos;
+  final List<Strategy> strategies;
+  final LoanPlan plan;
+
+  const LoanDetail({
+    required this.loan,
+    required this.conds,
+    required this.pagos,
+    required this.strategies,
+    required this.plan,
+  });
+}
+
+final loanDetailProvider =
+    FutureProvider.autoDispose.family<LoanDetail?, int>((ref, id) async {
+  final loanRepo = await ref.watch(loanRepoProvider.future);
+  final loan = await loanRepo.getById(id);
+  if (loan == null) return null;
+
+  final condRepo = await ref.watch(conditionSegmentRepoProvider.future);
+  final payRepo = await ref.watch(loanPaymentRepoProvider.future);
+  final stratRepo = await ref.watch(strategyRepoProvider.future);
+
+  final conds = await condRepo.byLoan(id);
+  final pagos = await payRepo.byLoan(id);
+  final strategies = await stratRepo.byLoan(id);
+  final plan = LoanCalculator.build(loan, conds, pagos: pagos);
+
+  return LoanDetail(
+    loan: loan,
+    conds: conds,
+    pagos: pagos,
+    strategies: strategies,
+    plan: plan,
+  );
+});

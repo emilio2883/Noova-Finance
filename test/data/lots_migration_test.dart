@@ -112,20 +112,20 @@ void main() {
     expect((await allLots()).length, 1); // recreated once, not duplicated
   });
 
-  test('MigrationRunner sets dbSchemaVersion=2 and runs upgrade once',
+  test('MigrationRunner sets dbSchemaVersion=3 and runs upgrade once',
       () async {
     await seed('AAPL');
     await isar.writeTxn(() => isar.appSettings.put(AppSettings()..id = 0));
 
     await MigrationRunner.run(isar);
     var s = await isar.appSettings.get(0);
-    expect(s!.dbSchemaVersion, 2);
+    expect(s!.dbSchemaVersion, 3);
     expect((await allLots()).length, 1);
 
-    // Second run: still version 2, still a single lot.
+    // Second run: still version 3, still a single lot.
     await MigrationRunner.run(isar);
     s = await isar.appSettings.get(0);
-    expect(s!.dbSchemaVersion, 2);
+    expect(s!.dbSchemaVersion, 3);
     expect((await allLots()).length, 1);
   });
 
@@ -133,7 +133,7 @@ void main() {
     await isar.writeTxn(() => isar.appSettings.put(AppSettings()..id = 0));
     await MigrationRunner.run(isar);
     final s = await isar.appSettings.get(0);
-    expect(s!.dbSchemaVersion, 2);
+    expect(s!.dbSchemaVersion, 3);
     expect((await allLots()), isEmpty);
   });
 }

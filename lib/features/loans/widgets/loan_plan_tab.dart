@@ -1,0 +1,226 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+
+import 'package:noova_finance/l10n/app_localizations.dart';
+import 'package:noova_finance/theme/app_theme.dart';
+
+import '../../../core/utils/decimal_utils.dart';
+import '../../../data/models/condition_segment.dart';
+import '../../../data/models/loan.dart';
+import '../../../data/models/loan_payment.dart';
+import '../../../data/services/loan_calculator.dart';
+import 'loan_widgets.dart';
+
+/// "Plan" tab: period-by-period amortization table. In `real` mode every real
+/// payment's interest cell is editable and the plan recalculates on change
+/// (D11 / FR-017). Export delegates to [onExport] with the current plan.
+class LoanPlanTab extends StatefulWidget {
+  final Loan loan;
+  final List<ConditionSegment> conds;
+  final List<LoanPayment> pagos;
+
+  /// Persists an edited payment (optional in tests).
+  final Future<void> Function(LoanPayment payment)? onPersistPayment;
+
+  /// Triggers Excel export for the given (current) plan (optional in tests).
+  final Future<void> Function(LoanPlan plan)? onExport;
+
+  const LoanPlanTab({
+    super.key,
+    required this.loan,
+    required this.conds,
+    required this.pagos,
+    this.onPersistPayment,
+    this.onExport,
+  });
+
+  @override
+  State<LoanPlanTab> createState() => _LoanPlanTabState();
+}
+
+class _LoanPlanTabState extends State<LoanPlanTab> {
+  late List<LoanPayment> _pagos;
+  late LoanPlan _plan;
+
+  @override
+  void initState() {
+    super.initState();
+    _pagos = [...widget.pagos]..sort((a, b) => a.fecha.compareTo(b.fecha));
+    _plan = LoanCalculator.build(widget.loan, widget.conds, pagos: _pagos);
+  }
+
+  @override
+  void didUpdateWidget(covariant LoanPlanTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.pagos, widget.pagos) ||
+        !identical(oldWidget.conds, widget.conds)) {
+      _pagos = [...widget.pagos]..sort((a, b) => a.fecha.compareTo(b.fecha));
+      _plan = LoanCalculator.build(widget.loan, widget.conds, pagos: _pagos);
+    }
+  }
+
+  void _recompute() {
+    _plan = LoanCalculator.build(widget.loan, widget.conds, pagos: _pagos);
+  }
+
+  Future<void> _editInteres(int paymentIndex) async {
+    final l10n = AppLocalizations.of(context);
+    final payment = _pagos[paymentIndex];
+    final ctrl = TextEditingController(
+      text: DecimalUtils.fromBps(payment.interesRealBps).toStringAsFixed(2),
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.loansEditInteresTitle),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: l10n.loansEditInteresLabel),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    final parsed = DecimalUtils.tryParse(ctrl.text);
+    if (parsed == null) return;
+    payment.interesRealBps = DecimalUtils.toBps(parsed);
+    setState(_recompute);
+    if (widget.onPersistPayment != null) {
+      await widget.onPersistPayment!(payment);
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.loansInteresUpdated)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = context.app.colors;
+    final editable = widget.loan.modo == ModoPrestamo.real;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Row(
+            children: [
+              if (editable)
+                Expanded(
+                  child: Text(
+                    l10n.loansPlanEditableHint,
+                    style: TextStyle(fontSize: 11, color: c.textSecondary),
+                  ),
+                )
+              else
+                const Spacer(),
+              FilledButton.icon(
+                key: const ValueKey('loansExportButton'),
+                onPressed: widget.onExport == null
+                    ? null
+                    : () => widget.onExport!(_plan),
+                icon: const Icon(Icons.download, size: 18),
+                label: Text(l10n.loansExport),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SingleChildScrollView(
+              child: DataTable(
+                headingRowHeight: 40,
+                dataRowMinHeight: 34,
+                dataRowMaxHeight: 40,
+                columnSpacing: 18,
+                columns: [
+                  DataColumn(label: Text(l10n.loansColNum)),
+                  DataColumn(label: Text(l10n.loansColFecha)),
+                  DataColumn(label: Text(l10n.loansColDias)),
+                  DataColumn(label: Text(l10n.loansColTasa)),
+                  DataColumn(label: Text(l10n.loansColInteres)),
+                  DataColumn(label: Text(l10n.loansColSegCom)),
+                  DataColumn(label: Text(l10n.loansColFeci)),
+                  DataColumn(label: Text(l10n.loansColCapital)),
+                  DataColumn(label: Text(l10n.loansColTotalPagado)),
+                  DataColumn(label: Text(l10n.loansColSaldo)),
+                ],
+                rows: _buildRows(context, editable),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<DataRow> _buildRows(BuildContext context, bool editable) {
+    final rows = <DataRow>[];
+    var realIdx = 0;
+    for (var i = 0; i < _plan.rows.length; i++) {
+      final r = _plan.rows[i];
+      final canEdit = editable && r.real;
+      final int? paymentIndex = r.real ? realIdx : null;
+      if (r.real) realIdx++;
+
+      rows.add(
+        DataRow(
+          cells: [
+            DataCell(Text('${i + 1}')),
+            DataCell(Text(loanDate(r.fecha))),
+            DataCell(Text('${r.dias}')),
+            DataCell(
+                Text('${(r.tasa * Decimal.fromInt(100)).toStringAsFixed(2)}%')),
+            DataCell(
+              InkWell(
+                key: ValueKey('planInteresCell_$i'),
+                onTap: canEdit ? () => _editInteres(paymentIndex!) : null,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      loanMoney(r.interes),
+                      key: ValueKey('planInteres_$i'),
+                      style: TextStyle(
+                        color: canEdit ? context.app.colors.primary : null,
+                        decoration: canEdit ? TextDecoration.underline : null,
+                      ),
+                    ),
+                    if (canEdit) ...[
+                      const SizedBox(width: 4),
+                      Icon(Icons.edit,
+                          size: 12, color: context.app.colors.primary),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            DataCell(Text(loanMoney(r.seguro + r.comision),
+                key: ValueKey('planSegCom_$i'))),
+            DataCell(Text(loanMoney(r.feci), key: ValueKey('planFeci_$i'))),
+            DataCell(
+                Text(loanMoney(r.capital), key: ValueKey('planCapital_$i'))),
+            DataCell(
+                Text(loanMoney(r.totalPagado), key: ValueKey('planTotal_$i'))),
+            DataCell(Text(loanMoney(r.saldo), key: ValueKey('planSaldo_$i'))),
+          ],
+        ),
+      );
+    }
+    return rows;
+  }
+}

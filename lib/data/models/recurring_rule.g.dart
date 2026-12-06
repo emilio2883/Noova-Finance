@@ -63,18 +63,23 @@ const RecurringRuleSchema = CollectionSchema(
       name: r'lastGenerated',
       type: IsarType.dateTime,
     ),
-    r'reminderDaysBefore': PropertySchema(
+    r'loanId': PropertySchema(
       id: 9,
+      name: r'loanId',
+      type: IsarType.long,
+    ),
+    r'reminderDaysBefore': PropertySchema(
+      id: 10,
       name: r'reminderDaysBefore',
       type: IsarType.long,
     ),
     r'startDate': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'startDate',
       type: IsarType.dateTime,
     ),
     r'type': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'type',
       type: IsarType.string,
       enumMap: _RecurringRuletypeEnumValueMap,
@@ -126,9 +131,10 @@ void _recurringRuleSerialize(
   writer.writeBool(offsets[6], object.isSubscription);
   writer.writeString(offsets[7], object.label);
   writer.writeDateTime(offsets[8], object.lastGenerated);
-  writer.writeLong(offsets[9], object.reminderDaysBefore);
-  writer.writeDateTime(offsets[10], object.startDate);
-  writer.writeString(offsets[11], object.type.name);
+  writer.writeLong(offsets[9], object.loanId);
+  writer.writeLong(offsets[10], object.reminderDaysBefore);
+  writer.writeDateTime(offsets[11], object.startDate);
+  writer.writeString(offsets[12], object.type.name);
 }
 
 RecurringRule _recurringRuleDeserialize(
@@ -149,10 +155,11 @@ RecurringRule _recurringRuleDeserialize(
     isSubscription: reader.readBoolOrNull(offsets[6]) ?? false,
     label: reader.readStringOrNull(offsets[7]),
     lastGenerated: reader.readDateTimeOrNull(offsets[8]),
-    reminderDaysBefore: reader.readLongOrNull(offsets[9]) ?? 0,
-    startDate: reader.readDateTime(offsets[10]),
+    loanId: reader.readLongOrNull(offsets[9]),
+    reminderDaysBefore: reader.readLongOrNull(offsets[10]) ?? 0,
+    startDate: reader.readDateTime(offsets[11]),
     type:
-        _RecurringRuletypeValueEnumMap[reader.readStringOrNull(offsets[11])] ??
+        _RecurringRuletypeValueEnumMap[reader.readStringOrNull(offsets[12])] ??
             TransactionType.expense,
   );
   object.id = id;
@@ -187,10 +194,12 @@ P _recurringRuleDeserializeProp<P>(
     case 8:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 9:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 10:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 11:
+      return (reader.readDateTime(offset)) as P;
+    case 12:
       return (_RecurringRuletypeValueEnumMap[reader.readStringOrNull(offset)] ??
           TransactionType.expense) as P;
     default:
@@ -992,6 +1001,80 @@ extension RecurringRuleQueryFilter
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+      loanIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'loanId',
+      ));
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+      loanIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'loanId',
+      ));
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+      loanIdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'loanId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+      loanIdGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'loanId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+      loanIdLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'loanId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+      loanIdBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'loanId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
       reminderDaysBeforeEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1365,6 +1448,18 @@ extension RecurringRuleQuerySortBy
     });
   }
 
+  QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy> sortByLoanId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy> sortByLoanIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanId', Sort.desc);
+    });
+  }
+
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
       sortByReminderDaysBefore() {
     return QueryBuilder.apply(this, (query) {
@@ -1537,6 +1632,18 @@ extension RecurringRuleQuerySortThenBy
     });
   }
 
+  QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy> thenByLoanId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy> thenByLoanIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanId', Sort.desc);
+    });
+  }
+
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
       thenByReminderDaysBefore() {
     return QueryBuilder.apply(this, (query) {
@@ -1638,6 +1745,12 @@ extension RecurringRuleQueryWhereDistinct
     });
   }
 
+  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByLoanId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'loanId');
+    });
+  }
+
   QueryBuilder<RecurringRule, RecurringRule, QDistinct>
       distinctByReminderDaysBefore() {
     return QueryBuilder.apply(this, (query) {
@@ -1720,6 +1833,12 @@ extension RecurringRuleQueryProperty
       lastGeneratedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastGenerated');
+    });
+  }
+
+  QueryBuilder<RecurringRule, int?, QQueryOperations> loanIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'loanId');
     });
   }
 

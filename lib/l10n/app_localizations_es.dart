@@ -172,6 +172,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get dashDebt => 'Deuda';
+
+  @override
+  String get dashDebtSubtitle => 'Saldo insoluto de préstamos activos';
+
+  @override
   String get saldoDisponible => 'DISPONIBLE PARA GASTAR';
 
   @override
@@ -654,6 +660,61 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settingsDataSectionTests => 'PRUEBAS';
+
+  @override
+  String get settingsDataSampleLoadTitle => 'Cargar datos de ejemplo';
+
+  @override
+  String get settingsDataSampleLoadSub =>
+      'Rellena la app con datos de prueba (para tester)';
+
+  @override
+  String get settingsDataSampleClearTitle => 'Borrar datos de ejemplo';
+
+  @override
+  String get settingsDataSampleClearSub =>
+      'Quita los datos de prueba sin rehacer el onboarding';
+
+  @override
+  String get settingsDataPrivacyNote =>
+      'Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.';
+
+  @override
+  String get settingsDataSampleLoadConfirmBody =>
+      'Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. Úsalo en una instalación de prueba. ¿Continuar?';
+
+  @override
+  String get settingsDataSampleLoadButton => 'Cargar';
+
+  @override
+  String get settingsDataSampleClearConfirmBody =>
+      'Se eliminarán TODOS los datos de prueba (movimientos, categorías, presupuestos, metas, suscripciones e inversiones). Tu perfil, PIN y preferencias se conservan y NO tendrás que rehacer el onboarding. ¿Continuar?';
+
+  @override
+  String get settingsDataSampleClearButton => 'Borrar ejemplos';
+
+  @override
+  String get settingsDataSampleLoaded => 'Datos de ejemplo cargados ✓';
+
+  @override
+  String get settingsDataSampleAlready =>
+      'Ya existen datos de ejemplo; no se duplicaron.';
+
+  @override
+  String settingsDataSampleErrorLoad(String e) {
+    return 'Error al cargar ejemplos: $e';
+  }
+
+  @override
+  String get settingsDataSampleCleared => 'Datos de ejemplo eliminados ✓';
+
+  @override
+  String settingsDataSampleErrorClear(String e) {
+    return 'Error al borrar ejemplos: $e';
+  }
+
+  @override
   String get settingsGeneralTitle => 'General';
 
   @override
@@ -827,6 +888,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardDone => 'Listo';
+
+  @override
+  String get onboardReadyTitle => '¡Estás listo!';
+
+  @override
+  String get onboardReadyBody =>
+      '¿Deseas cargar datos de ejemplo para ver todo el valor de la app? Si no, empezarás a cargar tus datos manualmente.';
+
+  @override
+  String get onboardManualStart => 'Comenzar manual';
+
+  @override
+  String get onboardLoadSample => 'Cargar datos de ejemplo';
+
+  @override
+  String get onboardFeaturesTitle => 'Todo lo que puedes hacer';
+
+  @override
+  String get onboardFeaturesSubtitle =>
+      'Herramientas pensadas para tus finanzas personales.';
 
   @override
   String get importTitle => 'Importar Excel';
@@ -1316,6 +1397,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get budgetSave => 'Guardar presupuestos';
+
+  @override
+  String get budgetFocusTitle => 'Enfoque de presupuesto';
+
+  @override
+  String get budgetFocusZeroBased => 'Base cero';
+
+  @override
+  String get budgetFocusEmptyGuide =>
+      'Registra ingresos este mes para ver la guía Base cero y 50/30/20.';
+
+  @override
+  String budgetFocusAssigned(String assigned, String total, String unassigned) {
+    return 'Base cero: asignado $assigned de $total · sin asignar $unassigned';
+  }
+
+  @override
+  String budgetFocusExceeded(String assigned, String total, String exceeded) {
+    return 'Base cero: asignado $assigned de $total · excedido $exceeded';
+  }
+
+  @override
+  String budgetRule503020(String needs, String wants, String savings) {
+    return 'Regla 50/30/20 → Necesidades $needs · Gustos $wants · Ahorro $savings';
+  }
 
   @override
   String get chartTitle => 'Análisis';
@@ -2261,4 +2367,350 @@ class AppLocalizationsEs extends AppLocalizations {
   String pdfSuggestionDown(int pct) {
     return '¡Bien! Tu gasto bajó $pct% frente al mes anterior.';
   }
+
+  @override
+  String get loansTitle => 'Préstamos';
+
+  @override
+  String get loansNew => 'Nuevo préstamo';
+
+  @override
+  String get loansEmptyTitle => 'Aún no tienes préstamos';
+
+  @override
+  String get loansEmptyMessage =>
+      'Agrega tu primer préstamo para ver su plan de amortización.';
+
+  @override
+  String get loansLoadError => 'No se pudieron cargar los préstamos.';
+
+  @override
+  String get loansDebtTotal => 'Deuda consolidada';
+
+  @override
+  String get loansBadgeReal => 'Conciliado';
+
+  @override
+  String get loansBadgeCalc => 'Calculado';
+
+  @override
+  String get loansSaldoActual => 'Saldo actual';
+
+  @override
+  String get loansCuotaVigente => 'Cuota vigente';
+
+  @override
+  String loansPctPagado(int pct) {
+    return '$pct% pagado';
+  }
+
+  @override
+  String get loansOpenLoan => 'Abrir préstamo';
+
+  @override
+  String get loansNewTitle => 'Nuevo préstamo';
+
+  @override
+  String get loansEditTitle => 'Editar préstamo';
+
+  @override
+  String get loansFieldNombre => 'Nombre';
+
+  @override
+  String get loansFieldBanco => 'Banco';
+
+  @override
+  String get loansFieldMonto => 'Monto';
+
+  @override
+  String get loansFieldEmision => 'Fecha de emisión';
+
+  @override
+  String get loansFieldDiaPago => 'Día de pago';
+
+  @override
+  String get loansFieldBase => 'Base anual';
+
+  @override
+  String get loansFieldConvencion => 'Convención';
+
+  @override
+  String get loansFieldModo => 'Modo';
+
+  @override
+  String get loansFieldSaldoInicial => 'Saldo inicial';
+
+  @override
+  String get loansFieldAjuste => 'Ajuste inicial';
+
+  @override
+  String get loansFieldFeci => 'FECI';
+
+  @override
+  String get loansFieldTasa => 'Tasa %';
+
+  @override
+  String get loansFieldCuota => 'Cuota';
+
+  @override
+  String get loansFieldSeguro => 'Seguro';
+
+  @override
+  String get loansFieldComision => 'Comisión';
+
+  @override
+  String get loansFieldDesde => 'Desde';
+
+  @override
+  String get loansFieldHasta => 'Hasta';
+
+  @override
+  String get loansSectionDatos => 'Datos del préstamo';
+
+  @override
+  String get loansSectionCondiciones => 'Condiciones';
+
+  @override
+  String get loansSectionCondicionesSub =>
+      'Los tramos definen tasa, cuota y cargos por período.';
+
+  @override
+  String get loansAddCondition => '+ Agregar condición';
+
+  @override
+  String get loansRemoveCondition => 'Quitar condición';
+
+  @override
+  String get loansConvencion30360 => '30/360';
+
+  @override
+  String get loansConvencionActual360 => 'Actual/360';
+
+  @override
+  String get loansConvencionActual365 => 'Actual/365';
+
+  @override
+  String get loansModoReal => 'Real (banco)';
+
+  @override
+  String get loansModoCalc => 'Calculado';
+
+  @override
+  String get loansErrorNombre => 'Ingresa un nombre.';
+
+  @override
+  String get loansErrorMonto => 'Ingresa un monto válido.';
+
+  @override
+  String get loansErrorCondicion =>
+      'Agrega al menos una condición con tasa y cuota.';
+
+  @override
+  String get loansErrorCuota => 'La cuota debe ser mayor que cero.';
+
+  @override
+  String get loansTabResumen => 'Resumen';
+
+  @override
+  String get loansTabPlan => 'Plan';
+
+  @override
+  String get loansTabCondiciones => 'Condiciones';
+
+  @override
+  String get loansTabEstrategias => 'Estrategias';
+
+  @override
+  String get loansKpiCuota => 'Cuota';
+
+  @override
+  String get loansKpiSaldoActual => 'Saldo actual';
+
+  @override
+  String get loansKpiInteresTotal => 'Interés total';
+
+  @override
+  String get loansKpiTotalPagado => 'Total pagado';
+
+  @override
+  String get loansSplitTitle => 'Reparto interés / capital';
+
+  @override
+  String get loansSplitInteres => 'Interés';
+
+  @override
+  String get loansSplitCapital => 'Capital';
+
+  @override
+  String get loansSaldoChartTitle => 'Saldo en el tiempo';
+
+  @override
+  String get loansProximoPago => 'Próximo pago';
+
+  @override
+  String get loansFechaLiquidacion => 'Fecha de liquidación';
+
+  @override
+  String get loansSinLiquidacion => 'No se liquida';
+
+  @override
+  String get loansNegAmortWarning =>
+      'Amortización negativa: la cuota no cubre los intereses.';
+
+  @override
+  String get loansLimitWarning =>
+      'Se alcanzó el límite de períodos proyectados.';
+
+  @override
+  String get loansColNum => '#';
+
+  @override
+  String get loansColFecha => 'Fecha';
+
+  @override
+  String get loansColDias => 'Días';
+
+  @override
+  String get loansColTasa => 'Tasa';
+
+  @override
+  String get loansColInteres => 'Interés';
+
+  @override
+  String get loansColSegCom => 'Seg+Com';
+
+  @override
+  String get loansColFeci => 'FECI';
+
+  @override
+  String get loansColCapital => 'Capital';
+
+  @override
+  String get loansColTotalPagado => 'Total Pagado';
+
+  @override
+  String get loansColSaldo => 'Saldo';
+
+  @override
+  String get loansExport => 'Exportar';
+
+  @override
+  String get loansExportDone => 'Plan exportado';
+
+  @override
+  String get loansExportError => 'No se pudo exportar el plan.';
+
+  @override
+  String get loansPlanEditableHint =>
+      'Toca el interés de un pago real para ajustarlo.';
+
+  @override
+  String get loansEditInteresTitle => 'Editar interés';
+
+  @override
+  String get loansEditInteresLabel => 'Interés';
+
+  @override
+  String get loansInteresUpdated => 'Interés actualizado; plan recalculado.';
+
+  @override
+  String get loansTotalRow => 'Totales';
+
+  @override
+  String get loansCondicionesIntro =>
+      'Edita los tramos. El fin de cada tramo se calcula automáticamente.';
+
+  @override
+  String get loansCondicionApplied => 'Condiciones actualizadas.';
+
+  @override
+  String get loansEstrategiasEmpty =>
+      'Crea una estrategia para comparar su impacto.';
+
+  @override
+  String get loansAddStrategy => '+ Agregar estrategia';
+
+  @override
+  String get loansNewStrategyTitle => 'Nueva estrategia';
+
+  @override
+  String get loansColEstrategia => 'Estrategia';
+
+  @override
+  String get loansColLiquida => 'Liquida';
+
+  @override
+  String get loansColTiempoGanado => 'Tiempo ganado';
+
+  @override
+  String get loansColInteresAhorrado => 'Interés ahorrado';
+
+  @override
+  String get loansColEstado => 'Estado';
+
+  @override
+  String get loansStrategyBest => 'Mejor';
+
+  @override
+  String get loansStrategyTypeLabel => 'Tipo';
+
+  @override
+  String get loansStrategyNameLabel => 'Nombre';
+
+  @override
+  String get loansStrategyMontoLabel => 'Monto';
+
+  @override
+  String get loansStrategyPctLabel => 'Porcentaje de la cuota';
+
+  @override
+  String get loansStrategyMesLabel => 'Mes';
+
+  @override
+  String get loansStrategyFechaLabel => 'Fecha';
+
+  @override
+  String get loansStrategyAbonoMensual => 'Abono mensual';
+
+  @override
+  String get loansStrategyCuotaPct => '% de la cuota';
+
+  @override
+  String get loansStrategyPagoUnico => 'Pago único';
+
+  @override
+  String get loansStrategyAbonoAnual => 'Abono anual';
+
+  @override
+  String get loansMetaFechaTitle => 'Meta de fecha';
+
+  @override
+  String get loansMetaFechaHelp =>
+      'Calcula el abono mensual necesario para liquidar en esa fecha.';
+
+  @override
+  String loansRequiredExtra(String monto) {
+    return 'Abono mensual requerido: $monto';
+  }
+
+  @override
+  String get loansMetaUnreachable => 'No alcanzable con abonos mensuales.';
+
+  @override
+  String get loansApplyStrategy => 'Aplicar estrategia';
+
+  @override
+  String get loansStrategyApplied => 'Estrategia aplicada.';
+
+  @override
+  String get loansErrorStrategyMonto => 'Ingresa un monto válido.';
+
+  @override
+  String get loansNoImpact => 'Sin ahorro';
+
+  @override
+  String get loansMonthsUnit => 'meses';
+
+  @override
+  String get loansSinResultados => 'Sin resultados';
 }

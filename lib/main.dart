@@ -17,6 +17,9 @@ import 'data/repositories/recurring_repo.dart';
 import 'data/repositories/savings_goal_repo.dart';
 import 'data/repositories/settings_repo.dart';
 import 'data/repositories/transaction_repo.dart';
+import 'data/repositories/loan_repo.dart';
+import 'data/repositories/condition_segment_repo.dart';
+import 'data/repositories/loan_payment_repo.dart';
 import 'data/models/recurring_rule.dart';
 import 'data/models/transaction.dart';
 import 'data/services/recurring_generator.dart';
@@ -37,13 +40,15 @@ Future<void> main() async {
     final generator = RecurringGenerator(
       RecurringRepository(isar),
       TransactionRepository(isar),
+      loanRepo: LoanRepository(isar),
+      conditionSegmentRepo: ConditionSegmentRepository(isar),
+      loanPaymentRepo: LoanPaymentRepository(isar),
     );
     await generator.generateDue();
     await SavingsGoalRepository(isar).generateRecurring();
   } catch (_) {
     // Ignore: the app is still usable; retried on next launch.
   }
-
 
   final settingsRepo = SettingsRepository(isar);
   final settings = await settingsRepo.get();

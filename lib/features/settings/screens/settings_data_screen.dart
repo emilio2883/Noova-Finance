@@ -89,19 +89,19 @@ class SettingsDataScreen extends ConsumerWidget {
               subtitle: l10n.settingsDataRestoreSub,
               onTap: () => _restore(context, ref),
             ),
-            SettingsSectionLabel('PRUEBAS'),
+            SettingsSectionLabel(l10n.settingsDataSectionTests),
             SettingsItemTile(
               key: const ValueKey('settings_item_sample_data'),
               icon: Icons.science_outlined,
-              title: 'Cargar datos de ejemplo',
-              subtitle: 'Rellena la app con datos de prueba (para tester)',
+              title: l10n.settingsDataSampleLoadTitle,
+              subtitle: l10n.settingsDataSampleLoadSub,
               onTap: () => _loadSample(context, ref),
             ),
             SettingsItemTile(
               key: const ValueKey('settings_item_clear_sample'),
               icon: Icons.delete_sweep_outlined,
-              title: 'Borrar datos de ejemplo',
-              subtitle: 'Quita los datos de prueba sin rehacer el onboarding',
+              title: l10n.settingsDataSampleClearTitle,
+              subtitle: l10n.settingsDataSampleClearSub,
               color: context.app.colors.warning,
               onTap: () => _clearSample(context, ref),
             ),
@@ -123,9 +123,10 @@ class SettingsDataScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.',
+                      l10n.settingsDataPrivacyNote,
                       style: TextStyle(
-                          fontSize: 12, color: context.app.colors.textSecondary),
+                          fontSize: 12,
+                          color: context.app.colors.textSecondary),
                     ),
                   ),
                 ],
@@ -419,17 +420,20 @@ class SettingsDataScreen extends ConsumerWidget {
   }
 
   Future<void> _loadSample(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cargar datos de ejemplo'),
-        content: const Text(
-            'Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. '
-            'Úsalo en una instalación de prueba. ¿Continuar?'),
+        title: Text(l10n.settingsDataSampleLoadTitle),
+        content: Text(l10n.settingsDataSampleLoadConfirmBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Cargar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.settingsDataSampleLoadButton)),
         ],
       ),
     );
@@ -466,35 +470,33 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(dashboardProvider);
       messenger.showSnackBar(SnackBar(
           content: Text(added
-              ? 'Datos de ejemplo cargados ✓'
-              : 'Ya existen datos de ejemplo; no se duplicaron.')));
+              ? l10n.settingsDataSampleLoaded
+              : l10n.settingsDataSampleAlready)));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Error al cargar ejemplos: $e')));
+      messenger.showSnackBar(SnackBar(
+          content: Text(l10n.settingsDataSampleErrorLoad(e.toString()))));
     }
   }
 
   /// Quita los datos de ejemplo conservando perfil, PIN y preferencias.
   /// No reinicia el onboarding (a diferencia de "Borrar todos los datos").
   Future<void> _clearSample(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar datos de ejemplo'),
-        content: const Text(
-            'Se eliminarán TODOS los datos de prueba (movimientos, categorías, '
-            'presupuestos, metas, suscripciones e inversiones). '
-            'Tu perfil, PIN y preferencias se conservan y NO tendrás que '
-            'rehacer el onboarding. ¿Continuar?'),
+        title: Text(l10n.settingsDataSampleClearTitle),
+        content: Text(l10n.settingsDataSampleClearConfirmBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
                 backgroundColor: context.app.colors.expense),
-            child: const Text('Borrar ejemplos'),
+            child: Text(l10n.settingsDataSampleClearButton),
           ),
         ],
       ),
@@ -544,10 +546,10 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(priceHistoryProvider);
       ref.invalidate(dashboardProvider);
       messenger.showSnackBar(
-          const SnackBar(content: Text('Datos de ejemplo eliminados ✓')));
+          SnackBar(content: Text(l10n.settingsDataSampleCleared)));
     } catch (e) {
-      messenger.showSnackBar(
-          SnackBar(content: Text('Error al borrar ejemplos: $e')));
+      messenger.showSnackBar(SnackBar(
+          content: Text(l10n.settingsDataSampleErrorClear(e.toString()))));
     }
   }
 

@@ -50,20 +50,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     // Offer sample data once, so a new user can explore the full value.
     if (mounted && !_wantsImport) {
+      final l10n = AppLocalizations.of(context);
       final loadSample = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('¡Estás listo!'),
-          content: const Text(
-              '¿Deseas cargar datos de ejemplo para ver todo el valor de la app? '
-              'Si no, empezarás a cargar tus datos manualmente.'),
+          title: Text(l10n.onboardReadyTitle),
+          content: Text(l10n.onboardReadyBody),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Comenzar manual')),
+                child: Text(l10n.onboardManualStart)),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Cargar datos de ejemplo')),
+                child: Text(l10n.onboardLoadSample)),
           ],
         ),
       );
@@ -97,7 +96,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _go(int page) {
-    _controller.animateToPage(page, duration: AppMotion.medium, curve: Curves.easeOutCubic);
+    _controller.animateToPage(page,
+        duration: AppMotion.medium, curve: Curves.easeOutCubic);
   }
 
   @override
@@ -131,7 +131,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         _go(3);
                       },
                       icon: const Icon(Icons.upload_file),
-                      label: Text(AppLocalizations.of(context).onboardImportExcel),
+                      label:
+                          Text(AppLocalizations.of(context).onboardImportExcel),
                     ),
                   ),
                   SizedBox(height: app.spacing.sm),
@@ -143,8 +144,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         _go(3);
                       },
                       icon: const Icon(Icons.edit_note),
-                      label:
-                          Text(AppLocalizations.of(context).onboardStartFromScratch),
+                      label: Text(
+                          AppLocalizations.of(context).onboardStartFromScratch),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: app.colors.onHero,
                         side: BorderSide(
@@ -224,7 +225,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: CircleAvatar(
                 radius: 32,
                 backgroundColor: app.colors.onHero.withValues(alpha: 0.15),
-                backgroundImage: hasPhoto ? FileImage(File(_avatarPath!)) : null,
+                backgroundImage:
+                    hasPhoto ? FileImage(File(_avatarPath!)) : null,
                 child: hasPhoto
                     ? null
                     : Icon(Icons.add_a_photo, color: app.colors.onHero),
@@ -245,9 +247,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           SizedBox(height: app.spacing.sm),
-          FilledButton(onPressed: () { _finish(); }, child: Text(l10n.onboardContinue)),
+          FilledButton(
+              onPressed: () {
+                _finish();
+              },
+              child: Text(l10n.onboardContinue)),
           TextButton(
-            onPressed: () { _finish(); },
+            onPressed: () {
+              _finish();
+            },
             child: Text(l10n.onboardSkip,
                 style:
                     TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),
@@ -258,14 +266,39 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _featuresPage(AppTheme app) {
+    final l10n = AppLocalizations.of(context);
     const features = [
-      (Icons.flash_on, 'Registro rápido', 'Anota gastos e ingresos en segundos.'),
-      (Icons.pie_chart_outline, 'Presupuestos', 'Límites por categoría con alertas.'),
-      (Icons.savings_outlined, 'Metas de ahorro', 'Aparta dinero y sigue tu progreso.'),
-      (Icons.autorenew, 'Suscripciones', 'Controla cobros recurrentes y su costo anual.'),
-      (Icons.trending_up, 'Inversiones', 'Portafolio, fondos (nav) y patrimonio neto.'),
+      (
+        Icons.flash_on,
+        'Registro rápido',
+        'Anota gastos e ingresos en segundos.'
+      ),
+      (
+        Icons.pie_chart_outline,
+        'Presupuestos',
+        'Límites por categoría con alertas.'
+      ),
+      (
+        Icons.savings_outlined,
+        'Metas de ahorro',
+        'Aparta dinero y sigue tu progreso.'
+      ),
+      (
+        Icons.autorenew,
+        'Suscripciones',
+        'Controla cobros recurrentes y su costo anual.'
+      ),
+      (
+        Icons.trending_up,
+        'Inversiones',
+        'Portafolio, fondos (nav) y patrimonio neto.'
+      ),
       (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
-      (Icons.mic_none, 'Registro por voz', 'Dicta tus movimientos, 100% local.'),
+      (
+        Icons.mic_none,
+        'Registro por voz',
+        'Dicta tus movimientos, 100% local.'
+      ),
       (Icons.backup_outlined, 'Respaldo', 'Exporta e importa todos tus datos.'),
     ];
     return Padding(
@@ -274,14 +307,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(height: app.spacing.md),
-          Text('Todo lo que puedes hacer',
+          Text(l10n.onboardFeaturesTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: app.colors.onHero)),
           SizedBox(height: app.spacing.sm),
-          Text('Herramientas pensadas para tus finanzas personales.',
+          Text(l10n.onboardFeaturesSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 13,
@@ -329,8 +362,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           SizedBox(height: app.spacing.sm),
           FilledButton(
-              onPressed: () => _go(2),
-              child: const Text('Continuar')),
+              onPressed: () => _go(2), child: Text(l10n.onboardContinue)),
           SizedBox(height: app.spacing.md),
           _dots(app, 1),
         ],

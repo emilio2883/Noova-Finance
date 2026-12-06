@@ -54,7 +54,7 @@ void main() {
     );
 
     final s = (await isar.appSettings.get(0))!;
-    expect(s.dbSchemaVersion, 2);
+    expect(s.dbSchemaVersion, 3);
     expect(PinHasher.isLegacyPin(s.pinHash!), isFalse);
     expect(s.pinHash, isNot(equals('1234')));
     expect(
@@ -118,14 +118,14 @@ void main() {
     expect(s.themeMode, 'dark');
   });
 
-  test('no PIN configured: migration just stamps dbSchemaVersion = 2',
+  test('no PIN configured: migration just stamps dbSchemaVersion = 3',
       () async {
     await isar.writeTxn(() => isar.appSettings.put(AppSettings()..id = 0));
 
     await MigrationRunner.run(isar);
 
     final s = (await isar.appSettings.get(0))!;
-    expect(s.dbSchemaVersion, 2);
+    expect(s.dbSchemaVersion, 3);
     expect(s.pinHash, isNull);
   });
 }

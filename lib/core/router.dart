@@ -31,6 +31,9 @@ import '../features/settings/screens/settings_security_screen.dart';
 import '../features/settings/screens/settings_language_screen.dart';
 import '../features/settings/screens/settings_about_screen.dart';
 import '../features/investments/investments_screen.dart';
+import '../features/loans/loans_screen.dart';
+import '../features/loans/loan_edit_screen.dart';
+import '../features/loans/loan_detail_screen.dart';
 
 /// Session-level auth state. [pinRequired] is cached once at startup
 /// (main.dart reads settings after opening the DB); [unlocked] resets
@@ -119,6 +122,26 @@ GoRouter buildRouter() {
       GoRoute(
         path: '/investments',
         builder: (context, state) => const InvestmentsScreen(),
+      ),
+      GoRoute(
+        path: '/loans',
+        builder: (context, state) => const LoansScreen(),
+      ),
+      GoRoute(
+        path: '/loans/new',
+        builder: (context, state) => const LoanEditScreen(),
+      ),
+      GoRoute(
+        path: '/loans/:id',
+        builder: (context, state) => LoanDetailScreen(
+          id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: '/loans/:id/edit',
+        builder: (context, state) => LoanEditScreen(
+          loanId: int.tryParse(state.pathParameters['id'] ?? ''),
+        ),
       ),
       // Ajustes agrupados (ADR-005): el hub `/settings` anida las seis
       // subpantallas de grupo como rutas hijas. `context.push` desde el hub

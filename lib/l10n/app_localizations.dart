@@ -374,6 +374,18 @@ abstract class AppLocalizations {
   /// **'Efectivo {cash} · Inversiones {inv}'**
   String dashCashInvestments(String cash, String inv);
 
+  /// No description provided for @dashDebt.
+  ///
+  /// In es, this message translates to:
+  /// **'Deuda'**
+  String get dashDebt;
+
+  /// No description provided for @dashDebtSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo insoluto de préstamos activos'**
+  String get dashDebtSubtitle;
+
   /// No description provided for @saldoDisponible.
   ///
   /// In es, this message translates to:
@@ -1226,6 +1238,96 @@ abstract class AppLocalizations {
   /// **'Último respaldo: hace {days} día(s)'**
   String settingsDataLastBackupDays(int days);
 
+  /// No description provided for @settingsDataSectionTests.
+  ///
+  /// In es, this message translates to:
+  /// **'PRUEBAS'**
+  String get settingsDataSectionTests;
+
+  /// No description provided for @settingsDataSampleLoadTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar datos de ejemplo'**
+  String get settingsDataSampleLoadTitle;
+
+  /// No description provided for @settingsDataSampleLoadSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Rellena la app con datos de prueba (para tester)'**
+  String get settingsDataSampleLoadSub;
+
+  /// No description provided for @settingsDataSampleClearTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar datos de ejemplo'**
+  String get settingsDataSampleClearTitle;
+
+  /// No description provided for @settingsDataSampleClearSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Quita los datos de prueba sin rehacer el onboarding'**
+  String get settingsDataSampleClearSub;
+
+  /// No description provided for @settingsDataPrivacyNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.'**
+  String get settingsDataPrivacyNote;
+
+  /// No description provided for @settingsDataSampleLoadConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. Úsalo en una instalación de prueba. ¿Continuar?'**
+  String get settingsDataSampleLoadConfirmBody;
+
+  /// No description provided for @settingsDataSampleLoadButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar'**
+  String get settingsDataSampleLoadButton;
+
+  /// No description provided for @settingsDataSampleClearConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminarán TODOS los datos de prueba (movimientos, categorías, presupuestos, metas, suscripciones e inversiones). Tu perfil, PIN y preferencias se conservan y NO tendrás que rehacer el onboarding. ¿Continuar?'**
+  String get settingsDataSampleClearConfirmBody;
+
+  /// No description provided for @settingsDataSampleClearButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar ejemplos'**
+  String get settingsDataSampleClearButton;
+
+  /// No description provided for @settingsDataSampleLoaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de ejemplo cargados ✓'**
+  String get settingsDataSampleLoaded;
+
+  /// No description provided for @settingsDataSampleAlready.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existen datos de ejemplo; no se duplicaron.'**
+  String get settingsDataSampleAlready;
+
+  /// No description provided for @settingsDataSampleErrorLoad.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al cargar ejemplos: {e}'**
+  String settingsDataSampleErrorLoad(String e);
+
+  /// No description provided for @settingsDataSampleCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de ejemplo eliminados ✓'**
+  String get settingsDataSampleCleared;
+
+  /// No description provided for @settingsDataSampleErrorClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al borrar ejemplos: {e}'**
+  String settingsDataSampleErrorClear(String e);
+
   /// No description provided for @settingsGeneralTitle.
   ///
   /// In es, this message translates to:
@@ -1555,6 +1657,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Listo'**
   String get onboardDone;
+
+  /// No description provided for @onboardReadyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Estás listo!'**
+  String get onboardReadyTitle;
+
+  /// No description provided for @onboardReadyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Deseas cargar datos de ejemplo para ver todo el valor de la app? Si no, empezarás a cargar tus datos manualmente.'**
+  String get onboardReadyBody;
+
+  /// No description provided for @onboardManualStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar manual'**
+  String get onboardManualStart;
+
+  /// No description provided for @onboardLoadSample.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar datos de ejemplo'**
+  String get onboardLoadSample;
+
+  /// No description provided for @onboardFeaturesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que puedes hacer'**
+  String get onboardFeaturesTitle;
+
+  /// No description provided for @onboardFeaturesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Herramientas pensadas para tus finanzas personales.'**
+  String get onboardFeaturesSubtitle;
 
   /// No description provided for @importTitle.
   ///
@@ -2395,6 +2533,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar presupuestos'**
   String get budgetSave;
+
+  /// No description provided for @budgetFocusTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enfoque de presupuesto'**
+  String get budgetFocusTitle;
+
+  /// No description provided for @budgetFocusZeroBased.
+  ///
+  /// In es, this message translates to:
+  /// **'Base cero'**
+  String get budgetFocusZeroBased;
+
+  /// No description provided for @budgetFocusEmptyGuide.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra ingresos este mes para ver la guía Base cero y 50/30/20.'**
+  String get budgetFocusEmptyGuide;
+
+  /// No description provided for @budgetFocusAssigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Base cero: asignado {assigned} de {total} · sin asignar {unassigned}'**
+  String budgetFocusAssigned(String assigned, String total, String unassigned);
+
+  /// No description provided for @budgetFocusExceeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Base cero: asignado {assigned} de {total} · excedido {exceeded}'**
+  String budgetFocusExceeded(String assigned, String total, String exceeded);
+
+  /// No description provided for @budgetRule503020.
+  ///
+  /// In es, this message translates to:
+  /// **'Regla 50/30/20 → Necesidades {needs} · Gustos {wants} · Ahorro {savings}'**
+  String budgetRule503020(String needs, String wants, String savings);
 
   /// No description provided for @chartTitle.
   ///
@@ -3991,6 +4165,672 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¡Bien! Tu gasto bajó {pct}% frente al mes anterior.'**
   String pdfSuggestionDown(int pct);
+
+  /// No description provided for @loansTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Préstamos'**
+  String get loansTitle;
+
+  /// No description provided for @loansNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo préstamo'**
+  String get loansNew;
+
+  /// No description provided for @loansEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes préstamos'**
+  String get loansEmptyTitle;
+
+  /// No description provided for @loansEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega tu primer préstamo para ver su plan de amortización.'**
+  String get loansEmptyMessage;
+
+  /// No description provided for @loansLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los préstamos.'**
+  String get loansLoadError;
+
+  /// No description provided for @loansDebtTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Deuda consolidada'**
+  String get loansDebtTotal;
+
+  /// No description provided for @loansBadgeReal.
+  ///
+  /// In es, this message translates to:
+  /// **'Conciliado'**
+  String get loansBadgeReal;
+
+  /// No description provided for @loansBadgeCalc.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculado'**
+  String get loansBadgeCalc;
+
+  /// No description provided for @loansSaldoActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo actual'**
+  String get loansSaldoActual;
+
+  /// No description provided for @loansCuotaVigente.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuota vigente'**
+  String get loansCuotaVigente;
+
+  /// No description provided for @loansPctPagado.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct}% pagado'**
+  String loansPctPagado(int pct);
+
+  /// No description provided for @loansOpenLoan.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir préstamo'**
+  String get loansOpenLoan;
+
+  /// No description provided for @loansNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo préstamo'**
+  String get loansNewTitle;
+
+  /// No description provided for @loansEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar préstamo'**
+  String get loansEditTitle;
+
+  /// No description provided for @loansFieldNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get loansFieldNombre;
+
+  /// No description provided for @loansFieldBanco.
+  ///
+  /// In es, this message translates to:
+  /// **'Banco'**
+  String get loansFieldBanco;
+
+  /// No description provided for @loansFieldMonto.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get loansFieldMonto;
+
+  /// No description provided for @loansFieldEmision.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de emisión'**
+  String get loansFieldEmision;
+
+  /// No description provided for @loansFieldDiaPago.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de pago'**
+  String get loansFieldDiaPago;
+
+  /// No description provided for @loansFieldBase.
+  ///
+  /// In es, this message translates to:
+  /// **'Base anual'**
+  String get loansFieldBase;
+
+  /// No description provided for @loansFieldConvencion.
+  ///
+  /// In es, this message translates to:
+  /// **'Convención'**
+  String get loansFieldConvencion;
+
+  /// No description provided for @loansFieldModo.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo'**
+  String get loansFieldModo;
+
+  /// No description provided for @loansFieldSaldoInicial.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo inicial'**
+  String get loansFieldSaldoInicial;
+
+  /// No description provided for @loansFieldAjuste.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajuste inicial'**
+  String get loansFieldAjuste;
+
+  /// No description provided for @loansFieldFeci.
+  ///
+  /// In es, this message translates to:
+  /// **'FECI'**
+  String get loansFieldFeci;
+
+  /// No description provided for @loansFieldTasa.
+  ///
+  /// In es, this message translates to:
+  /// **'Tasa %'**
+  String get loansFieldTasa;
+
+  /// No description provided for @loansFieldCuota.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuota'**
+  String get loansFieldCuota;
+
+  /// No description provided for @loansFieldSeguro.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguro'**
+  String get loansFieldSeguro;
+
+  /// No description provided for @loansFieldComision.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisión'**
+  String get loansFieldComision;
+
+  /// No description provided for @loansFieldDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get loansFieldDesde;
+
+  /// No description provided for @loansFieldHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get loansFieldHasta;
+
+  /// No description provided for @loansSectionDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del préstamo'**
+  String get loansSectionDatos;
+
+  /// No description provided for @loansSectionCondiciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Condiciones'**
+  String get loansSectionCondiciones;
+
+  /// No description provided for @loansSectionCondicionesSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Los tramos definen tasa, cuota y cargos por período.'**
+  String get loansSectionCondicionesSub;
+
+  /// No description provided for @loansAddCondition.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Agregar condición'**
+  String get loansAddCondition;
+
+  /// No description provided for @loansRemoveCondition.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar condición'**
+  String get loansRemoveCondition;
+
+  /// No description provided for @loansConvencion30360.
+  ///
+  /// In es, this message translates to:
+  /// **'30/360'**
+  String get loansConvencion30360;
+
+  /// No description provided for @loansConvencionActual360.
+  ///
+  /// In es, this message translates to:
+  /// **'Actual/360'**
+  String get loansConvencionActual360;
+
+  /// No description provided for @loansConvencionActual365.
+  ///
+  /// In es, this message translates to:
+  /// **'Actual/365'**
+  String get loansConvencionActual365;
+
+  /// No description provided for @loansModoReal.
+  ///
+  /// In es, this message translates to:
+  /// **'Real (banco)'**
+  String get loansModoReal;
+
+  /// No description provided for @loansModoCalc.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculado'**
+  String get loansModoCalc;
+
+  /// No description provided for @loansErrorNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un nombre.'**
+  String get loansErrorNombre;
+
+  /// No description provided for @loansErrorMonto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un monto válido.'**
+  String get loansErrorMonto;
+
+  /// No description provided for @loansErrorCondicion.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega al menos una condición con tasa y cuota.'**
+  String get loansErrorCondicion;
+
+  /// No description provided for @loansErrorCuota.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuota debe ser mayor que cero.'**
+  String get loansErrorCuota;
+
+  /// No description provided for @loansTabResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get loansTabResumen;
+
+  /// No description provided for @loansTabPlan.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan'**
+  String get loansTabPlan;
+
+  /// No description provided for @loansTabCondiciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Condiciones'**
+  String get loansTabCondiciones;
+
+  /// No description provided for @loansTabEstrategias.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrategias'**
+  String get loansTabEstrategias;
+
+  /// No description provided for @loansKpiCuota.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuota'**
+  String get loansKpiCuota;
+
+  /// No description provided for @loansKpiSaldoActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo actual'**
+  String get loansKpiSaldoActual;
+
+  /// No description provided for @loansKpiInteresTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Interés total'**
+  String get loansKpiInteresTotal;
+
+  /// No description provided for @loansKpiTotalPagado.
+  ///
+  /// In es, this message translates to:
+  /// **'Total pagado'**
+  String get loansKpiTotalPagado;
+
+  /// No description provided for @loansSplitTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparto interés / capital'**
+  String get loansSplitTitle;
+
+  /// No description provided for @loansSplitInteres.
+  ///
+  /// In es, this message translates to:
+  /// **'Interés'**
+  String get loansSplitInteres;
+
+  /// No description provided for @loansSplitCapital.
+  ///
+  /// In es, this message translates to:
+  /// **'Capital'**
+  String get loansSplitCapital;
+
+  /// No description provided for @loansSaldoChartTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo en el tiempo'**
+  String get loansSaldoChartTitle;
+
+  /// No description provided for @loansProximoPago.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo pago'**
+  String get loansProximoPago;
+
+  /// No description provided for @loansFechaLiquidacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de liquidación'**
+  String get loansFechaLiquidacion;
+
+  /// No description provided for @loansSinLiquidacion.
+  ///
+  /// In es, this message translates to:
+  /// **'No se liquida'**
+  String get loansSinLiquidacion;
+
+  /// No description provided for @loansNegAmortWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Amortización negativa: la cuota no cubre los intereses.'**
+  String get loansNegAmortWarning;
+
+  /// No description provided for @loansLimitWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Se alcanzó el límite de períodos proyectados.'**
+  String get loansLimitWarning;
+
+  /// No description provided for @loansColNum.
+  ///
+  /// In es, this message translates to:
+  /// **'#'**
+  String get loansColNum;
+
+  /// No description provided for @loansColFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get loansColFecha;
+
+  /// No description provided for @loansColDias.
+  ///
+  /// In es, this message translates to:
+  /// **'Días'**
+  String get loansColDias;
+
+  /// No description provided for @loansColTasa.
+  ///
+  /// In es, this message translates to:
+  /// **'Tasa'**
+  String get loansColTasa;
+
+  /// No description provided for @loansColInteres.
+  ///
+  /// In es, this message translates to:
+  /// **'Interés'**
+  String get loansColInteres;
+
+  /// No description provided for @loansColSegCom.
+  ///
+  /// In es, this message translates to:
+  /// **'Seg+Com'**
+  String get loansColSegCom;
+
+  /// No description provided for @loansColFeci.
+  ///
+  /// In es, this message translates to:
+  /// **'FECI'**
+  String get loansColFeci;
+
+  /// No description provided for @loansColCapital.
+  ///
+  /// In es, this message translates to:
+  /// **'Capital'**
+  String get loansColCapital;
+
+  /// No description provided for @loansColTotalPagado.
+  ///
+  /// In es, this message translates to:
+  /// **'Total Pagado'**
+  String get loansColTotalPagado;
+
+  /// No description provided for @loansColSaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo'**
+  String get loansColSaldo;
+
+  /// No description provided for @loansExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get loansExport;
+
+  /// No description provided for @loansExportDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan exportado'**
+  String get loansExportDone;
+
+  /// No description provided for @loansExportError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo exportar el plan.'**
+  String get loansExportError;
+
+  /// No description provided for @loansPlanEditableHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el interés de un pago real para ajustarlo.'**
+  String get loansPlanEditableHint;
+
+  /// No description provided for @loansEditInteresTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar interés'**
+  String get loansEditInteresTitle;
+
+  /// No description provided for @loansEditInteresLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Interés'**
+  String get loansEditInteresLabel;
+
+  /// No description provided for @loansInteresUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Interés actualizado; plan recalculado.'**
+  String get loansInteresUpdated;
+
+  /// No description provided for @loansTotalRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Totales'**
+  String get loansTotalRow;
+
+  /// No description provided for @loansCondicionesIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Edita los tramos. El fin de cada tramo se calcula automáticamente.'**
+  String get loansCondicionesIntro;
+
+  /// No description provided for @loansCondicionApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Condiciones actualizadas.'**
+  String get loansCondicionApplied;
+
+  /// No description provided for @loansEstrategiasEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una estrategia para comparar su impacto.'**
+  String get loansEstrategiasEmpty;
+
+  /// No description provided for @loansAddStrategy.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Agregar estrategia'**
+  String get loansAddStrategy;
+
+  /// No description provided for @loansNewStrategyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva estrategia'**
+  String get loansNewStrategyTitle;
+
+  /// No description provided for @loansColEstrategia.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrategia'**
+  String get loansColEstrategia;
+
+  /// No description provided for @loansColLiquida.
+  ///
+  /// In es, this message translates to:
+  /// **'Liquida'**
+  String get loansColLiquida;
+
+  /// No description provided for @loansColTiempoGanado.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo ganado'**
+  String get loansColTiempoGanado;
+
+  /// No description provided for @loansColInteresAhorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Interés ahorrado'**
+  String get loansColInteresAhorrado;
+
+  /// No description provided for @loansColEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get loansColEstado;
+
+  /// No description provided for @loansStrategyBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor'**
+  String get loansStrategyBest;
+
+  /// No description provided for @loansStrategyTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get loansStrategyTypeLabel;
+
+  /// No description provided for @loansStrategyNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get loansStrategyNameLabel;
+
+  /// No description provided for @loansStrategyMontoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get loansStrategyMontoLabel;
+
+  /// No description provided for @loansStrategyPctLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje de la cuota'**
+  String get loansStrategyPctLabel;
+
+  /// No description provided for @loansStrategyMesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get loansStrategyMesLabel;
+
+  /// No description provided for @loansStrategyFechaLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get loansStrategyFechaLabel;
+
+  /// No description provided for @loansStrategyAbonoMensual.
+  ///
+  /// In es, this message translates to:
+  /// **'Abono mensual'**
+  String get loansStrategyAbonoMensual;
+
+  /// No description provided for @loansStrategyCuotaPct.
+  ///
+  /// In es, this message translates to:
+  /// **'% de la cuota'**
+  String get loansStrategyCuotaPct;
+
+  /// No description provided for @loansStrategyPagoUnico.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago único'**
+  String get loansStrategyPagoUnico;
+
+  /// No description provided for @loansStrategyAbonoAnual.
+  ///
+  /// In es, this message translates to:
+  /// **'Abono anual'**
+  String get loansStrategyAbonoAnual;
+
+  /// No description provided for @loansMetaFechaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta de fecha'**
+  String get loansMetaFechaTitle;
+
+  /// No description provided for @loansMetaFechaHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Calcula el abono mensual necesario para liquidar en esa fecha.'**
+  String get loansMetaFechaHelp;
+
+  /// No description provided for @loansRequiredExtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Abono mensual requerido: {monto}'**
+  String loansRequiredExtra(String monto);
+
+  /// No description provided for @loansMetaUnreachable.
+  ///
+  /// In es, this message translates to:
+  /// **'No alcanzable con abonos mensuales.'**
+  String get loansMetaUnreachable;
+
+  /// No description provided for @loansApplyStrategy.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar estrategia'**
+  String get loansApplyStrategy;
+
+  /// No description provided for @loansStrategyApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrategia aplicada.'**
+  String get loansStrategyApplied;
+
+  /// No description provided for @loansErrorStrategyMonto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un monto válido.'**
+  String get loansErrorStrategyMonto;
+
+  /// No description provided for @loansNoImpact.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin ahorro'**
+  String get loansNoImpact;
+
+  /// No description provided for @loansMonthsUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'meses'**
+  String get loansMonthsUnit;
+
+  /// No description provided for @loansSinResultados.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get loansSinResultados;
 }
 
 class _AppLocalizationsDelegate

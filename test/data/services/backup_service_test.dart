@@ -11,6 +11,10 @@ import 'package:noova_finance/data/models/holding.dart';
 import 'package:noova_finance/data/models/holding_contribution.dart';
 import 'package:noova_finance/data/models/import_record.dart';
 import 'package:noova_finance/data/models/investment_lot.dart';
+import 'package:noova_finance/data/models/condition_segment.dart';
+import 'package:noova_finance/data/models/loan.dart';
+import 'package:noova_finance/data/models/loan_payment.dart';
+import 'package:noova_finance/data/models/strategy.dart';
 import 'package:noova_finance/data/models/price_snapshot.dart';
 import 'package:noova_finance/data/models/recurring_rule.dart';
 import 'package:noova_finance/data/models/savings_contribution.dart';
@@ -35,6 +39,10 @@ Map<String, dynamic> _normalized(Map<String, dynamic> data) {
     'priceSnapshots',
     'investmentLots',
     'importRecords',
+    'loans',
+    'conditionSegments',
+    'loanPayments',
+    'strategies',
   ]) {
     final value = out[key];
     if (value is List) {
@@ -131,6 +139,84 @@ Future<int> _seedInvestments(Isar isar) async {
   return holdingId;
 }
 
+/// Siembra un préstamo completo: 1 `Loan`, 1 `ConditionSegment`,
+/// 2 `LoanPayment` y 1 `Strategy` con valores `*Bps` no triviales.
+Future<int> _seedLoans(Isar isar) async {
+  final loanId = await isar.writeTxn(() => isar.loans.put(
+        Loan(
+          nombre: 'Préstamo GG',
+          banco: 'Banco General',
+          principalBps: 3451500000, // $345,150.00
+          diaPago: 15,
+          baseAnual: 360,
+          convencion: Convencion.conv30360,
+          modo: ModoPrestamo.real,
+          saldoInicialBps: 3449000000,
+          ajusteInicialBps: 1700,
+          feciBps: 25,
+          moneda: 'USD',
+          estado: EstadoPrestamo.activo,
+          notas: 'Consumo',
+        )
+          ..fechaEmision = DateTime(2022, 11, 30)
+          ..createdAt = DateTime(2022, 11, 20),
+      ));
+  await isar.writeTxn(() async {
+    await isar.conditionSegments.put(
+      ConditionSegment(
+        loanId: loanId,
+        fechaInicio: DateTime(2022, 11, 30),
+        fechaFin: DateTime(2023, 6, 30),
+        tasaBps: 550,
+        cuotaBps: 1700000,
+        seguroBps: 24,
+        comisionBps: 8,
+      ),
+    );
+    await isar.conditionSegments.put(
+      ConditionSegment(
+        loanId: loanId,
+        fechaInicio: DateTime(2023, 10, 1),
+        tasaBps: 625,
+        cuotaBps: 1721140,
+        seguroBps: 26,
+        comisionBps: 10,
+      ),
+    );
+    await isar.loanPayments.putAll([
+      LoanPayment(
+        loanId: loanId,
+        fecha: DateTime(2023, 1, 3),
+        cuotaBps: 1721140,
+        interesRealBps: 1307300,
+        feciBps: 0,
+        seguroBps: 24,
+        comisionBps: 8,
+        origen: OrigenPago.importado,
+        importHash: 'hash-1',
+      ),
+      LoanPayment(
+        loanId: loanId,
+        fecha: DateTime(2023, 2, 3),
+        cuotaBps: 1721140,
+        interesRealBps: 0,
+        origen: OrigenPago.recurrente,
+        recurringRuleId: 99,
+      ),
+    ]);
+    await isar.strategys.put(
+      Strategy(
+        loanId: loanId,
+        nombre: 'Abono 300',
+        tipo: TipoEstrategia.abonoMensual,
+        paramsJson: '{"montoBps":3000000}',
+        impactoResumen: 'Abonar \$300/mes ahorra intereses.',
+      )..createdAt = DateTime(2023, 1, 10),
+    );
+  });
+  return loanId;
+}
+
 void main() {
   late Isar isar;
   late BackupService backup;
@@ -151,6 +237,10 @@ void main() {
         PriceSnapshotSchema,
         InvestmentLotSchema,
         ImportRecordSchema,
+        LoanSchema,
+        ConditionSegmentSchema,
+        LoanPaymentSchema,
+        StrategySchema,
       ],
       directory: Directory.systemTemp.path,
       name: 'backup_test_${DateTime.now().millisecondsSinceEpoch}',
@@ -170,6 +260,10 @@ void main() {
       await isar.priceSnapshots.clear();
       await isar.investmentLots.clear();
       await isar.importRecords.clear();
+      await isar.loans.clear();
+      await isar.conditionSegments.clear();
+      await isar.loanPayments.clear();
+      await isar.strategys.clear();
       await isar.appSettings.clear();
     });
     backup = BackupService(isar);
@@ -466,7 +560,7 @@ void main() {
   });
 
   // ── T-08 ────────────────────────────────────────────────────────────────
-  test('T-08 collections enumera las 12', () {
+  test('T-08 collections enumera las 16 (incluye préstamos)', () {
     const canonical = {
       'transactions',
       'categories',
@@ -479,9 +573,13 @@ void main() {
       'priceSnapshots',
       'investmentLots',
       'importRecords',
+      'loans',
+      'conditionSegments',
+      'loanPayments',
+      'strategies',
       'settings',
     };
-    expect(BackupService.collections.length, 12);
+    expect(BackupService.collections.length, 16);
     expect(BackupService.collections.toSet(), canonical);
     expect(BackupService.schemaVersion, 2);
   });
@@ -522,6 +620,145 @@ void main() {
     expect(await isar.holdings.count(), holdings + 1);
     await backup.restoreJson(json);
     expect(await isar.holdings.count(), holdings);
+  });
+
+  // ── T-16 (Préstamos): export incluye las colecciones de préstamos ────────
+  test('T-16 export incluye Loan/ConditionSegment/LoanPayment/Strategy',
+      () async {
+    await _seedLoans(isar);
+
+    final data = jsonDecode(await backup.exportJson()) as Map<String, dynamic>;
+
+    expect(data['schemaVersion'], 2); // backup format version unchanged
+    expect((data['loans'] as List).length, 1);
+    expect((data['conditionSegments'] as List).length, 2);
+    expect((data['loanPayments'] as List).length, 2);
+    expect((data['strategies'] as List).length, 1);
+
+    final loan = (data['loans'] as List).first as Map<String, dynamic>;
+    expect(loan['nombre'], 'Préstamo GG');
+    expect(loan['banco'], 'Banco General');
+    expect(loan['principalBps'], 3451500000);
+    expect(loan['saldoInicialBps'], 3449000000);
+    expect(loan['convencion'], 'conv30360');
+    expect(loan['modo'], 'real');
+    expect(loan['estado'], 'activo');
+    expect(loan['fechaEmision'], isA<String>());
+
+    final pay = (data['loanPayments'] as List)
+        .firstWhere((e) => (e as Map)['recurringRuleId'] == 99) as Map;
+    expect(pay['origen'], 'recurrente');
+    expect(pay['interesRealBps'], 0);
+  });
+
+  // ── T-17 (Préstamos): round-trip reconstruye préstamos idénticos ─────────
+  test('T-17 round-trip reconstruye préstamos idénticos', () async {
+    final loanId = await _seedLoans(isar);
+    final json1 = await backup.exportJson();
+    final before = _normalized(jsonDecode(json1) as Map<String, dynamic>);
+
+    await isar.writeTxn(() async {
+      await isar.loans.clear();
+      await isar.conditionSegments.clear();
+      await isar.loanPayments.clear();
+      await isar.strategys.clear();
+    });
+    expect(await isar.loans.count(), 0);
+
+    await backup.restoreJson(json1);
+
+    // Reconstrucción tipada (no solo eco del JSON).
+    final loan = (await isar.loans.where().findAll()).single;
+    expect(loan.id, loanId);
+    expect(loan.nombre, 'Préstamo GG');
+    expect(loan.banco, 'Banco General');
+    expect(loan.principalBps, 3451500000);
+    expect(loan.saldoInicialBps, 3449000000);
+    expect(loan.ajusteInicialBps, 1700);
+    expect(loan.feciBps, 25);
+    expect(loan.diaPago, 15);
+    expect(loan.baseAnual, 360);
+    expect(loan.convencion, Convencion.conv30360);
+    expect(loan.modo, ModoPrestamo.real);
+    expect(loan.estado, EstadoPrestamo.activo);
+    expect(loan.notas, 'Consumo');
+    expect(loan.fechaEmision, DateTime(2022, 11, 30));
+
+    final segs = await isar.conditionSegments
+        .filter()
+        .loanIdEqualTo(loanId)
+        .sortByFechaInicio()
+        .findAll();
+    expect(segs.length, 2);
+    expect(segs.first.tasaBps, 550);
+    expect(segs.first.cuotaBps, 1700000);
+    expect(segs.first.seguroBps, 24);
+    expect(segs.first.comisionBps, 8);
+    expect(segs.last.fechaInicio, DateTime(2023, 10, 1));
+    expect(segs.last.tasaBps, 625);
+
+    final pays = await isar.loanPayments
+        .filter()
+        .loanIdEqualTo(loanId)
+        .sortByFecha()
+        .findAll();
+    expect(pays.length, 2);
+    expect(pays.first.interesRealBps, 1307300);
+    expect(pays.first.origen, OrigenPago.importado);
+    expect(pays.first.importHash, 'hash-1');
+    expect(pays.last.origen, OrigenPago.recurrente);
+    expect(pays.last.recurringRuleId, 99);
+
+    final strat = (await isar.strategys.where().findAll()).single;
+    expect(strat.nombre, 'Abono 300');
+    expect(strat.tipo, TipoEstrategia.abonoMensual);
+    expect(strat.paramsJson, '{"montoBps":3000000}');
+
+    // El estado re-exportado debe ser idéntico al original (menos exportedAt).
+    final after = _normalized(
+        jsonDecode(await backup.exportJson()) as Map<String, dynamic>);
+    expect(after, before);
+  });
+
+  // ── T-18 (Préstamos): montos exactos intactos (int bps, sin float) ───────
+  test('T-18 montos de préstamos exactos tras round-trip', () async {
+    await _seedLoans(isar);
+    final json = await backup.exportJson();
+    await isar.writeTxn(() async {
+      await isar.loans.clear();
+      await isar.conditionSegments.clear();
+      await isar.loanPayments.clear();
+      await isar.strategys.clear();
+    });
+    await backup.restoreJson(json);
+
+    final loan = (await isar.loans.where().findAll()).single;
+    expect(loan.principalBps, 3451500000);
+    expect(loan.saldoInicialBps, 3449000000);
+    expect(loan.ajusteInicialBps, 1700);
+
+    final pays = await isar.loanPayments.where().findAll();
+    expect(pays.map((p) => p.cuotaBps).toSet(), {1721140});
+  });
+
+  // ── T-19 (Préstamos): snapshot sin claves de préstamos ⇒ colecciones vacías
+  test('T-19 un snapshot previo (sin préstamos) restaura colecciones vacías',
+      () async {
+    await _seedLoans(isar);
+    expect(await isar.loans.count(), 1);
+
+    final legacy = jsonEncode({
+      'schemaVersion': 2,
+      'exportedAt': '2026-01-01T00:00:00.000',
+      'transactions': <dynamic>[],
+      'categories': <dynamic>[],
+    });
+    await backup.restoreJson(legacy);
+
+    expect(await isar.loans.count(), 0);
+    expect(await isar.conditionSegments.count(), 0);
+    expect(await isar.loanPayments.count(), 0);
+    expect(await isar.strategys.count(), 0);
   });
 
   // ── T-11 (existente, regresión) ─────────────────────────────────────────

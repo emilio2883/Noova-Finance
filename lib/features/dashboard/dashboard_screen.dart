@@ -22,6 +22,8 @@ import 'providers/dashboard_provider.dart';
 import '../../data/providers.dart';
 import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
+import 'widgets/wealth_cards.dart';
+import '../loans/loans_providers.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_radii.dart';
@@ -461,7 +463,9 @@ class _UpcomingHeatmap extends StatelessWidget {
                                       ((perDay['${start.add(Duration(days: i)).year}-${start.add(Duration(days: i)).month}-${start.add(Duration(days: i)).day}'] ??
                                               0) /
                                           (maxV <= 0 ? 1 : maxV)))
-                          : Theme.of(context).colorScheme.surfaceContainerHighest,
+                          : Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -486,12 +490,28 @@ class _InvestmentsCards extends ConsumerWidget {
     final app = context.app;
     final l10n = AppLocalizations.of(context);
     final enabled = ref.watch(investmentsEnabledProvider);
-    if (!enabled) return const SizedBox.shrink();
+    // Consolidated loan debt (sum of outstanding balance of active loans).
+    final debt = ref.watch(loansDebtProvider).maybeWhen(
+          data: (v) => v,
+          orElse: () => Decimal.zero,
+        );
+
+    // Investments off: still surface the explicit "Deuda" card when there is
+    // debt, alongside a net-worth card that subtracts it.
+    if (!enabled) {
+      if (debt <= Decimal.zero) return const SizedBox.shrink();
+      return Column(
+        children: [
+          NetWorthCard(cash: cash, invValue: Decimal.zero, debt: debt),
+          DebtCard(debt: debt, onTap: () => context.push('/loans')),
+        ],
+      );
+    }
+
     final async = ref.watch(portfolioProvider);
     return async.maybeWhen(
       data: (p) {
         final invValue = DecimalUtils.fromBps(p.marketValueBps);
-        final net = cash + invValue;
         final dayPositive = p.dayChangeBps >= 0;
         final dayTxt =
             '${dayPositive ? '+' : ''}${MoneyFormat.format(DecimalUtils.fromBps(p.dayChangeBps))} '
@@ -519,33 +539,9 @@ class _InvestmentsCards extends ConsumerWidget {
                 onTap: () => context.push('/investments'),
               ),
             ),
-            Card(
-              child: Padding(
-                padding: EdgeInsets.all(app.spacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(l10n.dashNetWorth,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                        Text(MoneyFormat.format(net),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                        l10n.dashCashInvestments(MoneyFormat.format(cash),
-                            MoneyFormat.format(invValue)),
-                        style: TextStyle(
-                            fontSize: 11, color: app.colors.textSecondary)),
-                  ],
-                ),
-              ),
-            ),
+            // Net worth = cash + investments − loans debt (see NetWorthCard).
+            NetWorthCard(cash: cash, invValue: invValue, debt: debt),
+            DebtCard(debt: debt, onTap: () => context.push('/loans')),
           ],
         );
       },

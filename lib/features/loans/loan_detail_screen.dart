@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:noova_finance/l10n/app_localizations.dart';
+import 'package:noova_finance/theme/app_theme.dart';
+
+import '../../shared/ui/error_state.dart';
+import '../../shared/ui/loading_state.dart';
+import 'loans_providers.dart';
+import 'widgets/loan_condiciones_tab.dart';
+import 'widgets/loan_estrategias_tab.dart';
+import 'widgets/loan_plan_tab.dart';
+import 'widgets/loan_resumen_tab.dart';
+import '../../data/models/condition_segment.dart';
+import '../../data/models/loan_payment.dart';
+import '../../data/models/strategy.dart';
+import '../../data/services/loan_calculator.dart';
+
+/// Detail view with the four tabs (Resumen · Plan · Condiciones · Estrategias).
+/// Holds a local working copy of segments/payments/strategies so tab-local
+/// edits are reflected immediately; persistence is delegated to callbacks.
+class LoanDetailView extends StatefulWidget {
+  final LoanDetail detail;
+  final Future<void> Function(List<ConditionSegment> conds)? onSaveConditions;
+  final Future<void> Function(LoanPayment payment)? onPersistPayment;
+  final Future<void> Function(Strategy strategy)? onAddStrategy;
+  final Future<void> Function(Strategy strategy)? onApplyStrategy;
+  final Future<void> Function(LoanPlan plan)? onExport;
+
+  const LoanDetailView({
+    super.key,
+    required this.detail,
+    this.onSaveConditions,
+    this.onPersistPayment,
+    this.onAddStrategy,
+    this.onApplyStrategy,
+    this.onExport,
+  });
+
+  @override
+  State<LoanDetailView> createState() => _LoanDetailViewState();
+}
+
+class _LoanDetailViewState extends State<LoanDetailView> {
+  late List<ConditionSegment> _conds;
+  late List<LoanPayment> _pagos;
+  late List<Strategy> _strategies;
+
+  @override
+  void initState() {
+    super.initState();
+    _conds = widget.detail.conds;
+    _pagos = widget.detail.pagos;
+    _strategies = widget.detail.strategies;
+  }
+
+  LoanPlan get _plan => LoanCalculator.build(
+        widget.detail.loan,
+        _conds,
+        pagos: _pagos,
+      );
+
+  Future<void> _saveConditions(List<ConditionSegment> conds) async {
+    await widget.onSaveConditions?.call(conds);
+    if (!mounted) return;
+    setState(() => _conds = conds);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+          content: Text(AppLocalizations.of(context).loansCondicionApplied)),
+    );
+  }
+
+  Future<void> _persistPayment(LoanPayment payment) async {
+    await widget.onPersistPayment?.call(payment);
+    if (!mounted) return;
+    setState(() => _pagos = [..._pagos]);
+  }
+
+  Future<void> _addStrategy(Strategy s) async {
+    await widget.onAddStrategy?.call(s);
+    if (!mounted) return;
+    setState(() => _strategies = [..._strategies, s]);
+  }
+
+  Future<void> _applyStrategy(Strategy s) async {
+    await widget.onApplyStrategy?.call(s);
+    if (!mounted) return;
+    setState(() => _strategies = [..._strategies, s]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = context.app.colors;
+    final loan = widget.detail.loan;
+    final plan = _plan;
+
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(loan.nombre),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelColor: c.primary,
+            unselectedLabelColor: c.textSecondary,
+            indicatorColor: c.primary,
+            tabs: [
+              Tab(text: l10n.loansTabResumen),
+              Tab(text: l10n.loansTabPlan),
+              Tab(text: l10n.loansTabCondiciones),
+              Tab(text: l10n.loansTabEstrategias),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            LoanResumenTab(loan: loan, plan: plan),
+            LoanPlanTab(
+              loan: loan,
+              conds: _conds,
+              pagos: _pagos,
+              onPersistPayment: _persistPayment,
+              onExport: widget.onExport,
+            ),
+            LoanCondicionesTab(
+              loanId: loan.id,
+              conds: _conds,
+              onSave: _saveConditions,
+            ),
+            LoanEstrategiasTab(
+              loan: loan,
+              conds: _conds,
+              pagos: _pagos,
+              strategies: _strategies,
+              onAddStrategy: _addStrategy,
+              onApplyStrategy: _applyStrategy,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Provider-backed detail screen for `/loans/:id`.
+class LoanDetailScreen extends ConsumerWidget {
+  final int id;
+  const LoanDetailScreen({super.key, required this.id});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final async = ref.watch(loanDetailProvider(id));
+    return async.when(
+      loading: () => Scaffold(
+        appBar: AppBar(),
+        body: const LoadingState(),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(),
+        body: ErrorState(
+          message: l10n.loansLoadError,
+          onRetry: () => ref.invalidate(loanDetailProvider(id)),
+        ),
+      ),
+      data: (detail) {
+        if (detail == null) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(child: Text(l10n.loansLoadError)),
+          );
+        }
+        return LoanDetailView(
+          detail: detail,
+          onSaveConditions: (conds) async {
+            final repo = await ref.read(conditionSegmentRepoProvider.future);
+            final existing = await repo.byLoan(id);
+            for (final c in existing) {
+              await repo.delete(c.id);
+            }
+            for (final c in conds) {
+              c.loanId = id;
+              await repo.insert(c);
+            }
+            ref.invalidate(loansListProvider);
+            ref.invalidate(loansDebtProvider);
+          },
+          onPersistPayment: (payment) async {
+            final repo = await ref.read(loanPaymentRepoProvider.future);
+            await repo.upsert(payment);
+            ref.invalidate(loansListProvider);
+            ref.invalidate(loansDebtProvider);
+          },
+          onAddStrategy: (strategy) async {
+            final repo = await ref.read(strategyRepoProvider.future);
+            await repo.insert(strategy);
+          },
+          onApplyStrategy: (strategy) async {
+            final repo = await ref.read(strategyRepoProvider.future);
+            await repo.insert(strategy);
+          },
+          onExport: (plan) => _export(context, ref, detail, plan),
+        );
+      },
+    );
+  }
+
+  Future<void> _export(
+    BuildContext context,
+    WidgetRef ref,
+    LoanDetail detail,
+    LoanPlan plan,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final headers = [
+      l10n.loansColNum,
+      l10n.loansColFecha,
+      l10n.loansColDias,
+      l10n.loansColTasa,
+      l10n.loansColInteres,
+      l10n.loansColSegCom,
+      l10n.loansColFeci,
+      l10n.loansColCapital,
+      l10n.loansColTotalPagado,
+      l10n.loansColSaldo,
+    ];
+    try {
+      final exporter = ref.read(loanExcelExporterProvider);
+      await exporter.exportAndShare(
+        detail.loan,
+        plan,
+        headers: headers,
+        title: detail.loan.nombre,
+      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.loansExportDone)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.loansExportError)));
+    }
+  }
+}

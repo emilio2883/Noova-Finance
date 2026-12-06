@@ -8,23 +8,30 @@ import 'package:share_plus/share_plus.dart';
 import '../models/app_settings.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
+import '../models/condition_segment.dart';
 import '../models/holding.dart';
 import '../models/holding_contribution.dart';
 import '../models/import_record.dart';
 import '../models/investment_lot.dart';
+import '../models/loan.dart';
+import '../models/loan_payment.dart';
 import '../models/price_snapshot.dart';
 import '../models/recurring_rule.dart';
 import '../models/savings_contribution.dart';
 import '../models/savings_goal.dart';
+import '../models/strategy.dart';
 import '../models/transaction.dart';
 
 /// Full local snapshot backup/restore (offline, versioned JSON).
 ///
-/// v2 covers **every** Isar collection of user data (12 in total, including the
-/// investments collections and import history) and persists the complete
-/// [AppSettings]. Money is always copied as exact `int *Bps` — never `double`
-/// (Constitution Art. V). Backward compatible with v1 snapshots (missing keys
-/// are treated as empty collections / default settings).
+/// v2 covers **every** Isar collection of user data: the 12 v2 collections
+/// (including investments + import history) **plus** the Préstamos feature-013
+/// collections (`Loan`, `ConditionSegment`, `LoanPayment`, `Strategy`), and
+/// persists the complete [AppSettings]. Money is always copied as exact
+/// `int *Bps` — never `double` (Constitution Art. V). Backward compatible with
+/// older snapshots (missing keys are treated as empty collections / default
+/// settings). The database schema version bump to 3 is handled by
+/// `LoansMigration`; this service only extends the exported **collections**.
 class BackupService {
   final Isar _isar;
   BackupService(this._isar);
@@ -42,6 +49,10 @@ class BackupService {
     'priceSnapshots',
     'investmentLots',
     'importRecords',
+    'loans',
+    'conditionSegments',
+    'loanPayments',
+    'strategies',
     'settings',
   ];
 
@@ -61,6 +72,10 @@ class BackupService {
     final snapshots = await _isar.priceSnapshots.where().findAll();
     final lots = await _isar.investmentLots.where().findAll();
     final imports = await _isar.importRecords.where().findAll();
+    final loanList = await _isar.loans.where().findAll();
+    final segments = await _isar.conditionSegments.where().findAll();
+    final payments = await _isar.loanPayments.where().findAll();
+    final strategies = await _isar.strategys.where().findAll();
     final settings = await _isar.appSettings.get(0);
 
     return {
@@ -224,6 +239,68 @@ class BackupService {
             'skipped': r.skipped,
           }
       ],
+      'loans': [
+        for (final l in loanList)
+          {
+            'id': l.id,
+            'nombre': l.nombre,
+            'banco': l.banco,
+            'principalBps': l.principalBps,
+            'fechaEmision': _d(l.fechaEmision),
+            'diaPago': l.diaPago,
+            'baseAnual': l.baseAnual,
+            'convencion': l.convencion.name,
+            'modo': l.modo.name,
+            'saldoInicialBps': l.saldoInicialBps,
+            'ajusteInicialBps': l.ajusteInicialBps,
+            'feciBps': l.feciBps,
+            'moneda': l.moneda,
+            'estado': l.estado.name,
+            'notas': l.notas,
+            'createdAt': _d(l.createdAt),
+          }
+      ],
+      'conditionSegments': [
+        for (final s in segments)
+          {
+            'id': s.id,
+            'loanId': s.loanId,
+            'fechaInicio': _d(s.fechaInicio),
+            'fechaFin': _d(s.fechaFin),
+            'tasaBps': s.tasaBps,
+            'cuotaBps': s.cuotaBps,
+            'seguroBps': s.seguroBps,
+            'comisionBps': s.comisionBps,
+          }
+      ],
+      'loanPayments': [
+        for (final p in payments)
+          {
+            'id': p.id,
+            'loanId': p.loanId,
+            'fecha': _d(p.fecha),
+            'cuotaBps': p.cuotaBps,
+            'interesRealBps': p.interesRealBps,
+            'feciBps': p.feciBps,
+            'seguroBps': p.seguroBps,
+            'comisionBps': p.comisionBps,
+            'origen': p.origen.name,
+            'recurringRuleId': p.recurringRuleId,
+            'importHash': p.importHash,
+          }
+      ],
+      'strategies': [
+        for (final s in strategies)
+          {
+            'id': s.id,
+            'loanId': s.loanId,
+            'nombre': s.nombre,
+            'tipo': s.tipo.name,
+            'paramsJson': s.paramsJson,
+            'impactoResumen': s.impactoResumen,
+            'createdAt': _d(s.createdAt),
+          }
+      ],
       'settings': settings == null
           ? null
           : {
@@ -295,6 +372,51 @@ class BackupService {
   RecurringFrequency _freq(String s) => s == 'quincenal'
       ? RecurringFrequency.quincenal
       : RecurringFrequency.monthly;
+
+  Convencion _convencion(String? s) {
+    switch (s) {
+      case 'actual360':
+        return Convencion.actual360;
+      case 'actual365':
+        return Convencion.actual365;
+      default:
+        return Convencion.conv30360;
+    }
+  }
+
+  ModoPrestamo _modo(String? s) =>
+      s == 'real' ? ModoPrestamo.real : ModoPrestamo.calc;
+
+  EstadoPrestamo _estadoPrestamo(String? s) =>
+      s == 'liquidado' ? EstadoPrestamo.liquidado : EstadoPrestamo.activo;
+
+  OrigenPago _origenPago(String? s) {
+    switch (s) {
+      case 'importado':
+        return OrigenPago.importado;
+      case 'recurrente':
+        return OrigenPago.recurrente;
+      default:
+        return OrigenPago.manual;
+    }
+  }
+
+  TipoEstrategia _tipoEstrategia(String? s) {
+    switch (s) {
+      case 'cuotaPct':
+        return TipoEstrategia.cuotaPct;
+      case 'abonoAnual':
+        return TipoEstrategia.abonoAnual;
+      case 'pagoUnico':
+        return TipoEstrategia.pagoUnico;
+      case 'metaFecha':
+        return TipoEstrategia.metaFecha;
+      case 'refinanciar':
+        return TipoEstrategia.refinanciar;
+      default:
+        return TipoEstrategia.abonoMensual;
+    }
+  }
 
   /// Restore from a JSON snapshot. Validates version and replaces data.
   ///
@@ -465,6 +587,68 @@ class BackupService {
         ))
           ..id = m['id'] as int
     ];
+    final loans = <Loan>[
+      for (final m in (data['loans'] as List? ?? []))
+        (Loan(
+          nombre: m['nombre'] as String? ?? '',
+          banco: m['banco'] as String?,
+          principalBps: m['principalBps'] as int? ?? 0,
+          diaPago: m['diaPago'] as int? ?? 1,
+          baseAnual: m['baseAnual'] as int? ?? 360,
+          convencion: _convencion(m['convencion'] as String?),
+          modo: _modo(m['modo'] as String?),
+          saldoInicialBps: m['saldoInicialBps'] as int?,
+          ajusteInicialBps: m['ajusteInicialBps'] as int? ?? 0,
+          feciBps: m['feciBps'] as int? ?? 0,
+          moneda: m['moneda'] as String? ?? 'USD',
+          estado: _estadoPrestamo(m['estado'] as String?),
+          notas: m['notas'] as String?,
+        ))
+          ..id = m['id'] as int
+          ..fechaEmision = _pd(m['fechaEmision']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+    ];
+    final segments = <ConditionSegment>[
+      for (final m in (data['conditionSegments'] as List? ?? []))
+        (ConditionSegment(
+          loanId: m['loanId'] as int? ?? 0,
+          fechaInicio: _pd(m['fechaInicio']) ?? DateTime.now(),
+          fechaFin: _pd(m['fechaFin']),
+          tasaBps: m['tasaBps'] as int? ?? 0,
+          cuotaBps: m['cuotaBps'] as int? ?? 0,
+          seguroBps: m['seguroBps'] as int? ?? 0,
+          comisionBps: m['comisionBps'] as int? ?? 0,
+        ))
+          ..id = m['id'] as int
+    ];
+    final payments = <LoanPayment>[
+      for (final m in (data['loanPayments'] as List? ?? []))
+        (LoanPayment(
+          loanId: m['loanId'] as int? ?? 0,
+          fecha: _pd(m['fecha']) ?? DateTime.now(),
+          cuotaBps: m['cuotaBps'] as int? ?? 0,
+          interesRealBps: m['interesRealBps'] as int? ?? 0,
+          feciBps: m['feciBps'] as int? ?? 0,
+          seguroBps: m['seguroBps'] as int? ?? 0,
+          comisionBps: m['comisionBps'] as int? ?? 0,
+          origen: _origenPago(m['origen'] as String?),
+          recurringRuleId: m['recurringRuleId'] as int?,
+          importHash: m['importHash'] as String?,
+        ))
+          ..id = m['id'] as int
+    ];
+    final strategies = <Strategy>[
+      for (final m in (data['strategies'] as List? ?? []))
+        (Strategy(
+          loanId: m['loanId'] as int? ?? 0,
+          nombre: m['nombre'] as String? ?? '',
+          tipo: _tipoEstrategia(m['tipo'] as String?),
+          paramsJson: m['paramsJson'] as String? ?? '{}',
+          impactoResumen: m['impactoResumen'] as String?,
+        ))
+          ..id = m['id'] as int
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+    ];
 
     await _isar.writeTxn(() async {
       // Full-replace: clear every managed collection.
@@ -479,6 +663,10 @@ class BackupService {
       await _isar.priceSnapshots.clear();
       await _isar.investmentLots.clear();
       await _isar.importRecords.clear();
+      await _isar.loans.clear();
+      await _isar.conditionSegments.clear();
+      await _isar.loanPayments.clear();
+      await _isar.strategys.clear();
 
       // Insert parents before children (logical FK order, FR-011).
       await _isar.categorys.putAll(cats);
@@ -492,6 +680,10 @@ class BackupService {
       await _isar.investmentLots.putAll(lots);
       await _isar.priceSnapshots.putAll(snapshots);
       await _isar.importRecords.putAll(imports);
+      await _isar.loans.putAll(loans);
+      await _isar.conditionSegments.putAll(segments);
+      await _isar.loanPayments.putAll(payments);
+      await _isar.strategys.putAll(strategies);
 
       final s = data['settings'];
       if (s is Map<String, dynamic>) {

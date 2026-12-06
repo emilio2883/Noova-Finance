@@ -144,6 +144,8 @@
       }
     }
   },
+  "dashDebt": "Deuda",
+  "dashDebtSubtitle": "Saldo insoluto de préstamos activos",
   "saldoDisponible": "DISPONIBLE PARA GASTAR",
   "saldoTotal": "Saldo total: {value}",
   "@saldoTotal": {
@@ -419,6 +421,35 @@
       }
     }
   },
+  "settingsDataSectionTests": "PRUEBAS",
+  "settingsDataSampleLoadTitle": "Cargar datos de ejemplo",
+  "settingsDataSampleLoadSub": "Rellena la app con datos de prueba (para tester)",
+  "settingsDataSampleClearTitle": "Borrar datos de ejemplo",
+  "settingsDataSampleClearSub": "Quita los datos de prueba sin rehacer el onboarding",
+  "settingsDataPrivacyNote": "Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.",
+  "settingsDataSampleLoadConfirmBody": "Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. Úsalo en una instalación de prueba. ¿Continuar?",
+  "settingsDataSampleLoadButton": "Cargar",
+  "settingsDataSampleClearConfirmBody": "Se eliminarán TODOS los datos de prueba (movimientos, categorías, presupuestos, metas, suscripciones e inversiones). Tu perfil, PIN y preferencias se conservan y NO tendrás que rehacer el onboarding. ¿Continuar?",
+  "settingsDataSampleClearButton": "Borrar ejemplos",
+  "settingsDataSampleLoaded": "Datos de ejemplo cargados ✓",
+  "settingsDataSampleAlready": "Ya existen datos de ejemplo; no se duplicaron.",
+  "settingsDataSampleErrorLoad": "Error al cargar ejemplos: {e}",
+  "@settingsDataSampleErrorLoad": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDataSampleCleared": "Datos de ejemplo eliminados ✓",
+  "settingsDataSampleErrorClear": "Error al borrar ejemplos: {e}",
+  "@settingsDataSampleErrorClear": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
   "settingsGeneralTitle": "General",
   "settingsGeneralSectionManagement": "Gestión",
   "settingsGeneralCategories": "Categorías",
@@ -474,6 +505,12 @@
   "onboardProtectTitle": "Protege tu app (opcional)",
   "onboardProtectBody": "Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.",
   "onboardDone": "Listo",
+  "onboardReadyTitle": "¡Estás listo!",
+  "onboardReadyBody": "¿Deseas cargar datos de ejemplo para ver todo el valor de la app? Si no, empezarás a cargar tus datos manualmente.",
+  "onboardManualStart": "Comenzar manual",
+  "onboardLoadSample": "Cargar datos de ejemplo",
+  "onboardFeaturesTitle": "Todo lo que puedes hacer",
+  "onboardFeaturesSubtitle": "Herramientas pensadas para tus finanzas personales.",
   "importTitle": "Importar Excel",
   "importIntroBody": "Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.",
   "importImporting": "Importando…",
@@ -802,6 +839,51 @@
   "budgetEditorSubtitle": "Monto y límite de alerta (%) por subcategoría",
   "budgetLimitPercent": "Límite %",
   "budgetSave": "Guardar presupuestos",
+  "budgetFocusTitle": "Enfoque de presupuesto",
+  "budgetFocusZeroBased": "Base cero",
+  "budgetFocusEmptyGuide": "Registra ingresos este mes para ver la guía Base cero y 50/30/20.",
+  "budgetFocusAssigned": "Base cero: asignado {assigned} de {total} · sin asignar {unassigned}",
+  "@budgetFocusAssigned": {
+    "placeholders": {
+      "assigned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "unassigned": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetFocusExceeded": "Base cero: asignado {assigned} de {total} · excedido {exceeded}",
+  "@budgetFocusExceeded": {
+    "placeholders": {
+      "assigned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "exceeded": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRule503020": "Regla 50/30/20 → Necesidades {needs} · Gustos {wants} · Ahorro {savings}",
+  "@budgetRule503020": {
+    "placeholders": {
+      "needs": {
+        "type": "String"
+      },
+      "wants": {
+        "type": "String"
+      },
+      "savings": {
+        "type": "String"
+      }
+    }
+  },
   "chartTitle": "Análisis",
   "chartLoadError": "No pudimos cargar el análisis.",
   "chartMonthJan": "Ene",
@@ -1583,5 +1665,130 @@
         "type": "int"
       }
     }
-  }
+  },
+  "loansTitle": "Préstamos",
+  "loansNew": "Nuevo préstamo",
+  "loansEmptyTitle": "Aún no tienes préstamos",
+  "loansEmptyMessage": "Agrega tu primer préstamo para ver su plan de amortización.",
+  "loansLoadError": "No se pudieron cargar los préstamos.",
+  "loansDebtTotal": "Deuda consolidada",
+  "loansBadgeReal": "Conciliado",
+  "loansBadgeCalc": "Calculado",
+  "loansSaldoActual": "Saldo actual",
+  "loansCuotaVigente": "Cuota vigente",
+  "loansPctPagado": "{pct}% pagado",
+  "@loansPctPagado": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "loansOpenLoan": "Abrir préstamo",
+  "loansNewTitle": "Nuevo préstamo",
+  "loansEditTitle": "Editar préstamo",
+  "loansFieldNombre": "Nombre",
+  "loansFieldBanco": "Banco",
+  "loansFieldMonto": "Monto",
+  "loansFieldEmision": "Fecha de emisión",
+  "loansFieldDiaPago": "Día de pago",
+  "loansFieldBase": "Base anual",
+  "loansFieldConvencion": "Convención",
+  "loansFieldModo": "Modo",
+  "loansFieldSaldoInicial": "Saldo inicial",
+  "loansFieldAjuste": "Ajuste inicial",
+  "loansFieldFeci": "FECI",
+  "loansFieldTasa": "Tasa %",
+  "loansFieldCuota": "Cuota",
+  "loansFieldSeguro": "Seguro",
+  "loansFieldComision": "Comisión",
+  "loansFieldDesde": "Desde",
+  "loansFieldHasta": "Hasta",
+  "loansSectionDatos": "Datos del préstamo",
+  "loansSectionCondiciones": "Condiciones",
+  "loansSectionCondicionesSub": "Los tramos definen tasa, cuota y cargos por período.",
+  "loansAddCondition": "+ Agregar condición",
+  "loansRemoveCondition": "Quitar condición",
+  "loansConvencion30360": "30/360",
+  "loansConvencionActual360": "Actual/360",
+  "loansConvencionActual365": "Actual/365",
+  "loansModoReal": "Real (banco)",
+  "loansModoCalc": "Calculado",
+  "loansErrorNombre": "Ingresa un nombre.",
+  "loansErrorMonto": "Ingresa un monto válido.",
+  "loansErrorCondicion": "Agrega al menos una condición con tasa y cuota.",
+  "loansErrorCuota": "La cuota debe ser mayor que cero.",
+  "loansTabResumen": "Resumen",
+  "loansTabPlan": "Plan",
+  "loansTabCondiciones": "Condiciones",
+  "loansTabEstrategias": "Estrategias",
+  "loansKpiCuota": "Cuota",
+  "loansKpiSaldoActual": "Saldo actual",
+  "loansKpiInteresTotal": "Interés total",
+  "loansKpiTotalPagado": "Total pagado",
+  "loansSplitTitle": "Reparto interés / capital",
+  "loansSplitInteres": "Interés",
+  "loansSplitCapital": "Capital",
+  "loansSaldoChartTitle": "Saldo en el tiempo",
+  "loansProximoPago": "Próximo pago",
+  "loansFechaLiquidacion": "Fecha de liquidación",
+  "loansSinLiquidacion": "No se liquida",
+  "loansNegAmortWarning": "Amortización negativa: la cuota no cubre los intereses.",
+  "loansLimitWarning": "Se alcanzó el límite de períodos proyectados.",
+  "loansColNum": "#",
+  "loansColFecha": "Fecha",
+  "loansColDias": "Días",
+  "loansColTasa": "Tasa",
+  "loansColInteres": "Interés",
+  "loansColSegCom": "Seg+Com",
+  "loansColFeci": "FECI",
+  "loansColCapital": "Capital",
+  "loansColTotalPagado": "Total Pagado",
+  "loansColSaldo": "Saldo",
+  "loansExport": "Exportar",
+  "loansExportDone": "Plan exportado",
+  "loansExportError": "No se pudo exportar el plan.",
+  "loansPlanEditableHint": "Toca el interés de un pago real para ajustarlo.",
+  "loansEditInteresTitle": "Editar interés",
+  "loansEditInteresLabel": "Interés",
+  "loansInteresUpdated": "Interés actualizado; plan recalculado.",
+  "loansTotalRow": "Totales",
+  "loansCondicionesIntro": "Edita los tramos. El fin de cada tramo se calcula automáticamente.",
+  "loansCondicionApplied": "Condiciones actualizadas.",
+  "loansEstrategiasEmpty": "Crea una estrategia para comparar su impacto.",
+  "loansAddStrategy": "+ Agregar estrategia",
+  "loansNewStrategyTitle": "Nueva estrategia",
+  "loansColEstrategia": "Estrategia",
+  "loansColLiquida": "Liquida",
+  "loansColTiempoGanado": "Tiempo ganado",
+  "loansColInteresAhorrado": "Interés ahorrado",
+  "loansColEstado": "Estado",
+  "loansStrategyBest": "Mejor",
+  "loansStrategyTypeLabel": "Tipo",
+  "loansStrategyNameLabel": "Nombre",
+  "loansStrategyMontoLabel": "Monto",
+  "loansStrategyPctLabel": "Porcentaje de la cuota",
+  "loansStrategyMesLabel": "Mes",
+  "loansStrategyFechaLabel": "Fecha",
+  "loansStrategyAbonoMensual": "Abono mensual",
+  "loansStrategyCuotaPct": "% de la cuota",
+  "loansStrategyPagoUnico": "Pago único",
+  "loansStrategyAbonoAnual": "Abono anual",
+  "loansMetaFechaTitle": "Meta de fecha",
+  "loansMetaFechaHelp": "Calcula el abono mensual necesario para liquidar en esa fecha.",
+  "loansRequiredExtra": "Abono mensual requerido: {monto}",
+  "@loansRequiredExtra": {
+    "placeholders": {
+      "monto": {
+        "type": "String"
+      }
+    }
+  },
+  "loansMetaUnreachable": "No alcanzable con abonos mensuales.",
+  "loansApplyStrategy": "Aplicar estrategia",
+  "loansStrategyApplied": "Estrategia aplicada.",
+  "loansErrorStrategyMonto": "Ingresa un monto válido.",
+  "loansNoImpact": "Sin ahorro",
+  "loansMonthsUnit": "meses",
+  "loansSinResultados": "Sin resultados"
 }

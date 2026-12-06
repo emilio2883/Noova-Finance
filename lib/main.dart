@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,25 +32,18 @@ Future<void> main() async {
   // Versioned, idempotent data migration (lots backfill). Cheap when current.
   await MigrationRunner.run(isar);
 
-  final generator = RecurringGenerator(
-    RecurringRepository(isar),
-    TransactionRepository(isar),
-  );
-  await generator.generateDue();
-  await SavingsGoalRepository(isar).generateRecurring();
-
-  // Auto-backup on open (offline safety net): keep a rolling local snapshot.
-  // Best-effort; never blocks startup.
+  // Generation is best-effort: a failure must never keep the app from opening.
   try {
-    final backupSvc = BackupService(isar);
-    final json = await backupSvc.exportJson();
-    final dir = await getApplicationDocumentsDirectory();
-    final f = File('${dir.path}/noova_auto_backup.noova');
-    if (await f.exists()) {
-      await f.copy('${dir.path}/noova_auto_backup.prev.noova');
-    }
-    await f.writeAsString(json);
-  } catch (_) {}
+    final generator = RecurringGenerator(
+      RecurringRepository(isar),
+      TransactionRepository(isar),
+    );
+    await generator.generateDue();
+    await SavingsGoalRepository(isar).generateRecurring();
+  } catch (_) {
+    // Ignore: the app is still usable; retried on next launch.
+  }
+
 
   final settingsRepo = SettingsRepository(isar);
   final settings = await settingsRepo.get();
@@ -64,7 +59,41 @@ Future<void> main() async {
 
   await NotificationService.init();
 
-  // Re-schedule bill/subscription reminders for active rules (offline).
+  runApp(
+    const ProviderScope(
+      child: NoovaApp(),
+    ),
+  );
+
+  // Background, best-effort: never blocks the first frame.
+  unawaited(_postStartup(isar));
+}
+
+/// Background startup tasks — auto-backup + reminders, off the UI path.
+Future<void> _postStartup(Isar isar) async {
+  await _autoBackup(isar);
+  await _scheduleReminders(isar);
+}
+
+/// Rolling local snapshot (offline safety net), throttled to ~once per day.
+Future<void> _autoBackup(Isar isar) async {
+  try {
+    final dir = await getApplicationDocumentsDirectory();
+    final f = File('${dir.path}/noova_auto_backup.noova');
+    if (await f.exists()) {
+      final age = DateTime.now().difference(await f.lastModified());
+      if (age.inHours < 20) return; // Already backed up today.
+      await f.copy('${dir.path}/noova_auto_backup.prev.noova');
+    }
+    final json = await BackupService(isar).exportJson();
+    await f.writeAsString(json);
+  } catch (_) {
+    // Best-effort; ignore.
+  }
+}
+
+/// Re-schedule bill/subscription reminders for active rules (offline).
+Future<void> _scheduleReminders(Isar isar) async {
   try {
     final recRepo = RecurringRepository(isar);
     final rules = await recRepo.getActive();
@@ -94,12 +123,6 @@ Future<void> main() async {
   } catch (_) {
     // Notifications are best-effort; never block startup.
   }
-
-  runApp(
-    const ProviderScope(
-      child: NoovaApp(),
-    ),
-  );
 }
 
 DateTime? _nextBillDate(RecurringRule r, DateTime now) {

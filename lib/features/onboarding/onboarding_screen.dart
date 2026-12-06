@@ -245,9 +245,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           SizedBox(height: app.spacing.sm),
-          FilledButton(onPressed: () => _finish, child: Text(l10n.onboardContinue)),
+          FilledButton(onPressed: () { _finish(); }, child: Text(l10n.onboardContinue)),
           TextButton(
-            onPressed: () => _finish,
+            onPressed: () { _finish(); },
             child: Text(l10n.onboardSkip,
                 style:
                     TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),

@@ -120,6 +120,24 @@ class _LoanCard extends StatelessWidget {
                         : l10n.loansBadgeCalc,
                     real: entry.isReal,
                   ),
+                  PopupMenuButton<String>(
+                    key: ValueKey('loanCardMenu_${loan.id}'),
+                    icon: Icon(Icons.more_vert, size: 20, color: c.textSecondary),
+                    onSelected: (v) {
+                      if (v == 'edit') context.push('/loans/${loan.id}/edit');
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: ListTile(
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('Editar préstamo'),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
               if (loan.banco != null && loan.banco!.isNotEmpty) ...[

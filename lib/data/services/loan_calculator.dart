@@ -58,6 +58,18 @@ class LoanPlan {
   final Decimal totalPagadoAcum;
   final Decimal saldoActual;
 
+  /// Figures as of **today** (only rows dated on/before now):
+  /// outstanding balance and how much interest/principal/total has been paid
+  /// to date. For a loan started years ago this reflects the amortization that
+  /// has already run, not the initial principal nor the final projection.
+  final Decimal saldoHoy;
+  final Decimal interesPagado;
+  final Decimal capitalPagado;
+  final Decimal totalPagadoHoy;
+
+  /// Starting balance used by the calculator (saldoInicial ?? principal).
+  final Decimal saldoInicial;
+
   /// Cuota del tramo en curso (último tramo por `fechaInicio`).
   final Decimal cuotaVigente;
   final DateTime? fechaLiquidacion;
@@ -74,6 +86,11 @@ class LoanPlan {
     required this.comisionTotal,
     required this.totalPagadoAcum,
     required this.saldoActual,
+    required this.saldoHoy,
+    required this.interesPagado,
+    required this.capitalPagado,
+    required this.totalPagadoHoy,
+    required this.saldoInicial,
     required this.cuotaVigente,
     required this.fechaLiquidacion,
     required this.negAmort,
@@ -380,9 +397,24 @@ class LoanCalculator {
       comisionTotal += r.comision;
       totalPagadoAcum += r.totalPagado;
     }
-    final saldoActual = rows.isNotEmpty
-        ? rows.last.saldo
-        : _fromBps(loan.saldoInicialBps ?? loan.principalBps);
+    final saldoInicial = _fromBps(loan.saldoInicialBps ?? loan.principalBps);
+    final saldoActual = rows.isNotEmpty ? rows.last.saldo : saldoInicial;
+
+    // As-of-today snapshot (only rows already dated).
+    final today = DateTime.now();
+    var interesPagado = Decimal.zero;
+    var capitalPagado = Decimal.zero;
+    var totalPagadoHoy = Decimal.zero;
+    var saldoHoy = saldoInicial;
+    for (final r in rows) {
+      if (!r.fecha.isAfter(today)) {
+        interesPagado += r.interes;
+        capitalPagado += r.capital;
+        totalPagadoHoy += r.totalPagado;
+        saldoHoy = r.saldo;
+      }
+    }
+
     final fechaLiquidacion =
         liquidado && rows.isNotEmpty ? rows.last.fecha : null;
     return LoanPlan(
@@ -394,6 +426,11 @@ class LoanCalculator {
       comisionTotal: comisionTotal,
       totalPagadoAcum: totalPagadoAcum,
       saldoActual: saldoActual,
+      saldoHoy: saldoHoy,
+      interesPagado: interesPagado,
+      capitalPagado: capitalPagado,
+      totalPagadoHoy: totalPagadoHoy,
+      saldoInicial: saldoInicial,
       cuotaVigente: _cuotaVigente(conds),
       fechaLiquidacion: fechaLiquidacion,
       negAmort: negAmort,

@@ -85,13 +85,11 @@ class LoanListEntry {
     final plan = LoanCalculator.build(loan, conds, pagos: pagos);
     final saldoInicial =
         DecimalUtils.fromBps(loan.saldoInicialBps ?? loan.principalBps);
-    final realRows = plan.rows.where((r) => r.real).toList();
-    var capitalPagado = Decimal.zero;
-    for (final r in realRows) {
-      capitalPagado += r.capital;
-    }
-    final saldoActual =
-        realRows.isNotEmpty ? realRows.last.saldo : saldoInicial;
+    // Use the as-of-today amortization (real + projected installments already
+    // elapsed), so a loan started years ago shows its CURRENT balance, not the
+    // initial principal.
+    final capitalPagado = plan.capitalPagado;
+    final saldoActual = plan.saldoHoy;
     var pct = Decimal.zero;
     if (saldoInicial > Decimal.zero) {
       pct = (capitalPagado.toRational() / saldoInicial.toRational())

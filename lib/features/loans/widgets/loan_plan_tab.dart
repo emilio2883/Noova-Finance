@@ -105,6 +105,146 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     }
   }
 
+  Future<void> _editCuota(int paymentIndex) async {
+    final l10n = AppLocalizations.of(context);
+    final payment = _pagos[paymentIndex];
+    final ctrl = TextEditingController(
+      text: DecimalUtils.fromBps(payment.cuotaBps).toStringAsFixed(2),
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Editar cuota (total pagado)'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'Cuota total'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonSave)),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    final parsed = DecimalUtils.tryParse(ctrl.text);
+    if (parsed == null) return;
+    payment.cuotaBps = DecimalUtils.toBps(parsed);
+    setState(_recompute);
+    if (widget.onPersistPayment != null) await widget.onPersistPayment!(payment);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cuota actualizada ✓')));
+    }
+  }
+
+  Future<void> _addRealPayment() async {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    var fecha = DateTime(now.year, now.month + 1, widget.loan.diaPago);
+    final cuota = TextEditingController();
+    final interes = TextEditingController();
+    final seguro = TextEditingController();
+    final comision = TextEditingController();
+    final feci = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Agregar pago real'),
+        content: StatefulBuilder(
+          builder: (ctx2, setD) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: ctx2,
+                      initialDate: fecha,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(now.year + 40, 12, 31),
+                    );
+                    if (picked != null) setD(() => fecha = picked);
+                  },
+                  icon: const Icon(Icons.event, size: 18),
+                  label: Text(loanDate(fecha)),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('payCuotaField'),
+                  controller: cuota,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Cuota total'),
+                ),
+                TextField(
+                  key: const ValueKey('payInteresField'),
+                  controller: interes,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Interés real'),
+                ),
+                TextField(
+                  controller: seguro,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Seguro (opcional)'),
+                ),
+                TextField(
+                  controller: comision,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration:
+                      const InputDecoration(labelText: 'Comisión (opcional)'),
+                ),
+                TextField(
+                  controller: feci,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'FECI (opcional)'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              key: const ValueKey('paySaveButton'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonSave)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    int b(TextEditingController t) {
+      final d = DecimalUtils.tryParse(t.text);
+      return d == null ? 0 : DecimalUtils.toBps(d);
+    }
+    final payment = LoanPayment(
+      loanId: widget.loan.id,
+      fecha: fecha,
+      cuotaBps: b(cuota),
+      interesRealBps: b(interes),
+      seguroBps: b(seguro),
+      comisionBps: b(comision),
+      feciBps: b(feci),
+    );
+    _pagos = [..._pagos, payment]..sort((a, b) => a.fecha.compareTo(b.fecha));
+    setState(_recompute);
+    if (widget.onPersistPayment != null) await widget.onPersistPayment!(payment);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pago real agregado ✓')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -127,6 +267,14 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
                 )
               else
                 const Spacer(),
+              if (editable)
+                IconButton.filledTonal(
+                  key: const ValueKey('loansAddRealPayment'),
+                  tooltip: 'Agregar pago real',
+                  onPressed: _addRealPayment,
+                  icon: const Icon(Icons.add_card, size: 20),
+                ),
+              const SizedBox(width: 6),
               FilledButton.icon(
                 key: const ValueKey('loansExportButton'),
                 onPressed: widget.onExport == null
@@ -215,7 +363,23 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
             DataCell(
                 Text(loanMoney(r.capital), key: ValueKey('planCapital_$i'))),
             DataCell(
-                Text(loanMoney(r.totalPagado), key: ValueKey('planTotal_$i'))),
+              (editable && r.real)
+                  ? InkWell(
+                      key: ValueKey('planTotalCell_$i'),
+                      onTap: () => _editCuota(paymentIndex!),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(loanMoney(r.totalPagado),
+                              key: ValueKey('planTotal_$i')),
+                          const SizedBox(width: 4),
+                          Icon(Icons.edit,
+                              size: 12, color: context.app.colors.primary),
+                        ],
+                      ),
+                    )
+                  : Text(loanMoney(r.totalPagado), key: ValueKey('planTotal_$i')),
+            ),
             DataCell(Text(loanMoney(r.saldo), key: ValueKey('planSaldo_$i'))),
           ],
         ),

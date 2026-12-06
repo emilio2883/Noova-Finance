@@ -311,6 +311,7 @@ void main() {
         'investments_nav_reminder',
         'investments_portfolio',
         'about',
+        'clear_sample',
       };
       expect(found.containsAll(expected), isTrue,
           reason: 'faltan ajustes: ${expected.difference(found)}');

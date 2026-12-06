@@ -97,6 +97,14 @@ class SettingsDataScreen extends ConsumerWidget {
               subtitle: 'Rellena la app con datos de prueba (para tester)',
               onTap: () => _loadSample(context, ref),
             ),
+            SettingsItemTile(
+              key: const ValueKey('settings_item_clear_sample'),
+              icon: Icons.delete_sweep_outlined,
+              title: 'Borrar datos de ejemplo',
+              subtitle: 'Quita los datos de prueba sin rehacer el onboarding',
+              color: context.app.colors.warning,
+              onTap: () => _clearSample(context, ref),
+            ),
             SettingsSectionLabel(l10n.settingsDataSectionDanger),
             SettingsItemTile(
               key: const ValueKey('settings_item_reset_data'),
@@ -462,6 +470,84 @@ class SettingsDataScreen extends ConsumerWidget {
               : 'Ya existen datos de ejemplo; no se duplicaron.')));
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Error al cargar ejemplos: $e')));
+    }
+  }
+
+  /// Quita los datos de ejemplo conservando perfil, PIN y preferencias.
+  /// No reinicia el onboarding (a diferencia de "Borrar todos los datos").
+  Future<void> _clearSample(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Borrar datos de ejemplo'),
+        content: const Text(
+            'Se eliminarán TODOS los datos de prueba (movimientos, categorías, '
+            'presupuestos, metas, suscripciones e inversiones). '
+            'Tu perfil, PIN y preferencias se conservan y NO tendrás que '
+            'rehacer el onboarding. ¿Continuar?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+                backgroundColor: context.app.colors.expense),
+            child: const Text('Borrar ejemplos'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final isar = await ref.read(isarProvider.future);
+      await isar.writeTxn(() async {
+        await isar.transactions.clear();
+        await isar.budgets.clear();
+        await isar.recurringRules.clear();
+        await isar.savingsContributions.clear();
+        await isar.savingsGoals.clear();
+        await isar.importRecords.clear();
+        await isar.holdings.clear();
+        await isar.holdingContributions.clear();
+        await isar.priceSnapshots.clear();
+        await isar.investmentLots.clear();
+        await isar.categorys.clear();
+      });
+      // Keep identity/security/onboarding; only zero the feature switches so
+      // Inicio queda limpio (sin Inversiones) hasta que el usuario las active.
+      final settingsRepo = await ref.read(settingsRepoProvider.future);
+      final settings = await settingsRepo.get();
+      settings.investmentsEnabled = false;
+      settings.voiceEntryEnabled = false;
+      settings.navReminderEnabled = false;
+      await settingsRepo.update(settings);
+      AppFlags.investmentsEnabled = false;
+      AppFlags.voiceEntryEnabled = false;
+      ref.read(investmentsEnabledProvider.notifier).state = false;
+      ref.read(voiceEntryEnabledProvider.notifier).state = false;
+      ref.invalidate(settingsRepoProvider);
+      ref.invalidate(categoryRepoProvider);
+      ref.invalidate(transactionRepoProvider);
+      ref.invalidate(budgetRepoProvider);
+      ref.invalidate(recurringRepoProvider);
+      ref.invalidate(savingsGoalRepoProvider);
+      ref.invalidate(holdingRepoProvider);
+      ref.invalidate(holdingContributionRepoProvider);
+      ref.invalidate(priceSnapshotRepoProvider);
+      ref.invalidate(investmentLotRepoProvider);
+      ref.invalidate(holdingsProvider);
+      ref.invalidate(latestPricesProvider);
+      ref.invalidate(holdingLotsProvider);
+      ref.invalidate(portfolioProvider);
+      ref.invalidate(priceHistoryProvider);
+      ref.invalidate(dashboardProvider);
+      messenger.showSnackBar(
+          const SnackBar(content: Text('Datos de ejemplo eliminados ✓')));
+    } catch (e) {
+      messenger.showSnackBar(
+          SnackBar(content: Text('Error al borrar ejemplos: $e')));
     }
   }
 

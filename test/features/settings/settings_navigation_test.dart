@@ -15,6 +15,7 @@ import 'package:noova_finance/features/settings/screens/settings_about_screen.da
 import 'package:noova_finance/features/settings/screens/settings_appearance_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_data_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_general_screen.dart';
+import 'package:noova_finance/features/settings/screens/settings_security_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_investments_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_language_screen.dart';
 import 'package:noova_finance/shared/widgets/main_nav_bar.dart';
@@ -84,6 +85,9 @@ GoRouter _testRouter() => GoRouter(
                 builder: (c, s) => const SettingsInvestmentsScreen()),
             GoRoute(
                 path: 'datos', builder: (c, s) => const SettingsDataScreen()),
+            GoRoute(
+                path: 'seguridad',
+                builder: (c, s) => const SettingsSecurityScreen()),
             GoRoute(
                 path: 'idioma',
                 builder: (c, s) => const SettingsLanguageScreen()),
@@ -179,6 +183,7 @@ void main() {
     'apariencia': SettingsAppearanceScreen,
     'inversiones': SettingsInvestmentsScreen,
     'datos': SettingsDataScreen,
+    'seguridad': SettingsSecurityScreen,
     'idioma': SettingsLanguageScreen,
     'acerca': SettingsAboutScreen,
   };
@@ -195,7 +200,7 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key as ValueKey<String>).value.startsWith('settings_group_'))
           .length;
-      expect(groupKeys, 6);
+      expect(groupKeys, 7);
     });
 
     testWidgets('N2 · cada grupo abre su pantalla hija', (tester) async {
@@ -256,7 +261,7 @@ void main() {
 
     testWidgets('N5 · acciones abren su diálogo en ≤2 toques', (tester) async {
       await _pumpSettings(tester, _fake());
-      await _openGroup(tester, 'general');
+      await _openGroup(tester, 'seguridad');
       await _tapItem(tester, 'pin');
       expect(find.byType(AlertDialog), findsOneWidget);
       await tester.tap(find.text('Cerrar'));

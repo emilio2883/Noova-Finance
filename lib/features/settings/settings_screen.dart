@@ -52,6 +52,13 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/datos'),
           ),
           SettingsItemTile(
+            key: const ValueKey('settings_group_seguridad'),
+            icon: Icons.security,
+            title: l10n.settingsGeneralSecurity,
+            subtitle: l10n.settingsGeneralPinSub,
+            onTap: () => context.push('/settings/seguridad'),
+          ),
+          SettingsItemTile(
             key: const ValueKey('settings_group_idioma'),
             icon: Icons.language,
             title: l10n.settingsGroupIdioma,

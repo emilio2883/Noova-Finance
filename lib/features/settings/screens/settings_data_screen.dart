@@ -227,8 +227,16 @@ class SettingsDataScreen extends ConsumerWidget {
     settings.biometricEnabled = false;
     settings.pinFailedAttempts = 0;
     settings.pinLockoutUntil = null;
+    settings.investmentsEnabled = false;
+    settings.voiceEntryEnabled = false;
+    settings.navReminderEnabled = false;
     await settingsRepo.update(settings);
     AppFlags.onboardingDone = false;
+    AppFlags.investmentsEnabled = false;
+    AppFlags.voiceEntryEnabled = false;
+    ref.read(investmentsEnabledProvider.notifier).state = false;
+    ref.read(voiceEntryEnabledProvider.notifier).state = false;
+    ref.invalidate(settingsRepoProvider);
 
     ref.invalidate(categoryRepoProvider);
     ref.invalidate(transactionRepoProvider);

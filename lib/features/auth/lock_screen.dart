@@ -83,6 +83,12 @@ class _LockScreenState extends State<LockScreen> {
       _remainingSeconds = lo.remaining.inSeconds;
       _startTimer();
     }
+    // Biometric priority: prompt automatically when enabled and not locked.
+    if (widget.biometricEnabled && !_locked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onBiometricTap();
+      });
+    }
   }
 
   @override

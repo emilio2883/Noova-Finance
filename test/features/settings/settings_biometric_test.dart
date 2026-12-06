@@ -7,7 +7,7 @@ import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/providers.dart';
 import 'package:noova_finance/data/repositories/settings_repo.dart';
 import 'package:noova_finance/data/services/biometric_service.dart';
-import 'package:noova_finance/features/settings/screens/settings_general_screen.dart';
+import 'package:noova_finance/features/settings/screens/settings_security_screen.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 
 /// Repo en memoria para no depender de Isar en el widget test.
@@ -50,7 +50,7 @@ Future<void> _frames(WidgetTester tester, [int n = 10]) async {
   }
 }
 
-Future<void> _pumpGeneral(
+Future<void> _pumpSecurity(
   WidgetTester tester, {
   required _FakeSettingsRepo repo,
   required _FakeBiometric biometric,
@@ -74,7 +74,7 @@ Future<void> _pumpGeneral(
         locale: const Locale('es'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const SettingsGeneralScreen(),
+        home: const SettingsSecurityScreen(),
       ),
     ),
   );
@@ -93,7 +93,7 @@ void main() {
       final repo = _FakeSettingsRepo(AppSettings());
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.supportedEnrolled, authResult: true);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       expect(find.byKey(const ValueKey('settings_biometric_switch')),
           findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
       final repo = _FakeSettingsRepo(AppSettings(pinHash: 'x'));
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.unsupported, authResult: false);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       expect(_switch(tester).onChanged, isNull);
       expect(find.textContaining('no admite biometría'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
       final repo = _FakeSettingsRepo(AppSettings(pinHash: 'x'));
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.supportedNotEnrolled, authResult: false);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       expect(_switch(tester).onChanged, isNull);
       expect(find.textContaining('huella o rostro'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
       final repo = _FakeSettingsRepo(AppSettings(pinHash: 'x'));
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.supportedEnrolled, authResult: true);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       expect(_switch(tester).onChanged, isNotNull);
       await tester.tap(find.byKey(const ValueKey('settings_biometric_switch')));
@@ -147,7 +147,7 @@ void main() {
       final repo = _FakeSettingsRepo(AppSettings(pinHash: 'x'));
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.supportedEnrolled, authResult: false);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       await tester.tap(find.byKey(const ValueKey('settings_biometric_switch')));
       await _frames(tester);
@@ -163,7 +163,7 @@ void main() {
           _FakeSettingsRepo(AppSettings(pinHash: 'x', biometricEnabled: true));
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.supportedEnrolled, authResult: true);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       expect(_switch(tester).value, isTrue);
       await tester.tap(find.byKey(const ValueKey('settings_biometric_switch')));
@@ -181,7 +181,7 @@ void main() {
           _FakeSettingsRepo(AppSettings(pinHash: 'x', biometricEnabled: true));
       final bio = _FakeBiometric(
           statusValue: BiometricStatus.unsupported, authResult: true);
-      await _pumpGeneral(tester, repo: repo, biometric: bio);
+      await _pumpSecurity(tester, repo: repo, biometric: bio);
 
       expect(_switch(tester).value, isFalse);
       expect(_switch(tester).onChanged, isNull);

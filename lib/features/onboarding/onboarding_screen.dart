@@ -11,6 +11,8 @@ import '../../shared/widgets/noova_logo.dart';
 import '../../core/app_flags.dart';
 import '../../theme/app_motion.dart';
 import '../../data/providers.dart';
+import '../dashboard/providers/dashboard_provider.dart';
+import '../../data/services/sample_data_service.dart';
 
 /// First-run guided onboarding (5 pages). Swipe or use the buttons to move
 /// forward; swipe back to return. No arrow or progress bar (cleaner look).
@@ -22,7 +24,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const _totalSteps = 5;
+  static const _totalSteps = 4;
   final PageController _controller = PageController();
   bool _wantsImport = false;
   final TextEditingController _nameCtrl = TextEditingController();
@@ -45,6 +47,51 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         (_avatarPath == null || _avatarPath!.isEmpty) ? null : _avatarPath;
     await repo.update(settings);
     AppFlags.onboardingDone = true;
+
+    // Offer sample data once, so a new user can explore the full value.
+    if (mounted && !_wantsImport) {
+      final loadSample = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('¡Estás listo!'),
+          content: const Text(
+              '¿Deseas cargar datos de ejemplo para ver todo el valor de la app? '
+              'Si no, empezarás a cargar tus datos manualmente.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Comenzar manual')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Cargar datos de ejemplo')),
+          ],
+        ),
+      );
+      if (loadSample == true) {
+        try {
+          final isar = await ref.read(isarProvider.future);
+          await SampleDataService(isar).seed();
+          final s2 = await repo.get();
+          s2.investmentsEnabled = true;
+          s2.voiceEntryEnabled = true;
+          await repo.update(s2);
+          AppFlags.investmentsEnabled = true;
+          AppFlags.voiceEntryEnabled = true;
+          ref.read(investmentsEnabledProvider.notifier).state = true;
+          ref.read(voiceEntryEnabledProvider.notifier).state = true;
+          ref.invalidate(settingsRepoProvider);
+          ref.invalidate(categoryRepoProvider);
+          ref.invalidate(transactionRepoProvider);
+          ref.invalidate(budgetRepoProvider);
+          ref.invalidate(recurringRepoProvider);
+          ref.invalidate(savingsGoalRepoProvider);
+          ref.invalidate(holdingRepoProvider);
+          ref.invalidate(holdingsProvider);
+          ref.invalidate(portfolioProvider);
+          ref.invalidate(dashboardProvider);
+        } catch (_) {}
+      }
+    }
     if (!mounted) return;
     context.go(_wantsImport ? '/import' : '/dashboard');
   }
@@ -107,13 +154,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ])),
             _profilePage(app),
-            _page(app, 4,
-                icon: Icons.lock_outline,
-                title: AppLocalizations.of(context).onboardProtectTitle,
-                body: AppLocalizations.of(context).onboardProtectBody,
-                action: FilledButton(
-                    onPressed: _finish,
-                    child: Text(AppLocalizations.of(context).onboardDone))),
           ],
         ),
       ),
@@ -205,9 +245,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           SizedBox(height: app.spacing.sm),
-          FilledButton(onPressed: () => _go(4), child: Text(l10n.onboardContinue)),
+          FilledButton(onPressed: () => _finish, child: Text(l10n.onboardContinue)),
           TextButton(
-            onPressed: () => _go(4),
+            onPressed: () => _finish,
             child: Text(l10n.onboardSkip,
                 style:
                     TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),

@@ -24,6 +24,7 @@ class LoanEstrategiasTab extends StatefulWidget {
   final Future<void> Function(Strategy strategy)? onAddStrategy;
   final Future<void> Function(Strategy strategy)? onApplyStrategy;
   final Future<void> Function(Strategy strategy)? onUpdateStrategy;
+  final Future<void> Function(Strategy strategy)? onDeleteStrategy;
 
   const LoanEstrategiasTab({
     super.key,
@@ -34,6 +35,7 @@ class LoanEstrategiasTab extends StatefulWidget {
     this.onAddStrategy,
     this.onApplyStrategy,
     this.onUpdateStrategy,
+    this.onDeleteStrategy,
   });
 
   @override
@@ -83,6 +85,31 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
       if (s.nombre == name) return s;
     }
     return null;
+  }
+
+  Future<void> _deleteStrategy(Strategy s) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar estrategia'),
+        content: Text('¿Eliminar “${s.nombre}”?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: context.app.colors.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.onDeleteStrategy?.call(s);
+    if (mounted) setState(() {});
   }
 
   Future<void> _editStrategy(Strategy s) async {
@@ -331,6 +358,14 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   tooltip: 'Editar estrategia',
                   onPressed: () => _editStrategy(strategy),
+                ),
+              if (strategy != null)
+                IconButton(
+                  key: ValueKey('deleteStrategy_${r.nombre}'),
+                  icon: Icon(Icons.delete_outline,
+                      size: 18, color: context.app.colors.danger),
+                  tooltip: 'Eliminar estrategia',
+                  onPressed: () => _deleteStrategy(strategy),
                 ),
               if (r.esMejor)
                 Container(

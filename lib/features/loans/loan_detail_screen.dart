@@ -26,6 +26,7 @@ class LoanDetailView extends StatefulWidget {
   final Future<void> Function(Strategy strategy)? onAddStrategy;
   final Future<void> Function(Strategy strategy)? onApplyStrategy;
   final Future<void> Function(Strategy strategy)? onUpdateStrategy;
+  final Future<void> Function(Strategy strategy)? onDeleteStrategy;
   final Future<void> Function(LoanPlan plan)? onExport;
 
   const LoanDetailView({
@@ -36,6 +37,7 @@ class LoanDetailView extends StatefulWidget {
     this.onAddStrategy,
     this.onApplyStrategy,
     this.onUpdateStrategy,
+    this.onDeleteStrategy,
     this.onExport,
   });
 
@@ -88,6 +90,13 @@ class _LoanDetailViewState extends State<LoanDetailView> {
     await widget.onApplyStrategy?.call(s);
     if (!mounted) return;
     setState(() => _strategies = [..._strategies, s]);
+  }
+
+  Future<void> _deleteStrategy(Strategy s) async {
+    await widget.onDeleteStrategy?.call(s);
+    if (!mounted) return;
+    setState(() => _strategies =
+        _strategies.where((e) => e.id != s.id).toList());
   }
 
   Future<void> _updateStrategy(Strategy s) async {
@@ -149,6 +158,7 @@ class _LoanDetailViewState extends State<LoanDetailView> {
               onAddStrategy: _addStrategy,
               onApplyStrategy: _applyStrategy,
               onUpdateStrategy: _updateStrategy,
+              onDeleteStrategy: _deleteStrategy,
             ),
           ],
         ),
@@ -217,6 +227,12 @@ class LoanDetailScreen extends ConsumerWidget {
           onUpdateStrategy: (strategy) async {
             final repo = await ref.read(strategyRepoProvider.future);
             await repo.update(strategy);
+            ref.invalidate(loanDetailProvider(id));
+            ref.invalidate(loansListProvider);
+          },
+          onDeleteStrategy: (strategy) async {
+            final repo = await ref.read(strategyRepoProvider.future);
+            await repo.delete(strategy.id);
             ref.invalidate(loanDetailProvider(id));
             ref.invalidate(loansListProvider);
           },

@@ -84,6 +84,11 @@ class LoanResumenTab extends StatelessWidget {
                     ? l10n.loansSinLiquidacion
                     : loanDate(plan.fechaLiquidacion!),
               ),
+              if (loan.fechaCulminacion != null) ...[
+                const SizedBox(height: 8),
+                _infoRow(context, 'Fecha de culminación',
+                    loanDate(loan.fechaCulminacion!)),
+              ],
               const SizedBox(height: 8),
               _infoRow(context, 'Interés pagado a la fecha',
                   loanMoney(plan.interesPagado)),

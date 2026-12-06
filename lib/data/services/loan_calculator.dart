@@ -243,6 +243,8 @@ class LoanCalculator {
           break;
         }
         final fecha = _nextDate(prevDate, loan.diaPago);
+        final cul = loan.fechaCulminacion;
+        if (cul != null && fecha.isAfter(cul)) break; // out of loan life
         final dias = is30360 ? 30 : fecha.difference(prevDate).inDays;
         final seg = _segmentAt(conds, fecha);
         final tasa = _fromBps(seg?.tasaBps ?? 0);

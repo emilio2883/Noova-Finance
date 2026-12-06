@@ -127,6 +127,8 @@ class _LoanEditFormState extends State<LoanEditForm> {
   late Convencion _conv;
   late ModoPrestamo _modo;
   late DateTime _emision;
+  late bool _hasCulminacion;
+  late DateTime _culminacion;
   List<ConditionSegment> _conds = const [];
 
   @override
@@ -155,6 +157,9 @@ class _LoanEditFormState extends State<LoanEditForm> {
     _modo = l?.modo ?? ModoPrestamo.calc;
     _emision = l?.fechaEmision ??
         DateTime(DateTime.now().year, DateTime.now().month, 1);
+    _hasCulminacion = l?.fechaCulminacion != null;
+    _culminacion = l?.fechaCulminacion ??
+        DateTime(_emision.year + 5, _emision.month, _emision.day);
     _conds = widget.initialConds;
   }
 
@@ -186,6 +191,11 @@ class _LoanEditFormState extends State<LoanEditForm> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.loansErrorMonto)));
       return;
     }
+    if (_hasCulminacion && !_culminacion.isAfter(_emision)) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('La fecha de culminación debe ser posterior al inicio.')));
+      return;
+    }
     if (_conds.isEmpty ||
         _conds.every((c) => c.cuotaBps <= 0 && c.tasaBps <= 0)) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.loansErrorCondicion)));
@@ -207,7 +217,8 @@ class _LoanEditFormState extends State<LoanEditForm> {
       ..baseAnual = _base
       ..convencion = _conv
       ..modo = _modo
-      ..fechaEmision = _emision;
+      ..fechaEmision = _emision
+      ..fechaCulminacion = _hasCulminacion ? _culminacion : null;
     await widget.onSave(base, _conds);
   }
 
@@ -239,6 +250,28 @@ class _LoanEditFormState extends State<LoanEditForm> {
           value: _emision,
           onChanged: (d) => setState(() => _emision = d),
         ),
+        Row(
+          children: [
+            Expanded(
+              child: CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: _hasCulminacion,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Definir fecha de culminación',
+                    style: TextStyle(fontSize: 13)),
+                onChanged: (v) => setState(() => _hasCulminacion = v ?? false),
+              ),
+            ),
+          ],
+        ),
+        if (_hasCulminacion) ...[
+          DatePickerField(
+            value: _culminacion,
+            onChanged: (d) => setState(() => _culminacion = d),
+          ),
+          const SizedBox(height: 4),
+        ],
         const SizedBox(height: 12),
         Row(
           children: [
@@ -251,7 +284,15 @@ class _LoanEditFormState extends State<LoanEditForm> {
               child: DropdownButtonFormField<int>(
                 value: _base,
                 decoration: InputDecoration(
-                    labelText: l10n.loansFieldBase, isDense: true),
+                    labelText: l10n.loansFieldBase,
+                    isDense: true,
+                    suffixIcon: _help(
+                        context,
+                        'Base anual',
+                        'Es el número de días del año que usa el banco para '
+                            'prorratear el interés (360 o 365). Con la misma '
+                            'tasa, base 360 genera un interés diario un poco '
+                            'mayor que 365. Usa el que indique tu contrato.')),
                 items: const [
                   DropdownMenuItem(value: 360, child: Text('360')),
                   DropdownMenuItem(value: 365, child: Text('365')),
@@ -266,7 +307,15 @@ class _LoanEditFormState extends State<LoanEditForm> {
           value: _conv,
           isExpanded: true,
           decoration: InputDecoration(
-              labelText: l10n.loansFieldConvencion, isDense: true),
+              labelText: l10n.loansFieldConvencion,
+              isDense: true,
+              suffixIcon: _help(
+                  context,
+                  'Convención de días',
+                  'Define cómo se cuentan los días entre pagos: 30/360 asume '
+                      'meses de 30 días (interés casi fijo por mes); '
+                      'Actual/360 y Actual/365 usan los días reales del '
+                      'calendario. Cambia el interés de cada cuota.')),
           items: [
             DropdownMenuItem(
                 value: Convencion.conv30360,
@@ -284,8 +333,15 @@ class _LoanEditFormState extends State<LoanEditForm> {
         DropdownButtonFormField<ModoPrestamo>(
           value: _modo,
           isExpanded: true,
-          decoration:
-              InputDecoration(labelText: l10n.loansFieldModo, isDense: true),
+          decoration: InputDecoration(
+              labelText: l10n.loansFieldModo,
+              isDense: true,
+              suffixIcon: _help(
+                  context,
+                  'Modo de interés',
+                  'Pago real del interés: usas el interés que cobra el banco '
+                      'en cada pago (reconcilia al centavo). Calculado: la app '
+                      'calcula el interés con la tasa y la convención.')),
           items: [
             DropdownMenuItem(
                 value: ModoPrestamo.real, child: Text(l10n.loansModoReal)),
@@ -324,6 +380,25 @@ class _LoanEditFormState extends State<LoanEditForm> {
           label: Text(l10n.commonSave),
         ),
       ],
+    );
+  }
+
+  Widget _help(BuildContext context, String title, String body) {
+    return IconButton(
+      icon: const Icon(Icons.help_outline, size: 18),
+      tooltip: '¿Qué es?',
+      onPressed: () => showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(AppLocalizations.of(context).commonClose)),
+          ],
+        ),
+      ),
     );
   }
 

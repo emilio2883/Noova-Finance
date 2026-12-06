@@ -36,6 +36,10 @@ class Loan {
   /// Issue/disbursement date (initial anchor).
   DateTime fechaEmision = DateTime.now();
 
+  /// Optional contractual end date. When set, the calculator does not project
+  /// installments past it (the loan's working life is bounded by this range).
+  DateTime? fechaCulminacion;
+
   /// Monthly payment day (1-31), clamped to the last day of the month.
   int diaPago;
 
@@ -77,6 +81,7 @@ class Loan {
     this.nombre = '',
     this.banco,
     this.principalBps = 0,
+    this.fechaCulminacion,
     this.diaPago = 1,
     this.baseAnual = 360,
     this.convencion = Convencion.conv30360,

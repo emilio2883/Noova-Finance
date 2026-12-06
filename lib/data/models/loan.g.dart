@@ -54,44 +54,49 @@ const LoanSchema = CollectionSchema(
       type: IsarType.string,
       enumMap: _LoanestadoEnumValueMap,
     ),
-    r'fechaEmision': PropertySchema(
+    r'fechaCulminacion': PropertySchema(
       id: 7,
+      name: r'fechaCulminacion',
+      type: IsarType.dateTime,
+    ),
+    r'fechaEmision': PropertySchema(
+      id: 8,
       name: r'fechaEmision',
       type: IsarType.dateTime,
     ),
     r'feciBps': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'feciBps',
       type: IsarType.long,
     ),
     r'modo': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'modo',
       type: IsarType.string,
       enumMap: _LoanmodoEnumValueMap,
     ),
     r'moneda': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'moneda',
       type: IsarType.string,
     ),
     r'nombre': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'nombre',
       type: IsarType.string,
     ),
     r'notas': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'notas',
       type: IsarType.string,
     ),
     r'principalBps': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'principalBps',
       type: IsarType.long,
     ),
     r'saldoInicialBps': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'saldoInicialBps',
       type: IsarType.long,
     )
@@ -149,14 +154,15 @@ void _loanSerialize(
   writer.writeDateTime(offsets[4], object.createdAt);
   writer.writeLong(offsets[5], object.diaPago);
   writer.writeString(offsets[6], object.estado.name);
-  writer.writeDateTime(offsets[7], object.fechaEmision);
-  writer.writeLong(offsets[8], object.feciBps);
-  writer.writeString(offsets[9], object.modo.name);
-  writer.writeString(offsets[10], object.moneda);
-  writer.writeString(offsets[11], object.nombre);
-  writer.writeString(offsets[12], object.notas);
-  writer.writeLong(offsets[13], object.principalBps);
-  writer.writeLong(offsets[14], object.saldoInicialBps);
+  writer.writeDateTime(offsets[7], object.fechaCulminacion);
+  writer.writeDateTime(offsets[8], object.fechaEmision);
+  writer.writeLong(offsets[9], object.feciBps);
+  writer.writeString(offsets[10], object.modo.name);
+  writer.writeString(offsets[11], object.moneda);
+  writer.writeString(offsets[12], object.nombre);
+  writer.writeString(offsets[13], object.notas);
+  writer.writeLong(offsets[14], object.principalBps);
+  writer.writeLong(offsets[15], object.saldoInicialBps);
 }
 
 Loan _loanDeserialize(
@@ -175,17 +181,18 @@ Loan _loanDeserialize(
     diaPago: reader.readLongOrNull(offsets[5]) ?? 1,
     estado: _LoanestadoValueEnumMap[reader.readStringOrNull(offsets[6])] ??
         EstadoPrestamo.activo,
-    feciBps: reader.readLongOrNull(offsets[8]) ?? 0,
-    modo: _LoanmodoValueEnumMap[reader.readStringOrNull(offsets[9])] ??
+    fechaCulminacion: reader.readDateTimeOrNull(offsets[7]),
+    feciBps: reader.readLongOrNull(offsets[9]) ?? 0,
+    modo: _LoanmodoValueEnumMap[reader.readStringOrNull(offsets[10])] ??
         ModoPrestamo.calc,
-    moneda: reader.readStringOrNull(offsets[10]) ?? 'USD',
-    nombre: reader.readStringOrNull(offsets[11]) ?? '',
-    notas: reader.readStringOrNull(offsets[12]),
-    principalBps: reader.readLongOrNull(offsets[13]) ?? 0,
-    saldoInicialBps: reader.readLongOrNull(offsets[14]),
+    moneda: reader.readStringOrNull(offsets[11]) ?? 'USD',
+    nombre: reader.readStringOrNull(offsets[12]) ?? '',
+    notas: reader.readStringOrNull(offsets[13]),
+    principalBps: reader.readLongOrNull(offsets[14]) ?? 0,
+    saldoInicialBps: reader.readLongOrNull(offsets[15]),
   );
   object.createdAt = reader.readDateTime(offsets[4]);
-  object.fechaEmision = reader.readDateTime(offsets[7]);
+  object.fechaEmision = reader.readDateTime(offsets[8]);
   object.id = id;
   return object;
 }
@@ -214,21 +221,23 @@ P _loanDeserializeProp<P>(
       return (_LoanestadoValueEnumMap[reader.readStringOrNull(offset)] ??
           EstadoPrestamo.activo) as P;
     case 7:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 8:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readDateTime(offset)) as P;
     case 9:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 10:
       return (_LoanmodoValueEnumMap[reader.readStringOrNull(offset)] ??
           ModoPrestamo.calc) as P;
-    case 10:
-      return (reader.readStringOrNull(offset) ?? 'USD') as P;
     case 11:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringOrNull(offset) ?? 'USD') as P;
     case 12:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 13:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 14:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 15:
       return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -958,6 +967,75 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'estado',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'fechaCulminacion',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'fechaCulminacion',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fechaCulminacion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fechaCulminacion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fechaCulminacion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fechaCulminacion',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -1859,6 +1937,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaCulminacion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCulminacion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaCulminacionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCulminacion', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaEmision() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaEmision', Sort.asc);
@@ -2041,6 +2131,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaCulminacion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCulminacion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaCulminacionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCulminacion', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaEmision() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaEmision', Sort.asc);
@@ -2196,6 +2298,12 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QDistinct> distinctByFechaCulminacion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fechaCulminacion');
+    });
+  }
+
   QueryBuilder<Loan, Loan, QDistinct> distinctByFechaEmision() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaEmision');
@@ -2295,6 +2403,12 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
   QueryBuilder<Loan, EstadoPrestamo, QQueryOperations> estadoProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'estado');
+    });
+  }
+
+  QueryBuilder<Loan, DateTime?, QQueryOperations> fechaCulminacionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fechaCulminacion');
     });
   }
 

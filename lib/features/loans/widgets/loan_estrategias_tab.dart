@@ -23,6 +23,7 @@ class LoanEstrategiasTab extends StatefulWidget {
   final List<Strategy> strategies;
   final Future<void> Function(Strategy strategy)? onAddStrategy;
   final Future<void> Function(Strategy strategy)? onApplyStrategy;
+  final Future<void> Function(Strategy strategy)? onUpdateStrategy;
 
   const LoanEstrategiasTab({
     super.key,
@@ -32,6 +33,7 @@ class LoanEstrategiasTab extends StatefulWidget {
     required this.strategies,
     this.onAddStrategy,
     this.onApplyStrategy,
+    this.onUpdateStrategy,
   });
 
   @override
@@ -73,6 +75,29 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     );
     if (strategy == null) return;
     await widget.onAddStrategy?.call(strategy);
+    if (mounted) setState(() {});
+  }
+
+  Strategy? _strategyForName(String name) {
+    for (final s in widget.strategies) {
+      if (s.nombre == name) return s;
+    }
+    return null;
+  }
+
+  Future<void> _editStrategy(Strategy s) async {
+    final l10n = AppLocalizations.of(context);
+    final updated = await showDialog<Strategy>(
+      context: context,
+      builder: (ctx) =>
+          _StrategyFormDialog(loanId: widget.loan.id, l10n: l10n, initial: s),
+    );
+    if (updated == null) return;
+    if (widget.onUpdateStrategy != null) {
+      await widget.onUpdateStrategy!(updated);
+    } else {
+      await widget.onAddStrategy?.call(updated);
+    }
     if (mounted) setState(() {});
   }
 
@@ -132,7 +157,8 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
             ),
           )
         else
-          for (final r in cmp.resultados) _resultCard(context, r, l10n),
+          for (final r in cmp.resultados)
+            _resultCard(context, r, l10n, _strategyForName(r.nombre)),
         const SizedBox(height: 8),
         LoanSectionCard(
           title: l10n.loansMetaFechaTitle,
@@ -279,8 +305,8 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     );
   }
 
-  Widget _resultCard(
-      BuildContext context, StrategyResult r, AppLocalizations l10n) {
+  Widget _resultCard(BuildContext context, StrategyResult r,
+      AppLocalizations l10n, Strategy? strategy) {
     final c = context.app.colors;
     final ahorro = r.interesFuturoAhorrado;
     final hasImpact = ahorro > Decimal.zero;
@@ -299,6 +325,13 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
                       color: c.textPrimary),
                 ),
               ),
+              if (strategy != null)
+                IconButton(
+                  key: ValueKey('editStrategy_${r.nombre}'),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  tooltip: 'Editar estrategia',
+                  onPressed: () => _editStrategy(strategy),
+                ),
               if (r.esMejor)
                 Container(
                   padding:
@@ -372,8 +405,10 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
 class _StrategyFormDialog extends StatefulWidget {
   final int loanId;
   final AppLocalizations l10n;
+  final Strategy? initial;
 
-  const _StrategyFormDialog({required this.loanId, required this.l10n});
+  const _StrategyFormDialog(
+      {required this.loanId, required this.l10n, this.initial});
 
   @override
   State<_StrategyFormDialog> createState() => _StrategyFormDialogState();
@@ -386,6 +421,34 @@ class _StrategyFormDialogState extends State<_StrategyFormDialog> {
   final _pct = TextEditingController();
   final _mes = TextEditingController(text: '12');
   DateTime _fecha = DateTime.now().add(const Duration(days: 30));
+
+  @override
+  void initState() {
+    super.initState();
+    final s = widget.initial;
+    if (s == null) return;
+    _nombre.text = s.nombre;
+    _tipo = s.tipo;
+    try {
+      final p = jsonDecode(s.paramsJson);
+      if (p is Map) {
+        if (p['montoBps'] != null) {
+          _monto.text =
+              DecimalUtils.fromBps(p['montoBps'] as int).toStringAsFixed(2);
+        }
+        if (p['pctBps'] != null) {
+          _pct.text = (DecimalUtils.fromBps(p['pctBps'] as int) *
+                  Decimal.fromInt(100))
+              .toStringAsFixed(2);
+        } else if (p['pct'] != null) {
+          _pct.text = '${p['pct']}';
+        }
+        if (p['mes'] != null) _mes.text = '${p['mes']}';
+        final f = DateTime.tryParse('${p['fecha']}');
+        if (f != null) _fecha = f;
+      }
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -440,6 +503,7 @@ class _StrategyFormDialogState extends State<_StrategyFormDialog> {
       tipo: _tipo,
       paramsJson: jsonEncode(params),
     );
+    if (widget.initial != null) strategy.id = widget.initial!.id;
     Navigator.pop(context, strategy);
   }
 

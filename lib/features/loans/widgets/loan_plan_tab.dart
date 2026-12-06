@@ -142,105 +142,6 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     }
   }
 
-  DateTime? _parseDate(String s) {
-    final t = s.trim();
-    final iso = DateTime.tryParse(t);
-    if (iso != null) return iso;
-    final m = RegExp(r'^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$').firstMatch(t);
-    if (m != null) {
-      var y = int.parse(m.group(3)!);
-      if (y < 100) y += 2000;
-      return DateTime(y, int.parse(m.group(2)!), int.parse(m.group(1)!));
-    }
-    return null;
-  }
-
-  int _toBps(String s) {
-    final d = DecimalUtils.tryParse(s.trim());
-    return d == null ? 0 : DecimalUtils.toBps(d);
-  }
-
-  Future<void> _bulkPayments() async {
-    final l10n = AppLocalizations.of(context);
-    final ctrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Cargar pagos reales (masivo)'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Una línea por pago, separada por punto y coma:\n'
-                'fecha;cuota;interes[;seguro;comision;feci]\n'
-                'Ejemplo:\n2024-01-15;250.00;10.00\n15/02/2024;250.00;9.50',
-                style: TextStyle(fontSize: 12),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const ValueKey('bulkPaymentsField'),
-                controller: ctrl,
-                maxLines: 8,
-                keyboardType: TextInputType.multiline,
-                decoration: const InputDecoration(
-                    hintText: 'fecha;cuota;interes', border: OutlineInputBorder()),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
-          FilledButton(
-              key: const ValueKey('bulkPaymentsSave'),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonSave)),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final added = <LoanPayment>[];
-    for (final raw in ctrl.text.split('\n')) {
-      final line = raw.trim();
-      if (line.isEmpty || line.startsWith('#')) continue;
-      final parts = line.split(RegExp(r'[;\t]'));
-      if (parts.length < 3) continue;
-      final fecha = _parseDate(parts[0]);
-      if (fecha == null) continue;
-      final cuota = _toBps(parts[1]);
-      final interes = _toBps(parts[2]);
-      if (cuota == 0 && interes == 0) continue;
-      added.add(LoanPayment(
-        loanId: widget.loan.id,
-        fecha: fecha,
-        cuotaBps: cuota,
-        interesRealBps: interes,
-        seguroBps: parts.length > 3 ? _toBps(parts[3]) : 0,
-        comisionBps: parts.length > 4 ? _toBps(parts[4]) : 0,
-        feciBps: parts.length > 5 ? _toBps(parts[5]) : 0,
-      ));
-    }
-    if (added.isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('No se reconoció ningún pago. Revisa el formato.')));
-      }
-      return;
-    }
-    for (final p in added) {
-      if (widget.onPersistPayment != null) await widget.onPersistPayment!(p);
-    }
-    _pagos = [..._pagos, ...added]..sort((a, b) => a.fecha.compareTo(b.fecha));
-    setState(_recompute);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${added.length} pagos cargados ✓')));
-    }
-  }
-
   Future<void> _addRealPayment() async {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
@@ -372,13 +273,6 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
                   tooltip: 'Agregar pago real',
                   onPressed: _addRealPayment,
                   icon: const Icon(Icons.add_card, size: 20),
-                ),
-              if (editable)
-                IconButton.filledTonal(
-                  key: const ValueKey('loansBulkPayments'),
-                  tooltip: 'Cargar pagos (masivo)',
-                  onPressed: _bulkPayments,
-                  icon: const Icon(Icons.playlist_add, size: 20),
                 ),
               const SizedBox(width: 6),
               FilledButton.icon(

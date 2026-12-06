@@ -7,10 +7,17 @@ class DatePickerField extends StatelessWidget {
   final DateTime value;
   final ValueChanged<DateTime> onChanged;
 
+  /// Optional bounds. By default the picker allows a very wide range so long
+  /// obligations (e.g. a 40-year loan) are not artificially capped.
+  final DateTime? firstDate;
+  final DateTime? lastDate;
+
   const DatePickerField({
     super.key,
     required this.value,
     required this.onChanged,
+    this.firstDate,
+    this.lastDate,
   });
 
   @override
@@ -21,8 +28,8 @@ class DatePickerField extends StatelessWidget {
         final picked = await showDatePicker(
           context: context,
           initialDate: value,
-          firstDate: DateTime(2020),
-          lastDate: DateTime.now().add(const Duration(days: 365)),
+          firstDate: firstDate ?? DateTime(1950),
+          lastDate: lastDate ?? DateTime(2200, 12, 31),
         );
         if (picked != null) onChanged(picked);
       },

@@ -101,6 +101,9 @@ class DashboardData {
   final List<UpcomingPayment> upcoming7;
   final ComparativesResult comparatives;
 
+  /// Whether the app has any transactions (Home hides empty-only sections).
+  final bool hasTransactions;
+
   DashboardData({
     required this.saldo,
     required this.ingresosMes,
@@ -121,6 +124,7 @@ class DashboardData {
     required this.saldoDelta,
     required this.upcoming7,
     required this.comparatives,
+    required this.hasTransactions,
   });
 }
 
@@ -293,6 +297,7 @@ final dashboardProvider =
     saldoDelta: saldoDelta,
     upcoming7: upcoming,
     comparatives: comparatives,
+    hasTransactions: all.isNotEmpty,
   );
 });
 

@@ -16,6 +16,7 @@ import 'package:noova_finance/features/settings/screens/settings_appearance_scre
 import 'package:noova_finance/features/settings/screens/settings_data_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_general_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_security_screen.dart';
+import 'package:noova_finance/features/settings/screens/settings_advanced_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_investments_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_language_screen.dart';
 import 'package:noova_finance/shared/widgets/main_nav_bar.dart';
@@ -85,6 +86,9 @@ GoRouter _testRouter() => GoRouter(
                 builder: (c, s) => const SettingsInvestmentsScreen()),
             GoRoute(
                 path: 'datos', builder: (c, s) => const SettingsDataScreen()),
+            GoRoute(
+                path: 'avanzadas',
+                builder: (c, s) => const SettingsAdvancedScreen()),
             GoRoute(
                 path: 'seguridad',
                 builder: (c, s) => const SettingsSecurityScreen()),
@@ -186,6 +190,7 @@ void main() {
     'seguridad': SettingsSecurityScreen,
     'idioma': SettingsLanguageScreen,
     'acerca': SettingsAboutScreen,
+    'avanzadas': SettingsAdvancedScreen,
   };
 
   group('Ajustes agrupados — navegación (FR-001..FR-015)', () {
@@ -200,7 +205,7 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key as ValueKey<String>).value.startsWith('settings_group_'))
           .length;
-      expect(groupKeys, 7);
+      expect(groupKeys, 8);
     });
 
     testWidgets('N2 · cada grupo abre su pantalla hija', (tester) async {
@@ -299,7 +304,7 @@ void main() {
         'backup',
         'restore',
         'reset_data',
-        'sample_data',
+        'sample_switch',
         'categories',
         'recurring',
         'subscriptions',
@@ -311,7 +316,6 @@ void main() {
         'investments_nav_reminder',
         'investments_portfolio',
         'about',
-        'clear_sample',
         'loans',
       };
       expect(found.containsAll(expected), isTrue,

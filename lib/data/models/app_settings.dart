@@ -60,6 +60,12 @@ class AppSettings {
   /// Opt-in: enable on-device voice transaction entry.
   bool voiceEntryEnabled;
 
+  /// Feature flag: show Loans/Debts on Home and allow the section.
+  bool loansEnabled;
+
+  /// Whether the demo/sample dataset is currently loaded (drives the switch).
+  bool sampleDataLoaded;
+
   DateTime? lastExportDate;
 
   /// When the last local backup (.noova) was created.
@@ -94,6 +100,8 @@ class AppSettings {
     this.investmentsEnabled = false,
     this.navReminderEnabled = true,
     this.voiceEntryEnabled = false,
+    this.loansEnabled = false,
+    this.sampleDataLoaded = false,
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,

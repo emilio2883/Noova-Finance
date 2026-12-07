@@ -27,6 +27,8 @@ import '../features/settings/screens/settings_general_screen.dart';
 import '../features/settings/screens/settings_appearance_screen.dart';
 import '../features/settings/screens/settings_investments_screen.dart';
 import '../features/settings/screens/settings_data_screen.dart';
+import '../features/settings/screens/settings_advanced_screen.dart';
+import '../features/settings/screens/settings_loans_screen.dart';
 import '../features/settings/screens/settings_security_screen.dart';
 import '../features/settings/screens/settings_language_screen.dart';
 import '../features/settings/screens/settings_about_screen.dart';
@@ -172,6 +174,16 @@ GoRouter buildRouter() {
             path: 'datos',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SettingsDataScreen()),
+          ),
+          GoRoute(
+            path: 'avanzadas',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsAdvancedScreen()),
+          ),
+          GoRoute(
+            path: 'prestamos',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsLoansScreen()),
           ),
           GoRoute(
             path: 'seguridad',

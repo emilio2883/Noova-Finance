@@ -22,13 +22,19 @@ import '../../../data/models/holding.dart';
 import '../../../data/models/holding_contribution.dart';
 import '../../../data/models/price_snapshot.dart';
 import '../../../data/models/investment_lot.dart';
+import '../../../data/models/loan.dart';
+import '../../../data/models/condition_segment.dart';
+import '../../../data/models/loan_payment.dart';
+import '../../../data/models/strategy.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/savings_goal.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/sample_data_service.dart';
+import '../../loans/loans_providers.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
+import '../settings_providers.dart';
 
 /// Datos y respaldos — importar/exportar, copia de seguridad, zona de peligro.
 /// Reubica los handlers existentes SIN reescribir su lógica (Art. IV).
@@ -90,21 +96,21 @@ class SettingsDataScreen extends ConsumerWidget {
               onTap: () => _restore(context, ref),
             ),
             SettingsSectionLabel(l10n.settingsDataSectionTests),
-            SettingsItemTile(
-              key: const ValueKey('settings_item_sample_data'),
-              icon: Icons.science_outlined,
-              title: l10n.settingsDataSampleLoadTitle,
-              subtitle: l10n.settingsDataSampleLoadSub,
-              onTap: () => _loadSample(context, ref),
-            ),
-            SettingsItemTile(
-              key: const ValueKey('settings_item_clear_sample'),
-              icon: Icons.delete_sweep_outlined,
-              title: l10n.settingsDataSampleClearTitle,
-              subtitle: l10n.settingsDataSampleClearSub,
-              color: context.app.colors.warning,
-              onTap: () => _clearSample(context, ref),
-            ),
+            Consumer(builder: (ctx, ref2, _) {
+              final s = ref2.watch(appSettingsProvider);
+              final on = s.maybeWhen(
+                  data: (v) => v.sampleDataLoaded, orElse: () => false);
+              return SwitchListTile(
+                key: const ValueKey('settings_item_sample_switch'),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                secondary: const Icon(Icons.science_outlined),
+                title: const Text('Cargar datos de ejemplo'),
+                subtitle: const Text(
+                    'Actívalo para probar con datos; apágalo para quitarlos'),
+                value: on,
+                onChanged: (v) => _toggleSample(context, ref2, v),
+              );
+            }),
             SettingsSectionLabel(l10n.settingsDataSectionDanger),
             SettingsItemTile(
               key: const ValueKey('settings_item_reset_data'),
@@ -224,6 +230,10 @@ class SettingsDataScreen extends ConsumerWidget {
       await isar.holdingContributions.clear();
       await isar.priceSnapshots.clear();
       await isar.investmentLots.clear();
+      await isar.loans.clear();
+      await isar.conditionSegments.clear();
+      await isar.loanPayments.clear();
+      await isar.strategys.clear();
       await isar.categorys.clear();
     });
     // Reset profile/preferences so the app behaves like a brand-new install.
@@ -239,12 +249,16 @@ class SettingsDataScreen extends ConsumerWidget {
     settings.investmentsEnabled = false;
     settings.voiceEntryEnabled = false;
     settings.navReminderEnabled = false;
+    settings.loansEnabled = false;
+    settings.sampleDataLoaded = false;
     await settingsRepo.update(settings);
     AppFlags.onboardingDone = false;
     AppFlags.investmentsEnabled = false;
     AppFlags.voiceEntryEnabled = false;
+    AppFlags.loansEnabled = false;
     ref.read(investmentsEnabledProvider.notifier).state = false;
     ref.read(voiceEntryEnabledProvider.notifier).state = false;
+    ref.read(loansEnabledProvider.notifier).state = false;
     ref.invalidate(settingsRepoProvider);
 
     ref.invalidate(categoryRepoProvider);
@@ -261,6 +275,12 @@ class SettingsDataScreen extends ConsumerWidget {
     ref.invalidate(holdingLotsProvider);
     ref.invalidate(portfolioProvider);
     ref.invalidate(priceHistoryProvider);
+    ref.invalidate(loanRepoProvider);
+    ref.invalidate(conditionSegmentRepoProvider);
+    ref.invalidate(loanPaymentRepoProvider);
+    ref.invalidate(strategyRepoProvider);
+    ref.invalidate(loansListProvider);
+    ref.invalidate(loansDebtProvider);
     ref.invalidate(dashboardProvider);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -419,39 +439,67 @@ class SettingsDataScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _loadSample(BuildContext context, WidgetRef ref) async {
+  Future<void> _toggleSample(
+      BuildContext context, WidgetRef ref, bool value) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.settingsDataSampleLoadTitle),
-        content: Text(l10n.settingsDataSampleLoadConfirmBody),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.settingsDataSampleLoadButton)),
-        ],
-      ),
-    );
-    if (ok != true) return;
     try {
       final isar = await ref.read(isarProvider.future);
-      final added = await SampleDataService(isar).seed();
       final settingsRepo = await ref.read(settingsRepoProvider.future);
       final s = await settingsRepo.get();
-      s.onboardingDone = true;
-      s.investmentsEnabled = true;
-      s.voiceEntryEnabled = true;
-      await settingsRepo.update(s);
-      AppFlags.onboardingDone = true;
-      AppFlags.investmentsEnabled = true;
-      AppFlags.voiceEntryEnabled = true;
-      ref.read(investmentsEnabledProvider.notifier).state = true;
-      ref.read(voiceEntryEnabledProvider.notifier).state = true;
+      if (value) {
+        final added = await SampleDataService(isar).seed();
+        s.onboardingDone = true;
+        s.investmentsEnabled = true;
+        s.voiceEntryEnabled = true;
+        s.loansEnabled = true;
+        s.sampleDataLoaded = true;
+        await settingsRepo.update(s);
+        AppFlags.onboardingDone = true;
+        AppFlags.investmentsEnabled = true;
+        AppFlags.voiceEntryEnabled = true;
+        AppFlags.loansEnabled = true;
+        ref.read(investmentsEnabledProvider.notifier).state = true;
+        ref.read(voiceEntryEnabledProvider.notifier).state = true;
+        ref.read(loansEnabledProvider.notifier).state = true;
+        messenger.showSnackBar(SnackBar(
+            content: Text(added
+                ? l10n.settingsDataSampleLoaded
+                : l10n.settingsDataSampleAlready)));
+      } else {
+        await isar.writeTxn(() async {
+          await isar.transactions.clear();
+          await isar.budgets.clear();
+          await isar.recurringRules.clear();
+          await isar.savingsContributions.clear();
+          await isar.savingsGoals.clear();
+          await isar.importRecords.clear();
+          await isar.holdings.clear();
+          await isar.holdingContributions.clear();
+          await isar.priceSnapshots.clear();
+          await isar.investmentLots.clear();
+          await isar.loans.clear();
+          await isar.conditionSegments.clear();
+          await isar.loanPayments.clear();
+          await isar.strategys.clear();
+          await isar.categorys.clear();
+        });
+        s.investmentsEnabled = false;
+        s.voiceEntryEnabled = false;
+        s.navReminderEnabled = false;
+        s.loansEnabled = false;
+        s.sampleDataLoaded = false;
+        await settingsRepo.update(s);
+        AppFlags.investmentsEnabled = false;
+        AppFlags.voiceEntryEnabled = false;
+        AppFlags.loansEnabled = false;
+        ref.read(investmentsEnabledProvider.notifier).state = false;
+        ref.read(voiceEntryEnabledProvider.notifier).state = false;
+        ref.read(loansEnabledProvider.notifier).state = false;
+        messenger.showSnackBar(
+            SnackBar(content: Text(l10n.settingsDataSampleCleared)));
+      }
+      ref.invalidate(appSettingsProvider);
       ref.invalidate(settingsRepoProvider);
       ref.invalidate(categoryRepoProvider);
       ref.invalidate(transactionRepoProvider);
@@ -467,89 +515,16 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(holdingLotsProvider);
       ref.invalidate(portfolioProvider);
       ref.invalidate(priceHistoryProvider);
+      ref.invalidate(loanRepoProvider);
+      ref.invalidate(conditionSegmentRepoProvider);
+      ref.invalidate(loanPaymentRepoProvider);
+      ref.invalidate(strategyRepoProvider);
+      ref.invalidate(loansListProvider);
+      ref.invalidate(loansDebtProvider);
       ref.invalidate(dashboardProvider);
-      messenger.showSnackBar(SnackBar(
-          content: Text(added
-              ? l10n.settingsDataSampleLoaded
-              : l10n.settingsDataSampleAlready)));
     } catch (e) {
       messenger.showSnackBar(SnackBar(
           content: Text(l10n.settingsDataSampleErrorLoad(e.toString()))));
-    }
-  }
-
-  /// Quita los datos de ejemplo conservando perfil, PIN y preferencias.
-  /// No reinicia el onboarding (a diferencia de "Borrar todos los datos").
-  Future<void> _clearSample(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.settingsDataSampleClearTitle),
-        content: Text(l10n.settingsDataSampleClearConfirmBody),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-                backgroundColor: context.app.colors.expense),
-            child: Text(l10n.settingsDataSampleClearButton),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    try {
-      final isar = await ref.read(isarProvider.future);
-      await isar.writeTxn(() async {
-        await isar.transactions.clear();
-        await isar.budgets.clear();
-        await isar.recurringRules.clear();
-        await isar.savingsContributions.clear();
-        await isar.savingsGoals.clear();
-        await isar.importRecords.clear();
-        await isar.holdings.clear();
-        await isar.holdingContributions.clear();
-        await isar.priceSnapshots.clear();
-        await isar.investmentLots.clear();
-        await isar.categorys.clear();
-      });
-      // Keep identity/security/onboarding; only zero the feature switches so
-      // Inicio queda limpio (sin Inversiones) hasta que el usuario las active.
-      final settingsRepo = await ref.read(settingsRepoProvider.future);
-      final settings = await settingsRepo.get();
-      settings.investmentsEnabled = false;
-      settings.voiceEntryEnabled = false;
-      settings.navReminderEnabled = false;
-      await settingsRepo.update(settings);
-      AppFlags.investmentsEnabled = false;
-      AppFlags.voiceEntryEnabled = false;
-      ref.read(investmentsEnabledProvider.notifier).state = false;
-      ref.read(voiceEntryEnabledProvider.notifier).state = false;
-      ref.invalidate(settingsRepoProvider);
-      ref.invalidate(categoryRepoProvider);
-      ref.invalidate(transactionRepoProvider);
-      ref.invalidate(budgetRepoProvider);
-      ref.invalidate(recurringRepoProvider);
-      ref.invalidate(savingsGoalRepoProvider);
-      ref.invalidate(holdingRepoProvider);
-      ref.invalidate(holdingContributionRepoProvider);
-      ref.invalidate(priceSnapshotRepoProvider);
-      ref.invalidate(investmentLotRepoProvider);
-      ref.invalidate(holdingsProvider);
-      ref.invalidate(latestPricesProvider);
-      ref.invalidate(holdingLotsProvider);
-      ref.invalidate(portfolioProvider);
-      ref.invalidate(priceHistoryProvider);
-      ref.invalidate(dashboardProvider);
-      messenger.showSnackBar(
-          SnackBar(content: Text(l10n.settingsDataSampleCleared)));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(l10n.settingsDataSampleErrorClear(e.toString()))));
     }
   }
 

@@ -11,4 +11,7 @@ class AppFlags {
 
   /// Voice entry feature flag.
   static bool voiceEntryEnabled = false;
+
+  /// Loans/Debts feature flag (show on Home).
+  static bool loansEnabled = false;
 }

@@ -45,6 +45,13 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/inversiones'),
           ),
           SettingsItemTile(
+            key: const ValueKey('settings_group_avanzadas'),
+            icon: Icons.auto_awesome_motion,
+            title: 'Funciones Avanzadas',
+            subtitle: 'Inversiones y Préstamos',
+            onTap: () => context.push('/settings/avanzadas'),
+          ),
+          SettingsItemTile(
             key: const ValueKey('settings_group_datos'),
             icon: Icons.backup_outlined,
             title: l10n.settingsGroupDatos,

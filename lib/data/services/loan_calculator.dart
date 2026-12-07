@@ -70,6 +70,10 @@ class LoanPlan {
   /// Starting balance used by the calculator (saldoInicial ?? principal).
   final Decimal saldoInicial;
 
+  /// If a culmination date is set and the loan does NOT amortize to zero by
+  /// then, this is the remaining balance at the term. `null` otherwise.
+  final Decimal? saldoAlPlazo;
+
   /// Cuota del tramo en curso (último tramo por `fechaInicio`).
   final Decimal cuotaVigente;
   final DateTime? fechaLiquidacion;
@@ -91,6 +95,7 @@ class LoanPlan {
     required this.capitalPagado,
     required this.totalPagadoHoy,
     required this.saldoInicial,
+    required this.saldoAlPlazo,
     required this.cuotaVigente,
     required this.fechaLiquidacion,
     required this.negAmort,
@@ -419,6 +424,11 @@ class LoanCalculator {
 
     final fechaLiquidacion =
         liquidado && rows.isNotEmpty ? rows.last.fecha : null;
+    final saldoAlPlazo = (!liquidado &&
+            loan.fechaCulminacion != null &&
+            rows.isNotEmpty)
+        ? rows.last.saldo
+        : null;
     return LoanPlan(
       rows: rows,
       interesTotal: interesTotal,
@@ -433,6 +443,7 @@ class LoanCalculator {
       capitalPagado: capitalPagado,
       totalPagadoHoy: totalPagadoHoy,
       saldoInicial: saldoInicial,
+      saldoAlPlazo: saldoAlPlazo,
       cuotaVigente: _cuotaVigente(conds),
       fechaLiquidacion: fechaLiquidacion,
       negAmort: negAmort,

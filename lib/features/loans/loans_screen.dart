@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:isar/isar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
+import '../../data/providers.dart';
+import '../../data/models/loan.dart';
+import '../../data/models/condition_segment.dart';
+import '../../data/models/loan_payment.dart';
+import '../../data/models/strategy.dart';
 import '../../shared/ui/empty_state.dart';
+import '../dashboard/providers/dashboard_provider.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import 'loans_providers.dart';
@@ -18,6 +25,7 @@ class LoansListView extends StatelessWidget {
   final Decimal consolidated;
   final VoidCallback onNew;
   final ValueChanged<int> onOpen;
+  final ValueChanged<int>? onDelete;
 
   const LoansListView({
     super.key,
@@ -25,6 +33,7 @@ class LoansListView extends StatelessWidget {
     required this.consolidated,
     required this.onNew,
     required this.onOpen,
+    this.onDelete,
   });
 
   @override
@@ -76,7 +85,12 @@ class LoansListView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 for (final e in entries)
-                  _LoanCard(entry: e, onTap: () => onOpen(e.loan.id)),
+                  _LoanCard(
+                      entry: e,
+                      onTap: () => onOpen(e.loan.id),
+                      onDelete: onDelete == null
+                          ? null
+                          : () => onDelete!(e.loan.id)),
               ],
             ),
     );
@@ -86,8 +100,9 @@ class LoansListView extends StatelessWidget {
 class _LoanCard extends StatelessWidget {
   final LoanListEntry entry;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
-  const _LoanCard({required this.entry, required this.onTap});
+  const _LoanCard({required this.entry, required this.onTap, this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -124,14 +139,27 @@ class _LoanCard extends StatelessWidget {
                     key: ValueKey('loanCardMenu_${loan.id}'),
                     icon: Icon(Icons.more_vert, size: 20, color: c.textSecondary),
                     onSelected: (v) {
-                      if (v == 'edit') context.push('/loans/${loan.id}/edit');
+                      if (v == 'edit') {
+                        context.push('/loans/${loan.id}/edit');
+                      } else if (v == 'delete') {
+                        onDelete?.call();
+                      }
                     },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
                         value: 'edit',
                         child: ListTile(
                           leading: Icon(Icons.edit_outlined),
                           title: Text('Editar préstamo'),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: ListTile(
+                          leading: Icon(Icons.delete_outline, color: c.danger),
+                          title: const Text('Eliminar préstamo'),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -235,7 +263,55 @@ class LoansScreen extends ConsumerWidget {
         consolidated: debt,
         onNew: () => context.push('/loans/new'),
         onOpen: (id) => context.push('/loans/$id'),
+        onDelete: (id) => _deleteLoan(context, ref, id),
       ),
     );
+  }
+
+  Future<void> _deleteLoan(BuildContext context, WidgetRef ref, int id) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar préstamo'),
+        content: const Text(
+            'Se eliminará el préstamo junto con sus condiciones, pagos y '
+            'estrategias. Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: context.app.colors.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final isar = await ref.read(isarProvider.future);
+      await isar.writeTxn(() async {
+        final conds =
+            await isar.conditionSegments.filter().loanIdEqualTo(id).findAll();
+        final pays =
+            await isar.loanPayments.filter().loanIdEqualTo(id).findAll();
+        final strats = await isar.strategys.filter().loanIdEqualTo(id).findAll();
+        await isar.conditionSegments.deleteAll(conds.map((e) => e.id).toList());
+        await isar.loanPayments.deleteAll(pays.map((e) => e.id).toList());
+        await isar.strategys.deleteAll(strats.map((e) => e.id).toList());
+        await isar.loans.delete(id);
+      });
+      ref.invalidate(loansListProvider);
+      ref.invalidate(loansDebtProvider);
+      ref.invalidate(loanDetailProvider(id));
+      ref.invalidate(dashboardProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Error al eliminar: $e')));
+      }
+    }
   }
 }

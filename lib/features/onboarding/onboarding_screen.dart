@@ -12,6 +12,7 @@ import '../../core/app_flags.dart';
 import '../../theme/app_motion.dart';
 import '../../data/providers.dart';
 import '../dashboard/providers/dashboard_provider.dart';
+import '../loans/loans_providers.dart';
 import '../../data/services/sample_data_service.dart';
 
 /// First-run guided onboarding (5 pages). Swipe or use the buttons to move
@@ -73,11 +74,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           final s2 = await repo.get();
           s2.investmentsEnabled = true;
           s2.voiceEntryEnabled = true;
+          s2.loansEnabled = true;
+          s2.sampleDataLoaded = true;
           await repo.update(s2);
           AppFlags.investmentsEnabled = true;
           AppFlags.voiceEntryEnabled = true;
+          AppFlags.loansEnabled = true;
           ref.read(investmentsEnabledProvider.notifier).state = true;
           ref.read(voiceEntryEnabledProvider.notifier).state = true;
+          ref.read(loansEnabledProvider.notifier).state = true;
           ref.invalidate(settingsRepoProvider);
           ref.invalidate(categoryRepoProvider);
           ref.invalidate(transactionRepoProvider);
@@ -87,6 +92,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ref.invalidate(holdingRepoProvider);
           ref.invalidate(holdingsProvider);
           ref.invalidate(portfolioProvider);
+          ref.invalidate(loanRepoProvider);
+          ref.invalidate(loansListProvider);
+          ref.invalidate(loansDebtProvider);
           ref.invalidate(dashboardProvider);
         } catch (_) {}
       }
@@ -293,6 +301,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Inversiones',
         'Portafolio, fondos (nav) y patrimonio neto.'
       ),
+      (
+        Icons.account_balance_outlined,
+        'Préstamos',
+        'Deudas, amortización y estrategias.'
+      ),
       (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
       (
         Icons.mic_none,
@@ -322,10 +335,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(height: app.spacing.md),
           Expanded(
             child: GridView.count(
-              crossAxisCount: 2,
-              childAspectRatio: 1.15,
-              mainAxisSpacing: app.spacing.sm,
-              crossAxisSpacing: app.spacing.sm,
+              crossAxisCount: 3,
+              childAspectRatio: 0.82,
+              mainAxisSpacing: app.spacing.xs,
+              crossAxisSpacing: app.spacing.xs,
               children: [
                 for (final f in features)
                   Container(
@@ -339,13 +352,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(f.$1, color: app.colors.onHero, size: 24),
-                        const SizedBox(height: 6),
+                        Icon(f.$1, color: app.colors.onHero, size: 20),
+                        const SizedBox(height: 4),
                         Text(f.$2,
                             style: TextStyle(
                                 color: app.colors.onHero,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 13)),
+                                fontSize: 11)),
                         const SizedBox(height: 2),
                         Expanded(
                           child: Text(f.$3,

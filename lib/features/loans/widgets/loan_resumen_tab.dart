@@ -37,6 +37,14 @@ class LoanResumenTab extends StatelessWidget {
             text: l10n.loansLimitWarning,
             color: c.warning,
           ),
+        if (plan.saldoAlPlazo != null && plan.saldoAlPlazo! > Decimal.zero)
+          _WarningBanner(
+            text:
+                'Al plazo (${loanDate(loan.fechaCulminacion!)}) queda un saldo de '
+                '${loanMoney(plan.saldoAlPlazo!)}: la cuota no amortiza todo el '
+                'préstamo. Sube la cuota, baja la tasa o amplía la fecha.',
+            color: c.danger,
+          ),
         Wrap(
           spacing: 10,
           runSpacing: 10,

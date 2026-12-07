@@ -67,68 +67,78 @@ const AppSettingsSchema = CollectionSchema(
       name: r'lastExportDate',
       type: IsarType.dateTime,
     ),
-    r'localeMode': PropertySchema(
+    r'loansEnabled': PropertySchema(
       id: 10,
+      name: r'loansEnabled',
+      type: IsarType.bool,
+    ),
+    r'localeMode': PropertySchema(
+      id: 11,
       name: r'localeMode',
       type: IsarType.string,
     ),
     r'navReminderEnabled': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'navReminderEnabled',
       type: IsarType.bool,
     ),
     r'onboardingDone': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
     r'pinFailedAttempts': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'pinFailedAttempts',
       type: IsarType.long,
     ),
     r'pinHash': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'pinLockoutUntil': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'pinLockoutUntil',
       type: IsarType.dateTime,
     ),
     r'reminderEnabled': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
+    r'sampleDataLoaded': PropertySchema(
+      id: 20,
+      name: r'sampleDataLoaded',
+      type: IsarType.bool,
+    ),
     r'themeChoiceMade': PropertySchema(
-      id: 19,
+      id: 21,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 20,
+      id: 22,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 21,
+      id: 23,
       name: r'userName',
       type: IsarType.string,
     ),
     r'voiceEntryEnabled': PropertySchema(
-      id: 22,
+      id: 24,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
     )
@@ -193,19 +203,21 @@ void _appSettingsSerialize(
   writer.writeBool(offsets[7], object.isImported);
   writer.writeDateTime(offsets[8], object.lastBackupDate);
   writer.writeDateTime(offsets[9], object.lastExportDate);
-  writer.writeString(offsets[10], object.localeMode);
-  writer.writeBool(offsets[11], object.navReminderEnabled);
-  writer.writeBool(offsets[12], object.onboardingDone);
-  writer.writeLong(offsets[13], object.pinFailedAttempts);
-  writer.writeString(offsets[14], object.pinHash);
-  writer.writeDateTime(offsets[15], object.pinLockoutUntil);
-  writer.writeBool(offsets[16], object.reminderEnabled);
-  writer.writeLong(offsets[17], object.reminderHour);
-  writer.writeLong(offsets[18], object.reminderMinute);
-  writer.writeBool(offsets[19], object.themeChoiceMade);
-  writer.writeString(offsets[20], object.themeMode);
-  writer.writeString(offsets[21], object.userName);
-  writer.writeBool(offsets[22], object.voiceEntryEnabled);
+  writer.writeBool(offsets[10], object.loansEnabled);
+  writer.writeString(offsets[11], object.localeMode);
+  writer.writeBool(offsets[12], object.navReminderEnabled);
+  writer.writeBool(offsets[13], object.onboardingDone);
+  writer.writeLong(offsets[14], object.pinFailedAttempts);
+  writer.writeString(offsets[15], object.pinHash);
+  writer.writeDateTime(offsets[16], object.pinLockoutUntil);
+  writer.writeBool(offsets[17], object.reminderEnabled);
+  writer.writeLong(offsets[18], object.reminderHour);
+  writer.writeLong(offsets[19], object.reminderMinute);
+  writer.writeBool(offsets[20], object.sampleDataLoaded);
+  writer.writeBool(offsets[21], object.themeChoiceMade);
+  writer.writeString(offsets[22], object.themeMode);
+  writer.writeString(offsets[23], object.userName);
+  writer.writeBool(offsets[24], object.voiceEntryEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -225,19 +237,21 @@ AppSettings _appSettingsDeserialize(
     isImported: reader.readBoolOrNull(offsets[7]) ?? false,
     lastBackupDate: reader.readDateTimeOrNull(offsets[8]),
     lastExportDate: reader.readDateTimeOrNull(offsets[9]),
-    localeMode: reader.readStringOrNull(offsets[10]) ?? 'es',
-    navReminderEnabled: reader.readBoolOrNull(offsets[11]) ?? true,
-    onboardingDone: reader.readBoolOrNull(offsets[12]) ?? false,
-    pinFailedAttempts: reader.readLongOrNull(offsets[13]),
-    pinHash: reader.readStringOrNull(offsets[14]),
-    pinLockoutUntil: reader.readDateTimeOrNull(offsets[15]),
-    reminderEnabled: reader.readBoolOrNull(offsets[16]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[17]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[18]) ?? 0,
-    themeChoiceMade: reader.readBoolOrNull(offsets[19]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[20]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[21]),
-    voiceEntryEnabled: reader.readBoolOrNull(offsets[22]) ?? false,
+    loansEnabled: reader.readBoolOrNull(offsets[10]) ?? false,
+    localeMode: reader.readStringOrNull(offsets[11]) ?? 'es',
+    navReminderEnabled: reader.readBoolOrNull(offsets[12]) ?? true,
+    onboardingDone: reader.readBoolOrNull(offsets[13]) ?? false,
+    pinFailedAttempts: reader.readLongOrNull(offsets[14]),
+    pinHash: reader.readStringOrNull(offsets[15]),
+    pinLockoutUntil: reader.readDateTimeOrNull(offsets[16]),
+    reminderEnabled: reader.readBoolOrNull(offsets[17]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[18]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[19]) ?? 0,
+    sampleDataLoaded: reader.readBoolOrNull(offsets[20]) ?? false,
+    themeChoiceMade: reader.readBoolOrNull(offsets[21]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[22]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[23]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[24]) ?? false,
   );
   object.id = id;
   return object;
@@ -271,30 +285,34 @@ P _appSettingsDeserializeProp<P>(
     case 9:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 10:
-      return (reader.readStringOrNull(offset) ?? 'es') as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 11:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
+      return (reader.readStringOrNull(offset) ?? 'es') as P;
     case 12:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readBoolOrNull(offset) ?? true) as P;
     case 13:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 14:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 15:
-      return (reader.readDateTimeOrNull(offset)) as P;
-    case 16:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 17:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 18:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 19:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 20:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
-    case 21:
       return (reader.readStringOrNull(offset)) as P;
+    case 16:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 17:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 18:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 19:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 20:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 21:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 22:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
+    case 23:
+      return (reader.readStringOrNull(offset)) as P;
+    case 24:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1100,6 +1118,16 @@ extension AppSettingsQueryFilter
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      loansEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'loansEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
       localeModeEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1678,6 +1706,16 @@ extension AppSettingsQueryFilter
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      sampleDataLoadedEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'sampleDataLoaded',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
       themeChoiceMadeEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -2123,6 +2161,19 @@ extension AppSettingsQuerySortBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByLoansEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loansEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByLoansEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loansEnabled', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByLocaleMode() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'localeMode', Sort.asc);
@@ -2237,6 +2288,20 @@ extension AppSettingsQuerySortBy
       sortByReminderMinuteDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'reminderMinute', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortBySampleDataLoaded() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'sampleDataLoaded', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortBySampleDataLoadedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'sampleDataLoaded', Sort.desc);
     });
   }
 
@@ -2434,6 +2499,19 @@ extension AppSettingsQuerySortThenBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByLoansEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loansEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByLoansEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loansEnabled', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByLocaleMode() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'localeMode', Sort.asc);
@@ -2548,6 +2626,20 @@ extension AppSettingsQuerySortThenBy
       thenByReminderMinuteDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'reminderMinute', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenBySampleDataLoaded() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'sampleDataLoaded', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenBySampleDataLoadedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'sampleDataLoaded', Sort.desc);
     });
   }
 
@@ -2671,6 +2763,12 @@ extension AppSettingsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByLoansEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'loansEnabled');
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByLocaleMode(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2728,6 +2826,13 @@ extension AppSettingsQueryWhereDistinct
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByReminderMinute() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'reminderMinute');
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctBySampleDataLoaded() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'sampleDataLoaded');
     });
   }
 
@@ -2832,6 +2937,12 @@ extension AppSettingsQueryProperty
     });
   }
 
+  QueryBuilder<AppSettings, bool, QQueryOperations> loansEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'loansEnabled');
+    });
+  }
+
   QueryBuilder<AppSettings, String, QQueryOperations> localeModeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'localeMode');
@@ -2886,6 +2997,12 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, int, QQueryOperations> reminderMinuteProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'reminderMinute');
+    });
+  }
+
+  QueryBuilder<AppSettings, bool, QQueryOperations> sampleDataLoadedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'sampleDataLoaded');
     });
   }
 

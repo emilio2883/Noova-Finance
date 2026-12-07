@@ -2,7 +2,9 @@ import 'package:isar/isar.dart';
 
 import '../models/budget.dart';
 import '../models/category.dart';
+import '../models/condition_segment.dart';
 import '../models/holding.dart';
+import '../models/loan.dart';
 import '../models/recurring_rule.dart';
 import '../models/savings_goal.dart';
 import '../models/transaction.dart';
@@ -196,6 +198,28 @@ class SampleDataService {
         investedBps: 4800000,
       );
       await _isar.holdings.put(cd);
+
+      // Loan/Deuda: a consumer loan started ~2 years ago.
+      final loan = Loan(
+        nombre: 'Préstamo Auto (Demo)',
+        banco: 'Banco General',
+        principalBps: 50000000, // 5,000.00
+        diaPago: 10,
+        baseAnual: 360,
+        convencion: Convencion.conv30360,
+        modo: ModoPrestamo.calc,
+        moneda: 'USD',
+        estado: EstadoPrestamo.activo,
+      )..fechaEmision = DateTime(now.year - 2, now.month, 10);
+      await _isar.loans.put(loan);
+      await _isar.conditionSegments.put(ConditionSegment(
+        loanId: loan.id,
+        fechaInicio: loan.fechaEmision,
+        tasaBps: 850, // 8.5%
+        cuotaBps: 3500000, // 350.00
+        seguroBps: 15000,
+        comisionBps: 0,
+      ));
     });
     return true;
   }

@@ -196,6 +196,9 @@ final priceHistoryProvider = FutureProvider<List<PriceSnapshot>>((ref) async {
 final voiceEntryEnabledProvider =
     StateProvider<bool>((ref) => AppFlags.voiceEntryEnabled);
 
+final loansEnabledProvider =
+    StateProvider<bool>((ref) => AppFlags.loansEnabled);
+
 /// Seam biométrico único (ADR-012), compartido por el toggle de Ajustes y el
 /// `LockScreen`. Overridable en tests con un fake.
 final biometricServiceProvider = Provider<BiometricService>((ref) {

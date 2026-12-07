@@ -95,18 +95,20 @@ class DashboardScreen extends ConsumerWidget {
                   _UpcomingPaymentsCard(upcoming: d.upcoming7),
                   if (d.globalBudget > Decimal.zero) _GlobalBudgetCard(data: d),
                   const _GoalsSummary(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                    child: Text(l10n.dashSectionComparativas,
-                        style: TextStyle(
-                            color: context.app.colors.textSecondary,
-                            fontSize: 12,
-                            letterSpacing: 1.5)),
-                  ),
-                  ComparativesCard(
-                    result: d.comparatives,
-                    label: PeriodView.mes.label(l10n, DateTime.now()),
-                  ),
+                  if (d.hasTransactions) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                      child: Text(l10n.dashSectionComparativas,
+                          style: TextStyle(
+                              color: context.app.colors.textSecondary,
+                              fontSize: 12,
+                              letterSpacing: 1.5)),
+                    ),
+                    ComparativesCard(
+                      result: d.comparatives,
+                      label: PeriodView.mes.label(l10n, DateTime.now()),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -509,68 +511,64 @@ class _InvestmentsCards extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final app = context.app;
     final l10n = AppLocalizations.of(context);
-    final enabled = ref.watch(investmentsEnabledProvider);
-    // Consolidated loan debt (sum of outstanding balance of active loans).
+    final invOn = ref.watch(investmentsEnabledProvider);
+    final loansOn = ref.watch(loansEnabledProvider);
     final debt = ref.watch(loansDebtProvider).maybeWhen(
           data: (v) => v,
           orElse: () => Decimal.zero,
         );
 
-    // Investments off: still surface the explicit "Deuda" card when there is
-    // debt, alongside a net-worth card that subtracts it.
-    if (!enabled) {
-      return Column(
-        children: [
-          if (debt > Decimal.zero) ...[
-            NetWorthCard(cash: cash, invValue: Decimal.zero, debt: debt),
-            DebtCard(debt: debt, onTap: () => context.push('/loans')),
-          ] else
-            const _LoansEntryCard(),
-        ],
+    final widgets = <Widget>[];
+
+    if (invOn) {
+      final async = ref.watch(portfolioProvider);
+      final invValue = async.maybeWhen(
+        data: (p) => DecimalUtils.fromBps(p.marketValueBps),
+        orElse: () => Decimal.zero,
       );
+      async.maybeWhen(
+        data: (p) {
+          final dayPositive = p.dayChangeBps >= 0;
+          final dayTxt =
+              '${dayPositive ? '+' : ''}${MoneyFormat.format(DecimalUtils.fromBps(p.dayChangeBps))} '
+              '(${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}%)';
+          widgets.add(Card(
+            child: ListTile(
+              leading: Icon(Icons.trending_up, color: app.colors.primary),
+              title: Text(l10n.dashInvestments),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.dashInvestmentValue(MoneyFormat.format(invValue)),
+                      style: const TextStyle(fontSize: 12)),
+                  Text(l10n.dashInvestmentToday(dayTxt),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: dayPositive
+                              ? app.colors.income
+                              : app.colors.expense)),
+                ],
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/investments'),
+            ),
+          ));
+        },
+        orElse: () {},
+      );
+      widgets.add(NetWorthCard(
+          cash: cash, invValue: invValue, debt: loansOn ? debt : Decimal.zero));
     }
 
-    final async = ref.watch(portfolioProvider);
-    return async.maybeWhen(
-      data: (p) {
-        final invValue = DecimalUtils.fromBps(p.marketValueBps);
-        final dayPositive = p.dayChangeBps >= 0;
-        final dayTxt =
-            '${dayPositive ? '+' : ''}${MoneyFormat.format(DecimalUtils.fromBps(p.dayChangeBps))} '
-            '(${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}%)';
-        return Column(
-          children: [
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.trending_up, color: app.colors.primary),
-                title: Text(l10n.dashInvestments),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.dashInvestmentValue(MoneyFormat.format(invValue)),
-                        style: const TextStyle(fontSize: 12)),
-                    Text(l10n.dashInvestmentToday(dayTxt),
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: dayPositive
-                                ? app.colors.income
-                                : app.colors.expense)),
-                  ],
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/investments'),
-              ),
-            ),
-            // Net worth = cash + investments − loans debt (see NetWorthCard).
-            NetWorthCard(cash: cash, invValue: invValue, debt: debt),
-            if (debt > Decimal.zero)
-              DebtCard(debt: debt, onTap: () => context.push('/loans'))
-            else
-              const _LoansEntryCard(),
-          ],
-        );
-      },
-      orElse: () => const SizedBox.shrink(),
-    );
+    if (loansOn) {
+      if (debt > Decimal.zero) {
+        widgets.add(DebtCard(debt: debt, onTap: () => context.push('/loans')));
+      } else {
+        widgets.add(const _LoansEntryCard());
+      }
+    }
+
+    if (widgets.isEmpty) return const SizedBox.shrink();
+    return Column(children: widgets);
   }
 }

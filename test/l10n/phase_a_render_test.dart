@@ -402,6 +402,7 @@ void main() {
         saldoDelta: Decimal.zero,
         upcoming7: const [],
         comparatives: comparatives,
+      hasTransactions: true,
       );
     }
 

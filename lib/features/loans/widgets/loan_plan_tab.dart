@@ -286,28 +286,31 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
             ],
           ),
         ),
+        if (_plan.saldoAlPlazo != null &&
+            _plan.saldoAlPlazo! > Decimal.zero)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              'Al plazo quedan ${loanMoney(_plan.saldoAlPlazo!)} sin amortizar: '
+              'la cuota no alcanza a pagar todo el préstamo.',
+              style: TextStyle(fontSize: 11, color: c.danger),
+            ),
+          ),
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: SingleChildScrollView(
-              child: DataTable(
-                headingRowHeight: 40,
-                dataRowMinHeight: 34,
-                dataRowMaxHeight: 40,
-                columnSpacing: 18,
-                columns: [
-                  DataColumn(label: Text(l10n.loansColNum)),
-                  DataColumn(label: Text(l10n.loansColFecha)),
-                  DataColumn(label: Text(l10n.loansColDias)),
-                  DataColumn(label: Text(l10n.loansColTasa)),
-                  DataColumn(label: Text(l10n.loansColInteres)),
-                  DataColumn(label: Text(l10n.loansColSegCom)),
-                  DataColumn(label: Text(l10n.loansColFeci)),
-                  DataColumn(label: Text(l10n.loansColCapital)),
-                  DataColumn(label: Text(l10n.loansColTotalPagado)),
-                  DataColumn(label: Text(l10n.loansColSaldo)),
+            child: SizedBox(
+              width: 820,
+              child: Column(
+                children: [
+                  _headerRow(context, l10n),
+                  Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      children: _buildRowWidgets(context, editable),
+                    ),
+                  ),
                 ],
-                rows: _buildRows(context, editable),
               ),
             ),
           ),
@@ -316,8 +319,60 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     );
   }
 
-  List<DataRow> _buildRows(BuildContext context, bool editable) {
-    final rows = <DataRow>[];
+  static const _w = [40.0, 90.0, 50.0, 70.0, 90.0, 80.0, 70.0, 100.0, 110.0, 100.0];
+
+  Widget _headerRow(BuildContext context, AppLocalizations l10n) {
+    final c = context.app.colors;
+    final labels = [
+      l10n.loansColNum,
+      l10n.loansColFecha,
+      l10n.loansColDias,
+      l10n.loansColTasa,
+      l10n.loansColInteres,
+      l10n.loansColSegCom,
+      l10n.loansColFeci,
+      l10n.loansColCapital,
+      l10n.loansColTotalPagado,
+      l10n.loansColSaldo,
+    ];
+    return Container(
+      color: c.card,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            SizedBox(
+              width: _w[i],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(labels[i],
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: c.textSecondary)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(int i, Widget child) => SizedBox(
+        width: _w[i],
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: child,
+          ),
+        ),
+      );
+
+  List<Widget> _buildRowWidgets(BuildContext context, bool editable) {
+    final c = context.app.colors;
+    final out = <Widget>[];
     var realIdx = 0;
     for (var i = 0; i < _plan.rows.length; i++) {
       final r = _plan.rows[i];
@@ -325,66 +380,65 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
       final int? paymentIndex = r.real ? realIdx : null;
       if (r.real) realIdx++;
 
-      rows.add(
-        DataRow(
-          cells: [
-            DataCell(Text('${i + 1}')),
-            DataCell(Text(loanDate(r.fecha))),
-            DataCell(Text('${r.dias}')),
-            DataCell(
-                Text('${(r.tasa * Decimal.fromInt(100)).toStringAsFixed(2)}%')),
-            DataCell(
-              InkWell(
-                key: ValueKey('planInteresCell_$i'),
-                onTap: canEdit ? () => _editInteres(paymentIndex!) : null,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      loanMoney(r.interes),
-                      key: ValueKey('planInteres_$i'),
-                      style: TextStyle(
-                        color: canEdit ? context.app.colors.primary : null,
-                        decoration: canEdit ? TextDecoration.underline : null,
-                      ),
-                    ),
-                    if (canEdit) ...[
-                      const SizedBox(width: 4),
-                      Icon(Icons.edit,
-                          size: 12, color: context.app.colors.primary),
-                    ],
-                  ],
-                ),
-              ),
+      final cells = <Widget>[
+        _cell(0, Text('${i + 1}')),
+        _cell(1, Text(loanDate(r.fecha))),
+        _cell(2, Text('${r.dias}')),
+        _cell(3,
+            Text('${(r.tasa * Decimal.fromInt(100)).toStringAsFixed(2)}%')),
+        _cell(
+          4,
+          InkWell(
+            key: ValueKey('planInteresCell_$i'),
+            onTap: canEdit ? () => _editInteres(paymentIndex!) : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(loanMoney(r.interes),
+                    key: ValueKey('planInteres_$i'),
+                    style: TextStyle(
+                        color: canEdit ? c.primary : null,
+                        decoration:
+                            canEdit ? TextDecoration.underline : null)),
+                if (canEdit) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.edit, size: 12, color: c.primary),
+                ],
+              ],
             ),
-            DataCell(Text(loanMoney(r.seguro + r.comision),
-                key: ValueKey('planSegCom_$i'))),
-            DataCell(Text(loanMoney(r.feci), key: ValueKey('planFeci_$i'))),
-            DataCell(
-                Text(loanMoney(r.capital), key: ValueKey('planCapital_$i'))),
-            DataCell(
-              (editable && r.real)
-                  ? InkWell(
-                      key: ValueKey('planTotalCell_$i'),
-                      onTap: () => _editCuota(paymentIndex!),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(loanMoney(r.totalPagado),
-                              key: ValueKey('planTotal_$i')),
-                          const SizedBox(width: 4),
-                          Icon(Icons.edit,
-                              size: 12, color: context.app.colors.primary),
-                        ],
-                      ),
-                    )
-                  : Text(loanMoney(r.totalPagado), key: ValueKey('planTotal_$i')),
-            ),
-            DataCell(Text(loanMoney(r.saldo), key: ValueKey('planSaldo_$i'))),
-          ],
+          ),
         ),
-      );
+        _cell(5, Text(loanMoney(r.seguro + r.comision),
+            key: ValueKey('planSegCom_$i'))),
+        _cell(6, Text(loanMoney(r.feci), key: ValueKey('planFeci_$i'))),
+        _cell(7, Text(loanMoney(r.capital), key: ValueKey('planCapital_$i'))),
+        _cell(
+          8,
+          (editable && r.real)
+              ? InkWell(
+                  key: ValueKey('planTotalCell_$i'),
+                  onTap: () => _editCuota(paymentIndex!),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(loanMoney(r.totalPagado),
+                          key: ValueKey('planTotal_$i')),
+                      const SizedBox(width: 4),
+                      Icon(Icons.edit, size: 12, color: c.primary),
+                    ],
+                  ),
+                )
+              : Text(loanMoney(r.totalPagado), key: ValueKey('planTotal_$i')),
+        ),
+        _cell(9, Text(loanMoney(r.saldo), key: ValueKey('planSaldo_$i'))),
+      ];
+      out.add(Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+        decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.border))),
+        child: Row(children: cells),
+      ));
     }
-    return rows;
+    return out;
   }
 }

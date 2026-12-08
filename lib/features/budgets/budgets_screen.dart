@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
@@ -367,6 +368,54 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
           }
           final unassigned = monthIncome - allocMonthly;
 
+          double monthlyBudget(Budget b) => b.amountPerQuincena.toDouble() *
+              (b.period == BudgetPeriod.quincena ? 2 : 1);
+          double bucketAssigned(String key) {
+            var s = 0.0;
+            for (final b in budgets) {
+              final cat = m[b.categoryId];
+              if (cat?.budgetBucket == key) s += monthlyBudget(b);
+            }
+            return s;
+          }
+
+          Widget bucketBar(
+              String label, double pct, double assigned, Color color) {
+            final target = monthIncome * pct;
+            final ratio =
+                target <= 0 ? 0.0 : (assigned / target).clamp(0.0, 1.0);
+            final over = target > 0 && assigned > target + 0.005;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Expanded(
+                        child: Text('$label ${(pct * 100).round()}%',
+                            style: TextStyle(
+                                fontSize: 12, color: c.textSecondary))),
+                    Text('${money(assigned)} / ${money(target)}',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: over ? c.danger : c.textSecondary)),
+                  ]),
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: context.app.radii.brXs,
+                    child: LinearProgressIndicator(
+                      value: ratio,
+                      minHeight: 8,
+                      backgroundColor: c.border,
+                      valueColor:
+                          AlwaysStoppedAnimation(over ? c.danger : color),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
           return ListView(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
             children: [
@@ -377,39 +426,43 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(l10n.budgetFocusTitle,
-                              style: TextStyle(fontWeight: FontWeight.w600)),
-                          Text(
-                              monthIncome <= 0 ? '' : l10n.budgetFocusZeroBased,
-                              style: TextStyle(
-                                  fontSize: 12, color: c.textSecondary)),
+                          const Expanded(
+                            child: Text('Estrategia 50/30/20',
+                                style: TextStyle(fontWeight: FontWeight.w600)),
+                          ),
+                          TextButton(
+                            key: const ValueKey('budgetStrategyOpen'),
+                            onPressed: () => context.push('/budget-strategy'),
+                            child: const Text('Configurar'),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        monthIncome <= 0
-                            ? l10n.budgetFocusEmptyGuide
-                            : unassigned >= 0
-                                ? l10n.budgetFocusAssigned(money(allocMonthly),
-                                    money(monthIncome), money(unassigned.abs()))
-                                : l10n.budgetFocusExceeded(
-                                    money(allocMonthly),
-                                    money(monthIncome),
-                                    money(unassigned.abs())),
-                        style: TextStyle(fontSize: 12, color: c.textSecondary),
-                      ),
-                      if (monthIncome > 0) ...[
-                        const SizedBox(height: 4),
+                      if (monthIncome <= 0)
                         Text(
-                          l10n.budgetRule503020(
-                            money(monthIncome * 0.5),
-                            money(monthIncome * 0.3),
-                            money(monthIncome * 0.2),
-                          ),
+                          'Registra ingresos este mes para calcular tus objetivos 50/30/20.',
                           style:
                               TextStyle(fontSize: 12, color: c.textSecondary),
+                        )
+                      else ...[
+                        bucketBar('Necesidades', 0.5, bucketAssigned('nec'),
+                            c.primary),
+                        bucketBar(
+                            'Gustos', 0.3, bucketAssigned('gust'), c.warning),
+                        bucketBar('Ahorro', 0.2, bucketAssigned('ahorro'),
+                            c.success),
+                        const SizedBox(height: 2),
+                        Text(
+                          unassigned >= 0
+                              ? 'Base cero · Ingreso ${money(monthIncome)} · '
+                                  'Asignado ${money(allocMonthly)} · '
+                                  'Sin asignar ${money(unassigned)}'
+                              : 'Base cero · Excedido en ${money(unassigned.abs())}',
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: unassigned < 0
+                                  ? c.danger
+                                  : c.textSecondary),
                         ),
                       ],
                     ],

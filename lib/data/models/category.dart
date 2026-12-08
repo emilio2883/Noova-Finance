@@ -43,6 +43,9 @@ class Category {
   /// receive transactions directly, which roll up into the group total).
   bool isGroup;
 
+  /// Budget strategy bucket for 50/30/20: 'nec' | 'gust' | 'ahorro' | null.
+  String? budgetBucket;
+
   Category({
     required this.name,
     required this.type,
@@ -54,5 +57,6 @@ class Category {
     this.importKey,
     this.parentId,
     this.isGroup = false,
+    this.budgetBucket,
   });
 }

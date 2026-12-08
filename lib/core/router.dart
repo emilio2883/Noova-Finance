@@ -12,6 +12,7 @@ import '../data/services/pin_hasher.dart';
 import '../data/services/pin_lockout.dart';
 import '../features/auth/lock_screen.dart';
 import '../features/budgets/budgets_screen.dart';
+import '../features/budgets/budget_strategy_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/goals/goals_screen.dart';
@@ -109,6 +110,10 @@ GoRouter buildRouter() {
             const NoTransitionPage(child: BudgetsScreen()),
       ),
       GoRoute(
+          path: '/budget-strategy',
+          builder: (context, state) => const BudgetStrategyScreen(),
+        ),
+        GoRoute(
         path: '/categories',
         builder: (context, state) => const CategoriesScreen(),
       ),

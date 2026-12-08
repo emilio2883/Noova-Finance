@@ -17,53 +17,58 @@ const CategorySchema = CollectionSchema(
   name: r'Category',
   id: 5751694338128944171,
   properties: {
-    r'importKey': PropertySchema(
+    r'budgetBucket': PropertySchema(
       id: 0,
+      name: r'budgetBucket',
+      type: IsarType.string,
+    ),
+    r'importKey': PropertySchema(
+      id: 1,
       name: r'importKey',
       type: IsarType.string,
     ),
     r'isActive': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'isActive',
       type: IsarType.bool,
     ),
     r'isFavorite': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'isFavorite',
       type: IsarType.bool,
     ),
     r'isGroup': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'isGroup',
       type: IsarType.bool,
     ),
     r'isRecurring': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'isRecurring',
       type: IsarType.bool,
     ),
     r'isVariable': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'isVariable',
       type: IsarType.bool,
     ),
     r'name': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'name',
       type: IsarType.string,
     ),
     r'order': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'order',
       type: IsarType.long,
     ),
     r'parentId': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'parentId',
       type: IsarType.long,
     ),
     r'type': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'type',
       type: IsarType.string,
       enumMap: _CategorytypeEnumValueMap,
@@ -117,6 +122,12 @@ int _categoryEstimateSize(
 ) {
   var bytesCount = offsets.last;
   {
+    final value = object.budgetBucket;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.importKey;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -133,16 +144,17 @@ void _categorySerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.importKey);
-  writer.writeBool(offsets[1], object.isActive);
-  writer.writeBool(offsets[2], object.isFavorite);
-  writer.writeBool(offsets[3], object.isGroup);
-  writer.writeBool(offsets[4], object.isRecurring);
-  writer.writeBool(offsets[5], object.isVariable);
-  writer.writeString(offsets[6], object.name);
-  writer.writeLong(offsets[7], object.order);
-  writer.writeLong(offsets[8], object.parentId);
-  writer.writeString(offsets[9], object.type.name);
+  writer.writeString(offsets[0], object.budgetBucket);
+  writer.writeString(offsets[1], object.importKey);
+  writer.writeBool(offsets[2], object.isActive);
+  writer.writeBool(offsets[3], object.isFavorite);
+  writer.writeBool(offsets[4], object.isGroup);
+  writer.writeBool(offsets[5], object.isRecurring);
+  writer.writeBool(offsets[6], object.isVariable);
+  writer.writeString(offsets[7], object.name);
+  writer.writeLong(offsets[8], object.order);
+  writer.writeLong(offsets[9], object.parentId);
+  writer.writeString(offsets[10], object.type.name);
 }
 
 Category _categoryDeserialize(
@@ -152,16 +164,17 @@ Category _categoryDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = Category(
-    importKey: reader.readStringOrNull(offsets[0]),
-    isActive: reader.readBoolOrNull(offsets[1]) ?? true,
-    isFavorite: reader.readBoolOrNull(offsets[2]) ?? false,
-    isGroup: reader.readBoolOrNull(offsets[3]) ?? false,
-    isRecurring: reader.readBoolOrNull(offsets[4]) ?? false,
-    isVariable: reader.readBoolOrNull(offsets[5]) ?? false,
-    name: reader.readString(offsets[6]),
-    order: reader.readLongOrNull(offsets[7]) ?? 0,
-    parentId: reader.readLongOrNull(offsets[8]),
-    type: _CategorytypeValueEnumMap[reader.readStringOrNull(offsets[9])] ??
+    budgetBucket: reader.readStringOrNull(offsets[0]),
+    importKey: reader.readStringOrNull(offsets[1]),
+    isActive: reader.readBoolOrNull(offsets[2]) ?? true,
+    isFavorite: reader.readBoolOrNull(offsets[3]) ?? false,
+    isGroup: reader.readBoolOrNull(offsets[4]) ?? false,
+    isRecurring: reader.readBoolOrNull(offsets[5]) ?? false,
+    isVariable: reader.readBoolOrNull(offsets[6]) ?? false,
+    name: reader.readString(offsets[7]),
+    order: reader.readLongOrNull(offsets[8]) ?? 0,
+    parentId: reader.readLongOrNull(offsets[9]),
+    type: _CategorytypeValueEnumMap[reader.readStringOrNull(offsets[10])] ??
         TransactionType.income,
   );
   object.id = id;
@@ -178,9 +191,9 @@ P _categoryDeserializeProp<P>(
     case 0:
       return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readBoolOrNull(offset) ?? true) as P;
     case 3:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 4:
@@ -188,12 +201,14 @@ P _categoryDeserializeProp<P>(
     case 5:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 6:
-      return (reader.readString(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 7:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readString(offset)) as P;
     case 8:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 9:
+      return (reader.readLongOrNull(offset)) as P;
+    case 10:
       return (_CategorytypeValueEnumMap[reader.readStringOrNull(offset)] ??
           TransactionType.income) as P;
     default:
@@ -482,6 +497,157 @@ extension CategoryQueryWhere on QueryBuilder<Category, Category, QWhereClause> {
 
 extension CategoryQueryFilter
     on QueryBuilder<Category, Category, QFilterCondition> {
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'budgetBucket',
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition>
+      budgetBucketIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'budgetBucket',
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'budgetBucket',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition>
+      budgetBucketGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'budgetBucket',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'budgetBucket',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'budgetBucket',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition>
+      budgetBucketStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'budgetBucket',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'budgetBucket',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'budgetBucket',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition> budgetBucketMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'budgetBucket',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition>
+      budgetBucketIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'budgetBucket',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterFilterCondition>
+      budgetBucketIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'budgetBucket',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Category, Category, QAfterFilterCondition> idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1121,6 +1287,18 @@ extension CategoryQueryLinks
     on QueryBuilder<Category, Category, QFilterCondition> {}
 
 extension CategoryQuerySortBy on QueryBuilder<Category, Category, QSortBy> {
+  QueryBuilder<Category, Category, QAfterSortBy> sortByBudgetBucket() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'budgetBucket', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterSortBy> sortByBudgetBucketDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'budgetBucket', Sort.desc);
+    });
+  }
+
   QueryBuilder<Category, Category, QAfterSortBy> sortByImportKey() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'importKey', Sort.asc);
@@ -1244,6 +1422,18 @@ extension CategoryQuerySortBy on QueryBuilder<Category, Category, QSortBy> {
 
 extension CategoryQuerySortThenBy
     on QueryBuilder<Category, Category, QSortThenBy> {
+  QueryBuilder<Category, Category, QAfterSortBy> thenByBudgetBucket() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'budgetBucket', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Category, Category, QAfterSortBy> thenByBudgetBucketDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'budgetBucket', Sort.desc);
+    });
+  }
+
   QueryBuilder<Category, Category, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1379,6 +1569,13 @@ extension CategoryQuerySortThenBy
 
 extension CategoryQueryWhereDistinct
     on QueryBuilder<Category, Category, QDistinct> {
+  QueryBuilder<Category, Category, QDistinct> distinctByBudgetBucket(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'budgetBucket', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Category, Category, QDistinct> distinctByImportKey(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1448,6 +1645,12 @@ extension CategoryQueryProperty
   QueryBuilder<Category, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<Category, String?, QQueryOperations> budgetBucketProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'budgetBucket');
     });
   }
 

@@ -40,6 +40,10 @@ class Loan {
   /// installments past it (the loan's working life is bounded by this range).
   DateTime? fechaCulminacion;
 
+  /// Optional bank-statement balance (to reconcile model vs bank).
+  int? saldoBancoBps;
+  DateTime? saldoBancoFecha;
+
   /// Monthly payment day (1-31), clamped to the last day of the month.
   int diaPago;
 
@@ -82,6 +86,8 @@ class Loan {
     this.banco,
     this.principalBps = 0,
     this.fechaCulminacion,
+    this.saldoBancoBps,
+    this.saldoBancoFecha,
     this.diaPago = 1,
     this.baseAnual = 360,
     this.convencion = Convencion.conv30360,

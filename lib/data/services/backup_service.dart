@@ -248,6 +248,8 @@ class BackupService {
             'principalBps': l.principalBps,
             'fechaEmision': _d(l.fechaEmision),
             'fechaCulminacion': _d(l.fechaCulminacion),
+            'saldoBancoBps': l.saldoBancoBps,
+            'saldoBancoFecha': _d(l.saldoBancoFecha),
             'diaPago': l.diaPago,
             'baseAnual': l.baseAnual,
             'convencion': l.convencion.name,
@@ -611,6 +613,8 @@ class BackupService {
           ..id = m['id'] as int
           ..fechaEmision = _pd(m['fechaEmision']) ?? DateTime.now()
           ..fechaCulminacion = _pd(m['fechaCulminacion'])
+          ..saldoBancoBps = m['saldoBancoBps'] as int?
+          ..saldoBancoFecha = _pd(m['saldoBancoFecha'])
           ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
     ];
     final segments = <ConditionSegment>[

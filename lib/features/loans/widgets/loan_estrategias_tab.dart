@@ -66,6 +66,95 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
         pagos: widget.pagos,
       );
 
+  Future<void> _refinance() async {
+    final l10n = AppLocalizations.of(context);
+    final last = widget.conds.isEmpty
+        ? null
+        : widget.conds.reduce((a, b) => b.fechaInicio.isAfter(a.fechaInicio) ? b : a);
+    final rateCtrl = TextEditingController(
+        text: last == null ? '' : (last.tasaBps / 100).toStringAsFixed(2));
+    final yearsCtrl = TextEditingController(text: '30');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Simular refinanciamiento'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const ValueKey('refiRateField'),
+              controller: rateCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Nueva tasa anual (%)'),
+            ),
+            TextField(
+              key: const ValueKey('refiYearsField'),
+              controller: yearsCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Nuevo plazo (años)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              key: const ValueKey('refiRun'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Calcular')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final rate = DecimalUtils.tryParse(rateCtrl.text);
+    final years = int.tryParse(yearsCtrl.text.trim()) ?? 0;
+    if (rate == null || years <= 0) return;
+    final preview = StrategyEngine.refinancePreview(
+      widget.loan,
+      widget.conds,
+      pagos: widget.pagos,
+      nuevaTasaBps: DecimalUtils.toBps(rate.shift(-2)),
+      plazoMeses: years * 12,
+    );
+    if (preview == null || !mounted) return;
+    final diff = preview.interesActualRestante - preview.interesNuevo;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Resultado del refinanciamiento'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Saldo actual: ${loanMoney(preview.saldoActual)}'),
+            Text('Nueva cuota estimada: ${loanMoney(preview.cuotaNueva)}'),
+            Text('Plazo nuevo: ${preview.mesesNuevos} meses'),
+            Text('Interés restante actual: ${loanMoney(preview.interesActualRestante)}'),
+            Text('Interés con refinanciamiento: ${loanMoney(preview.interesNuevo)}'),
+            const SizedBox(height: 6),
+            Text(
+              diff >= Decimal.zero
+                  ? 'Ahorro estimado de intereses: ${loanMoney(diff)}'
+                  : 'Costo extra estimado de intereses: ${loanMoney(-diff)}',
+              style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: diff >= Decimal.zero
+                      ? context.app.colors.success
+                      : context.app.colors.danger),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonClose)),
+        ],
+      ),
+    );
+  }
+
   Future<void> _addStrategy() async {
     final l10n = AppLocalizations.of(context);
     final strategy = await showDialog<Strategy>(
@@ -167,6 +256,13 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
                     color: c.textPrimary),
               ),
             ),
+            IconButton.filledTonal(
+              key: const ValueKey('loansRefinanceOpen'),
+              tooltip: 'Refinanciar (simular)',
+              onPressed: _refinance,
+              icon: const Icon(Icons.currency_exchange, size: 18),
+            ),
+            const SizedBox(width: 4),
             TextButton.icon(
               key: const ValueKey('loansAddStrategyButton'),
               onPressed: _addStrategy,

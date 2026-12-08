@@ -119,6 +119,7 @@ class _LoanEditFormState extends State<LoanEditForm> {
   late final TextEditingController _banco;
   late final TextEditingController _monto;
   late final TextEditingController _saldoInicial;
+  late final TextEditingController _saldoBanco;
   late final TextEditingController _diaPago;
 
   late int _base;
@@ -143,6 +144,10 @@ class _LoanEditFormState extends State<LoanEditForm> {
         text: l?.saldoInicialBps == null
             ? ''
             : DecimalUtils.fromBps(l!.saldoInicialBps!).toStringAsFixed(2));
+    _saldoBanco = TextEditingController(
+        text: l?.saldoBancoBps == null
+            ? ''
+            : DecimalUtils.fromBps(l!.saldoBancoBps!).toStringAsFixed(2));
     _diaPago = TextEditingController(text: '${l?.diaPago ?? 1}');
     _base = l?.baseAnual ?? 360;
     _conv = l?.convencion ?? Convencion.conv30360;
@@ -161,6 +166,7 @@ class _LoanEditFormState extends State<LoanEditForm> {
     _banco.dispose();
     _monto.dispose();
     _saldoInicial.dispose();
+    _saldoBanco.dispose();
     _diaPago.dispose();
     super.dispose();
   }
@@ -200,6 +206,13 @@ class _LoanEditFormState extends State<LoanEditForm> {
       ..saldoInicialBps = saldo == null || saldo <= Decimal.zero
           ? null
           : DecimalUtils.toBps(saldo)
+      ..saldoBancoBps = _saldoBanco.text.trim().isEmpty
+          ? null
+          : DecimalUtils.toBps(
+              DecimalUtils.tryParse(_saldoBanco.text) ?? Decimal.zero)
+      ..saldoBancoFecha = _saldoBanco.text.trim().isEmpty
+          ? null
+          : DateTime.now()
       ..diaPago = int.tryParse(_diaPago.text.trim()) ?? 1
       ..baseAnual = _base
       ..convencion = _conv
@@ -334,6 +347,8 @@ class _LoanEditFormState extends State<LoanEditForm> {
         const SizedBox(height: 12),
         _text(_saldoInicial, l10n.loansFieldSaldoInicial,
             key: 'loanSaldoInicialField', number: true),
+        _text(_saldoBanco, 'Saldo según banco (opcional)',
+            key: 'loanSaldoBancoField', number: true),
         const SizedBox(height: 16),
         Text(
           l10n.loansSectionCondiciones,

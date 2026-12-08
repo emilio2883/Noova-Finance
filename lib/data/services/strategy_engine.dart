@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:decimal/decimal.dart';
 
@@ -52,6 +53,27 @@ class StrategyComparison {
   const StrategyComparison({required this.resultados, this.mejor});
 
   bool get hayResultados => resultados.isNotEmpty;
+}
+
+/// Resultado de una simulación de refinanciamiento (nueva tasa/plazo).
+class RefinancePreview {
+  final Decimal saldoActual;
+  final Decimal cuotaNueva;
+  final Decimal interesActualRestante;
+  final Decimal interesNuevo;
+  final int mesesActuales;
+  final int mesesNuevos;
+  final DateTime fechaNueva;
+
+  const RefinancePreview({
+    required this.saldoActual,
+    required this.cuotaNueva,
+    required this.interesActualRestante,
+    required this.interesNuevo,
+    required this.mesesActuales,
+    required this.mesesNuevos,
+    required this.fechaNueva,
+  });
 }
 
 /// Strategy layer for Préstamos (feature 013).
@@ -132,6 +154,66 @@ class StrategyEngine {
   }) =>
       LoanCalculator.requiredMonthlyExtra(loan, conds, meta, pagos: pagos);
 
+
+  /// Simula refinanciar el saldo actual a una nueva tasa y plazo (meses).
+  static RefinancePreview? refinancePreview(
+    Loan loan,
+    List<ConditionSegment> conds, {
+    List<LoanPayment> pagos = const [],
+    required int nuevaTasaBps,
+    required int plazoMeses,
+  }) {
+    final base = LoanCalculator.build(loan, conds, pagos: pagos);
+    final saldo = base.saldoHoy;
+    if (saldo <= Decimal.zero || plazoMeses <= 0) return null;
+
+    final now = DateTime.now();
+    final p = saldo.toDouble();
+    final r = (nuevaTasaBps / 10000.0) / 12.0;
+    final cuota = r <= 0
+        ? p / plazoMeses
+        : p * r / (1 - math.pow(1 + r, -plazoMeses));
+
+    final seg = conds.isEmpty
+        ? null
+        : conds.reduce((a, b) => b.fechaInicio.isAfter(a.fechaInicio) ? b : a);
+    final newLoan = Loan(
+      nombre: 'refi',
+      principalBps: DecimalUtils.toBps(saldo),
+      saldoInicialBps: DecimalUtils.toBps(saldo),
+      diaPago: loan.diaPago,
+      baseAnual: loan.baseAnual,
+      convencion: loan.convencion,
+      modo: ModoPrestamo.calc,
+      fechaCulminacion: DateTime(now.year, now.month + plazoMeses, now.day),
+    )..fechaEmision = now;
+    final newSeg = ConditionSegment(
+      fechaInicio: now,
+      tasaBps: nuevaTasaBps,
+      cuotaBps: DecimalUtils.toBps(Decimal.parse(cuota.toStringAsFixed(2))),
+      seguroBps: seg?.seguroBps ?? 0,
+      comisionBps: seg?.comisionBps ?? 0,
+      feciBps: seg?.feciBps ?? 0,
+    );
+    final plan = LoanCalculator.build(newLoan, [newSeg]);
+    final today = DateTime.now();
+    final curRestante = base.rows
+        .where((x) => !x.real && x.fecha.isAfter(today))
+        .fold(Decimal.zero, (a, x) => a + x.interes);
+    final nuevoInteres =
+        plan.rows.fold(Decimal.zero, (a, x) => a + x.interes);
+    final curMeses =
+        base.rows.where((x) => !x.real && x.fecha.isAfter(today)).length;
+    return RefinancePreview(
+      saldoActual: saldo,
+      cuotaNueva: DecimalUtils.fromBps(newSeg.cuotaBps),
+      interesActualRestante: curRestante,
+      interesNuevo: nuevoInteres,
+      mesesActuales: curMeses,
+      mesesNuevos: plan.rows.length,
+      fechaNueva: now.add(Duration(days: 30 * plazoMeses)),
+    );
+  }
 
   /// Auto-generated, sensible strategies to show as starting points. The user
   /// can save/modify any of them. All figures are computed by the calculator.

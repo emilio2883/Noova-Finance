@@ -88,7 +88,10 @@ class _LoanConditionsEditorState extends State<LoanConditionsEditor> {
   void initState() {
     super.initState();
     _segs = widget.initial.isEmpty
-        ? [_SegEdit.from(ConditionSegment(fechaInicio: _today()))]
+        ? [
+            _SegEdit.from(
+                ConditionSegment(fechaInicio: _today(), feciBps: 100))
+          ]
         : widget.initial.map(_SegEdit.from).toList();
     WidgetsBinding.instance.addPostFrameCallback((_) => _emit());
   }
@@ -143,6 +146,7 @@ class _LoanConditionsEditorState extends State<LoanConditionsEditor> {
     setState(() {
       _segs.add(_SegEdit.from(ConditionSegment(
         fechaInicio: DateTime(last.year, last.month + 1, 1),
+        feciBps: 100,
       )));
     });
     _emit();

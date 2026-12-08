@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
+import '../../../core/utils/decimal_utils.dart';
 import '../../../data/models/loan.dart';
 import '../../../data/services/loan_calculator.dart';
 import 'loan_widgets.dart';
@@ -92,6 +93,17 @@ class LoanResumenTab extends StatelessWidget {
                     ? l10n.loansSinLiquidacion
                     : loanDate(plan.fechaLiquidacion!),
               ),
+              if (loan.saldoBancoBps != null) ...[
+                const SizedBox(height: 8),
+                _infoRow(context, 'Saldo según banco',
+                    loanMoney(DecimalUtils.fromBps(loan.saldoBancoBps!))),
+                const SizedBox(height: 8),
+                _infoRow(
+                    context,
+                    'Diferencia vs banco',
+                    loanMoney(plan.saldoHoy -
+                        DecimalUtils.fromBps(loan.saldoBancoBps!))),
+              ],
               if (loan.fechaCulminacion != null) ...[
                 const SizedBox(height: 8),
                 _infoRow(context, 'Fecha de culminación',

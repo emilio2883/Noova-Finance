@@ -272,6 +272,7 @@ class BackupService {
             'cuotaBps': s.cuotaBps,
             'seguroBps': s.seguroBps,
             'comisionBps': s.comisionBps,
+            'feciBps': s.feciBps,
           }
       ],
       'loanPayments': [
@@ -622,6 +623,7 @@ class BackupService {
           cuotaBps: m['cuotaBps'] as int? ?? 0,
           seguroBps: m['seguroBps'] as int? ?? 0,
           comisionBps: m['comisionBps'] as int? ?? 0,
+          feciBps: m['feciBps'] as int? ?? 0,
         ))
           ..id = m['id'] as int
     ];

@@ -16,6 +16,7 @@ class _SegEdit {
   final TextEditingController cuota;
   final TextEditingController seguro;
   final TextEditingController comision;
+  final TextEditingController feci;
 
   _SegEdit({
     required this.desde,
@@ -23,6 +24,7 @@ class _SegEdit {
     required this.cuota,
     required this.seguro,
     required this.comision,
+    required this.feci,
   });
 
   factory _SegEdit.from(ConditionSegment s) => _SegEdit(
@@ -34,6 +36,7 @@ class _SegEdit {
             text: DecimalUtils.fromBps(s.seguroBps).toStringAsFixed(2)),
         comision: TextEditingController(
             text: DecimalUtils.fromBps(s.comisionBps).toStringAsFixed(2)),
+        feci: TextEditingController(text: _pct(s.feciBps)),
       );
 
   static String _pct(int bps) =>
@@ -44,6 +47,7 @@ class _SegEdit {
     cuota.dispose();
     seguro.dispose();
     comision.dispose();
+    feci.dispose();
   }
 }
 
@@ -117,6 +121,7 @@ class _LoanConditionsEditorState extends State<LoanConditionsEditor> {
         cuotaBps: _parseMoneyBps(s.cuota.text),
         seguroBps: _parseMoneyBps(s.seguro.text),
         comisionBps: _parseMoneyBps(s.comision.text),
+        feciBps: _parsePctBps(s.feci.text),
       ));
     }
     return out;
@@ -247,6 +252,20 @@ class _LoanConditionsEditorState extends State<LoanConditionsEditor> {
                   controller: seg.comision,
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _numField(
+                  context,
+                  key: ValueKey('loansCondFeci_$i'),
+                  label: l10n.loansFieldFeci,
+                  controller: seg.feci,
+                ),
+              ),
+              const Spacer(flex: 1),
             ],
           ),
           const SizedBox(height: 6),

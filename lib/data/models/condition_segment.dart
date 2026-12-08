@@ -35,6 +35,10 @@ class ConditionSegment {
   /// Per-period commission, in ten-thousandths.
   int comisionBps;
 
+  /// Annual FECI rate in ten-thousandths (1% = 100). Charge applied on the
+  /// outstanding balance (Ley 4 de 1994). 0 = not applicable.
+  int feciBps;
+
   ConditionSegment({
     this.loanId = 0,
     required this.fechaInicio,
@@ -43,5 +47,6 @@ class ConditionSegment {
     this.cuotaBps = 0,
     this.seguroBps = 0,
     this.comisionBps = 0,
+    this.feciBps = 0,
   });
 }

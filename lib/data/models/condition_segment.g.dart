@@ -37,18 +37,23 @@ const ConditionSegmentSchema = CollectionSchema(
       name: r'fechaInicio',
       type: IsarType.dateTime,
     ),
-    r'loanId': PropertySchema(
+    r'feciBps': PropertySchema(
       id: 4,
+      name: r'feciBps',
+      type: IsarType.long,
+    ),
+    r'loanId': PropertySchema(
+      id: 5,
       name: r'loanId',
       type: IsarType.long,
     ),
     r'seguroBps': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'seguroBps',
       type: IsarType.long,
     ),
     r'tasaBps': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'tasaBps',
       type: IsarType.long,
     )
@@ -100,9 +105,10 @@ void _conditionSegmentSerialize(
   writer.writeLong(offsets[1], object.cuotaBps);
   writer.writeDateTime(offsets[2], object.fechaFin);
   writer.writeDateTime(offsets[3], object.fechaInicio);
-  writer.writeLong(offsets[4], object.loanId);
-  writer.writeLong(offsets[5], object.seguroBps);
-  writer.writeLong(offsets[6], object.tasaBps);
+  writer.writeLong(offsets[4], object.feciBps);
+  writer.writeLong(offsets[5], object.loanId);
+  writer.writeLong(offsets[6], object.seguroBps);
+  writer.writeLong(offsets[7], object.tasaBps);
 }
 
 ConditionSegment _conditionSegmentDeserialize(
@@ -116,9 +122,10 @@ ConditionSegment _conditionSegmentDeserialize(
     cuotaBps: reader.readLongOrNull(offsets[1]) ?? 0,
     fechaFin: reader.readDateTimeOrNull(offsets[2]),
     fechaInicio: reader.readDateTime(offsets[3]),
-    loanId: reader.readLongOrNull(offsets[4]) ?? 0,
-    seguroBps: reader.readLongOrNull(offsets[5]) ?? 0,
-    tasaBps: reader.readLongOrNull(offsets[6]) ?? 0,
+    feciBps: reader.readLongOrNull(offsets[4]) ?? 0,
+    loanId: reader.readLongOrNull(offsets[5]) ?? 0,
+    seguroBps: reader.readLongOrNull(offsets[6]) ?? 0,
+    tasaBps: reader.readLongOrNull(offsets[7]) ?? 0,
   );
   object.id = id;
   return object;
@@ -144,6 +151,8 @@ P _conditionSegmentDeserializeProp<P>(
     case 5:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 6:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 7:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -588,6 +597,62 @@ extension ConditionSegmentQueryFilter
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
+      feciBpsEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'feciBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
+      feciBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'feciBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
+      feciBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'feciBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
+      feciBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'feciBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
       idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -877,6 +942,20 @@ extension ConditionSegmentQuerySortBy
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
+      sortByFeciBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
+      sortByFeciBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
       sortByLoanId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.asc);
@@ -977,6 +1056,20 @@ extension ConditionSegmentQuerySortThenBy
     });
   }
 
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
+      thenByFeciBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
+      thenByFeciBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciBps', Sort.desc);
+    });
+  }
+
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1064,6 +1157,13 @@ extension ConditionSegmentQueryWhereDistinct
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
+      distinctByFeciBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'feciBps');
+    });
+  }
+
+  QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
       distinctByLoanId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'loanId');
@@ -1116,6 +1216,12 @@ extension ConditionSegmentQueryProperty
       fechaInicioProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaInicio');
+    });
+  }
+
+  QueryBuilder<ConditionSegment, int, QQueryOperations> feciBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'feciBps');
     });
   }
 

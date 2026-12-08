@@ -119,8 +119,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
   late final TextEditingController _banco;
   late final TextEditingController _monto;
   late final TextEditingController _saldoInicial;
-  late final TextEditingController _ajuste;
-  late final TextEditingController _feci;
   late final TextEditingController _diaPago;
 
   late int _base;
@@ -145,12 +143,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
         text: l?.saldoInicialBps == null
             ? ''
             : DecimalUtils.fromBps(l!.saldoInicialBps!).toStringAsFixed(2));
-    _ajuste = TextEditingController(
-        text:
-            DecimalUtils.fromBps(l?.ajusteInicialBps ?? 0).toStringAsFixed(2));
-    _feci = TextEditingController(
-        text: (DecimalUtils.fromBps(l?.feciBps ?? 0) * Decimal.fromInt(100))
-            .toStringAsFixed(2));
     _diaPago = TextEditingController(text: '${l?.diaPago ?? 1}');
     _base = l?.baseAnual ?? 360;
     _conv = l?.convencion ?? Convencion.conv30360;
@@ -169,8 +161,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
     _banco.dispose();
     _monto.dispose();
     _saldoInicial.dispose();
-    _ajuste.dispose();
-    _feci.dispose();
     _diaPago.dispose();
     super.dispose();
   }
@@ -210,9 +200,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
       ..saldoInicialBps = saldo == null || saldo <= Decimal.zero
           ? null
           : DecimalUtils.toBps(saldo)
-      ..ajusteInicialBps = DecimalUtils.toBps(
-          DecimalUtils.tryParse(_ajuste.text) ?? Decimal.zero)
-      ..feciBps = _pctBps(_feci.text)
       ..diaPago = int.tryParse(_diaPago.text.trim()) ?? 1
       ..baseAnual = _base
       ..convencion = _conv
@@ -220,12 +207,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
       ..fechaEmision = _emision
       ..fechaCulminacion = _hasCulminacion ? _culminacion : null;
     await widget.onSave(base, _conds);
-  }
-
-  static int _pctBps(String s) {
-    final v = DecimalUtils.tryParse(s);
-    if (v == null) return 0;
-    return DecimalUtils.toBps(v.shift(-2));
   }
 
   @override
@@ -353,9 +334,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
         const SizedBox(height: 12),
         _text(_saldoInicial, l10n.loansFieldSaldoInicial,
             key: 'loanSaldoInicialField', number: true),
-        _text(_ajuste, l10n.loansFieldAjuste,
-            key: 'loanAjusteField', number: true),
-        _text(_feci, l10n.loansFieldFeci, key: 'loanFeciField', number: true),
         const SizedBox(height: 16),
         Text(
           l10n.loansSectionCondiciones,

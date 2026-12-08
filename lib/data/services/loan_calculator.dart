@@ -205,7 +205,7 @@ class LoanCalculator {
           : _interest(saldo, tasa, dias, is30360, base);
       final feci = pago.feciBps != 0
           ? _fromBps(pago.feciBps)
-          : _feci(saldo, loan.feciBps, dias, is30360, base);
+          : _feci(saldo, seg?.feciBps ?? 0, dias, is30360, base);
       final seguro = _fromBps(pago.seguroBps);
       final comision = _fromBps(pago.comisionBps);
       final ajuste = (i == 0 && loan.ajusteInicialBps > 0)
@@ -255,7 +255,7 @@ class LoanCalculator {
         final tasa = _fromBps(seg?.tasaBps ?? 0);
         final cuota = _fromBps(seg?.cuotaBps ?? 0);
         final interes = _interest(saldo, tasa, dias, is30360, base);
-        final feci = _feci(saldo, loan.feciBps, dias, is30360, base);
+        final feci = _feci(saldo, seg?.feciBps ?? 0, dias, is30360, base);
         final seguro = _fromBps(seg?.seguroBps ?? 0);
         final comision = _fromBps(seg?.comisionBps ?? 0);
 

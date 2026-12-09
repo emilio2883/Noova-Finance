@@ -7,6 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
+import '../../data/providers.dart';
+import '../dashboard/providers/dashboard_provider.dart';
+import '../../data/repositories/category_repo.dart';
+import '../../data/models/category.dart';
 import 'providers/transaction_provider.dart';
 import 'providers/draft_provider.dart';
 import '../../shared/widgets/amount_input.dart';
@@ -54,6 +58,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
   /// stays truly empty and does not re-register as a false draft (FR-008).
   bool _autoSelectFirst = true;
   late final TextEditingController _descCtrl;
+  late final TextEditingController _isrCtrl;
+  late final TextEditingController _eduCtrl;
+  late final TextEditingController _cssCtrl;
   late final ActiveDraftCountNotifier _draft;
   bool _counted = false;
 
@@ -69,6 +76,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
         : null;
     _amountText = _initialAmount ?? '';
     _descCtrl = TextEditingController(text: widget.initialDescription ?? '');
+    _isrCtrl = TextEditingController();
+    _eduCtrl = TextEditingController();
+    _cssCtrl = TextEditingController();
     _draft = ref.read(activeDraftCountProvider.notifier);
     // A pre-filled modal (e.g. from voice or a category shortcut) counts as a
     // dirty draft as soon as it is shown.
@@ -81,6 +91,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
     WidgetsBinding.instance.removeObserver(this);
     _releaseDraftOnDispose();
     _descCtrl.dispose();
+    _isrCtrl.dispose();
+    _eduCtrl.dispose();
+    _cssCtrl.dispose();
     super.dispose();
   }
 
@@ -141,6 +154,21 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
     return amount != null && amount > Decimal.zero && _categoryId != null;
   }
 
+  Future<int> _ensureDeductionCategory(
+      CategoryRepository repo, String name, String importKey, int? parentId,
+      {int order = 0, bool isGroup = false}) async {
+    final existing = await repo.getByImportKey(importKey);
+    if (existing != null) return existing.id;
+    return repo.insert(Category(
+      name: name,
+      type: TransactionType.expense,
+      importKey: importKey,
+      parentId: parentId,
+      isGroup: isGroup,
+      order: order,
+    ));
+  }
+
   Future<void> _save({bool keepOpen = true}) async {
     if (!_isValid) return;
     final service = ref.read(transactionServiceProvider);
@@ -155,6 +183,41 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
       frequency: RecurringFrequency.monthly,
       activationDay: _date.day,
     );
+    // Nómina: registrar deducciones de ley como egresos separados.
+    if (_type == TransactionType.income) {
+      final catRepo = await ref.read(categoryRepoProvider.future);
+      final ded = <String, TextEditingController>{
+        'ISR': _isrCtrl,
+        'Seguro Educativo': _eduCtrl,
+        'Seguro Social': _cssCtrl,
+      };
+      final hasAny = ded.values.any((t) => (DecimalUtils.tryParse(t.text) ??
+              Decimal.zero) >
+          Decimal.zero);
+      if (hasAny) {
+        final groupId = await _ensureDeductionCategory(
+            catRepo, 'Impuestos y Deducciones', 'ded_group_pa', null,
+            isGroup: true);
+        var order = 0;
+        for (final e in ded.entries) {
+          final amt = DecimalUtils.tryParse(e.value.text) ?? Decimal.zero;
+          if (amt <= Decimal.zero) continue;
+          final cid = await _ensureDeductionCategory(
+              catRepo, e.key, 'ded_${e.key.toLowerCase().replaceAll(' ', '_')}',
+              groupId, order: order++);
+          await service.insert(
+            date: _date,
+            amount: amt,
+            type: TransactionType.expense,
+            categoryId: cid,
+            description: e.key,
+            isRecurring: false,
+          );
+        }
+        ref.invalidate(categoryRepoProvider);
+        ref.invalidate(dashboardProvider);
+      }
+    }
     if (!mounted) return;
     // Guardado: el borrador ya no está pendiente (spec FR-007 edge).
     _releaseDraft();
@@ -166,6 +229,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
         _amountText = '';
         _initialAmount = null;
         _descCtrl.clear();
+        _isrCtrl.clear();
+        _eduCtrl.clear();
+        _cssCtrl.clear();
         _categoryId = null;
         _type = widget.initialType;
         _date = DateTime.now();
@@ -182,6 +248,30 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
       Navigator.pop(context);
     }
   }
+
+  String _tr(BuildContext ctx, String es, String en) =>
+      Localizations.localeOf(ctx).languageCode == 'en' ? en : es;
+
+  Decimal _dedSum() {
+    Decimal s = Decimal.zero;
+    for (final t in [_isrCtrl, _eduCtrl, _cssCtrl]) {
+      s += DecimalUtils.tryParse(t.text) ?? Decimal.zero;
+    }
+    return s;
+  }
+
+  String _netPreview() {
+    final gross = DecimalUtils.tryParse(_amountText) ?? Decimal.zero;
+    final net = gross - _dedSum();
+    return '\$${net.toStringAsFixed(2)}';
+  }
+
+  Widget _dedField(String label, TextEditingController ctrl) => TextField(
+        controller: ctrl,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: label, isDense: true),
+        onChanged: (_) => setState(() {}),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -280,6 +370,50 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                 value: _date,
                 onChanged: (d) => setState(() => _date = d),
               ),
+              if (_type == TransactionType.income) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withValues(alpha: 0.5),
+                    borderRadius: AppRadii.standard.brMd,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_tr(context, 'Deducciones de ley (opcional)',
+                          'Legal deductions (optional)'),
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(child: _dedField('ISR', _isrCtrl)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: _dedField(
+                                _tr(context, 'Seg. Educativo', 'Educ. Ins.'),
+                                _eduCtrl)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: _dedField(
+                                _tr(context, 'Seg. Social', 'Soc. Sec.'),
+                                _cssCtrl)),
+                      ]),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${_tr(context, 'Neto estimado', 'Estimated net')}: '
+                        '${_netPreview()}',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: context.app.colors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 secondary:

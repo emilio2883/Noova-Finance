@@ -97,6 +97,56 @@ class PdfExporter {
       }
     }
 
+    // Gastos fijos vs variables (según categoría) e indicadores clave.
+    var gastoFijo = Decimal.zero;
+    var gastoVariable = Decimal.zero;
+    for (final e in byLeaf.entries) {
+      final cat = byId[e.key];
+      if (cat == null) continue;
+      if (cat.isVariable) {
+        gastoVariable += e.value;
+      } else {
+        gastoFijo += e.value;
+      }
+    }
+    double pctOf(Decimal part, Decimal total) =>
+        total == Decimal.zero ? 0 : (part.toDouble() / total.toDouble() * 100);
+    final tasaAhorro = pctOf(util, ing);
+    final gastoIngreso = pctOf(gas, ing);
+    final varShare = pctOf(gastoVariable, gas);
+    final topShare = topN.isEmpty ? 0.0 : pctOf(topN.first.value, gas);
+
+    final en = locale.languageCode == 'en';
+    final conclusions = <String>[];
+    if (tasaAhorro >= 20) {
+      conclusions.add(en
+          ? 'Healthy savings rate (${tasaAhorro.toStringAsFixed(0)}%).'
+          : 'Tasa de ahorro saludable (${tasaAhorro.toStringAsFixed(0)}%).');
+    } else if (tasaAhorro >= 0) {
+      conclusions.add(en
+          ? 'Savings rate is low (${tasaAhorro.toStringAsFixed(0)}%); aim for 20%.'
+          : 'Tasa de ahorro baja (${tasaAhorro.toStringAsFixed(0)}%); apunta a 20%.');
+    } else {
+      conclusions.add(en
+          ? 'You are spending more than you earn this period.'
+          : 'Estás gastando más de lo que ingresas en este periodo.');
+    }
+    if (gastoIngreso > 90) {
+      conclusions.add(en
+          ? 'Expenses consume ${gastoIngreso.toStringAsFixed(0)}% of income.'
+          : 'Los gastos consumen ${gastoIngreso.toStringAsFixed(0)}% del ingreso.');
+    }
+    if (varShare > 60) {
+      conclusions.add(en
+          ? 'Variable spending is high (${varShare.toStringAsFixed(0)}% of expenses).'
+          : 'El gasto variable es alto (${varShare.toStringAsFixed(0)}% de los gastos).');
+    }
+    if (topN.isNotEmpty && topShare > 40) {
+      conclusions.add(en
+          ? 'High concentration in "${topN.first.key}" (${topShare.toStringAsFixed(0)}%).'
+          : 'Alta concentración en "${topN.first.key}" (${topShare.toStringAsFixed(0)}%).');
+    }
+
     final doc = pw.Document();
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
@@ -152,6 +202,31 @@ class PdfExporter {
           pw.SizedBox(height: 4),
           for (final s in suggestions) pw.Bullet(text: s),
         ],
+        pw.SizedBox(height: 14),
+        pw.Text(en ? 'Income statement' : 'Estado de Resultados',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+        pw.SizedBox(height: 4),
+        _kv(en ? 'Total income' : 'Ingresos totales', m(ing)),
+        _kv(en ? 'Fixed expenses' : 'Gastos fijos', m(gastoFijo)),
+        _kv(en ? 'Variable expenses' : 'Gastos variables', m(gastoVariable)),
+        _kv(en ? 'Result (cash flow)' : 'Resultado (flujo)', m(util)),
+        pw.SizedBox(height: 12),
+        pw.Text(en ? 'Key indicators' : 'Indicadores clave',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+        pw.SizedBox(height: 4),
+        _kv(en ? 'Savings rate' : 'Tasa de ahorro',
+            '${tasaAhorro.toStringAsFixed(0)}%'),
+        _kv(en ? 'Expense / income' : 'Gasto / ingreso',
+            '${gastoIngreso.toStringAsFixed(0)}%'),
+        _kv(en ? 'Variable share of expenses' : 'Gasto variable / total',
+            '${varShare.toStringAsFixed(0)}%'),
+        _kv(en ? 'Top category share' : 'Concentración top categoría',
+            '${topShare.toStringAsFixed(0)}%'),
+        pw.SizedBox(height: 12),
+        pw.Text(en ? 'Conclusions' : 'Conclusiones',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+        pw.SizedBox(height: 4),
+        for (final s in conclusions) pw.Bullet(text: s),
         pw.SizedBox(height: 16),
         pw.Text(l10n.pdfMovements(txns.length),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),

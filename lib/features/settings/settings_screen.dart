@@ -6,6 +6,10 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'widgets/settings_tiles.dart';
 
+
+String _tr(BuildContext c, String es, String en) =>
+    Localizations.localeOf(c).languageCode == 'en' ? en : es;
+
 /// Settings hub — índice agrupado de Ajustes (spec 005 / ADR-005).
 ///
 /// Muestra exactamente seis grupos de primer nivel. Cada grupo abre su propia
@@ -38,17 +42,10 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/apariencia'),
           ),
           SettingsItemTile(
-            key: const ValueKey('settings_group_inversiones'),
-            icon: Icons.trending_up,
-            title: l10n.settingsGroupInversiones,
-            subtitle: l10n.settingsGroupInversionesSub,
-            onTap: () => context.push('/settings/inversiones'),
-          ),
-          SettingsItemTile(
             key: const ValueKey('settings_group_avanzadas'),
             icon: Icons.auto_awesome_motion,
-            title: 'Funciones Avanzadas',
-            subtitle: 'Inversiones y Préstamos',
+            title: _tr(context, 'Funciones Avanzadas', 'Advanced features'),
+            subtitle: _tr(context, 'Inversiones y Préstamos', 'Investments and Loans'),
             onTap: () => context.push('/settings/avanzadas'),
           ),
           SettingsItemTile(

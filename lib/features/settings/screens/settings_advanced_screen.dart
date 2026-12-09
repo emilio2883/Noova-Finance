@@ -5,6 +5,10 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
 
+String _tr(BuildContext c, String es, String en) =>
+    Localizations.localeOf(c).languageCode == 'en' ? en : es;
+
+
 /// Funciones Avanzadas — agrupa Inversiones y Préstamos.
 class SettingsAdvancedScreen extends StatelessWidget {
   const SettingsAdvancedScreen({super.key});
@@ -13,20 +17,20 @@ class SettingsAdvancedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Funciones Avanzadas')),
+      appBar: AppBar(title: Text(_tr(context, 'Funciones Avanzadas', 'Advanced features'))),
       body: ListView(
         children: [
-          const SettingsSectionLabel('GESTIÓN AVANZADA'),
+          SettingsSectionLabel(_tr(context, 'GESTIÓN AVANZADA', 'ADVANCED')),
           SettingsItemTile(
             icon: Icons.trending_up,
             title: l10n.settingsInvestmentsTitle,
-            subtitle: 'Portafolio, fondos y patrimonio',
+            subtitle: _tr(context, 'Portafolio, fondos y patrimonio', 'Portfolio, funds and net worth'),
             onTap: () => context.push('/settings/inversiones'),
           ),
           SettingsItemTile(
             icon: Icons.account_balance_outlined,
-            title: 'Préstamos / Deudas',
-            subtitle: 'Amortización, condiciones y estrategias',
+            title: _tr(context, 'Préstamos / Deudas', 'Loans / Debts'),
+            subtitle: _tr(context, 'Amortización, condiciones y estrategias', 'Amortization, terms and strategies'),
             onTap: () => context.push('/settings/prestamos'),
           ),
         ],

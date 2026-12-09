@@ -48,15 +48,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsGroupInversiones => 'Inversiones/Portafolio';
 
   @override
-  String get settingsGroupInversionesSub =>
-      'Portafolio y recordatorios de cuotas';
+  String get settingsGroupInversionesSub => 'Portafolio y recordatorios de cuotas';
 
   @override
   String get settingsGroupDatos => 'Datos y respaldos';
 
   @override
-  String get settingsGroupDatosSub =>
-      'Importar, exportar, respaldar y restaurar';
+  String get settingsGroupDatosSub => 'Importar, exportar, respaldar y restaurar';
 
   @override
   String get settingsGroupIdioma => 'Idioma';
@@ -86,8 +84,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get langModeEnglish => 'English';
 
   @override
-  String get langHelper =>
-      'Con «Auto» la app usa el idioma del sistema; si no es español ni inglés, usa español.';
+  String get langHelper => 'Con «Auto» la app usa el idioma del sistema; si no es español ni inglés, usa español.';
 
   @override
   String get dashViewAnalysisTooltip => 'Ver análisis';
@@ -231,8 +228,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get quickAddSaveAndAnother => 'Guardar y otro';
 
   @override
-  String get quickAddSaveAndAnotherSub =>
-      'Mantén la ventana abierta para seguir registrando';
+  String get quickAddSaveAndAnotherSub => 'Mantén la ventana abierta para seguir registrando';
 
   @override
   String get quickAddSave => 'Guardar';
@@ -279,8 +275,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invLotDeleteConfirmTitle => 'Borrar lote';
 
   @override
-  String get invLotDeleteConfirmBody =>
-      '¿Borrar este lote? El costo promedio se recalculará.';
+  String get invLotDeleteConfirmBody => '¿Borrar este lote? El costo promedio se recalculará.';
 
   @override
   String get invLotAdded => 'Lote agregado';
@@ -443,12 +438,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAboutItemTitle => 'Acerca de Noova Finance';
 
   @override
-  String get settingsAboutVersion =>
-      'Versión 1.1 · 100% offline, datos locales';
+  String get settingsAboutVersion => 'Versión 1.1 · 100% offline, datos locales';
 
   @override
-  String get settingsAboutBody =>
-      'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.';
+  String get settingsAboutBody => 'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.';
 
   @override
   String get settingsAppearanceTitle => 'Apariencia';
@@ -466,23 +459,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsInvestmentsShow => 'Mostrar Inversiones en Inicio';
 
   @override
-  String get settingsInvestmentsShowSub =>
-      'Tarjetas de portafolio y patrimonio neto';
+  String get settingsInvestmentsShowSub => 'Tarjetas de portafolio y patrimonio neto';
 
   @override
-  String get settingsInvestmentsNavReminder =>
-      'Recordarme actualizar el valor de las cuotas';
+  String get settingsInvestmentsNavReminder => 'Recordarme actualizar el valor de las cuotas';
 
   @override
-  String get settingsInvestmentsNavReminderSub =>
-      'Aviso mensual para fondos (nav)';
+  String get settingsInvestmentsNavReminderSub => 'Aviso mensual para fondos (nav)';
 
   @override
   String get settingsInvestmentsPortfolio => 'Inversiones';
 
   @override
-  String get settingsInvestmentsPortfolioSub =>
-      'Portafolio, valor y rentabilidad';
+  String get settingsInvestmentsPortfolioSub => 'Portafolio, valor y rentabilidad';
 
   @override
   String get lockEnterPin => 'Ingresa tu PIN';
@@ -501,8 +490,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsDataPinReconfigureAfterRestore =>
-      'Reconfigura tu PIN tras restaurar';
+  String get settingsDataPinReconfigureAfterRestore => 'Reconfigura tu PIN tras restaurar';
 
   @override
   String get settingsDataTitle => 'Datos y respaldos';
@@ -514,29 +502,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDataImportExcel => 'Importar Excel';
 
   @override
-  String get settingsDataImportExcelSub =>
-      'Cargar archivo Excel de tu Estado Financiero';
+  String get settingsDataImportExcelSub => 'Cargar archivo Excel de tu Estado Financiero';
 
   @override
   String get settingsDataExportExcel => 'Exportar a Excel';
 
   @override
-  String get settingsDataExportExcelSub =>
-      'Guardar .xlsx en el dispositivo y abrir con Excel';
+  String get settingsDataExportExcelSub => 'Guardar .xlsx en el dispositivo y abrir con Excel';
 
   @override
   String get settingsDataExportCsv => 'Exportar CSV';
 
   @override
-  String get settingsDataExportCsvSub =>
-      'Transacciones en .csv (abre en Excel)';
+  String get settingsDataExportCsvSub => 'Transacciones en .csv (abre en Excel)';
 
   @override
   String get settingsDataExportPdf => 'Exportar PDF (reporte)';
 
   @override
-  String get settingsDataExportPdfSub =>
-      'Reporte resumido del mes por categoría';
+  String get settingsDataExportPdfSub => 'Reporte resumido del mes por categoría';
 
   @override
   String get settingsDataSectionBackup => 'Copia de seguridad';
@@ -560,8 +544,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDataResetTitle => 'Borrar todos los datos';
 
   @override
-  String get settingsDataResetSub =>
-      'Deja la app en cero: datos, categorías, metas y nombre';
+  String get settingsDataResetSub => 'Deja la app en cero: datos, categorías, metas y nombre';
 
   @override
   String get settingsDataExportReadyTitle => 'Exportación lista';
@@ -586,15 +569,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsDataResetBody =>
-      'Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.';
+  String get settingsDataResetBody => 'Se eliminarán TODOS los datos: transacciones, categorías y subcategorías, presupuestos, metas y aportes, recurrentes, suscripciones e historial de importaciones. También se restablece tu nombre y perfil, y se reinicia el onboarding. La app quedará como nueva. Esta acción no se puede deshacer.';
 
   @override
   String get settingsDataResetConfirm => 'Borrar todo';
 
   @override
-  String get settingsDataResetDone =>
-      'App restablecida: todos los datos fueron eliminados';
+  String get settingsDataResetDone => 'App restablecida: todos los datos fueron eliminados';
 
   @override
   String get settingsDataPickRangeHelp => 'Elige el rango de meses a exportar';
@@ -630,15 +611,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsDataRestoreBody =>
-      'Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?';
+  String get settingsDataRestoreBody => 'Esto reemplazará TODOS los datos actuales con el contenido del respaldo. ¿Continuar?';
 
   @override
   String get settingsDataRestoreConfirm => 'Restaurar';
 
   @override
-  String get settingsDataReadFileError =>
-      'No se pudo leer el archivo seleccionado';
+  String get settingsDataReadFileError => 'No se pudo leer el archivo seleccionado';
 
   @override
   String get settingsDataRestoreDone => 'Datos restaurados';
@@ -666,30 +645,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDataSampleLoadTitle => 'Cargar datos de ejemplo';
 
   @override
-  String get settingsDataSampleLoadSub =>
-      'Rellena la app con datos de prueba (para tester)';
+  String get settingsDataSampleLoadSub => 'Rellena la app con datos de prueba (para tester)';
 
   @override
   String get settingsDataSampleClearTitle => 'Borrar datos de ejemplo';
 
   @override
-  String get settingsDataSampleClearSub =>
-      'Quita los datos de prueba sin rehacer el onboarding';
+  String get settingsDataSampleClearSub => 'Quita los datos de prueba sin rehacer el onboarding';
 
   @override
-  String get settingsDataPrivacyNote =>
-      'Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.';
+  String get settingsDataPrivacyNote => 'Tus datos se guardan solo en tu dispositivo y no se envían a ningún servidor.';
 
   @override
-  String get settingsDataSampleLoadConfirmBody =>
-      'Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. Úsalo en una instalación de prueba. ¿Continuar?';
+  String get settingsDataSampleLoadConfirmBody => 'Se agregarán categorías, movimientos, presupuestos, metas, suscripciones e inversiones de ejemplo. Úsalo en una instalación de prueba. ¿Continuar?';
 
   @override
   String get settingsDataSampleLoadButton => 'Cargar';
 
   @override
-  String get settingsDataSampleClearConfirmBody =>
-      'Se eliminarán TODOS los datos de prueba (movimientos, categorías, presupuestos, metas, suscripciones e inversiones). Tu perfil, PIN y preferencias se conservan y NO tendrás que rehacer el onboarding. ¿Continuar?';
+  String get settingsDataSampleClearConfirmBody => 'Se eliminarán TODOS los datos de prueba (movimientos, categorías, presupuestos, metas, suscripciones e inversiones). Tu perfil, PIN y preferencias se conservan y NO tendrás que rehacer el onboarding. ¿Continuar?';
 
   @override
   String get settingsDataSampleClearButton => 'Borrar ejemplos';
@@ -698,8 +672,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDataSampleLoaded => 'Datos de ejemplo cargados ✓';
 
   @override
-  String get settingsDataSampleAlready =>
-      'Ya existen datos de ejemplo; no se duplicaron.';
+  String get settingsDataSampleAlready => 'Ya existen datos de ejemplo; no se duplicaron.';
 
   @override
   String settingsDataSampleErrorLoad(String e) {
@@ -736,15 +709,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsGeneralRecurring => 'Recurrentes';
 
   @override
-  String get settingsGeneralRecurringSub =>
-      'Movimientos automáticos y próximos pagos';
+  String get settingsGeneralRecurringSub => 'Movimientos automáticos y próximos pagos';
 
   @override
   String get settingsGeneralSubscriptions => 'Suscripciones';
 
   @override
-  String get settingsGeneralSubscriptionsSub =>
-      'Total mensual/anual y recordatorios de cobro';
+  String get settingsGeneralSubscriptionsSub => 'Total mensual/anual y recordatorios de cobro';
 
   @override
   String get settingsGeneralSectionSearch => 'Búsqueda';
@@ -753,8 +724,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsGeneralSearch => 'Buscar movimientos';
 
   @override
-  String get settingsGeneralSearchSub =>
-      'Filtros por texto, categoría, fecha e importe';
+  String get settingsGeneralSearchSub => 'Filtros por texto, categoría, fecha e importe';
 
   @override
   String get settingsGeneralSectionVoice => 'Voz';
@@ -784,16 +754,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsBiometricNeedsPin => 'Configura un PIN primero';
 
   @override
-  String get settingsBiometricUnsupported =>
-      'Este dispositivo no admite biometría';
+  String get settingsBiometricUnsupported => 'Este dispositivo no admite biometría';
 
   @override
-  String get settingsBiometricNotEnrolled =>
-      'Añade una huella o rostro en los ajustes del sistema';
+  String get settingsBiometricNotEnrolled => 'Añade una huella o rostro en los ajustes del sistema';
 
   @override
-  String get settingsBiometricActivateReason =>
-      'Confirma tu identidad para activar la biometría';
+  String get settingsBiometricActivateReason => 'Confirma tu identidad para activar la biometría';
 
   @override
   String get settingsBiometricEnableFailed => 'No se pudo activar la biometría';
@@ -844,8 +811,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardWelcomeTitle => 'Bienvenido a Noova Finance';
 
   @override
-  String get onboardWelcomeBody =>
-      'Controla tus finanzas personales, 100% offline. Registra gastos en segundos y entiende tu dinero por quincena, mes y año.';
+  String get onboardWelcomeBody => 'Controla tus finanzas personales, 100% offline. Registra gastos en segundos y entiende tu dinero por quincena, mes y año.';
 
   @override
   String get onboardStart => 'Comenzar';
@@ -854,8 +820,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardHowToStartTitle => '¿Cómo quieres empezar?';
 
   @override
-  String get onboardHowToStartBody =>
-      'Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.';
+  String get onboardHowToStartBody => 'Puedes importar tu Excel de finanzas o comenzar desde cero y crear tus categorías.';
 
   @override
   String get onboardImportExcel => 'Importar mi Excel';
@@ -867,8 +832,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardProfileTitle => 'Tu perfil (opcional)';
 
   @override
-  String get onboardProfileBody =>
-      'Agrega tu nombre y foto para personalizar el saludo en Inicio. Puedes cambiarlo luego tocando tu avatar.';
+  String get onboardProfileBody => 'Agrega tu nombre y foto para personalizar el saludo en Inicio. Puedes cambiarlo luego tocando tu avatar.';
 
   @override
   String get onboardNameLabel => 'Tu nombre';
@@ -883,8 +847,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardProtectTitle => 'Protege tu app (opcional)';
 
   @override
-  String get onboardProtectBody =>
-      'Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.';
+  String get onboardProtectBody => 'Puedes activar un PIN o biometría más tarde en Ajustes → Seguridad. Tus datos se guardan solo en tu dispositivo.';
 
   @override
   String get onboardDone => 'Listo';
@@ -893,8 +856,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardReadyTitle => '¡Estás listo!';
 
   @override
-  String get onboardReadyBody =>
-      '¿Deseas cargar datos de ejemplo para ver todo el valor de la app? Si no, empezarás a cargar tus datos manualmente.';
+  String get onboardReadyBody => '¿Deseas cargar datos de ejemplo para ver todo el valor de la app? Si no, empezarás a cargar tus datos manualmente.';
 
   @override
   String get onboardManualStart => 'Comenzar manual';
@@ -906,15 +868,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardFeaturesTitle => 'Todo lo que puedes hacer';
 
   @override
-  String get onboardFeaturesSubtitle =>
-      'Herramientas pensadas para tus finanzas personales.';
+  String get onboardFeaturesSubtitle => 'Herramientas pensadas para tus finanzas personales.';
 
   @override
   String get importTitle => 'Importar Excel';
 
   @override
-  String get importIntroBody =>
-      'Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.';
+  String get importIntroBody => 'Selecciona tu archivo Excel de finanzas. Puedes importar varios archivos; cada importación queda registrada y no duplica datos del mismo archivo.';
 
   @override
   String get importImporting => 'Importando…';
@@ -1051,8 +1011,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subsEmptyTitle => 'Sin suscripciones';
 
   @override
-  String get subsEmptyMessage =>
-      'Agrega tus servicios recurrentes para ver su costo real.';
+  String get subsEmptyMessage => 'Agrega tus servicios recurrentes para ver su costo real.';
 
   @override
   String get subsDeleteTitle => 'Borrar suscripción';
@@ -1095,8 +1054,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get voiceCategoryCreated => 'Categoría creada';
 
   @override
-  String get voiceFirstCreateExpenseCategory =>
-      'Primero crea una categoría de gasto.';
+  String get voiceFirstCreateExpenseCategory => 'Primero crea una categoría de gasto.';
 
   @override
   String get voiceNewBudget => 'Nuevo presupuesto';
@@ -1126,8 +1084,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get voiceGoalCreated => 'Meta creada';
 
   @override
-  String get voiceMicDenied =>
-      'Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.';
+  String get voiceMicDenied => 'Permiso de micrófono denegado. Actívalo en Ajustes del sistema para usar la voz.';
 
   @override
   String voiceError(String message) {
@@ -1135,15 +1092,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get voiceUnavailable =>
-      'El reconocimiento de voz no está disponible en este dispositivo.';
+  String get voiceUnavailable => 'El reconocimiento de voz no está disponible en este dispositivo.';
 
   @override
   String get voiceNothingHeard => 'No se escuchó nada. Intenta de nuevo.';
 
   @override
-  String get voiceAmountNotUnderstood =>
-      'No entendí el monto, intenta otra vez.';
+  String get voiceAmountNotUnderstood => 'No entendí el monto, intenta otra vez.';
 
   @override
   String get voiceTitle => 'Registro por voz';
@@ -1161,15 +1116,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get txnDeleteTitle => 'Eliminar transacción';
 
   @override
-  String get txnDeleteConfirm =>
-      '¿Seguro que deseas eliminar esta transacción?';
+  String get txnDeleteConfirm => '¿Seguro que deseas eliminar esta transacción?';
 
   @override
   String get txnTitle => 'Transacción';
 
   @override
-  String get txnRecurringHint =>
-      'Recurrente mensual · cambiar el monto actualiza la regla automática';
+  String get txnRecurringHint => 'Recurrente mensual · cambiar el monto actualiza la regla automática';
 
   @override
   String get txnSaveChanges => 'Guardar cambios';
@@ -1293,8 +1246,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get categoriesEmptySub => 'Sin subcategorías. Agrega una con +';
 
   @override
-  String get budgetNeedCategory =>
-      'Primero crea una categoría principal en Ajustes > Categorías.';
+  String get budgetNeedCategory => 'Primero crea una categoría principal en Ajustes > Categorías.';
 
   @override
   String get budgetNewTitle => 'Nuevo presupuesto';
@@ -1361,8 +1313,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get budgetEmptyTitle => 'Crea tu primer presupuesto';
 
   @override
-  String get budgetEmptyMessage =>
-      'Elige una subcategoría y define el monto y el límite de alerta.';
+  String get budgetEmptyMessage => 'Elige una subcategoría y define el monto y el límite de alerta.';
 
   @override
   String get budgetPeriodBiweek => 'quincena';
@@ -1389,8 +1340,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get budgetEditorTitle => 'Presupuestos por quincena';
 
   @override
-  String get budgetEditorSubtitle =>
-      'Monto y límite de alerta (%) por subcategoría';
+  String get budgetEditorSubtitle => 'Monto y límite de alerta (%) por subcategoría';
 
   @override
   String get budgetLimitPercent => 'Límite %';
@@ -1405,8 +1355,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get budgetFocusZeroBased => 'Base cero';
 
   @override
-  String get budgetFocusEmptyGuide =>
-      'Registra ingresos este mes para ver la guía Base cero y 50/30/20.';
+  String get budgetFocusEmptyGuide => 'Registra ingresos este mes para ver la guía Base cero y 50/30/20.';
 
   @override
   String budgetFocusAssigned(String assigned, String total, String unassigned) {
@@ -1475,8 +1424,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartNoExpenses => 'Sin gastos';
 
   @override
-  String get chartNoExpensesMessage =>
-      'No hay gastos registrados en este periodo.';
+  String get chartNoExpensesMessage => 'No hay gastos registrados en este periodo.';
 
   @override
   String get chartDonutSemantics => 'Gráfico de dona de gastos por categoría';
@@ -1497,12 +1445,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartNoMovements => 'Sin movimientos';
 
   @override
-  String get chartNoMovementsMessage =>
-      'No hay ingresos ni gastos en los últimos meses.';
+  String get chartNoMovementsMessage => 'No hay ingresos ni gastos en los últimos meses.';
 
   @override
-  String get chartBarsSemantics =>
-      'Gráfico de barras de ingresos contra gastos por mes';
+  String get chartBarsSemantics => 'Gráfico de barras de ingresos contra gastos por mes';
 
   @override
   String get chartIncomeLegend => 'Ingresos';
@@ -1567,8 +1513,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get dashRecentEmpty =>
-      'Sin transacciones todavía.\n¡Registra la primera con el botón +!';
+  String get dashRecentEmpty => 'Sin transacciones todavía.\n¡Registra la primera con el botón +!';
 
   @override
   String get dashRecentNoCategory => 'Sin categoría';
@@ -1721,8 +1666,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recurringDeleteTitle => 'Borrar regla';
 
   @override
-  String get recurringDeleteConfirm =>
-      '¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.';
+  String get recurringDeleteConfirm => '¿Eliminar esta regla recurrente? Las transacciones ya generadas se conservan.';
 
   @override
   String get recurringDelete => 'Borrar';
@@ -1756,8 +1700,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recurringEmptyTitle => 'Sin reglas recurrentes';
 
   @override
-  String get recurringEmptyMessage =>
-      'Crea una regla para generar movimientos automáticamente.';
+  String get recurringEmptyMessage => 'Crea una regla para generar movimientos automáticamente.';
 
   @override
   String get recurringUpcomingSection => 'PRÓXIMOS PAGOS · vista 90 días';
@@ -2081,12 +2024,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get invPricesNotConfigured =>
-      'Precios no configurados (FINNHUB_API_KEY).';
+  String get invPricesNotConfigured => 'Precios no configurados (FINNHUB_API_KEY).';
 
   @override
-  String get invPricesFetchFailed =>
-      'No se pudo obtener precios (revisa conexión o la API key).';
+  String get invPricesFetchFailed => 'No se pudo obtener precios (revisa conexión o la API key).';
 
   @override
   String invPricesUpdated(int ok, int total) {
@@ -2100,8 +2041,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invEmptyTitle => 'Aún no tienes inversiones';
 
   @override
-  String get invEmptyMessage =>
-      'Agrega tu primer activo para ver su valor y rentabilidad.';
+  String get invEmptyMessage => 'Agrega tu primer activo para ver su valor y rentabilidad.';
 
   @override
   String get invPortfolioValue => 'Valor del portafolio';
@@ -2165,8 +2105,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invDividendRecurringSub => 'Se registra solo cada mes';
 
   @override
-  String get invDividendSavedRecurring =>
-      'Dividendo recurrente registrado (mensual)';
+  String get invDividendSavedRecurring => 'Dividendo recurrente registrado (mensual)';
 
   @override
   String get invDividendSaved => 'Dividendo registrado como ingreso';
@@ -2216,8 +2155,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invHistoryTitle => 'Histórico de valor';
 
   @override
-  String get invHistoryEmpty =>
-      'Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.';
+  String get invHistoryEmpty => 'Aún no hay suficientes datos de precio. Refresca precios para empezar el histórico.';
 
   @override
   String get invPeriodAll => 'Todo';
@@ -2298,8 +2236,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notifDailyChannelName => 'Recordatorio diario';
 
   @override
-  String get notifDailyChannelDesc =>
-      'Aviso diario para registrar transacciones';
+  String get notifDailyChannelDesc => 'Aviso diario para registrar transacciones';
 
   @override
   String get notifDailyBody => '¿Registraste tus transacciones de hoy?';
@@ -2308,8 +2245,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notifMonthlyChannelName => 'Actualizar valor de cuotas';
 
   @override
-  String get notifMonthlyChannelDesc =>
-      'Recordatorio mensual de cuotas de fondos';
+  String get notifMonthlyChannelDesc => 'Recordatorio mensual de cuotas de fondos';
 
   @override
   String get notifBillsChannelName => 'Recordatorios de pago';
@@ -2346,12 +2282,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pdfSuggestionOver =>
-      'Tus gastos superan tus ingresos este periodo. Revisa las categorías con mayor gasto y define presupuestos.';
+  String get pdfSuggestionOver => 'Tus gastos superan tus ingresos este periodo. Revisa las categorías con mayor gasto y define presupuestos.';
 
   @override
-  String get pdfSuggestionPositive =>
-      'Vas en positivo: podrías destinar parte de la utilidad a una meta de ahorro para fortalecer tu fondo.';
+  String get pdfSuggestionPositive => 'Vas en positivo: podrías destinar parte de la utilidad a una meta de ahorro para fortalecer tu fondo.';
 
   @override
   String pdfSuggestionTop(String name, int pct) {
@@ -2378,8 +2312,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansEmptyTitle => 'Aún no tienes préstamos';
 
   @override
-  String get loansEmptyMessage =>
-      'Agrega tu primer préstamo para ver su plan de amortización.';
+  String get loansEmptyMessage => 'Agrega tu primer préstamo para ver su plan de amortización.';
 
   @override
   String get loansLoadError => 'No se pudieron cargar los préstamos.';
@@ -2471,8 +2404,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansSectionCondiciones => 'Condiciones';
 
   @override
-  String get loansSectionCondicionesSub =>
-      'Los tramos definen tasa, cuota y cargos por período.';
+  String get loansSectionCondicionesSub => 'Los tramos definen tasa, cuota y cargos por período.';
 
   @override
   String get loansAddCondition => '+ Agregar condición';
@@ -2502,8 +2434,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansErrorMonto => 'Ingresa un monto válido.';
 
   @override
-  String get loansErrorCondicion =>
-      'Agrega al menos una condición con tasa y cuota.';
+  String get loansErrorCondicion => 'Agrega al menos una condición con tasa y cuota.';
 
   @override
   String get loansErrorCuota => 'La cuota debe ser mayor que cero.';
@@ -2554,12 +2485,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansSinLiquidacion => 'No se liquida';
 
   @override
-  String get loansNegAmortWarning =>
-      'Amortización negativa: la cuota no cubre los intereses.';
+  String get loansNegAmortWarning => 'Amortización negativa: la cuota no cubre los intereses.';
 
   @override
-  String get loansLimitWarning =>
-      'Se alcanzó el límite de períodos proyectados.';
+  String get loansLimitWarning => 'Se alcanzó el límite de períodos proyectados.';
 
   @override
   String get loansColNum => '#';
@@ -2601,8 +2530,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansExportError => 'No se pudo exportar el plan.';
 
   @override
-  String get loansPlanEditableHint =>
-      'Toca el interés de un pago real para ajustarlo.';
+  String get loansPlanEditableHint => 'Toca el interés de un pago real para ajustarlo.';
 
   @override
   String get loansEditInteresTitle => 'Editar interés';
@@ -2617,15 +2545,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansTotalRow => 'Totales';
 
   @override
-  String get loansCondicionesIntro =>
-      'Edita los tramos. El fin de cada tramo se calcula automáticamente.';
+  String get loansCondicionesIntro => 'Edita los tramos. El fin de cada tramo se calcula automáticamente.';
 
   @override
   String get loansCondicionApplied => 'Condiciones actualizadas.';
 
   @override
-  String get loansEstrategiasEmpty =>
-      'Crea una estrategia para comparar su impacto.';
+  String get loansEstrategiasEmpty => 'Crea una estrategia para comparar su impacto.';
 
   @override
   String get loansAddStrategy => '+ Agregar estrategia';
@@ -2685,8 +2611,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loansMetaFechaTitle => 'Meta de fecha';
 
   @override
-  String get loansMetaFechaHelp =>
-      'Calcula el abono mensual necesario para liquidar en esa fecha.';
+  String get loansMetaFechaHelp => 'Calcula el abono mensual necesario para liquidar en esa fecha.';
 
   @override
   String loansRequiredExtra(String monto) {

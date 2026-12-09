@@ -19,6 +19,10 @@ import '../../shared/widgets/animated_progress_bar.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 
+
+String _tr(BuildContext c, String es, String en) =>
+    Localizations.localeOf(c).languageCode == 'en' ? en : es;
+
 /// Presupuestos creados desde cero (elegir subcategoría + valor + límite).
 class BudgetsScreen extends ConsumerStatefulWidget {
   const BudgetsScreen({super.key});
@@ -434,30 +438,32 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                           TextButton(
                             key: const ValueKey('budgetStrategyOpen'),
                             onPressed: () => context.push('/budget-strategy'),
-                            child: const Text('Configurar'),
+                            child: Text(_tr(context, 'Configurar', 'Set up')),
                           ),
                         ],
                       ),
                       if (monthIncome <= 0)
                         Text(
-                          'Registra ingresos este mes para calcular tus objetivos 50/30/20.',
+                          _tr(context,
+                              'Registra ingresos este mes para calcular tus objetivos 50/30/20.',
+                              'Record income this month to compute your 50/30/20 goals.'),
                           style:
                               TextStyle(fontSize: 12, color: c.textSecondary),
                         )
                       else ...[
-                        bucketBar('Necesidades', 0.5, bucketAssigned('nec'),
+                        bucketBar(_tr(context, 'Necesidades', 'Needs'), 0.5, bucketAssigned('nec'),
                             c.primary),
                         bucketBar(
-                            'Gustos', 0.3, bucketAssigned('gust'), c.warning),
-                        bucketBar('Ahorro', 0.2, bucketAssigned('ahorro'),
+                            _tr(context, 'Gustos', 'Wants'), 0.3, bucketAssigned('gust'), c.warning),
+                        bucketBar(_tr(context, 'Ahorro', 'Savings'), 0.2, bucketAssigned('ahorro'),
                             c.success),
                         const SizedBox(height: 2),
                         Text(
                           unassigned >= 0
-                              ? 'Base cero · Ingreso ${money(monthIncome)} · '
-                                  'Asignado ${money(allocMonthly)} · '
-                                  'Sin asignar ${money(unassigned)}'
-                              : 'Base cero · Excedido en ${money(unassigned.abs())}',
+                              ? "${_tr(context, 'Base cero', 'Zero-based')} · ${_tr(context, 'Ingreso', 'Income')} ${money(monthIncome)} · "
+                                  "${_tr(context, 'Asignado', 'Allocated')} ${money(allocMonthly)} · "
+                                  "${_tr(context, 'Sin asignar', 'Unassigned')} ${money(unassigned)}"
+                              : "${_tr(context, 'Base cero', 'Zero-based')} · ${_tr(context, 'Excedido en', 'Over by')} ${money(unassigned.abs())}",
                           style: TextStyle(
                               fontSize: 12,
                               color: unassigned < 0

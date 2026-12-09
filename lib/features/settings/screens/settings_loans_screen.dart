@@ -9,6 +9,10 @@ import '../../../shared/widgets/main_nav_bar.dart';
 import '../settings_providers.dart';
 import '../widgets/settings_tiles.dart';
 
+String _tr(BuildContext c, String es, String en) =>
+    Localizations.localeOf(c).languageCode == 'en' ? en : es;
+
+
 /// Préstamos / Deudas — interruptor "Mostrar en Inicio" + acceso.
 class SettingsLoansScreen extends ConsumerWidget {
   const SettingsLoansScreen({super.key});
@@ -17,7 +21,7 @@ class SettingsLoansScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsAsync = ref.watch(appSettingsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Préstamos / Deudas')),
+      appBar: AppBar(title: Text(_tr(context, 'Préstamos / Deudas', 'Loans / Debts'))),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -34,9 +38,10 @@ class SettingsLoansScreen extends ConsumerWidget {
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 12),
                       secondary: const Icon(Icons.account_balance_outlined),
-                      title: const Text('Mostrar Préstamos / Deudas en Inicio'),
-                      subtitle: const Text(
-                          'Muestra la deuda y el acceso en la pantalla de Inicio'),
+                      title: Text(_tr(context, 'Mostrar Préstamos / Deudas en Inicio', 'Show Loans / Debts on Home')),
+                      subtitle: Text(_tr(context,
+                          'Muestra la deuda y el acceso en la pantalla de Inicio',
+                          'Shows debt and the entry point on Home')),
                       value: enabled,
                       onChanged: (v) async {
                         final repo =
@@ -53,8 +58,8 @@ class SettingsLoansScreen extends ConsumerWidget {
                     ),
                     SettingsItemTile(
                       icon: Icons.list_alt,
-                      title: 'Abrir Préstamos',
-                      subtitle: 'Gestionar préstamos, pagos y estrategias',
+                      title: _tr(context, 'Abrir Préstamos', 'Open Loans'),
+                      subtitle: _tr(context, 'Gestionar préstamos, pagos y estrategias', 'Manage loans, payments and strategies'),
                       enabled: enabled,
                       onTap: () => context.push('/loans'),
                     ),

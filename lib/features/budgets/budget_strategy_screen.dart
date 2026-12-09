@@ -28,6 +28,9 @@ class BudgetStrategyScreen extends ConsumerStatefulWidget {
 }
 
 class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
+  String _t(String es, String en) =>
+      Localizations.localeOf(context).languageCode == 'en' ? en : es;
+
   bool _loading = true;
   List<Budget> _budgets = const [];
   List<Category> _cats = const [];
@@ -35,11 +38,6 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
   final Map<int, TextEditingController> _amounts = {};
   final Map<int, String> _buckets = {};
 
-  static const _bucketLabels = {
-    'nec': 'Necesidades',
-    'gust': 'Gustos',
-    'ahorro': 'Ahorro',
-  };
 
   @override
   void initState() {
@@ -108,8 +106,11 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     final total = _totalAllocated();
     if (_income > 0 && total > _income + 0.005) {
       messenger.showSnackBar(SnackBar(
-          content: Text('Base cero: asignaste ${_money(total)} pero tu ingreso '
-              'es ${_money(_income)}. Reduce montos para no sobre-asignar.')));
+          content: Text(_t(
+              'Base cero: asignaste ${_money(total)} pero tu ingreso es '
+                  '${_money(_income)}. Reduce montos para no sobre-asignar.',
+              'Zero-based: you allocated ${_money(total)} but your income is '
+                  '${_money(_income)}. Reduce amounts to avoid over-allocation.'))));
       return;
     }
     final catRepo = await ref.read(categoryRepoProvider.future);
@@ -147,7 +148,7 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     ref.invalidate(dashboardProvider);
     if (!mounted) return;
     messenger.showSnackBar(
-        const SnackBar(content: Text('Estrategia guardada ✓')));
+        SnackBar(content: Text(_t('Estrategia guardada ✓', 'Strategy saved ✓'))));
     Navigator.pop(context);
   }
 
@@ -155,7 +156,7 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
   Widget build(BuildContext context) {
     final c = context.app.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Estrategia 50/30/20')),
+      appBar: AppBar(title: Text(_t('Estrategia 50/30/20', '50/30/20 strategy'))),
       bottomNavigationBar: const MainNavBar(location: '/budgets'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -164,14 +165,17 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
               children: [
                 _summaryCard(context),
                 const SizedBox(height: 12),
-                Text('Asignar por categoría',
+                Text(_t('Asignar por categoría', 'Assign by category'),
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: c.textPrimary)),
                 Text(
-                    'Clasifica cada categoría y define su monto mensual. '
-                    'La suma no puede superar tu ingreso (base cero).',
+                    _t(
+                        'Clasifica cada categoría y define su monto mensual. '
+                        'La suma no puede superar tu ingreso (base cero).',
+                        'Classify each category and set a monthly amount. The '
+                        'total cannot exceed your income (zero-based).'),
                     style: TextStyle(fontSize: 11, color: c.textSecondary)),
                 const SizedBox(height: 8),
                 for (final key in ['nec', 'gust', 'ahorro', 'none'])
@@ -181,7 +185,7 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
                   key: const ValueKey('budgetStrategySave'),
                   onPressed: _save,
                   icon: const Icon(Icons.save_outlined, size: 18),
-                  label: const Text('Guardar estrategia'),
+                  label: Text(_t('Guardar estrategia', 'Save strategy')),
                 ),
               ],
             ),
@@ -198,20 +202,21 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ingreso del mes: ${_money(_income)}',
+            Text("${_t('Ingreso del mes', 'Monthly income')}: ${_money(_income)}",
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            _bar('Necesidades', 0.5, _bucketTotal('nec'), c.primary),
-            _bar('Gustos', 0.3, _bucketTotal('gust'), c.warning),
-            _bar('Ahorro', 0.2, _bucketTotal('ahorro'), c.success),
+            _bar(_t('Necesidades', 'Needs'), 0.5, _bucketTotal('nec'), c.primary),
+            _bar(_t('Gustos', 'Wants'), 0.3, _bucketTotal('gust'), c.warning),
+            _bar(_t('Ahorro', 'Savings'), 0.2, _bucketTotal('ahorro'), c.success),
             const SizedBox(height: 8),
             Text(
               _income <= 0
-                  ? 'Registra ingresos este mes para calcular los objetivos 50/30/20.'
+                  ? _t('Registra ingresos este mes para calcular los objetivos 50/30/20.',
+                      'Record income this month to compute 50/30/20 goals.')
                   : diff >= 0
-                      ? 'Base cero · Asignado ${_money(total)} de ${_money(_income)} · '
-                          'Sin asignar ${_money(diff)}'
-                      : 'Base cero · Excedido en ${_money(-diff)} (reduce montos)',
+                      ? "${_t('Base cero', 'Zero-based')} · ${_t('Asignado', 'Allocated')} ${_money(total)} / ${_money(_income)} · "
+                          "${_t('Sin asignar', 'Unassigned')} ${_money(diff)}"
+                      : "${_t('Base cero', 'Zero-based')} · ${_t('Excedido en', 'Over by')} ${_money(-diff)}",
               style: TextStyle(
                   fontSize: 12,
                   color: diff < 0 ? c.danger : c.textSecondary),
@@ -262,7 +267,13 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
   Widget _bucketSection(BuildContext context, String key) {
     final c = context.app.colors;
     final items = _cats.where((x) => _buckets[x.id] == key).toList();
-    final title = key == 'none' ? 'Sin grupo' : _bucketLabels[key]!;
+    final title = key == 'none'
+        ? _t('Sin grupo', 'Ungrouped')
+        : (key == 'nec'
+            ? _t('Necesidades', 'Needs')
+            : key == 'gust'
+                ? _t('Gustos', 'Wants')
+                : _t('Ahorro', 'Savings'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

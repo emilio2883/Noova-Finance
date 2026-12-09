@@ -34,7 +34,10 @@ import '../../loans/loans_providers.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
+
 import '../settings_providers.dart';
+String _tr(BuildContext c, String es, String en) =>
+    Localizations.localeOf(c).languageCode == 'en' ? en : es;
 
 /// Datos y respaldos — importar/exportar, copia de seguridad, zona de peligro.
 /// Reubica los handlers existentes SIN reescribir su lógica (Art. IV).
@@ -104,9 +107,10 @@ class SettingsDataScreen extends ConsumerWidget {
                 key: const ValueKey('settings_item_sample_switch'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 secondary: const Icon(Icons.science_outlined),
-                title: const Text('Cargar datos de ejemplo'),
-                subtitle: const Text(
-                    'Actívalo para probar con datos; apágalo para quitarlos'),
+                title: Text(_tr(context, 'Cargar datos de ejemplo', 'Load sample data')),
+                subtitle: Text(_tr(context,
+                    'Actívalo para probar con datos; apágalo para quitarlos',
+                    'Turn on to try with data; turn off to remove it')),
                 value: on,
                 onChanged: (v) => _toggleSample(context, ref2, v),
               );

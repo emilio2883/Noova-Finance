@@ -185,7 +185,6 @@ void main() {
   final screenBySlug = <String, Type>{
     'general': SettingsGeneralScreen,
     'apariencia': SettingsAppearanceScreen,
-    'inversiones': SettingsInvestmentsScreen,
     'datos': SettingsDataScreen,
     'seguridad': SettingsSecurityScreen,
     'idioma': SettingsLanguageScreen,
@@ -205,7 +204,7 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key as ValueKey<String>).value.startsWith('settings_group_'))
           .length;
-      expect(groupKeys, 8);
+      expect(groupKeys, 7);
     });
 
     testWidgets('N2 · cada grupo abre su pantalla hija', (tester) async {
@@ -224,7 +223,6 @@ void main() {
         ['general', 'recurring', 'recurring'],
         ['general', 'subscriptions', 'subscriptions'],
         ['datos', 'import_excel', 'import'],
-        ['inversiones', 'investments_portfolio', 'investments'],
       ];
       for (final c in cases) {
         final router = await _pumpSettings(tester, _fake(investments: true));
@@ -251,17 +249,6 @@ void main() {
       await _tapItem(tester, 'voice');
       expect(fake.settings.voiceEntryEnabled, isTrue);
 
-      fake = _fake();
-      await _pumpSettings(tester, fake);
-      await _openGroup(tester, 'inversiones');
-      await _tapItem(tester, 'investments_show');
-      expect(fake.settings.investmentsEnabled, isTrue);
-
-      fake = _fake(navReminder: true);
-      await _pumpSettings(tester, fake);
-      await _openGroup(tester, 'inversiones');
-      await _tapItem(tester, 'investments_nav_reminder');
-      expect(fake.settings.navReminderEnabled, isFalse);
     });
 
     testWidgets('N5 · acciones abren su diálogo en ≤2 toques', (tester) async {
@@ -312,9 +299,6 @@ void main() {
         'voice',
         'voice_test',
         'dark_mode',
-        'investments_show',
-        'investments_nav_reminder',
-        'investments_portfolio',
         'about',
         'loans',
       };
@@ -359,8 +343,9 @@ void main() {
     testWidgets('N9 · acceso a Portafolio condicionado a Mostrar Inversiones',
         (tester) async {
       // Apagado → la fila existe pero NO navega.
-      await _pumpSettings(tester, _fake(investments: false));
-      await _openGroup(tester, 'inversiones');
+      final r1 = await _pumpSettings(tester, _fake(investments: false));
+      r1.go('/settings/inversiones');
+      await _frames(tester);
       expect(find.byKey(const ValueKey('settings_item_investments_portfolio')),
           findsOneWidget);
       await _tapItem(tester, 'investments_portfolio');
@@ -368,8 +353,9 @@ void main() {
       expect(find.text('investments'), findsNothing);
 
       // Encendido → navega a la pantalla del portafolio.
-      await _pumpSettings(tester, _fake(investments: true));
-      await _openGroup(tester, 'inversiones');
+      final r2 = await _pumpSettings(tester, _fake(investments: true));
+      r2.go('/settings/inversiones');
+      await _frames(tester);
       await _tapItem(tester, 'investments_portfolio');
       expect(find.text('investments'), findsWidgets);
     });

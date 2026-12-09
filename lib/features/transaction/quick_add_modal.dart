@@ -46,7 +46,6 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
   int? _categoryId;
   DateTime _date = DateTime.now();
   bool _recurring = false;
-  bool _saveAndAnother = false;
   int _formKey = 0;
   String? _initialAmount;
 
@@ -142,7 +141,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
     return amount != null && amount > Decimal.zero && _categoryId != null;
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool keepOpen = true}) async {
     if (!_isValid) return;
     final service = ref.read(transactionServiceProvider);
     final desc = _descCtrl.text.trim();
@@ -159,7 +158,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
     if (!mounted) return;
     // Guardado: el borrador ya no está pendiente (spec FR-007 edge).
     _releaseDraft();
-    if (_saveAndAnother) {
+    if (keepOpen) {
       setState(() {
         // Deja el formulario realmente vacío para la siguiente captura; si se
         // retuviera cualquier campo, `_hasDraftData` quedaría true y un resume
@@ -290,32 +289,35 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                 value: _recurring,
                 onChanged: (v) => setState(() => _recurring = v),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                secondary:
-                    Icon(Icons.playlist_add, color: context.app.colors.primary),
-                title: Text(l10n.quickAddSaveAndAnother),
-                subtitle: Text(l10n.quickAddSaveAndAnotherSub),
-                value: _saveAndAnother,
-                onChanged: (v) => setState(() => _saveAndAnother = v),
-              ),
               const SizedBox(height: 8),
 
-              // Save
-              FilledButton(
-                onPressed: _isValid ? _save : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: isExpense
-                      ? context.app.colors.expense
-                      : context.app.colors.income,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: Text(
-                  l10n.quickAddSave,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+              // Guardar y seguir (principal) · Cerrar (secundario)
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const ValueKey('quickAddSave'),
+                      onPressed: _isValid ? () => _save() : null,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isExpense
+                            ? context.app.colors.expense
+                            : context.app.colors.income,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l10n.quickAddSaveAndAnother,
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    key: const ValueKey('quickAddClose'),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l10n.commonClose),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
             ],

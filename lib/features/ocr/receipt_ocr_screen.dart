@@ -5,6 +5,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
@@ -40,6 +41,7 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
   bool _busy = false;
   String? _error;
   String? _status;
+  bool _manual = false;
 
   @override
   void initState() {
@@ -95,6 +97,37 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
         _busy = false;
         _error = 'No se pudo abrir/procesar la imagen: $e';
         _status = null;
+      });
+    }
+  }
+
+  Future<void> _pickFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+        withData: false,
+      );
+      final path = result?.files.single.path;
+      if (path == null) {
+        if (mounted) setState(() => _status = 'No se seleccionó ninguna imagen.');
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _path = path;
+        _manual = false;
+        _busy = true;
+        _error = null;
+        _parsed = null;
+        _status = 'Imagen lista. Leyendo el recibo…';
+      });
+      await _processImage(path);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'No se pudo abrir el archivo: $e';
       });
     }
   }
@@ -226,6 +259,28 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          key: const ValueKey('ocrFilePicker'),
+                          onPressed: _busy ? null : _pickFile,
+                          icon: const Icon(Icons.folder_open_outlined),
+                          label: const Text('Elegir archivo'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextButton.icon(
+                          key: const ValueKey('ocrManual'),
+                          onPressed: () => setState(() => _manual = true),
+                          icon: const Icon(Icons.edit_outlined),
+                          label: const Text('Entrada manual'),
+                        ),
+                      ),
+                    ],
+                  ),
                   if (_busy) ...[
                     const SizedBox(height: 10),
                     const LinearProgressIndicator(),
@@ -251,7 +306,7 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
               ),
             ),
           ),
-          if (_path != null) ...[
+          if (_path != null || _manual) ...[
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),

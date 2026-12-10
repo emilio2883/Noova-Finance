@@ -84,7 +84,10 @@ class _MiniStat extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(value,
               style: TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.bold, color: color)),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
         ),
       ],
     );

@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../shared/ui/error_state.dart';
-import '../../shared/ui/loading_state.dart';
+import '../../shared/ui/skeleton.dart';
 import '../../shared/widgets/noova_logo.dart';
 import '../../shared/widgets/profile_greeting.dart';
 import '../../core/utils/decimal_utils.dart';
@@ -69,7 +69,7 @@ class DashboardScreen extends ConsumerWidget {
         switchInCurve: AppMotion.standardDecelerate,
         switchOutCurve: AppMotion.standardAccelerate,
         child: dashboardAsync.when(
-          loading: () => const LoadingState(),
+          loading: () => const DashboardSkeleton(),
           error: (e, _) => ErrorState(
               message: l10n.dashLoadError,
               onRetry: () => ref.invalidate(dashboardProvider)),

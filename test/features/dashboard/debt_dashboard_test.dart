@@ -92,7 +92,10 @@ void main() {
             baseAnual: 360,
             convencion: Convencion.conv30360,
             modo: ModoPrestamo.calc,
-          )..fechaEmision = DateTime(2023, 1, 1)));
+          )
+            ..fechaEmision = DateTime(2023, 1, 1)
+            ..modoInicio = LoanStartMode.saldoActual
+            ..saldoActualBps = bps('1000.00')));
       await isar.writeTxn(() => isar.conditionSegments.put(ConditionSegment(
             loanId: idA,
             fechaInicio: DateTime(2023, 1, 1),

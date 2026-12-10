@@ -402,6 +402,7 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                     Text('${money(assigned)} / ${money(target)}',
                         style: TextStyle(
                             fontSize: 12,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                             color: over ? c.danger : c.textSecondary)),
                   ]),
                   const SizedBox(height: 4),
@@ -496,8 +497,10 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(l10n.budgetSpentOf(money(gSpent), money(gLimit)),
-                          style:
-                              TextStyle(fontSize: 12, color: c.textSecondary)),
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                              color: c.textSecondary)),
                       const SizedBox(height: 6),
                       AnimatedProgressBar(
                         value:
@@ -569,7 +572,9 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                                 l10n.budgetSpentLimitPeriod(
                                     money(sp), money(lim), periodLabel),
                                 style: TextStyle(
-                                    fontSize: 12, color: c.textSecondary)),
+                                    fontSize: 12,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                    color: c.textSecondary)),
                             const SizedBox(height: 6),
                             AnimatedProgressBar(
                               value: (pct / 100).clamp(0.0, 1.0),

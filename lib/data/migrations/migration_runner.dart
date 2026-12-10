@@ -5,6 +5,7 @@ import 'loans_migration.dart';
 import 'lots_migration.dart';
 import 'pin_security_migration.dart';
 import 'retirement_migration.dart';
+import 'loans_v2_migration.dart';
 
 /// Runs app-level, versioned data migrations once at startup.
 ///
@@ -16,7 +17,7 @@ class MigrationRunner {
   const MigrationRunner._();
 
   /// Latest data-schema version known to this build.
-  static const int currentVersion = RetirementMigration.targetVersion;
+  static const int currentVersion = LoansV2Migration.targetVersion;
 
   /// [pinHasher] is injectable for tests to force the secure-store failure path;
   /// production uses [PinHasher.hash] via the migration default.
@@ -46,6 +47,10 @@ class MigrationRunner {
     if (version >= 3 && version < 4) {
       await RetirementMigration.upgrade(isar);
       version = 4;
+    }
+    if (version >= 4 && version < 5) {
+      await LoansV2Migration.upgrade(isar);
+      version = 5;
     }
 
     // Re-read so a pinHash written by the migration is not clobbered by the

@@ -39,6 +39,7 @@ import '../features/settings/screens/settings_about_screen.dart';
 import '../features/investments/investments_screen.dart';
 import '../features/loans/loans_screen.dart';
 import '../features/loans/loan_edit_screen.dart';
+import '../features/loans/loan_wizard_screen.dart';
 import '../features/loans/loan_detail_screen.dart';
 import '../features/retirement/retirement_screen.dart';
 import '../features/retirement/products_screen.dart';
@@ -164,7 +165,7 @@ GoRouter buildRouter() {
       ),
       GoRoute(
         path: '/loans/new',
-        builder: (context, state) => const LoanEditScreen(),
+        builder: (context, state) => const LoanWizardScreen(),
       ),
       GoRoute(
         path: '/loans/:id',

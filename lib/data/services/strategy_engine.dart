@@ -225,7 +225,7 @@ class StrategyEngine {
         : conds
             .reduce((a, b) => b.fechaInicio.isAfter(a.fechaInicio) ? b : a)
             .cuotaBps;
-    final saldo = loan.saldoInicialBps ?? loan.principalBps;
+    final saldo = DecimalUtils.toBps(LoanCalculator.startingBalance(loan));
     final now = DateTime.now();
     final out = <Strategy>[];
     String m0(int bpsVal) => (bpsVal / 10000).toStringAsFixed(0);

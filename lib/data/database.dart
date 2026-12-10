@@ -20,6 +20,8 @@ import 'models/strategy.dart';
 import 'models/pending_capture.dart';
 import 'models/merchant_rule.dart';
 import 'models/card_account.dart';
+import 'models/loan_collateral.dart';
+import 'models/loan_valuation.dart';
 import 'models/retirement_profile.dart';
 import 'models/retirement_product.dart';
 import 'models/retirement_scenario.dart';
@@ -57,6 +59,8 @@ class AppDatabase {
         RetirementProductSchema,
         RetirementScenarioSchema,
         RetirementHoldingSchema,
+        LoanCollateralSchema,
+        LoanValuationSchema,
       ],
       directory: dir.path,
       name: 'noova_finance',

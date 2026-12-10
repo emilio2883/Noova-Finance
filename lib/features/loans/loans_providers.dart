@@ -1,11 +1,15 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/utils/decimal_utils.dart';
 import '../../data/models/condition_segment.dart';
 import '../../data/models/loan.dart';
+import '../../core/utils/decimal_utils.dart';
 import '../../data/models/loan_payment.dart';
 import '../../data/models/strategy.dart';
+import '../../data/models/loan_collateral.dart';
+import '../../data/models/loan_valuation.dart';
+import '../../data/repositories/loan_collateral_repo.dart';
+import '../../data/repositories/loan_valuation_repo.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/condition_segment_repo.dart';
 import '../../data/repositories/loan_payment_repo.dart';
@@ -35,6 +39,18 @@ final loanPaymentRepoProvider =
 final strategyRepoProvider = FutureProvider<StrategyRepository>((ref) async {
   final isar = await ref.watch(isarProvider.future);
   return StrategyRepository(isar);
+});
+
+final loanCollateralRepoProvider =
+    FutureProvider<LoanCollateralRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return LoanCollateralRepository(isar);
+});
+
+final loanValuationRepoProvider =
+    FutureProvider<LoanValuationRepository>((ref) async {
+  final isar = await ref.watch(isarProvider.future);
+  return LoanValuationRepository(isar);
 });
 
 final loanExcelExporterProvider = Provider<LoanExcelExporter>((ref) {
@@ -83,13 +99,14 @@ class LoanListEntry {
     List<LoanPayment> pagos,
   ) {
     final plan = LoanCalculator.build(loan, conds, pagos: pagos);
-    final saldoInicial =
-        DecimalUtils.fromBps(loan.saldoInicialBps ?? loan.principalBps);
+    final saldoInicial = LoanCalculator.startingBalance(loan);
     // Use the as-of-today amortization (real + projected installments already
     // elapsed), so a loan started years ago shows its CURRENT balance, not the
     // initial principal.
     final capitalPagado = plan.capitalPagado;
-    final saldoActual = plan.saldoHoy;
+    final saldoActual = loan.modoInicio == LoanStartMode.saldoActual
+        ? DecimalUtils.fromBps(loan.saldoActualBps ?? loan.principalBps)
+        : plan.saldoHoy;
     var pct = Decimal.zero;
     if (saldoInicial > Decimal.zero) {
       pct = (capitalPagado.toRational() / saldoInicial.toRational())
@@ -155,6 +172,8 @@ class LoanDetail {
   final List<LoanPayment> pagos;
   final List<Strategy> strategies;
   final LoanPlan plan;
+  final LoanCollateral? collateral;
+  final List<LoanValuation> valuations;
 
   const LoanDetail({
     required this.loan,
@@ -162,6 +181,8 @@ class LoanDetail {
     required this.pagos,
     required this.strategies,
     required this.plan,
+    this.collateral,
+    this.valuations = const [],
   });
 }
 
@@ -178,6 +199,10 @@ final loanDetailProvider =
   final conds = await condRepo.byLoan(id);
   final pagos = await payRepo.byLoan(id);
   final strategies = await stratRepo.byLoan(id);
+  final collateralRepo = await ref.watch(loanCollateralRepoProvider.future);
+  final valuationRepo = await ref.watch(loanValuationRepoProvider.future);
+  final collateral = await collateralRepo.byLoan(id);
+  final valuations = await valuationRepo.byLoan(id);
   final plan = LoanCalculator.build(loan, conds, pagos: pagos);
 
   return LoanDetail(
@@ -186,5 +211,7 @@ final loanDetailProvider =
     pagos: pagos,
     strategies: strategies,
     plan: plan,
+    collateral: collateral,
+    valuations: valuations,
   );
 });

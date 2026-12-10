@@ -11,10 +11,13 @@ import 'widgets/loan_condiciones_tab.dart';
 import 'widgets/loan_estrategias_tab.dart';
 import 'widgets/loan_plan_tab.dart';
 import 'widgets/loan_resumen_tab.dart';
+import 'widgets/loan_equity_tab.dart';
 import '../../data/models/condition_segment.dart';
+import '../../data/models/loan.dart';
 import '../../data/models/loan_payment.dart';
 import '../../data/models/strategy.dart';
 import '../../data/services/loan_calculator.dart';
+import '../../core/utils/decimal_utils.dart';
 
 /// Detail view with the four tabs (Resumen · Plan · Condiciones · Estrategias).
 /// Holds a local working copy of segments/payments/strategies so tab-local
@@ -115,9 +118,24 @@ class _LoanDetailViewState extends State<LoanDetailView> {
     final c = context.app.colors;
     final loan = widget.detail.loan;
     final plan = _plan;
+    final hasCollateral = loan.tipo == LoanType.hipotecarioVivienda ||
+        loan.tipo == LoanType.hipotecarioInversion ||
+        loan.tipo == LoanType.autoNuevo ||
+        loan.tipo == LoanType.autoUsado;
+    final tabs = <Widget>[
+      Tab(text: l10n.loansTabResumen),
+      Tab(text: l10n.loansTabPlan),
+      Tab(text: l10n.loansTabCondiciones),
+      Tab(text: l10n.loansTabEstrategias),
+      if (hasCollateral) const Tab(text: 'Valor'),
+      if (hasCollateral) const Tab(text: 'Venta'),
+      const Tab(text: 'Aprender'),
+    ];
+    final currentBalanceBps = loan.saldoActualBps ??
+        DecimalUtils.toBps(plan.saldoHoy);
 
     return DefaultTabController(
-      length: 4,
+      length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
           title: Text(loan.nombre),
@@ -127,12 +145,7 @@ class _LoanDetailViewState extends State<LoanDetailView> {
             labelColor: c.primary,
             unselectedLabelColor: c.textSecondary,
             indicatorColor: c.primary,
-            tabs: [
-              Tab(text: l10n.loansTabResumen),
-              Tab(text: l10n.loansTabPlan),
-              Tab(text: l10n.loansTabCondiciones),
-              Tab(text: l10n.loansTabEstrategias),
-            ],
+            tabs: tabs,
           ),
         ),
         body: TabBarView(
@@ -160,6 +173,20 @@ class _LoanDetailViewState extends State<LoanDetailView> {
               onUpdateStrategy: _updateStrategy,
               onDeleteStrategy: _deleteStrategy,
             ),
+            if (hasCollateral)
+              LoanEquityTab(
+                loan: loan,
+                collateral: widget.detail.collateral,
+                valuations: widget.detail.valuations,
+                saldoActualBps: currentBalanceBps,
+              ),
+            if (hasCollateral)
+              LoanSaleTab(
+                saldoActualBps: currentBalanceBps,
+                valorCompraBps: widget.detail.collateral?.valorCompraBps ?? 0,
+                valorMercadoBps: widget.detail.collateral?.valorMercadoActualBps ?? 0,
+              ),
+            const LoanLearningTab(),
           ],
         ),
       ),

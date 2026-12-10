@@ -127,6 +127,19 @@ class LoanCalculator {
   /// Builds the amortization plan for [loan] with its [conds] (segments) and,
   /// in `real` mode, the bank [pagos]. An optional [strategy], [extraMensual]
   /// and one-time [pagoUnico] add capital to the **projected** portion only.
+  /// Starting balance used by the calculator. In `saldoActual` mode it is the
+  /// cut-off balance; otherwise `saldoInicialBps ?? principalBps`.
+  static Decimal startingBalance(Loan loan) => _fromBps(
+      loan.modoInicio == LoanStartMode.saldoActual
+          ? (loan.saldoActualBps ?? loan.principalBps)
+          : (loan.saldoInicialBps ?? loan.principalBps));
+
+  /// Anchor date: cut-off date for existing loans, issue date otherwise.
+  static DateTime startingDate(Loan loan) =>
+      loan.modoInicio == LoanStartMode.saldoActual
+          ? (loan.fechaCorte ?? loan.fechaEmision)
+          : loan.fechaEmision;
+
   static LoanPlan build(
     Loan loan,
     List<ConditionSegment> conds, {
@@ -181,8 +194,8 @@ class LoanCalculator {
     final is30360 = conv == Convencion.conv30360;
 
     final rows = <AmortRow>[];
-    var saldo = _fromBps(loan.saldoInicialBps ?? loan.principalBps);
-    var prevDate = loan.fechaEmision;
+    var saldo = startingBalance(loan);
+    var prevDate = startingDate(loan);
     var liquidado = false;
     var negAmort = false;
     var reached1500 = false;
@@ -242,12 +255,20 @@ class LoanCalculator {
     // --- Projection with the formula (D5) ---
     if (!liquidado && !negAmort && saldo > Decimal.zero) {
       var oneTimeApplied = oneTimeDate == null;
+      var firstProjected = true;
       while (saldo > Decimal.zero) {
         if (rows.length >= _maxPeriods) {
           reached1500 = true;
           break;
         }
-        final fecha = _nextDate(prevDate, loan.diaPago);
+        var fecha = _nextDate(prevDate, loan.diaPago);
+        if (firstProjected &&
+            loan.modoInicio == LoanStartMode.saldoActual &&
+            loan.fechaProximoPago != null &&
+            !loan.fechaProximoPago!.isBefore(prevDate)) {
+          fecha = loan.fechaProximoPago!;
+        }
+        firstProjected = false;
         final cul = loan.fechaCulminacion;
         if (cul != null && fecha.isAfter(cul)) break; // out of loan life
         final dias = is30360 ? 30 : fecha.difference(prevDate).inDays;
@@ -319,7 +340,7 @@ class LoanCalculator {
 
     // Upper bound: paying the whole starting balance as extra pays it off in the
     // first projected period (monotonic worst case).
-    final hiSeed = _fromBps(loan.saldoInicialBps ?? loan.principalBps);
+    final hiSeed = startingBalance(loan);
     final hiPlan = build(loan, conds, pagos: pagos, extraMensual: hiSeed);
     if (hiPlan.fechaLiquidacion == null ||
         hiPlan.fechaLiquidacion!.isAfter(meta)) {
@@ -404,7 +425,7 @@ class LoanCalculator {
       comisionTotal += r.comision;
       totalPagadoAcum += r.totalPagado;
     }
-    final saldoInicial = _fromBps(loan.saldoInicialBps ?? loan.principalBps);
+    final saldoInicial = startingBalance(loan);
     final saldoActual = rows.isNotEmpty ? rows.last.saldo : saldoInicial;
 
     // As-of-today snapshot (only rows already dated).

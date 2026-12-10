@@ -1,0 +1,353 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:noova_finance/theme/app_theme.dart';
+import '../../core/utils/decimal_utils.dart';
+import '../../data/models/condition_segment.dart';
+import '../../data/models/loan.dart';
+import '../../data/models/loan_collateral.dart';
+import '../../data/models/loan_valuation.dart';
+import 'loans_providers.dart';
+
+
+
+class LoanWizardScreen extends ConsumerStatefulWidget {
+  const LoanWizardScreen({super.key});
+
+  @override
+  ConsumerState<LoanWizardScreen> createState() => _LoanWizardScreenState();
+}
+
+class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
+  int _step = 0;
+  LoanType _tipo = LoanType.hipotecarioVivienda;
+  LoanStartMode _mode = LoanStartMode.saldoActual;
+  int _base = 360;
+  Convencion _conv = Convencion.conv30360;
+
+  late final Map<String, TextEditingController> c = {
+    'nombre': TextEditingController(text: 'Préstamo'),
+    'banco': TextEditingController(),
+    'monto': TextEditingController(),
+    'saldo': TextEditingController(),
+    'corte': TextEditingController(text: _date(DateTime.now())),
+    'proximo': TextEditingController(
+        text: _date(DateTime(DateTime.now().year, DateTime.now().month + 1, 1))),
+    'tasa': TextEditingController(text: '6.25'),
+    'cuota': TextEditingController(),
+    'seguro': TextEditingController(),
+    'comision': TextEditingController(),
+    'feci': TextEditingController(text: '0.00'),
+    'diaPago': TextEditingController(text: '1'),
+    'plazo': TextEditingController(),
+    'precio': TextEditingController(),
+    'avaluo': TextEditingController(),
+    'mercado': TextEditingController(),
+    'abono': TextEditingController(),
+    'descuento': TextEditingController(),
+    'voucher': TextEditingController(),
+    'gastos': TextEditingController(),
+    'comisionBanco': TextEditingController(),
+    'otros': TextEditingController(),
+    'direccion': TextEditingController(),
+    'marca': TextEditingController(),
+    'modelo': TextEditingController(),
+    'anio': TextEditingController(),
+  };
+
+  static String _date(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  DateTime _parseDate(String s, DateTime fallback) =>
+      DateTime.tryParse(s.trim()) ?? fallback;
+
+  Decimal _amount(String k) => DecimalUtils.tryParse(c[k]!.text) ?? Decimal.zero;
+  int _bps(String k) => DecimalUtils.toBps(_amount(k));
+  int _rate(String k) =>
+      (_amount(k) * Decimal.fromInt(100)).round().toBigInt().toInt();
+
+  @override
+  void dispose() {
+    for (final x in c.values) {
+      x.dispose();
+    }
+    super.dispose();
+  }
+
+  bool get _hasCollateral =>
+      _tipo == LoanType.hipotecarioVivienda ||
+      _tipo == LoanType.hipotecarioInversion ||
+      _tipo == LoanType.autoNuevo ||
+      _tipo == LoanType.autoUsado;
+
+  Future<void> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saldoActual = _bps('saldo');
+    final monto = _bps('monto');
+    if (_mode == LoanStartMode.saldoActual && saldoActual <= 0) {
+      messenger.showSnackBar(const SnackBar(content: Text('Ingresa el saldo de capital al corte.')));
+      return;
+    }
+    if (_mode == LoanStartMode.originacion && monto <= 0) {
+      messenger.showSnackBar(const SnackBar(content: Text('Ingresa el monto original.')));
+      return;
+    }
+    final corte = _parseDate(c['corte']!.text, DateTime.now());
+    final emision = _mode == LoanStartMode.originacion ? corte : corte;
+    final loan = Loan(
+      nombre: c['nombre']!.text.trim().isEmpty ? 'Préstamo' : c['nombre']!.text.trim(),
+      banco: c['banco']!.text.trim().isEmpty ? null : c['banco']!.text.trim(),
+      tipo: _tipo,
+      modoInicio: _mode,
+      principalBps: _mode == LoanStartMode.saldoActual ? saldoActual : monto,
+      montoOriginalBps: monto > 0 ? monto : null,
+      fechaCorte: _mode == LoanStartMode.saldoActual ? corte : null,
+      saldoActualBps: _mode == LoanStartMode.saldoActual ? saldoActual : null,
+      saldoInicialBps: _mode == LoanStartMode.saldoActual ? saldoActual : null,
+      fechaProximoPago: _mode == LoanStartMode.saldoActual
+          ? _parseDate(c['proximo']!.text, DateTime(corte.year, corte.month + 1, corte.day))
+          : null,
+      diaPago: int.tryParse(c['diaPago']!.text) ?? 1,
+      baseAnual: _base,
+      convencion: _conv,
+      modo: ModoPrestamo.calc,
+      tasaActualBps: _rate('tasa'),
+      cuotaActualBps: _bps('cuota'),
+      seguroActualBps: _bps('seguro'),
+      comisionActualBps: _bps('comision'),
+      feciActualBps: _rate('feci'),
+      plazoRestanteMeses: int.tryParse(c['plazo']!.text),
+    );
+    loan.fechaEmision = emision;
+    final loanRepo = await ref.read(loanRepoProvider.future);
+    final condRepo = await ref.read(conditionSegmentRepoProvider.future);
+    final id = await loanRepo.insert(loan);
+    final seg = ConditionSegment(
+      loanId: id,
+      fechaInicio: _mode == LoanStartMode.saldoActual ? corte : emision,
+      tasaBps: _rate('tasa'),
+      cuotaBps: _bps('cuota'),
+      seguroBps: _bps('seguro'),
+      comisionBps: _bps('comision'),
+      feciBps: _rate('feci'),
+    );
+    await condRepo.insert(seg);
+
+    if (_hasCollateral) {
+      final collateral = LoanCollateral(
+        loanId: id,
+        tipoGarantia: _tipo == LoanType.autoNuevo || _tipo == LoanType.autoUsado
+            ? CollateralType.vehiculo
+            : CollateralType.inmueble,
+        descripcion: c['nombre']!.text.trim(),
+        direccion: c['direccion']!.text.trim().isEmpty ? null : c['direccion']!.text.trim(),
+        valorCompraBps: _bps('precio'),
+        avaluoBancoBps: _amount('avaluo') > Decimal.zero ? _bps('avaluo') : null,
+        valorMercadoActualBps: _amount('mercado') > Decimal.zero ? _bps('mercado') : _bps('precio'),
+        abonoInicialBps: _amount('abono') > Decimal.zero ? _bps('abono') : null,
+        descuentoPromotorBps: _amount('descuento') > Decimal.zero ? _bps('descuento') : null,
+        voucherBps: _amount('voucher') > Decimal.zero ? _bps('voucher') : null,
+        gastosCierreBps: _amount('gastos') > Decimal.zero ? _bps('gastos') : null,
+        comisionBancariaBps: _amount('comisionBanco') > Decimal.zero ? _bps('comisionBanco') : null,
+        otrosGastosBps: _amount('otros') > Decimal.zero ? _bps('otros') : null,
+        marca: c['marca']!.text.trim().isEmpty ? null : c['marca']!.text.trim(),
+        modelo: c['modelo']!.text.trim().isEmpty ? null : c['modelo']!.text.trim(),
+        anio: int.tryParse(c['anio']!.text),
+      );
+      final colRepo = await ref.read(loanCollateralRepoProvider.future);
+      await colRepo.upsert(collateral);
+      if (collateral.valorMercadoActualBps > 0) {
+        final valRepo = await ref.read(loanValuationRepoProvider.future);
+        await valRepo.insert(LoanValuation(
+          loanId: id,
+          valorBps: collateral.valorMercadoActualBps,
+          fuente: ValuationSource.mercado,
+        ));
+      }
+    }
+
+    ref.invalidate(loansListProvider);
+    ref.invalidate(loansDebtProvider);
+    ref.invalidate(loanDetailProvider(id));
+    if (!mounted) return;
+    context.pop();
+  }
+
+  Widget _field(String k, String label, {String? suffix, bool number = true}) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          key: ValueKey('wizard_$k'),
+          controller: c[k],
+          keyboardType: number
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.text,
+          decoration: InputDecoration(labelText: label, suffixText: suffix, isDense: true),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final c0 = context.app.colors;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nuevo préstamo')),
+      body: Stepper(
+        currentStep: _step,
+        onStepContinue: () {
+          final last = _hasCollateral ? 3 : 2;
+          if (_step < last) {
+            setState(() => _step++);
+          } else {
+            _save();
+          }
+        },
+        onStepCancel: () {
+          if (_step > 0) setState(() => _step--);
+        },
+        controlsBuilder: (context, details) => Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(
+            children: [
+              FilledButton(
+                key: const ValueKey('loanWizardContinue'),
+                onPressed: details.onStepContinue,
+                child: Text(_step >= (_hasCollateral ? 3 : 2) ? 'Guardar préstamo' : 'Continuar'),
+              ),
+              const SizedBox(width: 8),
+              if (_step > 0)
+                TextButton(onPressed: details.onStepCancel, child: const Text('Atrás')),
+            ],
+          ),
+        ),
+        steps: [
+          Step(
+            title: const Text('Tipo de préstamo'),
+            isActive: _step >= 0,
+            content: Column(
+              children: [
+                DropdownButtonFormField<LoanType>(
+                  key: const ValueKey('wizard_type'),
+                  value: _tipo,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Tipo', isDense: true),
+                  items: [
+                    for (final t in LoanType.values)
+                      DropdownMenuItem(value: t, child: Text(loanTypeLabel(t))),
+                  ],
+                  onChanged: (v) => setState(() => _tipo = v!),
+                ),
+                const SizedBox(height: 8),
+                _field('nombre', 'Nombre del préstamo', number: false),
+                _field('banco', 'Banco / entidad (opcional)', number: false),
+              ],
+            ),
+          ),
+          Step(
+            title: const Text('Modo de inicio'),
+            isActive: _step >= 1,
+            content: Column(
+              children: [
+                SegmentedButton<LoanStartMode>(
+                  segments: const [
+                    ButtonSegment(value: LoanStartMode.saldoActual, label: Text('Ya tengo el préstamo')),
+                    ButtonSegment(value: LoanStartMode.originacion, label: Text('Desde originación')),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (v) => setState(() => _mode = v.first),
+                ),
+                const SizedBox(height: 10),
+                if (_mode == LoanStartMode.saldoActual) ...[
+                  _field('saldo', 'Saldo de capital al corte', suffix: 'USD'),
+                  _field('corte', 'Fecha de corte (AAAA-MM-DD)', number: false),
+                  _field('proximo', 'Próximo pago (AAAA-MM-DD)', number: false),
+                  _field('plazo', 'Plazo restante (meses, opcional)'),
+                ] else ...[
+                  _field('monto', 'Monto original', suffix: 'USD'),
+                  _field('corte', 'Fecha de emisión (AAAA-MM-DD)', number: false),
+                  _field('diaPago', 'Día de pago'),
+                ],
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(child: _field('tasa', 'Tasa anual', suffix: '%')),
+                    const SizedBox(width: 8),
+                    Expanded(child: _field('cuota', 'Cuota mensual', suffix: 'USD')),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(child: _field('seguro', 'Seguro / mes', suffix: 'USD')),
+                    const SizedBox(width: 8),
+                    Expanded(child: _field('comision', 'Comisión / mes', suffix: 'USD')),
+                  ],
+                ),
+                _field('feci', 'FECI anual', suffix: '%'),
+              ],
+            ),
+          ),
+          Step(
+            title: const Text('Convención y revisión'),
+            isActive: _step >= 2,
+            content: Column(
+              children: [
+                DropdownButtonFormField<int>(
+                  key: const ValueKey('wizard_base'),
+                  value: _base,
+                  decoration: const InputDecoration(labelText: 'Base anual', isDense: true),
+                  items: const [
+                    DropdownMenuItem(value: 360, child: Text('360')),
+                    DropdownMenuItem(value: 365, child: Text('365')),
+                  ],
+                  onChanged: (v) => setState(() => _base = v!),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<Convencion>(
+                  key: const ValueKey('wizard_conv'),
+                  value: _conv,
+                  decoration: const InputDecoration(labelText: 'Convención', isDense: true),
+                  items: const [
+                    DropdownMenuItem(value: Convencion.conv30360, child: Text('30/360')),
+                    DropdownMenuItem(value: Convencion.actual360, child: Text('Días reales / 360')),
+                    DropdownMenuItem(value: Convencion.actual365, child: Text('Días reales / 365')),
+                  ],
+                  onChanged: (v) => setState(() => _conv = v!),
+                ),
+                const SizedBox(height: 10),
+                Text('El plan se proyecta desde hoy en modo saldo actual, sin reconstruir el pasado.',
+                    style: TextStyle(fontSize: 11, color: c0.textSecondary)),
+              ],
+            ),
+          ),
+          if (_hasCollateral)
+            Step(
+              title: const Text('Valor y garantía'),
+              isActive: _step >= 3,
+              content: Column(
+                children: [
+                  _field('precio', 'Precio de compra', suffix: 'USD'),
+                  _field('avaluo', 'Avalúo bancario (opcional)', suffix: 'USD'),
+                  _field('mercado', 'Valor de mercado actual', suffix: 'USD'),
+                  _field('abono', 'Abono inicial', suffix: 'USD'),
+                  _field('descuento', 'Descuento del promotor', suffix: 'USD'),
+                  _field('voucher', 'Voucher', suffix: 'USD'),
+                  _field('gastos', 'Gastos de cierre', suffix: 'USD'),
+                  _field('comisionBanco', 'Comisión bancaria', suffix: 'USD'),
+                  _field('otros', 'Otros gastos', suffix: 'USD'),
+                  _field('direccion', 'Dirección (opcional)', number: false),
+                  if (_tipo == LoanType.autoNuevo || _tipo == LoanType.autoUsado) ...[
+                    Row(children: [
+                      Expanded(child: _field('marca', 'Marca', number: false)),
+                      const SizedBox(width: 8),
+                      Expanded(child: _field('modelo', 'Modelo', number: false)),
+                    ]),
+                    _field('anio', 'Año'),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

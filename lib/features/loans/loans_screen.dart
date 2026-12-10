@@ -169,13 +169,11 @@ class _LoanCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (loan.banco != null && loan.banco!.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  loan.banco!,
-                  style: TextStyle(fontSize: 12, color: c.textSecondary),
-                ),
-              ],
+              const SizedBox(height: 2),
+              Text(
+                '${loanTypeLabel(loan.tipo)}${loan.banco == null || loan.banco!.isEmpty ? '' : ' · ${loan.banco}'}',
+                style: TextStyle(fontSize: 12, color: c.textSecondary),
+              ),
               const SizedBox(height: 10),
               Row(
                 children: [

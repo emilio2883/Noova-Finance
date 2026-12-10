@@ -32,83 +32,172 @@ const LoanSchema = CollectionSchema(
       name: r'baseAnual',
       type: IsarType.long,
     ),
-    r'convencion': PropertySchema(
+    r'comisionActualBps': PropertySchema(
       id: 3,
+      name: r'comisionActualBps',
+      type: IsarType.long,
+    ),
+    r'convencion': PropertySchema(
+      id: 4,
       name: r'convencion',
       type: IsarType.string,
       enumMap: _LoanconvencionEnumValueMap,
     ),
     r'createdAt': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'createdAt',
       type: IsarType.dateTime,
     ),
+    r'cuotaActualBps': PropertySchema(
+      id: 6,
+      name: r'cuotaActualBps',
+      type: IsarType.long,
+    ),
     r'diaPago': PropertySchema(
-      id: 5,
+      id: 7,
       name: r'diaPago',
       type: IsarType.long,
     ),
     r'estado': PropertySchema(
-      id: 6,
+      id: 8,
       name: r'estado',
       type: IsarType.string,
       enumMap: _LoanestadoEnumValueMap,
     ),
+    r'fechaCorte': PropertySchema(
+      id: 9,
+      name: r'fechaCorte',
+      type: IsarType.dateTime,
+    ),
     r'fechaCulminacion': PropertySchema(
-      id: 7,
+      id: 10,
       name: r'fechaCulminacion',
       type: IsarType.dateTime,
     ),
     r'fechaEmision': PropertySchema(
-      id: 8,
+      id: 11,
       name: r'fechaEmision',
       type: IsarType.dateTime,
     ),
+    r'fechaPrimerPago': PropertySchema(
+      id: 12,
+      name: r'fechaPrimerPago',
+      type: IsarType.dateTime,
+    ),
+    r'fechaProximoPago': PropertySchema(
+      id: 13,
+      name: r'fechaProximoPago',
+      type: IsarType.dateTime,
+    ),
+    r'fechaVencimiento': PropertySchema(
+      id: 14,
+      name: r'fechaVencimiento',
+      type: IsarType.dateTime,
+    ),
+    r'feciActualBps': PropertySchema(
+      id: 15,
+      name: r'feciActualBps',
+      type: IsarType.long,
+    ),
     r'feciBps': PropertySchema(
-      id: 9,
+      id: 16,
       name: r'feciBps',
       type: IsarType.long,
     ),
+    r'loanStatus': PropertySchema(
+      id: 17,
+      name: r'loanStatus',
+      type: IsarType.string,
+      enumMap: _LoanloanStatusEnumValueMap,
+    ),
     r'modo': PropertySchema(
-      id: 10,
+      id: 18,
       name: r'modo',
       type: IsarType.string,
       enumMap: _LoanmodoEnumValueMap,
     ),
+    r'modoInicio': PropertySchema(
+      id: 19,
+      name: r'modoInicio',
+      type: IsarType.string,
+      enumMap: _LoanmodoInicioEnumValueMap,
+    ),
     r'moneda': PropertySchema(
-      id: 11,
+      id: 20,
       name: r'moneda',
       type: IsarType.string,
     ),
+    r'montoOriginalBps': PropertySchema(
+      id: 21,
+      name: r'montoOriginalBps',
+      type: IsarType.long,
+    ),
     r'nombre': PropertySchema(
-      id: 12,
+      id: 22,
       name: r'nombre',
       type: IsarType.string,
     ),
     r'notas': PropertySchema(
-      id: 13,
+      id: 23,
       name: r'notas',
       type: IsarType.string,
     ),
+    r'plazoRestanteMeses': PropertySchema(
+      id: 24,
+      name: r'plazoRestanteMeses',
+      type: IsarType.long,
+    ),
     r'principalBps': PropertySchema(
-      id: 14,
+      id: 25,
       name: r'principalBps',
       type: IsarType.long,
     ),
+    r'proposito': PropertySchema(
+      id: 26,
+      name: r'proposito',
+      type: IsarType.string,
+      enumMap: _LoanpropositoEnumValueMap,
+    ),
+    r'saldoActualBps': PropertySchema(
+      id: 27,
+      name: r'saldoActualBps',
+      type: IsarType.long,
+    ),
     r'saldoBancoBps': PropertySchema(
-      id: 15,
+      id: 28,
       name: r'saldoBancoBps',
       type: IsarType.long,
     ),
     r'saldoBancoFecha': PropertySchema(
-      id: 16,
+      id: 29,
       name: r'saldoBancoFecha',
       type: IsarType.dateTime,
     ),
     r'saldoInicialBps': PropertySchema(
-      id: 17,
+      id: 30,
       name: r'saldoInicialBps',
       type: IsarType.long,
+    ),
+    r'seguroActualBps': PropertySchema(
+      id: 31,
+      name: r'seguroActualBps',
+      type: IsarType.long,
+    ),
+    r'tasaActualBps': PropertySchema(
+      id: 32,
+      name: r'tasaActualBps',
+      type: IsarType.long,
+    ),
+    r'tasaOriginalBps': PropertySchema(
+      id: 33,
+      name: r'tasaOriginalBps',
+      type: IsarType.long,
+    ),
+    r'tipo': PropertySchema(
+      id: 34,
+      name: r'tipo',
+      type: IsarType.string,
+      enumMap: _LoantipoEnumValueMap,
     )
   },
   estimateSize: _loanEstimateSize,
@@ -139,7 +228,9 @@ int _loanEstimateSize(
   }
   bytesCount += 3 + object.convencion.name.length * 3;
   bytesCount += 3 + object.estado.name.length * 3;
+  bytesCount += 3 + object.loanStatus.name.length * 3;
   bytesCount += 3 + object.modo.name.length * 3;
+  bytesCount += 3 + object.modoInicio.name.length * 3;
   bytesCount += 3 + object.moneda.length * 3;
   bytesCount += 3 + object.nombre.length * 3;
   {
@@ -148,6 +239,13 @@ int _loanEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.proposito;
+    if (value != null) {
+      bytesCount += 3 + value.name.length * 3;
+    }
+  }
+  bytesCount += 3 + object.tipo.name.length * 3;
   return bytesCount;
 }
 
@@ -160,21 +258,38 @@ void _loanSerialize(
   writer.writeLong(offsets[0], object.ajusteInicialBps);
   writer.writeString(offsets[1], object.banco);
   writer.writeLong(offsets[2], object.baseAnual);
-  writer.writeString(offsets[3], object.convencion.name);
-  writer.writeDateTime(offsets[4], object.createdAt);
-  writer.writeLong(offsets[5], object.diaPago);
-  writer.writeString(offsets[6], object.estado.name);
-  writer.writeDateTime(offsets[7], object.fechaCulminacion);
-  writer.writeDateTime(offsets[8], object.fechaEmision);
-  writer.writeLong(offsets[9], object.feciBps);
-  writer.writeString(offsets[10], object.modo.name);
-  writer.writeString(offsets[11], object.moneda);
-  writer.writeString(offsets[12], object.nombre);
-  writer.writeString(offsets[13], object.notas);
-  writer.writeLong(offsets[14], object.principalBps);
-  writer.writeLong(offsets[15], object.saldoBancoBps);
-  writer.writeDateTime(offsets[16], object.saldoBancoFecha);
-  writer.writeLong(offsets[17], object.saldoInicialBps);
+  writer.writeLong(offsets[3], object.comisionActualBps);
+  writer.writeString(offsets[4], object.convencion.name);
+  writer.writeDateTime(offsets[5], object.createdAt);
+  writer.writeLong(offsets[6], object.cuotaActualBps);
+  writer.writeLong(offsets[7], object.diaPago);
+  writer.writeString(offsets[8], object.estado.name);
+  writer.writeDateTime(offsets[9], object.fechaCorte);
+  writer.writeDateTime(offsets[10], object.fechaCulminacion);
+  writer.writeDateTime(offsets[11], object.fechaEmision);
+  writer.writeDateTime(offsets[12], object.fechaPrimerPago);
+  writer.writeDateTime(offsets[13], object.fechaProximoPago);
+  writer.writeDateTime(offsets[14], object.fechaVencimiento);
+  writer.writeLong(offsets[15], object.feciActualBps);
+  writer.writeLong(offsets[16], object.feciBps);
+  writer.writeString(offsets[17], object.loanStatus.name);
+  writer.writeString(offsets[18], object.modo.name);
+  writer.writeString(offsets[19], object.modoInicio.name);
+  writer.writeString(offsets[20], object.moneda);
+  writer.writeLong(offsets[21], object.montoOriginalBps);
+  writer.writeString(offsets[22], object.nombre);
+  writer.writeString(offsets[23], object.notas);
+  writer.writeLong(offsets[24], object.plazoRestanteMeses);
+  writer.writeLong(offsets[25], object.principalBps);
+  writer.writeString(offsets[26], object.proposito?.name);
+  writer.writeLong(offsets[27], object.saldoActualBps);
+  writer.writeLong(offsets[28], object.saldoBancoBps);
+  writer.writeDateTime(offsets[29], object.saldoBancoFecha);
+  writer.writeLong(offsets[30], object.saldoInicialBps);
+  writer.writeLong(offsets[31], object.seguroActualBps);
+  writer.writeLong(offsets[32], object.tasaActualBps);
+  writer.writeLong(offsets[33], object.tasaOriginalBps);
+  writer.writeString(offsets[34], object.tipo.name);
 }
 
 Loan _loanDeserialize(
@@ -187,26 +302,48 @@ Loan _loanDeserialize(
     ajusteInicialBps: reader.readLongOrNull(offsets[0]) ?? 0,
     banco: reader.readStringOrNull(offsets[1]),
     baseAnual: reader.readLongOrNull(offsets[2]) ?? 360,
+    comisionActualBps: reader.readLongOrNull(offsets[3]) ?? 0,
     convencion:
-        _LoanconvencionValueEnumMap[reader.readStringOrNull(offsets[3])] ??
+        _LoanconvencionValueEnumMap[reader.readStringOrNull(offsets[4])] ??
             Convencion.conv30360,
-    diaPago: reader.readLongOrNull(offsets[5]) ?? 1,
-    estado: _LoanestadoValueEnumMap[reader.readStringOrNull(offsets[6])] ??
+    cuotaActualBps: reader.readLongOrNull(offsets[6]) ?? 0,
+    diaPago: reader.readLongOrNull(offsets[7]) ?? 1,
+    estado: _LoanestadoValueEnumMap[reader.readStringOrNull(offsets[8])] ??
         EstadoPrestamo.activo,
-    fechaCulminacion: reader.readDateTimeOrNull(offsets[7]),
-    feciBps: reader.readLongOrNull(offsets[9]) ?? 0,
-    modo: _LoanmodoValueEnumMap[reader.readStringOrNull(offsets[10])] ??
+    fechaCorte: reader.readDateTimeOrNull(offsets[9]),
+    fechaCulminacion: reader.readDateTimeOrNull(offsets[10]),
+    fechaPrimerPago: reader.readDateTimeOrNull(offsets[12]),
+    fechaProximoPago: reader.readDateTimeOrNull(offsets[13]),
+    fechaVencimiento: reader.readDateTimeOrNull(offsets[14]),
+    feciActualBps: reader.readLongOrNull(offsets[15]) ?? 0,
+    feciBps: reader.readLongOrNull(offsets[16]) ?? 0,
+    loanStatus:
+        _LoanloanStatusValueEnumMap[reader.readStringOrNull(offsets[17])] ??
+            LoanStatus.activo,
+    modo: _LoanmodoValueEnumMap[reader.readStringOrNull(offsets[18])] ??
         ModoPrestamo.calc,
-    moneda: reader.readStringOrNull(offsets[11]) ?? 'USD',
-    nombre: reader.readStringOrNull(offsets[12]) ?? '',
-    notas: reader.readStringOrNull(offsets[13]),
-    principalBps: reader.readLongOrNull(offsets[14]) ?? 0,
-    saldoBancoBps: reader.readLongOrNull(offsets[15]),
-    saldoBancoFecha: reader.readDateTimeOrNull(offsets[16]),
-    saldoInicialBps: reader.readLongOrNull(offsets[17]),
+    modoInicio:
+        _LoanmodoInicioValueEnumMap[reader.readStringOrNull(offsets[19])] ??
+            LoanStartMode.originacion,
+    moneda: reader.readStringOrNull(offsets[20]) ?? 'USD',
+    montoOriginalBps: reader.readLongOrNull(offsets[21]),
+    nombre: reader.readStringOrNull(offsets[22]) ?? '',
+    notas: reader.readStringOrNull(offsets[23]),
+    plazoRestanteMeses: reader.readLongOrNull(offsets[24]),
+    principalBps: reader.readLongOrNull(offsets[25]) ?? 0,
+    proposito: _LoanpropositoValueEnumMap[reader.readStringOrNull(offsets[26])],
+    saldoActualBps: reader.readLongOrNull(offsets[27]),
+    saldoBancoBps: reader.readLongOrNull(offsets[28]),
+    saldoBancoFecha: reader.readDateTimeOrNull(offsets[29]),
+    saldoInicialBps: reader.readLongOrNull(offsets[30]),
+    seguroActualBps: reader.readLongOrNull(offsets[31]) ?? 0,
+    tasaActualBps: reader.readLongOrNull(offsets[32]) ?? 0,
+    tasaOriginalBps: reader.readLongOrNull(offsets[33]),
+    tipo: _LoantipoValueEnumMap[reader.readStringOrNull(offsets[34])] ??
+        LoanType.otro,
   );
-  object.createdAt = reader.readDateTime(offsets[4]);
-  object.fechaEmision = reader.readDateTime(offsets[8]);
+  object.createdAt = reader.readDateTime(offsets[5]);
+  object.fechaEmision = reader.readDateTime(offsets[11]);
   object.id = id;
   return object;
 }
@@ -225,38 +362,75 @@ P _loanDeserializeProp<P>(
     case 2:
       return (reader.readLongOrNull(offset) ?? 360) as P;
     case 3:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 4:
       return (_LoanconvencionValueEnumMap[reader.readStringOrNull(offset)] ??
           Convencion.conv30360) as P;
-    case 4:
-      return (reader.readDateTime(offset)) as P;
     case 5:
-      return (reader.readLongOrNull(offset) ?? 1) as P;
+      return (reader.readDateTime(offset)) as P;
     case 6:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 7:
+      return (reader.readLongOrNull(offset) ?? 1) as P;
+    case 8:
       return (_LoanestadoValueEnumMap[reader.readStringOrNull(offset)] ??
           EstadoPrestamo.activo) as P;
-    case 7:
-      return (reader.readDateTimeOrNull(offset)) as P;
-    case 8:
-      return (reader.readDateTime(offset)) as P;
     case 9:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 10:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 11:
+      return (reader.readDateTime(offset)) as P;
+    case 12:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 13:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 14:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 15:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 16:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 17:
+      return (_LoanloanStatusValueEnumMap[reader.readStringOrNull(offset)] ??
+          LoanStatus.activo) as P;
+    case 18:
       return (_LoanmodoValueEnumMap[reader.readStringOrNull(offset)] ??
           ModoPrestamo.calc) as P;
-    case 11:
+    case 19:
+      return (_LoanmodoInicioValueEnumMap[reader.readStringOrNull(offset)] ??
+          LoanStartMode.originacion) as P;
+    case 20:
       return (reader.readStringOrNull(offset) ?? 'USD') as P;
-    case 12:
+    case 21:
+      return (reader.readLongOrNull(offset)) as P;
+    case 22:
       return (reader.readStringOrNull(offset) ?? '') as P;
-    case 13:
+    case 23:
       return (reader.readStringOrNull(offset)) as P;
-    case 14:
+    case 24:
+      return (reader.readLongOrNull(offset)) as P;
+    case 25:
       return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 15:
+    case 26:
+      return (_LoanpropositoValueEnumMap[reader.readStringOrNull(offset)]) as P;
+    case 27:
       return (reader.readLongOrNull(offset)) as P;
-    case 16:
+    case 28:
+      return (reader.readLongOrNull(offset)) as P;
+    case 29:
       return (reader.readDateTimeOrNull(offset)) as P;
-    case 17:
+    case 30:
       return (reader.readLongOrNull(offset)) as P;
+    case 31:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 32:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 33:
+      return (reader.readLongOrNull(offset)) as P;
+    case 34:
+      return (_LoantipoValueEnumMap[reader.readStringOrNull(offset)] ??
+          LoanType.otro) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -280,6 +454,14 @@ const _LoanestadoValueEnumMap = {
   r'activo': EstadoPrestamo.activo,
   r'liquidado': EstadoPrestamo.liquidado,
 };
+const _LoanloanStatusEnumValueMap = {
+  r'activo': r'activo',
+  r'liquidado': r'liquidado',
+};
+const _LoanloanStatusValueEnumMap = {
+  r'activo': LoanStatus.activo,
+  r'liquidado': LoanStatus.liquidado,
+};
 const _LoanmodoEnumValueMap = {
   r'real': r'real',
   r'calc': r'calc',
@@ -287,6 +469,58 @@ const _LoanmodoEnumValueMap = {
 const _LoanmodoValueEnumMap = {
   r'real': ModoPrestamo.real,
   r'calc': ModoPrestamo.calc,
+};
+const _LoanmodoInicioEnumValueMap = {
+  r'originacion': r'originacion',
+  r'saldoActual': r'saldoActual',
+};
+const _LoanmodoInicioValueEnumMap = {
+  r'originacion': LoanStartMode.originacion,
+  r'saldoActual': LoanStartMode.saldoActual,
+};
+const _LoanpropositoEnumValueMap = {
+  r'compraVivienda': r'compraVivienda',
+  r'construccion': r'construccion',
+  r'remodelacion': r'remodelacion',
+  r'trasladoHipoteca': r'trasladoHipoteca',
+  r'consolidacionDeuda': r'consolidacionDeuda',
+  r'compraVehiculo': r'compraVehiculo',
+  r'capitalTrabajo': r'capitalTrabajo',
+  r'otro': r'otro',
+};
+const _LoanpropositoValueEnumMap = {
+  r'compraVivienda': LoanPurpose.compraVivienda,
+  r'construccion': LoanPurpose.construccion,
+  r'remodelacion': LoanPurpose.remodelacion,
+  r'trasladoHipoteca': LoanPurpose.trasladoHipoteca,
+  r'consolidacionDeuda': LoanPurpose.consolidacionDeuda,
+  r'compraVehiculo': LoanPurpose.compraVehiculo,
+  r'capitalTrabajo': LoanPurpose.capitalTrabajo,
+  r'otro': LoanPurpose.otro,
+};
+const _LoantipoEnumValueMap = {
+  r'hipotecarioVivienda': r'hipotecarioVivienda',
+  r'hipotecarioInversion': r'hipotecarioInversion',
+  r'autoNuevo': r'autoNuevo',
+  r'autoUsado': r'autoUsado',
+  r'personal': r'personal',
+  r'lineaCredito': r'lineaCredito',
+  r'educativo': r'educativo',
+  r'comercial': r'comercial',
+  r'leasing': r'leasing',
+  r'otro': r'otro',
+};
+const _LoantipoValueEnumMap = {
+  r'hipotecarioVivienda': LoanType.hipotecarioVivienda,
+  r'hipotecarioInversion': LoanType.hipotecarioInversion,
+  r'autoNuevo': LoanType.autoNuevo,
+  r'autoUsado': LoanType.autoUsado,
+  r'personal': LoanType.personal,
+  r'lineaCredito': LoanType.lineaCredito,
+  r'educativo': LoanType.educativo,
+  r'comercial': LoanType.comercial,
+  r'leasing': LoanType.leasing,
+  r'otro': LoanType.otro,
 };
 
 Id _loanGetId(Loan object) {
@@ -626,6 +860,59 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> comisionActualBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'comisionActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> comisionActualBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'comisionActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> comisionActualBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'comisionActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> comisionActualBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'comisionActualBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterFilterCondition> convencionEqualTo(
     Convencion value, {
     bool caseSensitive = true,
@@ -801,6 +1088,59 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'createdAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> cuotaActualBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cuotaActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> cuotaActualBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cuotaActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> cuotaActualBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cuotaActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> cuotaActualBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cuotaActualBps',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -989,6 +1329,75 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCorteIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'fechaCorte',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCorteIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'fechaCorte',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCorteEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fechaCorte',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCorteGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fechaCorte',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCorteLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fechaCorte',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCorteBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fechaCorte',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaCulminacionIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1111,6 +1520,266 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaPrimerPagoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'fechaPrimerPago',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaPrimerPagoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'fechaPrimerPago',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaPrimerPagoEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fechaPrimerPago',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaPrimerPagoGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fechaPrimerPago',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaPrimerPagoLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fechaPrimerPago',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaPrimerPagoBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fechaPrimerPago',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaProximoPagoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'fechaProximoPago',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaProximoPagoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'fechaProximoPago',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaProximoPagoEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fechaProximoPago',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaProximoPagoGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fechaProximoPago',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaProximoPagoLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fechaProximoPago',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaProximoPagoBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fechaProximoPago',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaVencimientoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'fechaVencimiento',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaVencimientoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'fechaVencimiento',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaVencimientoEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fechaVencimiento',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaVencimientoGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fechaVencimiento',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaVencimientoLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fechaVencimiento',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> fechaVencimientoBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fechaVencimiento',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> feciActualBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'feciActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> feciActualBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'feciActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> feciActualBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'feciActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> feciActualBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'feciActualBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterFilterCondition> feciBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1211,6 +1880,136 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusEqualTo(
+    LoanStatus value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'loanStatus',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusGreaterThan(
+    LoanStatus value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'loanStatus',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusLessThan(
+    LoanStatus value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'loanStatus',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusBetween(
+    LoanStatus lower,
+    LoanStatus upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'loanStatus',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'loanStatus',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'loanStatus',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'loanStatus',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'loanStatus',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'loanStatus',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> loanStatusIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'loanStatus',
+        value: '',
       ));
     });
   }
@@ -1343,6 +2142,136 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioEqualTo(
+    LoanStartMode value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'modoInicio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioGreaterThan(
+    LoanStartMode value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'modoInicio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioLessThan(
+    LoanStartMode value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'modoInicio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioBetween(
+    LoanStartMode lower,
+    LoanStartMode upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'modoInicio',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'modoInicio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'modoInicio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'modoInicio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'modoInicio',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'modoInicio',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> modoInicioIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'modoInicio',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterFilterCondition> monedaEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1467,6 +2396,75 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'moneda',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> montoOriginalBpsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'montoOriginalBps',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> montoOriginalBpsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'montoOriginalBps',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> montoOriginalBpsEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'montoOriginalBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> montoOriginalBpsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'montoOriginalBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> montoOriginalBpsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'montoOriginalBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> montoOriginalBpsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'montoOriginalBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -1743,6 +2741,76 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> plazoRestanteMesesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'plazoRestanteMeses',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition>
+      plazoRestanteMesesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'plazoRestanteMeses',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> plazoRestanteMesesEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'plazoRestanteMeses',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> plazoRestanteMesesGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'plazoRestanteMeses',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> plazoRestanteMesesLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'plazoRestanteMeses',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> plazoRestanteMesesBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'plazoRestanteMeses',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterFilterCondition> principalBpsEqualTo(
       int value) {
     return QueryBuilder.apply(this, (query) {
@@ -1788,6 +2856,221 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'principalBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'proposito',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'proposito',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoEqualTo(
+    LoanPurpose? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'proposito',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoGreaterThan(
+    LoanPurpose? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'proposito',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoLessThan(
+    LoanPurpose? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'proposito',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoBetween(
+    LoanPurpose? lower,
+    LoanPurpose? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'proposito',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'proposito',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'proposito',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'proposito',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'proposito',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'proposito',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> propositoIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'proposito',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> saldoActualBpsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'saldoActualBps',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> saldoActualBpsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'saldoActualBps',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> saldoActualBpsEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'saldoActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> saldoActualBpsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'saldoActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> saldoActualBpsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'saldoActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> saldoActualBpsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'saldoActualBps',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -2002,6 +3285,309 @@ extension LoanQueryFilter on QueryBuilder<Loan, Loan, QFilterCondition> {
       ));
     });
   }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> seguroActualBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'seguroActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> seguroActualBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'seguroActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> seguroActualBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'seguroActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> seguroActualBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'seguroActualBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaActualBpsEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tasaActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaActualBpsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'tasaActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaActualBpsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'tasaActualBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaActualBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'tasaActualBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaOriginalBpsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'tasaOriginalBps',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaOriginalBpsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'tasaOriginalBps',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaOriginalBpsEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tasaOriginalBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaOriginalBpsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'tasaOriginalBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaOriginalBpsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'tasaOriginalBps',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tasaOriginalBpsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'tasaOriginalBps',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoEqualTo(
+    LoanType value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tipo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoGreaterThan(
+    LoanType value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'tipo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoLessThan(
+    LoanType value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'tipo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoBetween(
+    LoanType lower,
+    LoanType upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'tipo',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'tipo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'tipo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoContains(String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'tipo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoMatches(String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'tipo',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tipo',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterFilterCondition> tipoIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'tipo',
+        value: '',
+      ));
+    });
+  }
 }
 
 extension LoanQueryObject on QueryBuilder<Loan, Loan, QFilterCondition> {}
@@ -2045,6 +3631,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByComisionActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'comisionActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByComisionActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'comisionActualBps', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByConvencion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'convencion', Sort.asc);
@@ -2066,6 +3664,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByCuotaActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cuotaActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByCuotaActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cuotaActualBps', Sort.desc);
     });
   }
 
@@ -2093,6 +3703,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaCorte() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCorte', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaCorteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCorte', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaCulminacion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaCulminacion', Sort.asc);
@@ -2117,6 +3739,54 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaPrimerPago() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrimerPago', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaPrimerPagoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrimerPago', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaProximoPago() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaProximoPago', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaProximoPagoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaProximoPago', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaVencimiento() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaVencimiento', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFechaVencimientoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaVencimiento', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFeciActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByFeciActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciActualBps', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByFeciBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'feciBps', Sort.asc);
@@ -2126,6 +3796,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByFeciBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'feciBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByLoanStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanStatus', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByLoanStatusDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanStatus', Sort.desc);
     });
   }
 
@@ -2141,6 +3823,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByModoInicio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'modoInicio', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByModoInicioDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'modoInicio', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByMoneda() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'moneda', Sort.asc);
@@ -2150,6 +3844,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByMonedaDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'moneda', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByMontoOriginalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'montoOriginalBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByMontoOriginalBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'montoOriginalBps', Sort.desc);
     });
   }
 
@@ -2177,6 +3883,18 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByPlazoRestanteMeses() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'plazoRestanteMeses', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByPlazoRestanteMesesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'plazoRestanteMeses', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByPrincipalBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'principalBps', Sort.asc);
@@ -2186,6 +3904,30 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> sortByPrincipalBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'principalBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByProposito() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'proposito', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByPropositoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'proposito', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortBySaldoActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'saldoActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortBySaldoActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'saldoActualBps', Sort.desc);
     });
   }
 
@@ -2222,6 +3964,54 @@ extension LoanQuerySortBy on QueryBuilder<Loan, Loan, QSortBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> sortBySaldoInicialBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'saldoInicialBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortBySeguroActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'seguroActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortBySeguroActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'seguroActualBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByTasaActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByTasaActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaActualBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByTasaOriginalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaOriginalBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByTasaOriginalBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaOriginalBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByTipo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipo', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> sortByTipoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipo', Sort.desc);
     });
   }
 }
@@ -2263,6 +4053,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByComisionActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'comisionActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByComisionActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'comisionActualBps', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByConvencion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'convencion', Sort.asc);
@@ -2284,6 +4086,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByCuotaActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cuotaActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByCuotaActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cuotaActualBps', Sort.desc);
     });
   }
 
@@ -2311,6 +4125,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaCorte() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCorte', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaCorteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaCorte', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaCulminacion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaCulminacion', Sort.asc);
@@ -2332,6 +4158,54 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaEmisionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaEmision', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaPrimerPago() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrimerPago', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaPrimerPagoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrimerPago', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaProximoPago() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaProximoPago', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaProximoPagoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaProximoPago', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaVencimiento() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaVencimiento', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFechaVencimientoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaVencimiento', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFeciActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByFeciActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'feciActualBps', Sort.desc);
     });
   }
 
@@ -2359,6 +4233,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByLoanStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanStatus', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByLoanStatusDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanStatus', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByModo() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'modo', Sort.asc);
@@ -2371,6 +4257,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByModoInicio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'modoInicio', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByModoInicioDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'modoInicio', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByMoneda() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'moneda', Sort.asc);
@@ -2380,6 +4278,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByMonedaDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'moneda', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByMontoOriginalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'montoOriginalBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByMontoOriginalBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'montoOriginalBps', Sort.desc);
     });
   }
 
@@ -2407,6 +4317,18 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByPlazoRestanteMeses() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'plazoRestanteMeses', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByPlazoRestanteMesesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'plazoRestanteMeses', Sort.desc);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByPrincipalBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'principalBps', Sort.asc);
@@ -2416,6 +4338,30 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
   QueryBuilder<Loan, Loan, QAfterSortBy> thenByPrincipalBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'principalBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByProposito() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'proposito', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByPropositoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'proposito', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenBySaldoActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'saldoActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenBySaldoActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'saldoActualBps', Sort.desc);
     });
   }
 
@@ -2454,6 +4400,54 @@ extension LoanQuerySortThenBy on QueryBuilder<Loan, Loan, QSortThenBy> {
       return query.addSortBy(r'saldoInicialBps', Sort.desc);
     });
   }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenBySeguroActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'seguroActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenBySeguroActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'seguroActualBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByTasaActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaActualBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByTasaActualBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaActualBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByTasaOriginalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaOriginalBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByTasaOriginalBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tasaOriginalBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByTipo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipo', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QAfterSortBy> thenByTipoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tipo', Sort.desc);
+    });
+  }
 }
 
 extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
@@ -2476,6 +4470,12 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QDistinct> distinctByComisionActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'comisionActualBps');
+    });
+  }
+
   QueryBuilder<Loan, Loan, QDistinct> distinctByConvencion(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2486,6 +4486,12 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
   QueryBuilder<Loan, Loan, QDistinct> distinctByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'createdAt');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByCuotaActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cuotaActualBps');
     });
   }
 
@@ -2502,6 +4508,12 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QDistinct> distinctByFechaCorte() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fechaCorte');
+    });
+  }
+
   QueryBuilder<Loan, Loan, QDistinct> distinctByFechaCulminacion() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaCulminacion');
@@ -2514,9 +4526,40 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QDistinct> distinctByFechaPrimerPago() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fechaPrimerPago');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByFechaProximoPago() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fechaProximoPago');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByFechaVencimiento() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fechaVencimiento');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByFeciActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'feciActualBps');
+    });
+  }
+
   QueryBuilder<Loan, Loan, QDistinct> distinctByFeciBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'feciBps');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByLoanStatus(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'loanStatus', caseSensitive: caseSensitive);
     });
   }
 
@@ -2527,10 +4570,23 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QDistinct> distinctByModoInicio(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'modoInicio', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Loan, Loan, QDistinct> distinctByMoneda(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'moneda', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByMontoOriginalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'montoOriginalBps');
     });
   }
 
@@ -2548,9 +4604,28 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
     });
   }
 
+  QueryBuilder<Loan, Loan, QDistinct> distinctByPlazoRestanteMeses() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'plazoRestanteMeses');
+    });
+  }
+
   QueryBuilder<Loan, Loan, QDistinct> distinctByPrincipalBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'principalBps');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByProposito(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'proposito', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctBySaldoActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'saldoActualBps');
     });
   }
 
@@ -2569,6 +4644,31 @@ extension LoanQueryWhereDistinct on QueryBuilder<Loan, Loan, QDistinct> {
   QueryBuilder<Loan, Loan, QDistinct> distinctBySaldoInicialBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'saldoInicialBps');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctBySeguroActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'seguroActualBps');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByTasaActualBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tasaActualBps');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByTasaOriginalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tasaOriginalBps');
+    });
+  }
+
+  QueryBuilder<Loan, Loan, QDistinct> distinctByTipo(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tipo', caseSensitive: caseSensitive);
     });
   }
 }
@@ -2598,6 +4698,12 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Loan, int, QQueryOperations> comisionActualBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'comisionActualBps');
+    });
+  }
+
   QueryBuilder<Loan, Convencion, QQueryOperations> convencionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'convencion');
@@ -2607,6 +4713,12 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
   QueryBuilder<Loan, DateTime, QQueryOperations> createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
+    });
+  }
+
+  QueryBuilder<Loan, int, QQueryOperations> cuotaActualBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cuotaActualBps');
     });
   }
 
@@ -2622,6 +4734,12 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Loan, DateTime?, QQueryOperations> fechaCorteProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fechaCorte');
+    });
+  }
+
   QueryBuilder<Loan, DateTime?, QQueryOperations> fechaCulminacionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaCulminacion');
@@ -2634,9 +4752,39 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Loan, DateTime?, QQueryOperations> fechaPrimerPagoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fechaPrimerPago');
+    });
+  }
+
+  QueryBuilder<Loan, DateTime?, QQueryOperations> fechaProximoPagoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fechaProximoPago');
+    });
+  }
+
+  QueryBuilder<Loan, DateTime?, QQueryOperations> fechaVencimientoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fechaVencimiento');
+    });
+  }
+
+  QueryBuilder<Loan, int, QQueryOperations> feciActualBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'feciActualBps');
+    });
+  }
+
   QueryBuilder<Loan, int, QQueryOperations> feciBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'feciBps');
+    });
+  }
+
+  QueryBuilder<Loan, LoanStatus, QQueryOperations> loanStatusProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'loanStatus');
     });
   }
 
@@ -2646,9 +4794,21 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Loan, LoanStartMode, QQueryOperations> modoInicioProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'modoInicio');
+    });
+  }
+
   QueryBuilder<Loan, String, QQueryOperations> monedaProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'moneda');
+    });
+  }
+
+  QueryBuilder<Loan, int?, QQueryOperations> montoOriginalBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'montoOriginalBps');
     });
   }
 
@@ -2664,9 +4824,27 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Loan, int?, QQueryOperations> plazoRestanteMesesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'plazoRestanteMeses');
+    });
+  }
+
   QueryBuilder<Loan, int, QQueryOperations> principalBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'principalBps');
+    });
+  }
+
+  QueryBuilder<Loan, LoanPurpose?, QQueryOperations> propositoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'proposito');
+    });
+  }
+
+  QueryBuilder<Loan, int?, QQueryOperations> saldoActualBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'saldoActualBps');
     });
   }
 
@@ -2685,6 +4863,30 @@ extension LoanQueryProperty on QueryBuilder<Loan, Loan, QQueryProperty> {
   QueryBuilder<Loan, int?, QQueryOperations> saldoInicialBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'saldoInicialBps');
+    });
+  }
+
+  QueryBuilder<Loan, int, QQueryOperations> seguroActualBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'seguroActualBps');
+    });
+  }
+
+  QueryBuilder<Loan, int, QQueryOperations> tasaActualBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tasaActualBps');
+    });
+  }
+
+  QueryBuilder<Loan, int?, QQueryOperations> tasaOriginalBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tasaOriginalBps');
+    });
+  }
+
+  QueryBuilder<Loan, LoanType, QQueryOperations> tipoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tipo');
     });
   }
 }

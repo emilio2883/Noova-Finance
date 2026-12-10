@@ -12,6 +12,45 @@ enum ModoPrestamo { real, calc }
 /// Loan lifecycle state.
 enum EstadoPrestamo { activo, liquidado }
 
+// ── Préstamos v2 ──────────────────────────────────────────────────────────
+enum LoanType {
+  hipotecarioVivienda,
+  hipotecarioInversion,
+  autoNuevo,
+  autoUsado,
+  personal,
+  lineaCredito,
+  educativo,
+  comercial,
+  leasing,
+  otro,
+}
+
+enum LoanPurpose {
+  compraVivienda,
+  construccion,
+  remodelacion,
+  trasladoHipoteca,
+  consolidacionDeuda,
+  compraVehiculo,
+  capitalTrabajo,
+  otro,
+}
+
+enum LoanStartMode { originacion, saldoActual }
+
+enum LoanStatus { activo, liquidado }
+
+enum LoanConvention { conv30360, actual360, actual365 }
+
+enum LoanCalculationMode { real, calculo }
+
+enum LoanPaymentOrigin { manual, importado, recurrente }
+
+enum CollateralType { inmueble, vehiculo, otro }
+
+enum ValuationSource { avaluoBanco, mercado, portal, tasacion, propio }
+
 /// A personal loan tracked by the app (Préstamos, feature 013).
 ///
 /// Money and rates are ALWAYS stored as exact integers in ten-thousandths
@@ -75,6 +114,36 @@ class Loan {
   @Enumerated(EnumType.name)
   EstadoPrestamo estado;
 
+  // ── Préstamos v2 (additive; legacy fields above remain valid) ───────────
+  @Enumerated(EnumType.name)
+  LoanType tipo = LoanType.otro;
+
+  @Enumerated(EnumType.name)
+  LoanPurpose? proposito;
+
+  @Enumerated(EnumType.name)
+  LoanStartMode modoInicio = LoanStartMode.originacion;
+
+  @Enumerated(EnumType.name)
+  LoanStatus loanStatus = LoanStatus.activo;
+
+  /// Existing-loan mode: balance at cut-off and current conditions.
+  int? saldoActualBps;
+  DateTime? fechaCorte;
+  int tasaActualBps = 0;
+  int cuotaActualBps = 0;
+  int seguroActualBps = 0;
+  int comisionActualBps = 0;
+  int feciActualBps = 0;
+  DateTime? fechaProximoPago;
+  int? plazoRestanteMeses;
+  DateTime? fechaVencimiento;
+
+  /// Common optional origin data.
+  int? montoOriginalBps;
+  DateTime? fechaPrimerPago;
+  int? tasaOriginalBps;
+
   /// Free-form notes.
   String? notas;
 
@@ -97,6 +166,44 @@ class Loan {
     this.feciBps = 0,
     this.moneda = 'USD',
     this.estado = EstadoPrestamo.activo,
+    this.tipo = LoanType.otro,
+    this.proposito,
+    this.modoInicio = LoanStartMode.originacion,
+    this.loanStatus = LoanStatus.activo,
+    this.saldoActualBps,
+    this.fechaCorte,
+    this.tasaActualBps = 0,
+    this.cuotaActualBps = 0,
+    this.seguroActualBps = 0,
+    this.comisionActualBps = 0,
+    this.feciActualBps = 0,
+    this.fechaProximoPago,
+    this.plazoRestanteMeses,
+    this.fechaVencimiento,
+    this.montoOriginalBps,
+    this.fechaPrimerPago,
+    this.tasaOriginalBps,
     this.notas,
   });
 }
+
+
+String loanTypeLabel(LoanType t) => switch (t) {
+      LoanType.hipotecarioVivienda => 'Hipotecario vivienda',
+      LoanType.hipotecarioInversion => 'Hipotecario inversión',
+      LoanType.autoNuevo => 'Auto nuevo',
+      LoanType.autoUsado => 'Auto usado',
+      LoanType.personal => 'Personal',
+      LoanType.lineaCredito => 'Línea de crédito',
+      LoanType.educativo => 'Educativo',
+      LoanType.comercial => 'Comercial',
+      LoanType.leasing => 'Leasing',
+      LoanType.otro => 'Otro',
+    };
+
+
+bool loanTypeRequiresCollateral(LoanType t) =>
+    t == LoanType.hipotecarioVivienda ||
+    t == LoanType.hipotecarioInversion ||
+    t == LoanType.autoNuevo ||
+    t == LoanType.autoUsado;

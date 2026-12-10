@@ -406,7 +406,12 @@ void main() {
 
   test('el guardián cubre TODO lib/ (>= 100 archivos)', () {
     expect(files.length, greaterThanOrEqualTo(100));
-    expect(files.any((f) => f.path.endsWith('voice_parser.dart')), isFalse);
+    // Compara el basename exacto: `qr_invoice_parser.dart` también termina en
+    // "voice_parser.dart" y no debe confundirse con el léxico NLU allowlisted.
+    expect(
+        files.any((f) =>
+            f.path.split(RegExp(r'[\\/]')).last == 'voice_parser.dart'),
+        isFalse);
   });
 
   for (final file in files) {

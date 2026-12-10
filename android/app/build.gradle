@@ -54,8 +54,6 @@ android {
             // Firma con tu keystore si key.properties existe; si no, cae a debug
             // (así un build local sin keystore no se rompe).
             signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
-            // ML Kit text recognition references optional script engines.
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

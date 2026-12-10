@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
+import '../../core/utils/i18n_lite.dart';
 import '../../data/providers.dart';
 import '../../data/models/loan.dart';
 import '../../data/models/condition_segment.dart';
@@ -146,11 +147,11 @@ class _LoanCard extends StatelessWidget {
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'edit',
                         child: ListTile(
                           leading: Icon(Icons.edit_outlined),
-                          title: Text('Editar préstamo'),
+                          title: Text(tr(context, 'Editar préstamo', 'Edit loan')),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -159,7 +160,7 @@ class _LoanCard extends StatelessWidget {
                         value: 'delete',
                         child: ListTile(
                           leading: Icon(Icons.delete_outline, color: c.danger),
-                          title: const Text('Eliminar préstamo'),
+                          title: Text(tr(context, 'Eliminar préstamo', 'Delete loan')),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -272,19 +273,21 @@ class LoansScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar préstamo'),
-        content: const Text(
+        title: Text(tr(context, 'Eliminar préstamo', 'Delete loan')),
+        content: Text(tr(context,
             'Se eliminará el préstamo junto con sus condiciones, pagos y '
-            'estrategias. Esta acción no se puede deshacer.'),
+                'estrategias. Esta acción no se puede deshacer.',
+            'The loan will be deleted with its terms, payments and strategies. '
+                'This cannot be undone.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(tr(context, 'Cancelar', 'Cancel'))),
           FilledButton(
             style: FilledButton.styleFrom(
                 backgroundColor: context.app.colors.danger),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
+            child: Text(tr(context, 'Eliminar', 'Delete')),
           ),
         ],
       ),
@@ -310,7 +313,7 @@ class LoansScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error al eliminar: $e')));
+            .showSnackBar(SnackBar(content: Text(tr(context, 'Error al eliminar: $e', 'Error deleting: $e'))));
       }
     }
   }

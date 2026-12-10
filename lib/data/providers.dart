@@ -119,7 +119,16 @@ final csvExporterProvider = FutureProvider<CsvExporter>((ref) async {
 final pdfExporterProvider = FutureProvider<PdfExporter>((ref) async {
   final txn = await ref.watch(transactionRepoProvider.future);
   final cat = await ref.watch(categoryRepoProvider.future);
-  return PdfExporter(txn, cat);
+  final isar = await ref.watch(isarProvider.future);
+  return PdfExporter(
+    txn,
+    cat,
+    holdingRepo: HoldingRepository(isar),
+    priceRepo: PriceSnapshotRepository(isar),
+    loanRepo: LoanRepository(isar),
+    condRepo: ConditionSegmentRepository(isar),
+    payRepo: LoanPaymentRepository(isar),
+  );
 });
 
 final backupServiceProvider = FutureProvider<BackupService>((ref) async {

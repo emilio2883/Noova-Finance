@@ -7,6 +7,7 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../core/utils/decimal_utils.dart';
+import '../../core/utils/i18n_lite.dart';
 import '../../data/models/condition_segment.dart';
 import '../../data/models/loan.dart';
 import '../../shared/ui/loading_state.dart';
@@ -188,8 +189,9 @@ class _LoanEditFormState extends State<LoanEditForm> {
       return;
     }
     if (_hasCulminacion && !_culminacion.isAfter(_emision)) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('La fecha de culminación debe ser posterior al inicio.')));
+      messenger.showSnackBar(SnackBar(
+          content: Text(tr(context, 'La fecha de culminación debe ser posterior al inicio.',
+          'The end date must be after the start date.'))));
       return;
     }
     if (_conds.isEmpty ||
@@ -252,7 +254,7 @@ class _LoanEditFormState extends State<LoanEditForm> {
                 dense: true,
                 value: _hasCulminacion,
                 controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Definir fecha de culminación',
+                title: Text(tr(context, 'Definir fecha de culminación', 'Set end date'),
                     style: TextStyle(fontSize: 13)),
                 onChanged: (v) => setState(() => _hasCulminacion = v ?? false),
               ),
@@ -282,11 +284,17 @@ class _LoanEditFormState extends State<LoanEditForm> {
                     isDense: true,
                     suffixIcon: _help(
                         context,
-                        'Base anual',
-                        'Es el número de días del año que usa el banco para '
-                            'prorratear el interés (360 o 365). Con la misma '
-                            'tasa, base 360 genera un interés diario un poco '
-                            'mayor que 365. Usa el que indique tu contrato.')),
+                        tr(context, 'Base anual', 'Annual basis'),
+                        tr(
+                            context,
+                            'Es el número de días del año que usa el banco para '
+                                'prorratear el interés (360 o 365). Con la misma '
+                                'tasa, base 360 genera un interés diario un poco '
+                                'mayor que 365. Usa el que indique tu contrato.',
+                            'Number of days per year the bank uses to prorate '
+                                'interest (360 or 365). For the same rate, 360 '
+                                'yields slightly higher daily interest. Use the '
+                                'one in your contract.'))),
                 items: const [
                   DropdownMenuItem(value: 360, child: Text('360')),
                   DropdownMenuItem(value: 365, child: Text('365')),
@@ -305,11 +313,16 @@ class _LoanEditFormState extends State<LoanEditForm> {
               isDense: true,
               suffixIcon: _help(
                   context,
-                  'Convención de días',
-                  'Define cómo se cuentan los días entre pagos: 30/360 asume '
-                      'meses de 30 días (interés casi fijo por mes); '
-                      'Actual/360 y Actual/365 usan los días reales del '
-                      'calendario. Cambia el interés de cada cuota.')),
+                  tr(context, 'Convención de días', 'Day-count convention'),
+                  tr(
+                      context,
+                      'Define cómo se cuentan los días entre pagos: 30/360 asume '
+                          'meses de 30 días (interés casi fijo por mes); '
+                          'Actual/360 y Actual/365 usan los días reales del '
+                          'calendario. Cambia el interés de cada cuota.',
+                      'How days between payments are counted: 30/360 assumes '
+                          '30-day months; Actual/360 and Actual/365 use real '
+                          'calendar days. It changes each installment interest.'))),
           items: [
             DropdownMenuItem(
                 value: Convencion.conv30360,
@@ -332,10 +345,15 @@ class _LoanEditFormState extends State<LoanEditForm> {
               isDense: true,
               suffixIcon: _help(
                   context,
-                  'Modo de interés',
-                  'Pago real del interés: usas el interés que cobra el banco '
-                      'en cada pago (reconcilia al centavo). Calculado: la app '
-                      'calcula el interés con la tasa y la convención.')),
+                  tr(context, 'Modo de interés', 'Interest mode'),
+                  tr(
+                      context,
+                      'Pago real del interés: usas el interés que cobra el banco '
+                          'en cada pago (reconcilia al centavo). Calculado: la app '
+                          'calcula el interés con la tasa y la convención.',
+                      'Real interest: use the interest charged by the bank on each '
+                          'payment (reconciles to the cent). Calculated: the app '
+                          'computes interest from rate and convention.'))),
           items: [
             DropdownMenuItem(
                 value: ModoPrestamo.real, child: Text(l10n.loansModoReal)),
@@ -347,7 +365,7 @@ class _LoanEditFormState extends State<LoanEditForm> {
         const SizedBox(height: 12),
         _text(_saldoInicial, l10n.loansFieldSaldoInicial,
             key: 'loanSaldoInicialField', number: true),
-        _text(_saldoBanco, 'Saldo según banco (opcional)',
+        _text(_saldoBanco, tr(context, 'Saldo según banco (opcional)', 'Bank balance (optional)'),
             key: 'loanSaldoBancoField', number: true),
         const SizedBox(height: 16),
         Text(
@@ -379,7 +397,7 @@ class _LoanEditFormState extends State<LoanEditForm> {
   Widget _help(BuildContext context, String title, String body) {
     return IconButton(
       icon: const Icon(Icons.help_outline, size: 18),
-      tooltip: '¿Qué es?',
+      tooltip: tr(context, '¿Qué es?', 'What is this?'),
       onPressed: () => showDialog(
         context: context,
         builder: (ctx) => AlertDialog(

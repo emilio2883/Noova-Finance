@@ -7,6 +7,7 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../../core/utils/decimal_utils.dart';
+import '../../../core/utils/i18n_lite.dart';
 import '../../../data/models/condition_segment.dart';
 import '../../../data/models/loan.dart';
 import '../../../data/models/loan_payment.dart';
@@ -52,11 +53,15 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     _meta = DateTime(now.year + 1, now.month, 1);
   }
 
+  bool get _en =>
+      Localizations.localeOf(context).languageCode == 'en';
+
   StrategyComparison get _comparison => StrategyEngine.compareStrategies(
         widget.loan,
         widget.conds,
         pagos: widget.pagos,
         strategies: widget.strategies,
+        en: _en,
       );
 
   Decimal get _requiredExtra => StrategyEngine.requiredMonthlyExtra(
@@ -77,7 +82,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Simular refinanciamiento'),
+        title: Text(tr(context, 'Simular refinanciamiento', 'Simulate refinancing')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -86,13 +91,13 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
               controller: rateCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Nueva tasa anual (%)'),
+              decoration: InputDecoration(labelText: tr(context, 'Nueva tasa anual (%)', 'New annual rate (%)')),
             ),
             TextField(
               key: const ValueKey('refiYearsField'),
               controller: yearsCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Nuevo plazo (años)'),
+              decoration: InputDecoration(labelText: tr(context, 'Nuevo plazo (años)', 'New term (years)')),
             ),
           ],
         ),
@@ -103,7 +108,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
           FilledButton(
               key: const ValueKey('refiRun'),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Calcular')),
+              child: Text(tr(context, 'Calcular', 'Calculate'))),
         ],
       ),
     );
@@ -123,21 +128,21 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Resultado del refinanciamiento'),
+        title: Text(tr(context, 'Resultado del refinanciamiento', 'Refinancing result')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Saldo actual: ${loanMoney(preview.saldoActual)}'),
-            Text('Nueva cuota estimada: ${loanMoney(preview.cuotaNueva)}'),
-            Text('Plazo nuevo: ${preview.mesesNuevos} meses'),
-            Text('Interés restante actual: ${loanMoney(preview.interesActualRestante)}'),
-            Text('Interés con refinanciamiento: ${loanMoney(preview.interesNuevo)}'),
+            Text("${tr(context, 'Saldo actual', 'Current balance')}: ${loanMoney(preview.saldoActual)}"),
+            Text("${tr(context, 'Nueva cuota estimada', 'Estimated new payment')}: ${loanMoney(preview.cuotaNueva)}"),
+            Text("${tr(context, 'Plazo nuevo', 'New term')}: ${preview.mesesNuevos} ${tr(context, 'meses', 'months')}"),
+            Text("${tr(context, 'Interés restante actual', 'Current remaining interest')}: ${loanMoney(preview.interesActualRestante)}"),
+            Text("${tr(context, 'Interés con refinanciamiento', 'Interest with refinancing')}: ${loanMoney(preview.interesNuevo)}"),
             const SizedBox(height: 6),
             Text(
               diff >= Decimal.zero
-                  ? 'Ahorro estimado de intereses: ${loanMoney(diff)}'
-                  : 'Costo extra estimado de intereses: ${loanMoney(-diff)}',
+                  ? "${tr(context, 'Ahorro estimado de intereses', 'Estimated interest savings')}: ${loanMoney(diff)}"
+                  : "${tr(context, 'Costo extra estimado de intereses', 'Estimated extra interest cost')}: ${loanMoney(-diff)}",
               style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: diff >= Decimal.zero
@@ -181,8 +186,8 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar estrategia'),
-        content: Text('¿Eliminar “${s.nombre}”?'),
+        title: Text(tr(context, 'Eliminar estrategia', 'Delete strategy')),
+        content: Text("${tr(context, '¿Eliminar', 'Delete')} “${s.nombre}”?"),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -191,7 +196,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
             style: FilledButton.styleFrom(
                 backgroundColor: context.app.colors.danger),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
+            child: Text(tr(context, 'Eliminar', 'Delete')),
           ),
         ],
       ),
@@ -258,7 +263,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
             ),
             IconButton.filledTonal(
               key: const ValueKey('loansRefinanceOpen'),
-              tooltip: 'Refinanciar (simular)',
+              tooltip: tr(context, 'Refinanciar (simular)', 'Refinance (simulate)'),
               onPressed: _refinance,
               icon: const Icon(Icons.currency_exchange, size: 18),
             ),
@@ -356,19 +361,19 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
     final c = context.app.colors;
     final existing = widget.strategies.map((e) => e.nombre).toSet();
     final suggestions =
-        StrategyEngine.suggestedStrategies(widget.loan, widget.conds)
+        StrategyEngine.suggestedStrategies(widget.loan, widget.conds, en: _en)
             .where((s) => !existing.contains(s.nombre))
             .toList();
     if (suggestions.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Sugerencias automáticas',
+        Text(tr(context, 'Sugerencias automáticas', 'Suggested strategies'),
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: c.textPrimary)),
-        Text('Guarda y ajusta cualquiera.',
+        Text(tr(context, 'Guarda y ajusta cualquiera.', 'Save and adjust any of them.'),
             style: TextStyle(fontSize: 11, color: c.textSecondary)),
         const SizedBox(height: 6),
         for (final s in suggestions) _suggestionCard(context, s, l10n),
@@ -380,7 +385,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
       BuildContext context, Strategy s, AppLocalizations l10n) {
     final c = context.app.colors;
     final cmp = StrategyEngine.compareStrategies(widget.loan, widget.conds,
-        pagos: widget.pagos, strategies: [s]);
+        pagos: widget.pagos, strategies: [s], en: _en);
     if (cmp.resultados.isEmpty) return const SizedBox.shrink();
     final r = cmp.resultados.first;
     final hasImpact = r.interesFuturoAhorrado > Decimal.zero;
@@ -452,7 +457,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
                 IconButton(
                   key: ValueKey('editStrategy_${r.nombre}'),
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  tooltip: 'Editar estrategia',
+                  tooltip: tr(context, 'Editar estrategia', 'Edit strategy'),
                   onPressed: () => _editStrategy(strategy),
                 ),
               if (strategy != null)
@@ -460,7 +465,7 @@ class _LoanEstrategiasTabState extends State<LoanEstrategiasTab> {
                   key: ValueKey('deleteStrategy_${r.nombre}'),
                   icon: Icon(Icons.delete_outline,
                       size: 18, color: context.app.colors.danger),
-                  tooltip: 'Eliminar estrategia',
+                  tooltip: tr(context, 'Eliminar estrategia', 'Delete strategy'),
                   onPressed: () => _deleteStrategy(strategy),
                 ),
               if (r.esMejor)

@@ -5,6 +5,7 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../../core/utils/decimal_utils.dart';
+import '../../../core/utils/i18n_lite.dart';
 import '../../../data/models/condition_segment.dart';
 import '../../../data/models/loan.dart';
 import '../../../data/models/loan_payment.dart';
@@ -114,11 +115,11 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Editar cuota (total pagado)'),
+        title: Text(tr(context, 'Editar cuota (total pagado)', 'Edit payment (total paid)')),
         content: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Cuota total'),
+          decoration: InputDecoration(labelText: tr(context, 'Cuota total', 'Total payment')),
         ),
         actions: [
           TextButton(
@@ -138,7 +139,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     if (widget.onPersistPayment != null) await widget.onPersistPayment!(payment);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cuota actualizada ✓')));
+          SnackBar(content: Text(tr(context, 'Cuota actualizada ✓', 'Payment updated ✓'))));
     }
   }
 
@@ -154,7 +155,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Agregar pago real'),
+        title: Text(tr(context, 'Agregar pago real', 'Add real payment')),
         content: StatefulBuilder(
           builder: (ctx2, setD) => SingleChildScrollView(
             child: Column(
@@ -179,33 +180,33 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
                   controller: cuota,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Cuota total'),
+                  decoration: InputDecoration(labelText: tr(context, 'Cuota total', 'Total payment')),
                 ),
                 TextField(
                   key: const ValueKey('payInteresField'),
                   controller: interes,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Interés real'),
+                  decoration: InputDecoration(labelText: tr(context, 'Interés real', 'Real interest')),
                 ),
                 TextField(
                   controller: seguro,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Seguro (opcional)'),
+                  decoration: InputDecoration(labelText: tr(context, 'Seguro (opcional)', 'Insurance (optional)')),
                 ),
                 TextField(
                   controller: comision,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration:
-                      const InputDecoration(labelText: 'Comisión (opcional)'),
+                  decoration: InputDecoration(
+                      labelText: tr(context, 'Comisión (opcional)', 'Fee (optional)')),
                 ),
                 TextField(
                   controller: feci,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'FECI (opcional)'),
+                  decoration: InputDecoration(labelText: tr(context, 'FECI (opcional)', 'FECI (optional)')),
                 ),
               ],
             ),
@@ -241,7 +242,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     if (widget.onPersistPayment != null) await widget.onPersistPayment!(payment);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pago real agregado ✓')));
+          SnackBar(content: Text(tr(context, 'Pago real agregado ✓', 'Real payment added ✓'))));
     }
   }
 
@@ -270,7 +271,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
               if (editable)
                 IconButton.filledTonal(
                   key: const ValueKey('loansAddRealPayment'),
-                  tooltip: 'Agregar pago real',
+                  tooltip: tr(context, 'Agregar pago real', 'Add real payment'),
                   onPressed: _addRealPayment,
                   icon: const Icon(Icons.add_card, size: 20),
                 ),
@@ -291,8 +292,12 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
-              'Al plazo quedan ${loanMoney(_plan.saldoAlPlazo!)} sin amortizar: '
-              'la cuota no alcanza a pagar todo el préstamo.',
+              tr(
+                  context,
+                  'Al plazo quedan ${loanMoney(_plan.saldoAlPlazo!)} sin amortizar: '
+                      'la cuota no alcanza a pagar todo el préstamo.',
+                  'At maturity ${loanMoney(_plan.saldoAlPlazo!)} remains unpaid: '
+                      'the payment does not cover the whole loan.'),
               style: TextStyle(fontSize: 11, color: c.danger),
             ),
           ),

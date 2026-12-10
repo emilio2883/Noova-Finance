@@ -440,9 +440,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.quickAddSaveAndAnother,
+                      label: Text(l10n.quickAddSave,
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.bold)),
+                              fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -452,6 +452,14 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                     child: Text(l10n.commonClose),
                   ),
                 ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(l10n.quickAddSaveAndAnotherSub,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: context.app.colors.textSecondary)),
               ),
               const SizedBox(height: 8),
             ],

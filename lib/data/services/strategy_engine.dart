@@ -94,6 +94,7 @@ class StrategyEngine {
     List<ConditionSegment> conds, {
     List<LoanPayment> pagos = const [],
     List<Strategy> strategies = const [],
+    bool en = false,
   }) {
     final basePlan = LoanCalculator.build(loan, conds, pagos: pagos);
     final baseProj = basePlan.rows.where((r) => !r.real).toList();
@@ -118,7 +119,7 @@ class StrategyEngine {
         descripcion: '',
       );
       final descripcion =
-          _descripcion(loan, conds, s, provisional, pagos: pagos);
+          _descripcion(loan, conds, s, provisional, pagos: pagos, en: en);
       results.add(StrategyResult(
         nombre: s.nombre,
         fechaLiquidacion: plan.fechaLiquidacion,
@@ -218,7 +219,7 @@ class StrategyEngine {
   /// Auto-generated, sensible strategies to show as starting points. The user
   /// can save/modify any of them. All figures are computed by the calculator.
   static List<Strategy> suggestedStrategies(
-      Loan loan, List<ConditionSegment> conds) {
+      Loan loan, List<ConditionSegment> conds, {bool en = false}) {
     final cuotaBps = conds.isEmpty
         ? 0
         : conds
@@ -234,7 +235,9 @@ class StrategyEngine {
       if (monto <= 0) continue;
       out.add(Strategy(
         loanId: loan.id,
-        nombre: 'Abono +\$${m0(monto)}/mes',
+        nombre: en
+            ? 'Extra +\$${m0(monto)}/mo'
+            : 'Abono +\$${m0(monto)}/mes',
         tipo: TipoEstrategia.abonoMensual,
         paramsJson: jsonEncode({'montoBps': monto}),
       ));
@@ -242,7 +245,7 @@ class StrategyEngine {
     for (final pct in [10, 25]) {
       out.add(Strategy(
         loanId: loan.id,
-        nombre: 'Abonar $pct% de la cuota',
+        nombre: en ? 'Pay $pct% of installment' : 'Abonar $pct% de la cuota',
         tipo: TipoEstrategia.cuotaPct,
         paramsJson: jsonEncode({'pctBps': pct * 100}),
       ));
@@ -252,7 +255,7 @@ class StrategyEngine {
       final d = DateTime(now.year, now.month + 3, now.day);
       out.add(Strategy(
         loanId: loan.id,
-        nombre: 'Pago único 10% del saldo',
+        nombre: en ? 'One-time payment 10% of balance' : 'Pago único 10% del saldo',
         tipo: TipoEstrategia.pagoUnico,
         paramsJson: jsonEncode({
           'montoBps': one,
@@ -264,7 +267,7 @@ class StrategyEngine {
     final meta = DateTime(now.year + 2, now.month, now.day);
     out.add(Strategy(
       loanId: loan.id,
-      nombre: 'Liquidar en 2 años',
+      nombre: en ? 'Pay off in 2 years' : 'Liquidar en 2 años',
       tipo: TipoEstrategia.metaFecha,
       paramsJson: jsonEncode({
         'fecha':
@@ -284,13 +287,18 @@ class StrategyEngine {
     Strategy s,
     StrategyResult r, {
     List<LoanPayment> pagos = const [],
+    bool en = false,
   }) {
     final p = _params(s.paramsJson);
-    final tiempo = _tiempo(r.mesesAhorrados);
+    final tiempo = _tiempo(r.mesesAhorrados, en: en);
     final ahorro = _money(r.interesFuturoAhorrado);
     switch (s.tipo) {
       case TipoEstrategia.abonoMensual:
         final monto = _money(_fromBps(_asInt(p['montoBps'])));
+        if (en) {
+          return 'Paying $monto/month brings payoff $tiempo earlier and saves '
+              '$ahorro in future interest.';
+        }
         return 'Abonar $monto/mes adelanta la liquidación $tiempo y ahorra '
             '$ahorro de intereses futuros.';
       case TipoEstrategia.cuotaPct:
@@ -298,34 +306,52 @@ class StrategyEngine {
         final pctStr = pctBps != null
             ? '${_trim(DecimalUtils.fromBps(pctBps))}%'
             : '${_asInt(p['pct']) ?? 0}%';
+        if (en) {
+          return 'Paying $pctStr of the installment each month brings payoff '
+              '$tiempo earlier and saves $ahorro in future interest.';
+        }
         return 'Abonar $pctStr de la cuota cada mes adelanta la liquidación '
             '$tiempo y ahorra $ahorro de intereses futuros.';
       case TipoEstrategia.abonoAnual:
         final monto = _money(_fromBps(_asInt(p['montoBps'])));
         final mes = _asInt(p['mes']) ?? 0;
+        if (en) {
+          return 'Paying $monto once a year (month $mes) brings payoff $tiempo '
+              'earlier and saves $ahorro in future interest.';
+        }
         return 'Abonar $monto una vez al año (mes $mes) adelanta la liquidación '
             '$tiempo y ahorra $ahorro de intereses futuros.';
       case TipoEstrategia.pagoUnico:
         final monto = _money(_fromBps(_asInt(p['montoBps'])));
+        if (en) {
+          return 'A one-time payment of $monto brings payoff $tiempo earlier '
+              'and saves $ahorro in future interest.';
+        }
         return 'Un pago único de $monto adelanta la liquidación $tiempo y '
             'ahorra $ahorro de intereses futuros.';
       case TipoEstrategia.metaFecha:
         final meta = DateTime.tryParse('${p['fecha']}');
         if (meta == null) {
-          return 'Meta de liquidación por fecha.';
+          return en ? 'Target payoff date.' : 'Meta de liquidación por fecha.';
         }
         final extra = requiredMonthlyExtra(loan, conds, meta, pagos: pagos);
+        if (en) {
+          return 'To pay off by ${_fecha(r.fechaLiquidacion ?? meta)} you must '
+              'pay ${_money(extra)}/month.';
+        }
         return 'Para liquidar el ${_fecha(r.fechaLiquidacion ?? meta)} hay que '
             'abonar ${_money(extra)}/mes.';
       case TipoEstrategia.refinanciar:
-        return 'Refinanciar no está disponible en esta versión.';
+        return en
+            ? 'Refinancing is not available in this version.'
+            : 'Refinanciar no está disponible en esta versión.';
     }
   }
 
-  static String _tiempo(int meses) {
-    if (meses <= 0) return '0 meses';
-    if (meses == 1) return '1 mes';
-    return '$meses meses';
+  static String _tiempo(int meses, {bool en = false}) {
+    if (meses <= 0) return en ? '0 months' : '0 meses';
+    if (meses == 1) return en ? '1 month' : '1 mes';
+    return en ? '$meses months' : '$meses meses';
   }
 
   static String _money(Decimal v) => '\$${v.toStringAsFixed(2)}';

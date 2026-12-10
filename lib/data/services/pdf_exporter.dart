@@ -9,7 +9,16 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
+import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
+import '../models/loan.dart';
+import '../repositories/holding_repo.dart';
+import '../repositories/price_snapshot_repo.dart';
+import '../repositories/loan_repo.dart';
+import '../repositories/condition_segment_repo.dart';
+import '../repositories/loan_payment_repo.dart';
+import 'portfolio_calculator.dart';
+import 'loan_calculator.dart';
 import '../models/transaction.dart';
 import '../repositories/category_repo.dart';
 import '../repositories/transaction_repo.dart';
@@ -23,7 +32,25 @@ import 'saldo_calculator.dart';
 class PdfExporter {
   final TransactionRepository _txnRepo;
   final CategoryRepository _catRepo;
-  PdfExporter(this._txnRepo, this._catRepo);
+  final HoldingRepository? _holdingRepo;
+  final PriceSnapshotRepository? _priceRepo;
+  final LoanRepository? _loanRepo;
+  final ConditionSegmentRepository? _condRepo;
+  final LoanPaymentRepository? _payRepo;
+
+  PdfExporter(
+    this._txnRepo,
+    this._catRepo, {
+    HoldingRepository? holdingRepo,
+    PriceSnapshotRepository? priceRepo,
+    LoanRepository? loanRepo,
+    ConditionSegmentRepository? condRepo,
+    LoanPaymentRepository? payRepo,
+  })  : _holdingRepo = holdingRepo,
+        _priceRepo = priceRepo,
+        _loanRepo = loanRepo,
+        _condRepo = condRepo,
+        _payRepo = payRepo;
 
   static String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
@@ -50,6 +77,34 @@ class PdfExporter {
     final txns = await _txnRepo.getByDateRange(start, end);
     final cats = await _catRepo.getAll();
     final byId = {for (final c in cats) c.id: c};
+
+    // Balance personal: efectivo + inversiones − préstamos.
+    Decimal cash = Decimal.zero, invValue = Decimal.zero, debt = Decimal.zero;
+    try {
+      final allTxns = await _txnRepo.getAll();
+      cash = SaldoCalculator.saldo(allTxns, DateTime.now());
+    } catch (_) {}
+    if (_holdingRepo != null && _priceRepo != null) {
+      try {
+        final holdings = await _holdingRepo.getAll();
+        final prices = await _priceRepo.latestAll();
+        invValue = DecimalUtils.fromBps(
+            PortfolioCalculator.compute(holdings, prices).marketValueBps);
+      } catch (_) {}
+    }
+    if (_loanRepo != null && _condRepo != null && _payRepo != null) {
+      try {
+        final loans = await _loanRepo.getAll();
+        for (final l in loans) {
+          if (l.estado != EstadoPrestamo.activo) continue;
+          final cs = await _condRepo.byLoan(l.id);
+          final ps = await _payRepo.byLoan(l.id);
+          debt += LoanCalculator.build(l, cs, pagos: ps).saldoHoy;
+        }
+      } catch (_) {}
+    }
+    final assets = cash + invValue;
+    final netWorth = assets - debt;
 
     final ing = SaldoCalculator.ingresos(txns, start, end);
     final gas = SaldoCalculator.gastos(txns, start, end);
@@ -147,6 +202,19 @@ class PdfExporter {
           : 'Alta concentración en "${topN.first.key}" (${topShare.toStringAsFixed(0)}%).');
     }
 
+    conclusions.add(en
+        ? (netWorth >= Decimal.zero
+            ? 'Net worth is positive: ${m(netWorth)}.'
+            : 'Net worth is negative: ${m(netWorth)}.')
+        : (netWorth >= Decimal.zero
+            ? 'Patrimonio neto positivo: ${m(netWorth)}.'
+            : 'Patrimonio neto negativo: ${m(netWorth)}.'));
+    if (assets > Decimal.zero && debt > assets) {
+      conclusions.add(en
+          ? 'Debt exceeds assets; prioritize deleveraging.'
+          : 'La deuda supera los activos; prioriza reducir deuda.');
+    }
+
     final doc = pw.Document();
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
@@ -202,6 +270,18 @@ class PdfExporter {
           pw.SizedBox(height: 4),
           for (final s in suggestions) pw.Bullet(text: s),
         ],
+        pw.SizedBox(height: 14),
+        pw.Text(en ? 'Personal balance sheet' : 'Balance personal',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+        pw.SizedBox(height: 4),
+        _kv(en ? 'Cash' : 'Efectivo', m(cash)),
+        _kv(en ? 'Investments' : 'Inversiones', m(invValue)),
+        _kv(en ? 'Total assets' : 'Total activos', m(assets)),
+        _kv(en ? 'Loans / debts' : 'Préstamos / deudas', m(debt)),
+        _kv(en ? 'Net worth' : 'Patrimonio neto', m(netWorth)),
+        pw.SizedBox(height: 6),
+        _kv(en ? 'Debt / assets' : 'Deuda / activos',
+            '${(assets == Decimal.zero ? 0 : (debt.toDouble() / assets.toDouble() * 100)).toStringAsFixed(0)}%'),
         pw.SizedBox(height: 14),
         pw.Text(en ? 'Income statement' : 'Estado de Resultados',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),

@@ -6,6 +6,7 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../../core/utils/decimal_utils.dart';
+import '../../../core/utils/i18n_lite.dart';
 import '../../../data/models/loan.dart';
 import '../../../data/services/loan_calculator.dart';
 import 'loan_widgets.dart';
@@ -40,10 +41,15 @@ class LoanResumenTab extends StatelessWidget {
           ),
         if (plan.saldoAlPlazo != null && plan.saldoAlPlazo! > Decimal.zero)
           _WarningBanner(
-            text:
+            text: tr(
+                context,
                 'Al plazo (${loanDate(loan.fechaCulminacion!)}) queda un saldo de '
-                '${loanMoney(plan.saldoAlPlazo!)}: la cuota no amortiza todo el '
-                'préstamo. Sube la cuota, baja la tasa o amplía la fecha.',
+                    '${loanMoney(plan.saldoAlPlazo!)}: la cuota no amortiza todo el '
+                    'préstamo. Sube la cuota, baja la tasa o amplía la fecha.',
+                'At maturity (${loanDate(loan.fechaCulminacion!)}) a balance of '
+                    '${loanMoney(plan.saldoAlPlazo!)} remains: the payment does not '
+                    'amortize the whole loan. Raise the payment, lower the rate or '
+                    'extend the date.'),
             color: c.danger,
           ),
         Wrap(
@@ -95,31 +101,31 @@ class LoanResumenTab extends StatelessWidget {
               ),
               if (loan.saldoBancoBps != null) ...[
                 const SizedBox(height: 8),
-                _infoRow(context, 'Saldo según banco',
+                _infoRow(context, tr(context, 'Saldo según banco', 'Bank balance'),
                     loanMoney(DecimalUtils.fromBps(loan.saldoBancoBps!))),
                 const SizedBox(height: 8),
                 _infoRow(
                     context,
-                    'Diferencia vs banco',
+                    tr(context, 'Diferencia vs banco', 'Difference vs bank'),
                     loanMoney(plan.saldoHoy -
                         DecimalUtils.fromBps(loan.saldoBancoBps!))),
               ],
               if (loan.fechaCulminacion != null) ...[
                 const SizedBox(height: 8),
-                _infoRow(context, 'Fecha de culminación',
+                _infoRow(context, tr(context, 'Fecha de culminación', 'End date'),
                     loanDate(loan.fechaCulminacion!)),
               ],
               const SizedBox(height: 8),
-              _infoRow(context, 'Interés pagado a la fecha',
+              _infoRow(context, tr(context, 'Interés pagado a la fecha', 'Interest paid to date'),
                   loanMoney(plan.interesPagado)),
               const SizedBox(height: 8),
-              _infoRow(context, 'Capital pagado a la fecha',
+              _infoRow(context, tr(context, 'Capital pagado a la fecha', 'Principal paid to date'),
                   loanMoney(plan.capitalPagado)),
               const SizedBox(height: 8),
-              _infoRow(context, 'Total pagado a la fecha',
+              _infoRow(context, tr(context, 'Total pagado a la fecha', 'Total paid to date'),
                   loanMoney(plan.totalPagadoHoy)),
               const SizedBox(height: 8),
-              _infoRow(context, 'Interés total proyectado',
+              _infoRow(context, tr(context, 'Interés total proyectado', 'Total projected interest'),
                   loanMoney(plan.interesTotal)),
             ],
           ),

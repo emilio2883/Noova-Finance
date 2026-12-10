@@ -10,6 +10,7 @@ import '../../data/models/loan.dart';
 import '../../data/models/loan_collateral.dart';
 import '../../data/models/loan_valuation.dart';
 import 'loans_providers.dart';
+import '../../core/utils/i18n_lite.dart';
 
 
 
@@ -87,11 +88,11 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
     final saldoActual = _bps('saldo');
     final monto = _bps('monto');
     if (_mode == LoanStartMode.saldoActual && saldoActual <= 0) {
-      messenger.showSnackBar(const SnackBar(content: Text('Ingresa el saldo de capital al corte.')));
+      messenger.showSnackBar(SnackBar(content: Text(tr(context, 'Ingresa el saldo de capital al corte.', 'Enter the principal balance at the cutoff.'))));
       return;
     }
     if (_mode == LoanStartMode.originacion && monto <= 0) {
-      messenger.showSnackBar(const SnackBar(content: Text('Ingresa el monto original.')));
+      messenger.showSnackBar(SnackBar(content: Text(tr(context, 'Ingresa el monto original.', 'Enter the original amount.'))));
       return;
     }
     final corte = _parseDate(c['corte']!.text, DateTime.now());
@@ -191,7 +192,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
   Widget build(BuildContext context) {
     final c0 = context.app.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuevo préstamo')),
+      appBar: AppBar(title: Text(tr(context, 'Nuevo préstamo', 'New loan'))),
       body: Stepper(
         currentStep: _step,
         onStepContinue: () {
@@ -216,13 +217,13 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
               ),
               const SizedBox(width: 8),
               if (_step > 0)
-                TextButton(onPressed: details.onStepCancel, child: const Text('Atrás')),
+                TextButton(onPressed: details.onStepCancel, child: Text(tr(context, 'Atrás', 'Back'))),
             ],
           ),
         ),
         steps: [
           Step(
-            title: const Text('Tipo de préstamo'),
+            title: Text(tr(context, 'Tipo de préstamo', 'Loan type')),
             isActive: _step >= 0,
             content: Column(
               children: [
@@ -230,7 +231,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
                   key: const ValueKey('wizard_type'),
                   value: _tipo,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Tipo', isDense: true),
+                  decoration: InputDecoration(labelText: tr(context, 'Tipo', 'Type'), isDense: true),
                   items: [
                     for (final t in LoanType.values)
                       DropdownMenuItem(value: t, child: Text(loanTypeLabel(t))),
@@ -244,14 +245,14 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
             ),
           ),
           Step(
-            title: const Text('Modo de inicio'),
+            title: Text(tr(context, 'Modo de inicio', 'Starting mode')),
             isActive: _step >= 1,
             content: Column(
               children: [
                 SegmentedButton<LoanStartMode>(
-                  segments: const [
-                    ButtonSegment(value: LoanStartMode.saldoActual, label: Text('Ya tengo el préstamo')),
-                    ButtonSegment(value: LoanStartMode.originacion, label: Text('Desde originación')),
+                  segments:  [
+                    ButtonSegment(value: LoanStartMode.saldoActual, label: Text(tr(context, 'Ya tengo el préstamo', 'I already have the loan'))),
+                    ButtonSegment(value: LoanStartMode.originacion, label: Text(tr(context, 'Desde originación', 'From origination'))),
                   ],
                   selected: {_mode},
                   onSelectionChanged: (v) => setState(() => _mode = v.first),
@@ -287,7 +288,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
             ),
           ),
           Step(
-            title: const Text('Convención y revisión'),
+            title: Text(tr(context, 'Convención y revisión', 'Convention and review')),
             isActive: _step >= 2,
             content: Column(
               children: [
@@ -305,11 +306,11 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
                 DropdownButtonFormField<Convencion>(
                   key: const ValueKey('wizard_conv'),
                   value: _conv,
-                  decoration: const InputDecoration(labelText: 'Convención', isDense: true),
-                  items: const [
+                  decoration: InputDecoration(labelText: tr(context, 'Convención', 'Convention'), isDense: true),
+                  items:  [
                     DropdownMenuItem(value: Convencion.conv30360, child: Text('30/360')),
-                    DropdownMenuItem(value: Convencion.actual360, child: Text('Días reales / 360')),
-                    DropdownMenuItem(value: Convencion.actual365, child: Text('Días reales / 365')),
+                    DropdownMenuItem(value: Convencion.actual360, child: Text(tr(context, 'Días reales / 360', 'Actual days / 360'))),
+                    DropdownMenuItem(value: Convencion.actual365, child: Text(tr(context, 'Días reales / 365', 'Actual days / 365'))),
                   ],
                   onChanged: (v) => setState(() => _conv = v!),
                 ),
@@ -321,7 +322,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
           ),
           if (_hasCollateral)
             Step(
-              title: const Text('Valor y garantía'),
+              title: Text(tr(context, 'Valor y garantía', 'Value and collateral')),
               isActive: _step >= 3,
               content: Column(
                 children: [

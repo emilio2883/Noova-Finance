@@ -11,6 +11,7 @@ import '../../../data/models/loan_valuation.dart';
 import '../../../data/services/equity_analyzer.dart';
 import '../../../data/services/sale_analyzer.dart';
 import '../loans_providers.dart';
+import '../../../core/utils/i18n_lite.dart';
 
 class LoanEquityTab extends ConsumerWidget {
   final Loan loan;
@@ -32,7 +33,7 @@ class LoanEquityTab extends ConsumerWidget {
     final col = collateral;
     if (col == null) {
       return Center(
-          child: Text('Agrega los datos de la propiedad o vehículo en el asistente.',
+          child: Text(tr(context, 'Agrega los datos de la propiedad o vehículo en el asistente.', 'Add the property or vehicle details in the wizard.'),
               style: TextStyle(color: c.textSecondary)));
     }
     final equity = EquityAnalyzer.analyze(EquityInputs(
@@ -97,7 +98,7 @@ class LoanEquityTab extends ConsumerWidget {
           ),
         const SizedBox(height: 8),
         Row(children: [
-          const Expanded(child: Text('Historial de valoraciones',
+          Expanded(child: Text(tr(context, 'Historial de valoraciones', 'Valuation history'),
               style: TextStyle(fontWeight: FontWeight.w700))),
           TextButton.icon(
             key: const ValueKey('loanUpdateValue'),
@@ -105,11 +106,11 @@ class LoanEquityTab extends ConsumerWidget {
               final ctrl = TextEditingController(
                   text: DecimalUtils.fromBps(col.valorMercadoActualBps).toDouble().toStringAsFixed(2));
               final val = await showDialog<double>(context: context, builder: (ctx) => AlertDialog(
-                title: const Text('Actualizar valor de mercado'),
-                content: TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Valor en USD')),
+                title: Text(tr(context, 'Actualizar valor de mercado', 'Update market value')),
+                content: TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr(context, 'Valor en USD', 'Value in USD'))),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-                  FilledButton(onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text)), child: const Text('Guardar')),
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr(context, 'Cancelar', 'Cancel'))),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text)), child: Text(tr(context, 'Guardar', 'Save'))),
                 ],
               ));
               if (val == null || val <= 0) return;
@@ -123,7 +124,7 @@ class LoanEquityTab extends ConsumerWidget {
               ref.invalidate(loanDetailProvider(loan.id));
             },
             icon: const Icon(Icons.edit, size: 16),
-            label: const Text('Actualizar valor'),
+            label: Text(tr(context, 'Actualizar valor', 'Update value')),
           ),
         ]),
         for (final v in valuations.reversed)
@@ -134,7 +135,7 @@ class LoanEquityTab extends ConsumerWidget {
             subtitle: Text('${v.fecha.toIso8601String().substring(0, 10)} · ${v.fuente.name}'),
           ),
         const SizedBox(height: 8),
-        Text('Datos indicativos. Confirma avalúos, impuestos y costos con tu contador o abogado.',
+        Text(tr(context, 'Datos indicativos. Confirma avalúos, impuestos y costos con tu contador o abogado.', 'Indicative data. Confirm appraisals, taxes and costs with your accountant or lawyer.'),
             style: TextStyle(fontSize: 11, color: c.textSecondary)),
       ],
     );
@@ -192,9 +193,9 @@ class _LoanSaleTabState extends State<LoanSaleTab> {
     final c = context.app.colors;
     final r = result;
     return ListView(padding: const EdgeInsets.all(12), children: [
-      const Text('Análisis de venta y neto', style: TextStyle(fontWeight: FontWeight.w700)),
+      Text(tr(context, 'Análisis de venta y neto', 'Sale and net analysis'), style: TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 4),
-      Text('ITBI 2% y anticipo ISR 3% son estimaciones indicativas; confirma con tu contador.',
+      Text(tr(context, 'ITBI 2% y anticipo ISR 3% son estimaciones indicativas; confirma con tu contador.', 'ITBI 2% and ISR 3% advance are indicative estimates; confirm with your accountant.'),
           style: TextStyle(fontSize: 11, color: c.textSecondary)),
       _field(precio, 'Precio de venta', suffix: 'USD'),
       _field(catastral, 'Valor catastral', suffix: 'USD'),
@@ -205,7 +206,7 @@ class _LoanSaleTabState extends State<LoanSaleTab> {
         Expanded(child: _field(itbms, 'ITBMS sobre comisión', suffix: '%')),
       ]),
       _field(gastos, 'Gastos de venta', suffix: 'USD'),
-      FilledButton(onPressed: _calc, child: const Text('Calcular venta')),
+      FilledButton(onPressed: _calc, child: Text(tr(context, 'Calcular venta', 'Calculate sale'))),
       if (r != null) ...[
         const SizedBox(height: 8),
         Card(child: Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -220,7 +221,7 @@ class _LoanSaleTabState extends State<LoanSaleTab> {
           _row('Neto del vendedor', r.netoVendedor, highlight: true),
           _row('Efectivo en el cierre', r.efectivoCierre),
         ]))),
-        Text('Opciones: ISR 10% sobre ganancia o 3% definitivo. La comisión es negociable, no es impuesto.',
+        Text(tr(context, 'Opciones: ISR 10% sobre ganancia o 3% definitivo. La comisión es negociable, no es impuesto.', 'Options: ISR 10% on gain or 3% definitive. The commission is negotiable, not a tax.'),
             style: TextStyle(fontSize: 11, color: c.textSecondary)),
       ],
     ]);

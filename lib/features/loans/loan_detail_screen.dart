@@ -23,6 +23,7 @@ import '../../data/models/transaction.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../core/utils/decimal_utils.dart';
+import '../../core/utils/i18n_lite.dart';
 
 /// Detail view with the four tabs (Resumen · Plan · Condiciones · Estrategias).
 /// Holds a local working copy of segments/payments/strategies so tab-local
@@ -150,7 +151,7 @@ class _LoanDetailViewState extends State<LoanDetailView> {
             if (widget.onCreateRecurring != null)
               IconButton(
                 key: const ValueKey('loanCreateRecurring'),
-                tooltip: 'Pago recurrente',
+                tooltip: tr(context, 'Pago recurrente', 'Recurring payment'),
                 icon: const Icon(Icons.event_repeat),
                 onPressed: () => widget.onCreateRecurring!(),
               ),
@@ -292,8 +293,8 @@ class LoanDetailScreen extends ConsumerWidget {
     final cats = await catRepo.getLeaves(TransactionType.expense);
     if (cats.isEmpty) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Crea primero una categoría de gasto.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr(context, 'Crea primero una categoría de gasto.', 'Create an expense category first.'))));
       }
       return;
     }
@@ -304,28 +305,28 @@ class LoanDetailScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setD) => AlertDialog(
-          title: const Text('Crear pago recurrente'),
+          title: Text(tr(context, 'Crear pago recurrente', 'Create recurring payment')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}',
+              Text(tr(context, 'Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}', 'Payment: ${MoneyFormat.format(amount)} · day ${detail.loan.diaPago}'),
                   style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 10),
               DropdownButtonFormField<Category>(
                 value: selected,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Categoría', isDense: true),
+                decoration: InputDecoration(labelText: tr(context, 'Categoría', 'Category'), isDense: true),
                 items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(c.name))],
                 onChanged: (v) => setD(() => selected = v ?? selected),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr(context, 'Cancelar', 'Cancel'))),
             FilledButton(
                 key: const ValueKey('loanRecurringSave'),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Crear')),
+                child: Text(tr(context, 'Crear', 'Create'))),
           ],
         ),
       ),
@@ -345,8 +346,8 @@ class LoanDetailScreen extends ConsumerWidget {
       loanId: detail.loan.id,
     ));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Pago recurrente creado. Se registrará como LoanPayment al confirmar.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr(context, 'Pago recurrente creado. Se registrará como LoanPayment al confirmar.', 'Recurring payment created. It will be recorded as LoanPayment upon confirmation.'))));
   }
 
   Future<void> _export(

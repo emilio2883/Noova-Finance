@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:decimal/decimal.dart';
@@ -27,7 +28,6 @@ class ReceiptOcrScreen extends ConsumerStatefulWidget {
 
 class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
   final _picker = ImagePicker();
-  final _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
   final _amount = TextEditingController();
   final _merchant = TextEditingController();
   final _notes = TextEditingController();
@@ -39,6 +39,7 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
   ParsedReceipt? _parsed;
   bool _busy = false;
   String? _error;
+  String? _status;
 
   @override
   void initState() {
@@ -58,7 +59,6 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
 
   @override
   void dispose() {
-    _recognizer.close();
     _amount.dispose();
     _merchant.dispose();
     _notes.dispose();
@@ -69,26 +69,62 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
     try {
       final pic = await _picker.pickImage(
           source: source, imageQuality: 90, maxWidth: 2200);
-      if (pic == null) return;
+      if (pic == null) {
+        if (mounted) setState(() => _status = 'No se seleccionó ninguna imagen.');
+        return;
+      }
+      final file = File(pic.path);
+      if (!await file.exists()) {
+        if (mounted) setState(() => _error = 'La imagen no quedó accesible. Intenta de nuevo.');
+        return;
+      }
+      if (!mounted) return;
       setState(() {
         _path = pic.path;
         _busy = true;
         _error = null;
         _parsed = null;
+        _status = 'Imagen lista. Leyendo el recibo…';
+        _amount.clear();
+        _merchant.clear();
       });
-      final input = InputImage.fromFilePath(pic.path);
-      final recognized = await _recognizer.processImage(input);
-      final parsed = ReceiptParser.parse(recognized.text);
+      await _processImage(pic.path);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'No se pudo abrir/procesar la imagen: $e';
+        _status = null;
+      });
+    }
+  }
+
+  Future<void> _processImage(String path) async {
+    TextRecognizer? recognizer;
+    try {
+      recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+      final input = InputImage.fromFilePath(path);
+      final recognized = await recognizer
+          .processImage(input)
+          .timeout(const Duration(seconds: 35));
+      final raw = recognized.text.trim();
+      final parsed = ReceiptParser.parse(raw);
       String? suggestion;
       if (parsed.merchant != null) {
-        final cat = await ref.read(merchantCategorizerProvider.future);
-        final match = await cat.categorize(parsed.merchant!);
-        if (match.categoryId != null) suggestion = match.categoryId.toString();
+        try {
+          final cat = await ref.read(merchantCategorizerProvider.future);
+          final match = await cat.categorize(parsed.merchant!);
+          if (match.categoryId != null) suggestion = match.categoryId.toString();
+        } catch (_) {}
       }
       if (!mounted) return;
       setState(() {
         _parsed = parsed;
         _busy = false;
+        _error = null;
+        _status = raw.isEmpty
+            ? 'No se detectó texto. Puedes completar los datos manualmente abajo.'
+            : 'Texto leído. Revisa y corrige los datos antes de guardar.';
         _amount.text = parsed.amountBps == null
             ? ''
             : DecimalUtils.fromBps(parsed.amountBps!).toDouble().toStringAsFixed(2);
@@ -99,12 +135,23 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
           if (id != null && _categories.any((c) => c.id == id)) _categoryId = id;
         }
       });
+    } on TimeoutException {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _status = 'El OCR tardó demasiado. Puedes reintentar o completar manualmente.';
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'No se pudo procesar la imagen: $e';
+        _status = 'No se pudo leer el texto. Puedes completar manualmente.';
+        _error = '$e';
       });
+    } finally {
+      try {
+        await recognizer?.close();
+      } catch (_) {}
     }
   }
 
@@ -196,11 +243,15 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
                       child: Image.file(File(_path!), height: 180, fit: BoxFit.contain),
                     ),
                   ],
+                  if (_status != null) ...[
+                    const SizedBox(height: 8),
+                    Text(_status!, style: TextStyle(fontSize: 12, color: c.primary)),
+                  ],
                 ],
               ),
             ),
           ),
-          if (_parsed != null) ...[
+          if (_path != null) ...[
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -256,7 +307,7 @@ class _ReceiptOcrScreenState extends ConsumerState<ReceiptOcrScreen> {
                 ),
               ),
             ),
-            if ((_parsed!.rawText).isNotEmpty)
+            if ((_parsed?.rawText ?? '').isNotEmpty)
               ExpansionTile(
                 title: Text('Texto OCR leído', style: TextStyle(fontSize: 12, color: c.textSecondary)),
                 children: [

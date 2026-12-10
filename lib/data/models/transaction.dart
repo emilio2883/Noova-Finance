@@ -47,6 +47,11 @@ class Transaction {
   @Index()
   String? importHash;
 
+  /// QR/CUFE tax metadata (Panama DGI). Optional and additive.
+  bool isTaxDeductible = false;
+  String? cufe;
+  String? taxDocumentType;
+
   DateTime? createdAt;
   DateTime? updatedAt;
 
@@ -65,6 +70,9 @@ class Transaction {
     this.holdingId,
     this.recurringRuleId,
     this.importHash,
+    this.isTaxDeductible = false,
+    this.cufe,
+    this.taxDocumentType,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 }

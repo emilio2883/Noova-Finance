@@ -32,49 +32,64 @@ const TransactionSchema = CollectionSchema(
       name: r'createdAt',
       type: IsarType.dateTime,
     ),
-    r'date': PropertySchema(
+    r'cufe': PropertySchema(
       id: 3,
+      name: r'cufe',
+      type: IsarType.string,
+    ),
+    r'date': PropertySchema(
+      id: 4,
       name: r'date',
       type: IsarType.dateTime,
     ),
     r'description': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'description',
       type: IsarType.string,
     ),
     r'holdingId': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'holdingId',
       type: IsarType.long,
     ),
     r'importHash': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'importHash',
       type: IsarType.string,
     ),
     r'isRecurring': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'isRecurring',
       type: IsarType.bool,
     ),
+    r'isTaxDeductible': PropertySchema(
+      id: 9,
+      name: r'isTaxDeductible',
+      type: IsarType.bool,
+    ),
     r'isTransfer': PropertySchema(
-      id: 8,
+      id: 10,
       name: r'isTransfer',
       type: IsarType.bool,
     ),
     r'recurringRuleId': PropertySchema(
-      id: 9,
+      id: 11,
       name: r'recurringRuleId',
       type: IsarType.long,
     ),
+    r'taxDocumentType': PropertySchema(
+      id: 12,
+      name: r'taxDocumentType',
+      type: IsarType.string,
+    ),
     r'type': PropertySchema(
-      id: 10,
+      id: 13,
       name: r'type',
       type: IsarType.string,
       enumMap: _TransactiontypeEnumValueMap,
     ),
     r'updatedAt': PropertySchema(
-      id: 11,
+      id: 14,
       name: r'updatedAt',
       type: IsarType.dateTime,
     )
@@ -127,6 +142,12 @@ int _transactionEstimateSize(
 ) {
   var bytesCount = offsets.last;
   {
+    final value = object.cufe;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.description;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -134,6 +155,12 @@ int _transactionEstimateSize(
   }
   {
     final value = object.importHash;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.taxDocumentType;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -151,15 +178,18 @@ void _transactionSerialize(
   writer.writeLong(offsets[0], object.amountBps);
   writer.writeLong(offsets[1], object.categoryId);
   writer.writeDateTime(offsets[2], object.createdAt);
-  writer.writeDateTime(offsets[3], object.date);
-  writer.writeString(offsets[4], object.description);
-  writer.writeLong(offsets[5], object.holdingId);
-  writer.writeString(offsets[6], object.importHash);
-  writer.writeBool(offsets[7], object.isRecurring);
-  writer.writeBool(offsets[8], object.isTransfer);
-  writer.writeLong(offsets[9], object.recurringRuleId);
-  writer.writeString(offsets[10], object.type.name);
-  writer.writeDateTime(offsets[11], object.updatedAt);
+  writer.writeString(offsets[3], object.cufe);
+  writer.writeDateTime(offsets[4], object.date);
+  writer.writeString(offsets[5], object.description);
+  writer.writeLong(offsets[6], object.holdingId);
+  writer.writeString(offsets[7], object.importHash);
+  writer.writeBool(offsets[8], object.isRecurring);
+  writer.writeBool(offsets[9], object.isTaxDeductible);
+  writer.writeBool(offsets[10], object.isTransfer);
+  writer.writeLong(offsets[11], object.recurringRuleId);
+  writer.writeString(offsets[12], object.taxDocumentType);
+  writer.writeString(offsets[13], object.type.name);
+  writer.writeDateTime(offsets[14], object.updatedAt);
 }
 
 Transaction _transactionDeserialize(
@@ -172,18 +202,21 @@ Transaction _transactionDeserialize(
     amountBps: reader.readLong(offsets[0]),
     categoryId: reader.readLong(offsets[1]),
     createdAt: reader.readDateTimeOrNull(offsets[2]),
-    date: reader.readDateTime(offsets[3]),
-    description: reader.readStringOrNull(offsets[4]),
-    holdingId: reader.readLongOrNull(offsets[5]),
-    importHash: reader.readStringOrNull(offsets[6]),
-    isRecurring: reader.readBoolOrNull(offsets[7]) ?? false,
-    isTransfer: reader.readBoolOrNull(offsets[8]) ?? false,
-    recurringRuleId: reader.readLongOrNull(offsets[9]),
-    type: _TransactiontypeValueEnumMap[reader.readStringOrNull(offsets[10])] ??
+    cufe: reader.readStringOrNull(offsets[3]),
+    date: reader.readDateTime(offsets[4]),
+    description: reader.readStringOrNull(offsets[5]),
+    holdingId: reader.readLongOrNull(offsets[6]),
+    importHash: reader.readStringOrNull(offsets[7]),
+    isRecurring: reader.readBoolOrNull(offsets[8]) ?? false,
+    isTaxDeductible: reader.readBoolOrNull(offsets[9]) ?? false,
+    isTransfer: reader.readBoolOrNull(offsets[10]) ?? false,
+    recurringRuleId: reader.readLongOrNull(offsets[11]),
+    taxDocumentType: reader.readStringOrNull(offsets[12]),
+    type: _TransactiontypeValueEnumMap[reader.readStringOrNull(offsets[13])] ??
         TransactionType.income,
   );
   object.id = id;
-  object.updatedAt = reader.readDateTimeOrNull(offsets[11]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[14]);
   return object;
 }
 
@@ -201,23 +234,29 @@ P _transactionDeserializeProp<P>(
     case 2:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 3:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 4:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 5:
-      return (reader.readLongOrNull(offset)) as P;
-    case 6:
       return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readLongOrNull(offset)) as P;
     case 7:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 8:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 9:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 10:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 11:
+      return (reader.readLongOrNull(offset)) as P;
+    case 12:
+      return (reader.readStringOrNull(offset)) as P;
+    case 13:
       return (_TransactiontypeValueEnumMap[reader.readStringOrNull(offset)] ??
           TransactionType.income) as P;
-    case 11:
+    case 14:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -672,6 +711,154 @@ extension TransactionQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cufe',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      cufeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cufe',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cufe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cufe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cufe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cufe',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cufe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cufe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cufe',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cufe',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> cufeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cufe',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      cufeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cufe',
+        value: '',
       ));
     });
   }
@@ -1175,6 +1362,16 @@ extension TransactionQueryFilter
   }
 
   QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      isTaxDeductibleEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isTaxDeductible',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
       isTransferEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1254,6 +1451,160 @@ extension TransactionQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'taxDocumentType',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'taxDocumentType',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'taxDocumentType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'taxDocumentType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'taxDocumentType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'taxDocumentType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'taxDocumentType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'taxDocumentType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'taxDocumentType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'taxDocumentType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'taxDocumentType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      taxDocumentTypeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'taxDocumentType',
+        value: '',
       ));
     });
   }
@@ -1508,6 +1859,18 @@ extension TransactionQuerySortBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByCufe() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cufe', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByCufeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cufe', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'date', Sort.asc);
@@ -1568,6 +1931,19 @@ extension TransactionQuerySortBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByIsTaxDeductible() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTaxDeductible', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy>
+      sortByIsTaxDeductibleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTaxDeductible', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByIsTransfer() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isTransfer', Sort.asc);
@@ -1590,6 +1966,19 @@ extension TransactionQuerySortBy
       sortByRecurringRuleIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'recurringRuleId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByTaxDocumentType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'taxDocumentType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy>
+      sortByTaxDocumentTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'taxDocumentType', Sort.desc);
     });
   }
 
@@ -1653,6 +2042,18 @@ extension TransactionQuerySortThenBy
   QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByCufe() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cufe', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByCufeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cufe', Sort.desc);
     });
   }
 
@@ -1728,6 +2129,19 @@ extension TransactionQuerySortThenBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByIsTaxDeductible() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTaxDeductible', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy>
+      thenByIsTaxDeductibleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTaxDeductible', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByIsTransfer() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isTransfer', Sort.asc);
@@ -1750,6 +2164,19 @@ extension TransactionQuerySortThenBy
       thenByRecurringRuleIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'recurringRuleId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByTaxDocumentType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'taxDocumentType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy>
+      thenByTaxDocumentTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'taxDocumentType', Sort.desc);
     });
   }
 
@@ -1798,6 +2225,13 @@ extension TransactionQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QDistinct> distinctByCufe(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cufe', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QDistinct> distinctByDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'date');
@@ -1830,6 +2264,13 @@ extension TransactionQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QDistinct>
+      distinctByIsTaxDeductible() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isTaxDeductible');
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QDistinct> distinctByIsTransfer() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isTransfer');
@@ -1840,6 +2281,14 @@ extension TransactionQueryWhereDistinct
       distinctByRecurringRuleId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'recurringRuleId');
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QDistinct> distinctByTaxDocumentType(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'taxDocumentType',
+          caseSensitive: caseSensitive);
     });
   }
 
@@ -1883,6 +2332,12 @@ extension TransactionQueryProperty
     });
   }
 
+  QueryBuilder<Transaction, String?, QQueryOperations> cufeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cufe');
+    });
+  }
+
   QueryBuilder<Transaction, DateTime, QQueryOperations> dateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'date');
@@ -1913,6 +2368,12 @@ extension TransactionQueryProperty
     });
   }
 
+  QueryBuilder<Transaction, bool, QQueryOperations> isTaxDeductibleProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isTaxDeductible');
+    });
+  }
+
   QueryBuilder<Transaction, bool, QQueryOperations> isTransferProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isTransfer');
@@ -1922,6 +2383,13 @@ extension TransactionQueryProperty
   QueryBuilder<Transaction, int?, QQueryOperations> recurringRuleIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'recurringRuleId');
+    });
+  }
+
+  QueryBuilder<Transaction, String?, QQueryOperations>
+      taxDocumentTypeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'taxDocumentType');
     });
   }
 

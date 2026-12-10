@@ -34,6 +34,13 @@ class SettingsAdvancedScreen extends StatelessWidget {
             onTap: () => context.push('/settings/prestamos'),
           ),
           SettingsItemTile(
+            icon: Icons.qr_code_scanner,
+            title: _tr(context, 'QR / CUFE', 'QR / CUFE'),
+            subtitle: _tr(context, 'Escanea facturas deducibles de la DGI',
+                'Scan deductible DGI invoices'),
+            onTap: () => context.push('/receipts/qr'),
+          ),
+          SettingsItemTile(
             icon: Icons.beach_access_outlined,
             title: _tr(context, 'Mi Retiro', 'My Retirement'),
             subtitle: _tr(context, 'Simulador y productos privados de retiro',

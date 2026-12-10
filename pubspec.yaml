@@ -58,6 +58,7 @@ dependencies:
   # PDF export
   pdf: ^3.11.1
   printing: ^5.13.4
+  mobile_scanner: 5.2.3
 
 dev_dependencies:
   flutter_test:

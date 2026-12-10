@@ -311,6 +311,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Mi Retiro',
         'Simula y compara productos privados de retiro.'
       ),
+      (
+        Icons.qr_code_scanner,
+        'QR / CUFE',
+        'Escanea facturas deducibles de la DGI.'
+      ),
       (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
       (
         Icons.mic_none,

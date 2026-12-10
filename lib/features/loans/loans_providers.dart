@@ -165,6 +165,24 @@ final loansDebtProvider = FutureProvider<Decimal>((ref) async {
   return total;
 });
 
+/// Equity of property/vehicle collateral across active loans (market - debt).
+final loansEquityProvider = FutureProvider<Decimal>((ref) async {
+  final entries = await ref.watch(loansListProvider.future);
+  final colRepo = await ref.watch(loanCollateralRepoProvider.future);
+  final cols = await colRepo.getAll();
+  final byLoan = {for (final c in cols) c.loanId: c};
+  var total = Decimal.zero;
+  for (final e in entries) {
+    if (e.loan.estado == EstadoPrestamo.activo) {
+      final col = byLoan[e.loan.id];
+      if (col != null) {
+        total += DecimalUtils.fromBps(col.valorMercadoActualBps) - e.saldoActual;
+      }
+    }
+  }
+  return total;
+});
+
 /// Full detail bundle for one loan's detail screen.
 class LoanDetail {
   final Loan loan;

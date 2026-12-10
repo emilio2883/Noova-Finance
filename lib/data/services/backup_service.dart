@@ -20,6 +20,10 @@ import '../models/recurring_rule.dart';
 import '../models/savings_contribution.dart';
 import '../models/savings_goal.dart';
 import '../models/strategy.dart';
+import '../models/retirement_profile.dart';
+import '../models/retirement_product.dart';
+import '../models/retirement_scenario.dart';
+import '../models/retirement_holding.dart';
 import '../models/transaction.dart';
 
 /// Full local snapshot backup/restore (offline, versioned JSON).
@@ -53,6 +57,10 @@ class BackupService {
     'conditionSegments',
     'loanPayments',
     'strategies',
+    'retirementProfiles',
+    'retirementProducts',
+    'retirementScenarios',
+    'retirementHoldings',
     'settings',
   ];
 
@@ -76,6 +84,10 @@ class BackupService {
     final segments = await _isar.conditionSegments.where().findAll();
     final payments = await _isar.loanPayments.where().findAll();
     final strategies = await _isar.strategys.where().findAll();
+    final retProfiles = await _isar.retirementProfiles.where().findAll();
+    final retProducts = await _isar.retirementProducts.where().findAll();
+    final retScenarios = await _isar.retirementScenarios.where().findAll();
+    final retHoldings = await _isar.retirementHoldings.where().findAll();
     final settings = await _isar.appSettings.get(0);
 
     return {
@@ -93,6 +105,9 @@ class BackupService {
             'isRecurring': t.isRecurring,
             'isTransfer': t.isTransfer,
             'holdingId': t.holdingId,
+            'isTaxDeductible': t.isTaxDeductible,
+            'cufe': t.cufe,
+            'taxDocumentType': t.taxDocumentType,
             'recurringRuleId': t.recurringRuleId,
             'importHash': t.importHash,
             'createdAt': _d(t.createdAt),
@@ -305,6 +320,81 @@ class BackupService {
             'createdAt': _d(s.createdAt),
           }
       ],
+      'retirementProfiles': [
+        for (final p in retProfiles)
+          {
+            'id': p.id,
+            'nombre': p.nombre,
+            'edadActual': p.edadActual,
+            'edadRetiro': p.edadRetiro,
+            'ingresoMensualBps': p.ingresoMensualBps,
+            'ahorroActualBps': p.ahorroActualBps,
+            'aporteMensualBps': p.aporteMensualBps,
+            'rendimientoBps': p.rendimientoBps,
+            'comisionBps': p.comisionBps,
+            'inflacionBps': p.inflacionBps,
+            'ingresoDeseadoBps': p.ingresoDeseadoBps,
+            'tasaRetiroBps': p.tasaRetiroBps,
+            'esperanzaVida': p.esperanzaVida,
+            'isActive': p.isActive,
+            'createdAt': _d(p.createdAt),
+            'updatedAt': _d(p.updatedAt),
+          }
+      ],
+      'retirementProducts': [
+        for (final p in retProducts)
+          {
+            'id': p.id,
+            'nombre': p.nombre,
+            'tipo': p.tipo.name,
+            'proveedores': p.proveedores,
+            'retornoMinBps': p.retornoMinBps,
+            'retornoMaxBps': p.retornoMaxBps,
+            'retornoTexto': p.retornoTexto,
+            'comisionTexto': p.comisionTexto,
+            'comisionBps': p.comisionBps,
+            'riesgo': p.riesgo,
+            'liquidez': p.liquidez.name,
+            'beneficioFiscal': p.beneficioFiscal,
+            'beneficioFiscalTexto': p.beneficioFiscalTexto,
+            'minimoTexto': p.minimoTexto,
+            'supervisor': p.supervisor,
+            'nota': p.nota,
+            'fuenteUrl': p.fuenteUrl,
+            'actualizadoEl': _d(p.actualizadoEl),
+            'activo': p.activo,
+          }
+      ],
+      'retirementScenarios': [
+        for (final s in retScenarios)
+          {
+            'id': s.id,
+            'profileId': s.profileId,
+            'nombre': s.nombre.name,
+            'rendimientoBps': s.rendimientoBps,
+            'capitalProyectadoBps': s.capitalProyectadoBps,
+            'capitalNecesarioBps': s.capitalNecesarioBps,
+            'brechaBps': s.brechaBps,
+            'aporteRequeridoBps': s.aporteRequeridoBps,
+            'ingresoEstimadoBps': s.ingresoEstimadoBps,
+            'replacementBps': s.replacementBps,
+            'readiness': s.readiness,
+            'createdAt': _d(s.createdAt),
+          }
+      ],
+      'retirementHoldings': [
+        for (final h in retHoldings)
+          {
+            'id': h.id,
+            'profileId': h.profileId,
+            'productId': h.productId,
+            'investmentHoldingId': h.investmentHoldingId,
+            'saldoBps': h.saldoBps,
+            'fechaInicio': _d(h.fechaInicio),
+            'aporteRecurrenteBps': h.aporteRecurrenteBps,
+            'notas': h.notas,
+          }
+      ],
       'settings': settings == null
           ? null
           : {
@@ -426,6 +516,13 @@ class BackupService {
     }
   }
 
+  RetirementProductType _retProductType(String? s) =>
+      RetirementProductType.values.byName(s ?? 'pjp');
+  RetirementLiquidity _retLiquidity(String? s) =>
+      RetirementLiquidity.values.byName(s ?? 'media');
+  RetirementScenarioName _retScenarioName(String? s) =>
+      RetirementScenarioName.values.byName(s ?? 'base');
+
   /// Restore from a JSON snapshot. Validates version and replaces data.
   ///
   /// Full-replace, atomic (single `writeTxn`), parent→child order. Collections
@@ -453,6 +550,9 @@ class BackupService {
           isRecurring: m['isRecurring'] as bool? ?? false,
           isTransfer: m['isTransfer'] as bool? ?? false,
           holdingId: m['holdingId'] as int?,
+          isTaxDeductible: m['isTaxDeductible'] as bool? ?? false,
+          cufe: m['cufe'] as String?,
+          taxDocumentType: m['taxDocumentType'] as String?,
           recurringRuleId: m['recurringRuleId'] as int?,
           importHash: m['importHash'] as String?,
         ))
@@ -661,6 +761,79 @@ class BackupService {
           ..id = m['id'] as int
           ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
     ];
+    final retProfiles = <RetirementProfile>[
+      for (final m in (data['retirementProfiles'] as List? ?? []))
+        (RetirementProfile(
+          nombre: m['nombre'] as String?,
+          edadActual: m['edadActual'] as int? ?? 35,
+          edadRetiro: m['edadRetiro'] as int? ?? 65,
+          ingresoMensualBps: m['ingresoMensualBps'] as int? ?? 0,
+          ahorroActualBps: m['ahorroActualBps'] as int? ?? 0,
+          aporteMensualBps: m['aporteMensualBps'] as int? ?? 0,
+          rendimientoBps: m['rendimientoBps'] as int? ?? 650,
+          comisionBps: m['comisionBps'] as int? ?? 100,
+          inflacionBps: m['inflacionBps'] as int? ?? 250,
+          ingresoDeseadoBps: m['ingresoDeseadoBps'] as int? ?? 0,
+          tasaRetiroBps: m['tasaRetiroBps'] as int? ?? 400,
+          esperanzaVida: m['esperanzaVida'] as int?,
+          isActive: m['isActive'] as bool? ?? true,
+        ))
+          ..id = m['id'] as int
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+          ..updatedAt = _pd(m['updatedAt']) ?? DateTime.now()
+    ];
+    final retProducts = <RetirementProduct>[
+      for (final m in (data['retirementProducts'] as List? ?? []))
+        (RetirementProduct(
+          nombre: m['nombre'] as String? ?? '',
+          tipo: _retProductType(m['tipo'] as String?),
+          proveedores: m['proveedores'] as String? ?? '',
+          retornoMinBps: m['retornoMinBps'] as int? ?? 0,
+          retornoMaxBps: m['retornoMaxBps'] as int? ?? 0,
+          retornoTexto: m['retornoTexto'] as String? ?? '',
+          comisionTexto: m['comisionTexto'] as String? ?? '',
+          comisionBps: m['comisionBps'] as int?,
+          riesgo: m['riesgo'] as int? ?? 3,
+          liquidez: _retLiquidity(m['liquidez'] as String?),
+          beneficioFiscal: m['beneficioFiscal'] as bool? ?? false,
+          beneficioFiscalTexto: m['beneficioFiscalTexto'] as String? ?? '',
+          minimoTexto: m['minimoTexto'] as String? ?? '',
+          supervisor: m['supervisor'] as String? ?? '',
+          nota: m['nota'] as String? ?? '',
+          fuenteUrl: m['fuenteUrl'] as String?,
+          activo: m['activo'] as bool? ?? true,
+        ))
+          ..id = m['id'] as int
+          ..actualizadoEl = _pd(m['actualizadoEl']) ?? DateTime.now()
+    ];
+    final retScenarios = <RetirementScenario>[
+      for (final m in (data['retirementScenarios'] as List? ?? []))
+        (RetirementScenario(
+            profileId: m['profileId'] as int? ?? 0,
+            nombre: _retScenarioName(m['nombre'] as String?),
+            rendimientoBps: m['rendimientoBps'] as int? ?? 0,
+            capitalProyectadoBps: m['capitalProyectadoBps'] as int? ?? 0,
+            capitalNecesarioBps: m['capitalNecesarioBps'] as int? ?? 0,
+            brechaBps: m['brechaBps'] as int? ?? 0,
+            aporteRequeridoBps: m['aporteRequeridoBps'] as int? ?? 0,
+            ingresoEstimadoBps: m['ingresoEstimadoBps'] as int? ?? 0,
+            replacementBps: m['replacementBps'] as int? ?? 0,
+            readiness: m['readiness'] as int? ?? 0))
+          ..id = m['id'] as int
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+    ];
+    final retHoldings = <RetirementHolding>[
+      for (final m in (data['retirementHoldings'] as List? ?? []))
+        (RetirementHolding(
+            profileId: m['profileId'] as int? ?? 0,
+            productId: m['productId'] as int? ?? 0,
+            investmentHoldingId: m['investmentHoldingId'] as int?,
+            saldoBps: m['saldoBps'] as int? ?? 0,
+            aporteRecurrenteBps: m['aporteRecurrenteBps'] as int?,
+            notas: m['notas'] as String?))
+          ..id = m['id'] as int
+          ..fechaInicio = _pd(m['fechaInicio']) ?? DateTime.now()
+    ];
 
     await _isar.writeTxn(() async {
       // Full-replace: clear every managed collection.
@@ -679,6 +852,10 @@ class BackupService {
       await _isar.conditionSegments.clear();
       await _isar.loanPayments.clear();
       await _isar.strategys.clear();
+      await _isar.retirementProfiles.clear();
+      await _isar.retirementProducts.clear();
+      await _isar.retirementScenarios.clear();
+      await _isar.retirementHoldings.clear();
 
       // Insert parents before children (logical FK order, FR-011).
       await _isar.categorys.putAll(cats);
@@ -696,6 +873,10 @@ class BackupService {
       await _isar.conditionSegments.putAll(segments);
       await _isar.loanPayments.putAll(payments);
       await _isar.strategys.putAll(strategies);
+      await _isar.retirementProfiles.putAll(retProfiles);
+      await _isar.retirementProducts.putAll(retProducts);
+      await _isar.retirementScenarios.putAll(retScenarios);
+      await _isar.retirementHoldings.putAll(retHoldings);
 
       final s = data['settings'];
       if (s is Map<String, dynamic>) {

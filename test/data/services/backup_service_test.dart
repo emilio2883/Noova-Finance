@@ -20,6 +20,14 @@ import 'package:noova_finance/data/models/recurring_rule.dart';
 import 'package:noova_finance/data/models/savings_contribution.dart';
 import 'package:noova_finance/data/models/savings_goal.dart';
 import 'package:noova_finance/data/models/transaction.dart';
+import 'package:noova_finance/data/models/retirement_holding.dart';
+
+import 'package:noova_finance/data/models/retirement_scenario.dart';
+
+import 'package:noova_finance/data/models/retirement_product.dart';
+
+import 'package:noova_finance/data/models/retirement_profile.dart';
+
 import 'package:noova_finance/data/services/backup_service.dart';
 
 /// Normaliza el snapshot exportado para comparar round-trips idénticos:
@@ -43,6 +51,10 @@ Map<String, dynamic> _normalized(Map<String, dynamic> data) {
     'conditionSegments',
     'loanPayments',
     'strategies',
+    'retirementProfiles',
+    'retirementProducts',
+    'retirementScenarios',
+    'retirementHoldings',
   ]) {
     final value = out[key];
     if (value is List) {
@@ -241,6 +253,10 @@ void main() {
         ConditionSegmentSchema,
         LoanPaymentSchema,
         StrategySchema,
+        RetirementProfileSchema,
+        RetirementProductSchema,
+        RetirementScenarioSchema,
+        RetirementHoldingSchema,
       ],
       directory: Directory.systemTemp.path,
       name: 'backup_test_${DateTime.now().millisecondsSinceEpoch}',
@@ -264,6 +280,10 @@ void main() {
       await isar.conditionSegments.clear();
       await isar.loanPayments.clear();
       await isar.strategys.clear();
+      await isar.retirementProfiles.clear();
+      await isar.retirementProducts.clear();
+      await isar.retirementScenarios.clear();
+      await isar.retirementHoldings.clear();
       await isar.appSettings.clear();
     });
     backup = BackupService(isar);
@@ -577,9 +597,13 @@ void main() {
       'conditionSegments',
       'loanPayments',
       'strategies',
+      'retirementProfiles',
+      'retirementProducts',
+      'retirementScenarios',
+      'retirementHoldings',
       'settings',
     };
-    expect(BackupService.collections.length, 16);
+    expect(BackupService.collections.length, 20);
     expect(BackupService.collections.toSet(), canonical);
     expect(BackupService.schemaVersion, 2);
   });

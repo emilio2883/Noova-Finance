@@ -25,6 +25,7 @@ import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
 import 'widgets/wealth_cards.dart';
 import '../loans/loans_providers.dart';
+import '../../data/models/loan.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_radii.dart';
@@ -519,6 +520,10 @@ class _InvestmentsCards extends ConsumerWidget {
           data: (v) => v,
           orElse: () => Decimal.zero,
         );
+    final loanEntries = ref.watch(loansListProvider).maybeWhen(
+          data: (v) => v,
+          orElse: () => const <LoanListEntry>[],
+        );
 
     final widgets = <Widget>[];
 
@@ -565,6 +570,9 @@ class _InvestmentsCards extends ConsumerWidget {
     if (loansOn) {
       if (debt > Decimal.zero) {
         widgets.add(DebtCard(debt: debt, onTap: () => context.push('/loans')));
+        if (loanEntries.isNotEmpty) {
+          widgets.add(_LoanBreakdownCard(entries: loanEntries));
+        }
       } else {
         widgets.add(const _LoansEntryCard());
       }
@@ -612,6 +620,87 @@ class _RetirementCard extends ConsumerWidget {
         );
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _LoanBreakdownCard extends ConsumerWidget {
+  final List<LoanListEntry> entries;
+  const _LoanBreakdownCard({required this.entries});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = context.app;
+    final byType = <LoanType, Decimal>{};
+    for (final e in entries) {
+      if (e.loan.estado == EstadoPrestamo.activo) {
+        byType[e.loan.tipo] = (byType[e.loan.tipo] ?? Decimal.zero) + e.saldoActual;
+      }
+    }
+    final equity = ref.watch(loansEquityProvider).maybeWhen(
+          data: (v) => v,
+          orElse: () => Decimal.zero,
+        );
+    final sorted = byType.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = entries.fold<Decimal>(
+        Decimal.zero,
+        (a, e) => e.loan.estado == EstadoPrestamo.activo
+            ? a + e.saldoActual
+            : a);
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.account_balance_outlined,
+                    size: 18, color: app.colors.primary),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Text('Deuda por tipo',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                Text(MoneyFormat.format(total),
+                    style: TextStyle(fontSize: 12, color: app.colors.warning)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (final row in sorted.take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(loanTypeLabel(row.key),
+                          style: TextStyle(
+                              fontSize: 11, color: app.colors.textSecondary)),
+                    ),
+                    Text(MoneyFormat.format(row.value),
+                        style: const TextStyle(fontSize: 11)),
+                  ],
+                ),
+              ),
+            if (equity != Decimal.zero) ...[
+              const Divider(height: 14),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('Equity de garantías',
+                        style: TextStyle(fontSize: 11)),
+                  ),
+                  Text(MoneyFormat.format(equity),
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

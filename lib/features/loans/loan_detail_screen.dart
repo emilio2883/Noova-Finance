@@ -17,6 +17,11 @@ import '../../data/models/loan.dart';
 import '../../data/models/loan_payment.dart';
 import '../../data/models/strategy.dart';
 import '../../data/services/loan_calculator.dart';
+import '../../data/providers.dart';
+import '../../data/models/category.dart';
+import '../../data/models/transaction.dart';
+import '../../core/utils/money_format.dart';
+import '../../data/models/recurring_rule.dart';
 import '../../core/utils/decimal_utils.dart';
 
 /// Detail view with the four tabs (Resumen · Plan · Condiciones · Estrategias).
@@ -31,6 +36,7 @@ class LoanDetailView extends StatefulWidget {
   final Future<void> Function(Strategy strategy)? onUpdateStrategy;
   final Future<void> Function(Strategy strategy)? onDeleteStrategy;
   final Future<void> Function(LoanPlan plan)? onExport;
+  final Future<void> Function()? onCreateRecurring;
 
   const LoanDetailView({
     super.key,
@@ -42,6 +48,7 @@ class LoanDetailView extends StatefulWidget {
     this.onUpdateStrategy,
     this.onDeleteStrategy,
     this.onExport,
+    this.onCreateRecurring,
   });
 
   @override
@@ -139,6 +146,15 @@ class _LoanDetailViewState extends State<LoanDetailView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(loan.nombre),
+          actions: [
+            if (widget.onCreateRecurring != null)
+              IconButton(
+                key: const ValueKey('loanCreateRecurring'),
+                tooltip: 'Pago recurrente',
+                icon: const Icon(Icons.event_repeat),
+                onPressed: () => widget.onCreateRecurring!(),
+              ),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
@@ -224,6 +240,7 @@ class LoanDetailScreen extends ConsumerWidget {
         }
         return LoanDetailView(
           detail: detail,
+          onCreateRecurring: () => _createRecurring(context, ref, detail),
           onSaveConditions: (conds) async {
             final repo = await ref.read(conditionSegmentRepoProvider.future);
             final existing = await repo.byLoan(id);
@@ -267,6 +284,69 @@ class LoanDetailScreen extends ConsumerWidget {
         );
       },
     );
+  }
+
+  Future<void> _createRecurring(
+      BuildContext context, WidgetRef ref, LoanDetail detail) async {
+    final catRepo = await ref.read(categoryRepoProvider.future);
+    final cats = await catRepo.getLeaves(TransactionType.expense);
+    if (cats.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Crea primero una categoría de gasto.')));
+      }
+      return;
+    }
+    var selected = cats.first;
+    final amount = detail.plan.cuotaVigente;
+    if (!context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx2, setD) => AlertDialog(
+          title: const Text('Crear pago recurrente'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}',
+                  style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<Category>(
+                value: selected,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Categoría', isDense: true),
+                items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(c.name))],
+                onChanged: (v) => setD(() => selected = v ?? selected),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(
+                key: const ValueKey('loanRecurringSave'),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Crear')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month + 1, detail.loan.diaPago.clamp(1, 28));
+    final repo = await ref.read(recurringRepoProvider.future);
+    await repo.insert(RecurringRule(
+      categoryId: selected.id,
+      amountBps: DecimalUtils.toBps(amount),
+      frequency: RecurringFrequency.monthly,
+      type: TransactionType.expense,
+      activationDay: detail.loan.diaPago.clamp(1, 28),
+      startDate: start,
+      label: 'Cuota ${detail.loan.nombre}',
+      loanId: detail.loan.id,
+    ));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Pago recurrente creado. Se registrará como LoanPayment al confirmar.')));
   }
 
   Future<void> _export(

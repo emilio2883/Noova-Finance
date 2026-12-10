@@ -21,6 +21,9 @@ class TransactionService {
     required int categoryId,
     String? description,
     bool isRecurring = false,
+    bool isTaxDeductible = false,
+    String? cufe,
+    String? taxDocumentType,
     RecurringFrequency frequency = RecurringFrequency.monthly,
     int? activationDay,
     DateTime? endDate,
@@ -51,6 +54,9 @@ class TransactionService {
       isRecurring: isRecurring,
       recurringRuleId: ruleId,
       importHash: importHash,
+      isTaxDeductible: isTaxDeductible,
+      cufe: cufe,
+      taxDocumentType: taxDocumentType,
     ));
     refreshDashboard(_ref);
 

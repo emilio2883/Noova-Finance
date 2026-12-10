@@ -258,6 +258,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                           style: TextStyle(
                               color: app.colors.onHero,
                               fontSize: 26,
+                              fontFeatures: const [FontFeature.tabularFigures()],
                               fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
@@ -456,7 +457,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                             children: [
                               Text(_money(v.marketValueBps),
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.bold, fontSize: 16)),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      fontFeatures: [FontFeature.tabularFigures()])),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [

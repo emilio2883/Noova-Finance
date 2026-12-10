@@ -47,6 +47,7 @@ class _FakeTxnService extends TransactionService {
     RecurringFrequency frequency = RecurringFrequency.monthly,
     int? activationDay,
     DateTime? endDate,
+      String? importHash,
   }) async {}
 }
 
@@ -106,9 +107,8 @@ Future<void> _openModalViaSheet(WidgetTester tester) async {
 Future<void> _saveAndAnother(WidgetTester tester) async {
   await tester.enterText(find.byType(TextField).at(0), '12.50');
   await tester.pump();
-  await tester.tap(find.byType(SwitchListTile).at(1)); // "Guardar y otro"
-  await tester.pump();
-  await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+  // "Guardar y otro" es ahora la acción principal (no cierra la hoja).
+  await tester.tap(find.byKey(const ValueKey('quickAddSave')));
   await _frames(tester);
 }
 

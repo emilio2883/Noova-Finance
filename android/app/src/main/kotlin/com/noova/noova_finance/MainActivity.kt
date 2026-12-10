@@ -1,18 +1,66 @@
 package com.noova.noova_finance
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.app.NotificationManagerCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import org.json.JSONArray
 
-// FlutterFragmentActivity (no FlutterActivity): local_auth monta el
-// BiometricPrompt del SO sobre un FragmentActivity; con FlutterActivity lanza
-// `no_fragment_activity` en runtime (ADR-012 / plan 012 D6).
-class MainActivity: FlutterFragmentActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    private val channelName = "noova/wallet_capture"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Global FLAG_SECURE: block screenshots and hide the app-switcher
-        // thumbnail for the whole app, set natively so it covers the first
-        // frame/splash before Dart runs (spec 011 / ADR-011 D4).
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isPermissionGranted" -> {
+                        val granted = NotificationManagerCompat
+                            .getEnabledListenerPackages(this)
+                            .contains(packageName)
+                        result.success(granted)
+                    }
+                    "openSettings" -> {
+                        try {
+                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            result.success(null)
+                        } catch (e: Exception) {
+                            result.error("open_settings_failed", e.message, null)
+                        }
+                    }
+                    "drainQueue" -> result.success(drainQueue())
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun drainQueue(): List<Map<String, Any>> {
+        val prefs = getSharedPreferences(WalletNotificationListener.PREFS, MODE_PRIVATE)
+        val out = ArrayList<Map<String, Any>>()
+        val raw = prefs.getString(WalletNotificationListener.KEY_EVENTS, "[]") ?: "[]"
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                out.add(mapOf(
+                    "title" to o.optString("title"),
+                    "text" to o.optString("text"),
+                    "timestamp" to o.optLong("timestamp")
+                ))
+            }
+        } catch (_: Exception) {
+        }
+        prefs.edit().putString(WalletNotificationListener.KEY_EVENTS, "[]").apply()
+        return out
     }
 }

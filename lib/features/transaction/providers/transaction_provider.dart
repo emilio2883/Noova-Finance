@@ -24,6 +24,7 @@ class TransactionService {
     RecurringFrequency frequency = RecurringFrequency.monthly,
     int? activationDay,
     DateTime? endDate,
+    String? importHash,
   }) async {
     final repo = await _ref.read(transactionRepoProvider.future);
     final amountBps = amount.shift(4).toBigInt().toInt();
@@ -49,6 +50,7 @@ class TransactionService {
       description: description,
       isRecurring: isRecurring,
       recurringRuleId: ruleId,
+      importHash: importHash,
     ));
     refreshDashboard(_ref);
 

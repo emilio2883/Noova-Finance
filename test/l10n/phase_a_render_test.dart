@@ -63,6 +63,7 @@ class _FakeTxnService extends TransactionService {
     RecurringFrequency frequency = RecurringFrequency.monthly,
     int? activationDay,
     DateTime? endDate,
+      String? importHash,
   }) async {}
 }
 

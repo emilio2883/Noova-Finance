@@ -141,6 +141,11 @@ const AppSettingsSchema = CollectionSchema(
       id: 24,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
+    ),
+    r'walletCaptureEnabled': PropertySchema(
+      id: 25,
+      name: r'walletCaptureEnabled',
+      type: IsarType.bool,
     )
   },
   estimateSize: _appSettingsEstimateSize,
@@ -218,6 +223,7 @@ void _appSettingsSerialize(
   writer.writeString(offsets[22], object.themeMode);
   writer.writeString(offsets[23], object.userName);
   writer.writeBool(offsets[24], object.voiceEntryEnabled);
+  writer.writeBool(offsets[25], object.walletCaptureEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -252,6 +258,7 @@ AppSettings _appSettingsDeserialize(
     themeMode: reader.readStringOrNull(offsets[22]) ?? 'light',
     userName: reader.readStringOrNull(offsets[23]),
     voiceEntryEnabled: reader.readBoolOrNull(offsets[24]) ?? false,
+    walletCaptureEnabled: reader.readBoolOrNull(offsets[25]) ?? false,
   );
   object.id = id;
   return object;
@@ -313,6 +320,8 @@ P _appSettingsDeserializeProp<P>(
     case 23:
       return (reader.readStringOrNull(offset)) as P;
     case 24:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 25:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -2023,6 +2032,16 @@ extension AppSettingsQueryFilter
       ));
     });
   }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      walletCaptureEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'walletCaptureEnabled',
+        value: value,
+      ));
+    });
+  }
 }
 
 extension AppSettingsQueryObject
@@ -2353,6 +2372,20 @@ extension AppSettingsQuerySortBy
       sortByVoiceEntryEnabledDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voiceEntryEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByWalletCaptureEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'walletCaptureEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByWalletCaptureEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'walletCaptureEnabled', Sort.desc);
     });
   }
 }
@@ -2693,6 +2726,20 @@ extension AppSettingsQuerySortThenBy
       return query.addSortBy(r'voiceEntryEnabled', Sort.desc);
     });
   }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByWalletCaptureEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'walletCaptureEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByWalletCaptureEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'walletCaptureEnabled', Sort.desc);
+    });
+  }
 }
 
 extension AppSettingsQueryWhereDistinct
@@ -2863,6 +2910,13 @@ extension AppSettingsQueryWhereDistinct
       return query.addDistinctBy(r'voiceEntryEnabled');
     });
   }
+
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByWalletCaptureEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'walletCaptureEnabled');
+    });
+  }
 }
 
 extension AppSettingsQueryProperty
@@ -3028,6 +3082,13 @@ extension AppSettingsQueryProperty
       voiceEntryEnabledProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'voiceEntryEnabled');
+    });
+  }
+
+  QueryBuilder<AppSettings, bool, QQueryOperations>
+      walletCaptureEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'walletCaptureEnabled');
     });
   }
 }

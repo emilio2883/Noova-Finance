@@ -9,6 +9,8 @@ import 'core/router.dart';
 import 'core/theme.dart';
 import 'core/theme_provider.dart';
 import 'features/transaction/providers/draft_provider.dart';
+import 'features/capture/capture_providers.dart';
+import 'features/settings/settings_providers.dart';
 import 'l10n/app_localizations.dart';
 
 /// Root widget: reactive theme (light/dark) + a STABLE GoRouter instance
@@ -84,6 +86,20 @@ class _NoovaAppState extends ConsumerState<NoovaApp>
       unlocked: UnlockState.instance.unlocked,
       activeDraftCount: ref.read(activeDraftCountProvider),
     );
+    _drainCaptures();
+  }
+
+  Future<void> _drainCaptures() async {
+    try {
+      final settings = await ref.read(appSettingsProvider.future);
+      if (!settings.walletCaptureEnabled) return;
+      final svc = await ref.read(notificationCaptureServiceProvider.future);
+      final n = await svc.drain();
+      if (n > 0) {
+        ref.invalidate(pendingCapturesProvider);
+        ref.invalidate(pendingCaptureCountProvider);
+      }
+    } catch (_) {}
   }
 
   /// Re-resolve the effective locale when the system locale changes while in

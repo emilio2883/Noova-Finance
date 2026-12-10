@@ -13,6 +13,7 @@ import '../data/services/pin_lockout.dart';
 import '../features/auth/lock_screen.dart';
 import '../features/budgets/budgets_screen.dart';
 import '../features/budgets/budget_strategy_screen.dart';
+import '../features/capture/capture_inbox_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/goals/goals_screen.dart';
@@ -155,6 +156,10 @@ GoRouter buildRouter() {
       // apila la hija sobre el índice (el back regresa al hub) y la pestaña
       // "Ajustes" sigue resaltada (startsWith('/settings')). Un solo nivel de
       // profundidad garantiza ≤2 toques (FR-003/FR-006).
+      GoRoute(
+        path: '/capture/inbox',
+        builder: (context, state) => const CaptureInboxScreen(),
+      ),
       GoRoute(
         path: '/settings',
         pageBuilder: (context, state) =>

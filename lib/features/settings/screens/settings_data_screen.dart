@@ -255,6 +255,7 @@ class SettingsDataScreen extends ConsumerWidget {
     settings.navReminderEnabled = false;
     settings.loansEnabled = false;
     settings.sampleDataLoaded = false;
+    settings.walletCaptureEnabled = false;
     await settingsRepo.update(settings);
     AppFlags.onboardingDone = false;
     AppFlags.investmentsEnabled = false;
@@ -493,6 +494,7 @@ class SettingsDataScreen extends ConsumerWidget {
         s.navReminderEnabled = false;
         s.loansEnabled = false;
         s.sampleDataLoaded = false;
+        s.walletCaptureEnabled = false;
         await settingsRepo.update(s);
         AppFlags.investmentsEnabled = false;
         AppFlags.voiceEntryEnabled = false;

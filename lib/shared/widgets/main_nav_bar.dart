@@ -6,6 +6,7 @@ import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../data/providers.dart';
 import '../../features/voice/voice_entry_sheet.dart';
+import '../../features/capture/capture_providers.dart';
 import 'noova_logo.dart';
 
 /// Bottom navigation: Consumo · Presupuestos · [N Inicio] · Metas · Ajustes.
@@ -19,6 +20,8 @@ class MainNavBar extends ConsumerWidget {
     final c = context.app.colors;
     final l10n = AppLocalizations.of(context);
     final voiceEnabled = ref.watch(voiceEntryEnabledProvider);
+    final pendingCaptures = ref.watch(pendingCaptureCountProvider).maybeWhen(
+        data: (v) => v, orElse: () => 0);
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
@@ -69,6 +72,7 @@ class MainNavBar extends ConsumerWidget {
                   activeIcon: Icons.settings,
                   label: l10n.navAjustes,
                   selected: location.startsWith('/settings'),
+                  badge: pendingCaptures,
                   onTap: () => context.go('/settings'),
                 ),
               ),
@@ -86,6 +90,7 @@ class _NavItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final int badge;
 
   const _NavItem({
     required this.icon,
@@ -93,6 +98,7 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.badge = 0,
   });
 
   @override
@@ -108,7 +114,29 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? activeIcon : icon, color: color, size: 22),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(selected ? activeIcon : icon, color: color, size: 22),
+                if (badge > 0)
+                  Positioned(
+                    right: -8,
+                    top: -4,
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                          color: c.expense,
+                          borderRadius: context.app.radii.brSm),
+                      child: Text('$badge',
+                          style: const TextStyle(
+                              fontSize: 9,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,

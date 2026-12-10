@@ -66,6 +66,9 @@ class AppSettings {
   /// Whether the demo/sample dataset is currently loaded (drives the switch).
   bool sampleDataLoaded;
 
+  /// Opt-in: capture expenses from Google Wallet notifications (Android).
+  bool walletCaptureEnabled;
+
   DateTime? lastExportDate;
 
   /// When the last local backup (.noova) was created.
@@ -102,6 +105,7 @@ class AppSettings {
     this.voiceEntryEnabled = false,
     this.loansEnabled = false,
     this.sampleDataLoaded = false,
+    this.walletCaptureEnabled = false,
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,

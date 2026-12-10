@@ -29,6 +29,7 @@ import '../../data/models/loan.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_radii.dart';
+import '../../core/utils/i18n_lite.dart';
 
 /// Home: dynamic finance dashboard — saldo, monthly summary, global budget,
 /// and per-category dashboards (bars sorted by spending).
@@ -496,8 +497,8 @@ class _LoansEntryCard extends StatelessWidget {
       child: ListTile(
         leading:
             Icon(Icons.account_balance_outlined, color: app.colors.primary),
-        title: const Text('Préstamos'),
-        subtitle: const Text('Agrega y controla tus préstamos',
+        title: Text(tr(context, 'Préstamos', 'Loans')),
+        subtitle: Text(tr(context, 'Agrega y controla tus préstamos', 'Add and manage your loans'),
             style: TextStyle(fontSize: 12)),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/loans'),
@@ -599,7 +600,7 @@ class _RetirementCard extends ConsumerWidget {
               leading: Icon(Icons.beach_access_outlined,
                   color: app.colors.primary),
               title: const Text('Mi Retiro'),
-              subtitle: const Text('Simula y compara productos privados de retiro',
+              subtitle: Text(tr(context, 'Simula y compara productos privados de retiro', 'Simulate and compare private retirement products'),
                   style: TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/retirement'),
@@ -612,7 +613,7 @@ class _RetirementCard extends ConsumerWidget {
                 color: app.colors.primary),
             title: const Text('Mi Retiro'),
             subtitle: Text(
-                'Preparación ${r.readiness}/100 · Capital proyectado ${MoneyFormat.format(r.capitalProyectado)}',
+                tr(context, 'Preparación ${r.readiness}/100 · Capital proyectado ${MoneyFormat.format(r.capitalProyectado)}', 'Readiness ${r.readiness}/100 · Projected capital ${MoneyFormat.format(r.capitalProyectado)}'),
                 style: const TextStyle(fontSize: 12)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/retirement'),
@@ -660,8 +661,8 @@ class _LoanBreakdownCard extends ConsumerWidget {
                 Icon(Icons.account_balance_outlined,
                     size: 18, color: app.colors.primary),
                 const SizedBox(width: 6),
-                const Expanded(
-                  child: Text('Deuda por tipo',
+                Expanded(
+                  child: Text(tr(context, 'Deuda por tipo', 'Debt by type'),
                       style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
                 Text(MoneyFormat.format(total),
@@ -688,8 +689,8 @@ class _LoanBreakdownCard extends ConsumerWidget {
               const Divider(height: 14),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('Equity de garantías',
+                  Expanded(
+                    child: Text(tr(context, 'Equity de garantías', 'Collateral equity'),
                         style: TextStyle(fontSize: 11)),
                   ),
                   Text(MoneyFormat.format(equity),

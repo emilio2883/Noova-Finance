@@ -14,4 +14,7 @@ class AppFlags {
 
   /// Loans/Debts feature flag (show on Home).
   static bool loansEnabled = false;
+
+  /// Mi Retiro feature flag (show on Home + allow /retirement).
+  static bool retirementEnabled = false;
 }

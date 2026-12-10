@@ -63,6 +63,9 @@ class AppSettings {
   /// Feature flag: show Loans/Debts on Home and allow the section.
   bool loansEnabled;
 
+  /// Feature flag: show Mi Retiro on Home and allow /retirement.
+  bool retirementEnabled;
+
   /// Whether the demo/sample dataset is currently loaded (drives the switch).
   bool sampleDataLoaded;
 
@@ -104,6 +107,7 @@ class AppSettings {
     this.navReminderEnabled = true,
     this.voiceEntryEnabled = false,
     this.loansEnabled = false,
+    this.retirementEnabled = false,
     this.sampleDataLoaded = false,
     this.walletCaptureEnabled = false,
     this.lastExportDate,

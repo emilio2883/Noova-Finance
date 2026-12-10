@@ -28,9 +28,13 @@ import '../../../data/models/loan_payment.dart';
 import '../../../data/models/strategy.dart';
 import '../../../data/models/savings_contribution.dart';
 import '../../../data/models/savings_goal.dart';
+import '../../../data/models/retirement_profile.dart';
+import '../../../data/models/retirement_scenario.dart';
+import '../../../data/models/retirement_holding.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/sample_data_service.dart';
 import '../../loans/loans_providers.dart';
+import '../../retirement/retirement_providers.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
@@ -238,6 +242,9 @@ class SettingsDataScreen extends ConsumerWidget {
       await isar.conditionSegments.clear();
       await isar.loanPayments.clear();
       await isar.strategys.clear();
+      await isar.retirementProfiles.clear();
+      await isar.retirementScenarios.clear();
+      await isar.retirementHoldings.clear();
       await isar.categorys.clear();
     });
     // Reset profile/preferences so the app behaves like a brand-new install.
@@ -254,6 +261,7 @@ class SettingsDataScreen extends ConsumerWidget {
     settings.voiceEntryEnabled = false;
     settings.navReminderEnabled = false;
     settings.loansEnabled = false;
+    settings.retirementEnabled = false;
     settings.sampleDataLoaded = false;
     settings.walletCaptureEnabled = false;
     await settingsRepo.update(settings);
@@ -261,9 +269,11 @@ class SettingsDataScreen extends ConsumerWidget {
     AppFlags.investmentsEnabled = false;
     AppFlags.voiceEntryEnabled = false;
     AppFlags.loansEnabled = false;
+    AppFlags.retirementEnabled = false;
     ref.read(investmentsEnabledProvider.notifier).state = false;
     ref.read(voiceEntryEnabledProvider.notifier).state = false;
     ref.read(loansEnabledProvider.notifier).state = false;
+    ref.read(retirementEnabledProvider.notifier).state = false;
     ref.invalidate(settingsRepoProvider);
 
     ref.invalidate(categoryRepoProvider);
@@ -487,21 +497,27 @@ class SettingsDataScreen extends ConsumerWidget {
           await isar.conditionSegments.clear();
           await isar.loanPayments.clear();
           await isar.strategys.clear();
+          await isar.retirementProfiles.clear();
+          await isar.retirementScenarios.clear();
+          await isar.retirementHoldings.clear();
           await isar.categorys.clear();
         });
         s.investmentsEnabled = false;
         s.voiceEntryEnabled = false;
         s.navReminderEnabled = false;
         s.loansEnabled = false;
+        s.retirementEnabled = false;
         s.sampleDataLoaded = false;
         s.walletCaptureEnabled = false;
         await settingsRepo.update(s);
         AppFlags.investmentsEnabled = false;
         AppFlags.voiceEntryEnabled = false;
         AppFlags.loansEnabled = false;
+        AppFlags.retirementEnabled = false;
         ref.read(investmentsEnabledProvider.notifier).state = false;
         ref.read(voiceEntryEnabledProvider.notifier).state = false;
         ref.read(loansEnabledProvider.notifier).state = false;
+        ref.read(retirementEnabledProvider.notifier).state = false;
         messenger.showSnackBar(
             SnackBar(content: Text(l10n.settingsDataSampleCleared)));
       }

@@ -117,33 +117,38 @@ const AppSettingsSchema = CollectionSchema(
       name: r'reminderMinute',
       type: IsarType.long,
     ),
-    r'sampleDataLoaded': PropertySchema(
+    r'retirementEnabled': PropertySchema(
       id: 20,
+      name: r'retirementEnabled',
+      type: IsarType.bool,
+    ),
+    r'sampleDataLoaded': PropertySchema(
+      id: 21,
       name: r'sampleDataLoaded',
       type: IsarType.bool,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 21,
+      id: 22,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 22,
+      id: 23,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 23,
+      id: 24,
       name: r'userName',
       type: IsarType.string,
     ),
     r'voiceEntryEnabled': PropertySchema(
-      id: 24,
+      id: 25,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
     ),
     r'walletCaptureEnabled': PropertySchema(
-      id: 25,
+      id: 26,
       name: r'walletCaptureEnabled',
       type: IsarType.bool,
     )
@@ -218,12 +223,13 @@ void _appSettingsSerialize(
   writer.writeBool(offsets[17], object.reminderEnabled);
   writer.writeLong(offsets[18], object.reminderHour);
   writer.writeLong(offsets[19], object.reminderMinute);
-  writer.writeBool(offsets[20], object.sampleDataLoaded);
-  writer.writeBool(offsets[21], object.themeChoiceMade);
-  writer.writeString(offsets[22], object.themeMode);
-  writer.writeString(offsets[23], object.userName);
-  writer.writeBool(offsets[24], object.voiceEntryEnabled);
-  writer.writeBool(offsets[25], object.walletCaptureEnabled);
+  writer.writeBool(offsets[20], object.retirementEnabled);
+  writer.writeBool(offsets[21], object.sampleDataLoaded);
+  writer.writeBool(offsets[22], object.themeChoiceMade);
+  writer.writeString(offsets[23], object.themeMode);
+  writer.writeString(offsets[24], object.userName);
+  writer.writeBool(offsets[25], object.voiceEntryEnabled);
+  writer.writeBool(offsets[26], object.walletCaptureEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -253,12 +259,13 @@ AppSettings _appSettingsDeserialize(
     reminderEnabled: reader.readBoolOrNull(offsets[17]) ?? false,
     reminderHour: reader.readLongOrNull(offsets[18]) ?? 20,
     reminderMinute: reader.readLongOrNull(offsets[19]) ?? 0,
-    sampleDataLoaded: reader.readBoolOrNull(offsets[20]) ?? false,
-    themeChoiceMade: reader.readBoolOrNull(offsets[21]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[22]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[23]),
-    voiceEntryEnabled: reader.readBoolOrNull(offsets[24]) ?? false,
-    walletCaptureEnabled: reader.readBoolOrNull(offsets[25]) ?? false,
+    retirementEnabled: reader.readBoolOrNull(offsets[20]) ?? false,
+    sampleDataLoaded: reader.readBoolOrNull(offsets[21]) ?? false,
+    themeChoiceMade: reader.readBoolOrNull(offsets[22]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[23]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[24]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[25]) ?? false,
+    walletCaptureEnabled: reader.readBoolOrNull(offsets[26]) ?? false,
   );
   object.id = id;
   return object;
@@ -316,12 +323,14 @@ P _appSettingsDeserializeProp<P>(
     case 21:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 22:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
-    case 23:
-      return (reader.readStringOrNull(offset)) as P;
-    case 24:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 23:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
+    case 24:
+      return (reader.readStringOrNull(offset)) as P;
     case 25:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 26:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1715,6 +1724,16 @@ extension AppSettingsQueryFilter
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      retirementEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'retirementEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
       sampleDataLoadedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -2311,6 +2330,20 @@ extension AppSettingsQuerySortBy
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByRetirementEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'retirementEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByRetirementEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'retirementEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
       sortBySampleDataLoaded() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sampleDataLoaded', Sort.asc);
@@ -2663,6 +2696,20 @@ extension AppSettingsQuerySortThenBy
   }
 
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByRetirementEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'retirementEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByRetirementEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'retirementEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
       thenBySampleDataLoaded() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sampleDataLoaded', Sort.asc);
@@ -2877,6 +2924,13 @@ extension AppSettingsQueryWhereDistinct
   }
 
   QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByRetirementEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'retirementEnabled');
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
       distinctBySampleDataLoaded() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'sampleDataLoaded');
@@ -3051,6 +3105,13 @@ extension AppSettingsQueryProperty
   QueryBuilder<AppSettings, int, QQueryOperations> reminderMinuteProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'reminderMinute');
+    });
+  }
+
+  QueryBuilder<AppSettings, bool, QQueryOperations>
+      retirementEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'retirementEnabled');
     });
   }
 

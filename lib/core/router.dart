@@ -40,6 +40,10 @@ import '../features/investments/investments_screen.dart';
 import '../features/loans/loans_screen.dart';
 import '../features/loans/loan_edit_screen.dart';
 import '../features/loans/loan_detail_screen.dart';
+import '../features/retirement/retirement_screen.dart';
+import '../features/retirement/products_screen.dart';
+import '../features/retirement/education_screen.dart';
+import '../features/settings/screens/settings_retirement_screen.dart';
 
 /// Session-level auth state. [pinRequired] is cached once at startup
 /// (main.dart reads settings after opening the DB); [unlocked] resets
@@ -68,6 +72,9 @@ GoRouter buildRouter() {
         return '/dashboard';
       }
       if (loc.startsWith('/investments') && !AppFlags.investmentsEnabled) {
+        return '/dashboard';
+      }
+      if (loc.startsWith('/retirement') && !AppFlags.retirementEnabled) {
         return '/dashboard';
       }
       return null;
@@ -132,6 +139,19 @@ GoRouter buildRouter() {
       GoRoute(
         path: '/investments',
         builder: (context, state) => const InvestmentsScreen(),
+      ),
+      GoRoute(
+        path: '/retirement',
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: RetirementScreen()),
+      ),
+      GoRoute(
+        path: '/retirement/products',
+        builder: (context, state) => const ProductsScreen(),
+      ),
+      GoRoute(
+        path: '/retirement/education',
+        builder: (context, state) => const EducationScreen(),
       ),
       GoRoute(
         path: '/loans',
@@ -199,6 +219,11 @@ GoRouter buildRouter() {
             path: 'avanzadas',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SettingsAdvancedScreen()),
+          ),
+          GoRoute(
+            path: 'retiro',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsRetirementScreen()),
           ),
           GoRoute(
             path: 'prestamos',

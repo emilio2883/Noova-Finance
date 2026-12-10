@@ -19,6 +19,7 @@ import '../transaction/quick_add_modal.dart';
 import '../charts/comparatives_card.dart';
 import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
+import '../retirement/retirement_providers.dart';
 import '../../data/providers.dart';
 import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
@@ -91,6 +92,7 @@ class DashboardScreen extends ConsumerWidget {
                     utilidadPositiva: d.utilidadTotalAnio >= Decimal.zero,
                   ),
                   _InvestmentsCards(cash: d.saldo),
+                  const _RetirementCard(),
                   _InsightsSection(insights: buildInsights(d, l10n)),
                   _UpcomingPaymentsCard(upcoming: d.upcoming7),
                   if (d.globalBudget > Decimal.zero) _GlobalBudgetCard(data: d),
@@ -570,5 +572,46 @@ class _InvestmentsCards extends ConsumerWidget {
 
     if (widgets.isEmpty) return const SizedBox.shrink();
     return Column(children: widgets);
+  }
+}
+
+class _RetirementCard extends ConsumerWidget {
+  const _RetirementCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(retirementEnabledProvider)) return const SizedBox.shrink();
+    final app = context.app;
+    final async = ref.watch(retirementResultProvider);
+    return async.maybeWhen(
+      data: (r) {
+        if (r == null || !r.valid) {
+          return Card(
+            child: ListTile(
+              leading: Icon(Icons.beach_access_outlined,
+                  color: app.colors.primary),
+              title: const Text('Mi Retiro'),
+              subtitle: const Text('Simula y compara productos privados de retiro',
+                  style: TextStyle(fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/retirement'),
+            ),
+          );
+        }
+        return Card(
+          child: ListTile(
+            leading: Icon(Icons.beach_access_outlined,
+                color: app.colors.primary),
+            title: const Text('Mi Retiro'),
+            subtitle: Text(
+                'Preparación ${r.readiness}/100 · Capital proyectado ${MoneyFormat.format(r.capitalProyectado)}',
+                style: const TextStyle(fontSize: 12)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/retirement'),
+          ),
+        );
+      },
+      orElse: () => const SizedBox.shrink(),
+    );
   }
 }

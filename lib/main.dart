@@ -62,6 +62,7 @@ Future<void> main() async {
   AppFlags.investmentsEnabled = settings.investmentsEnabled;
   AppFlags.voiceEntryEnabled = settings.voiceEntryEnabled;
   AppFlags.loansEnabled = settings.loansEnabled;
+  AppFlags.retirementEnabled = settings.retirementEnabled;
 
   await NotificationService.init();
 

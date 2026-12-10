@@ -33,6 +33,13 @@ class SettingsAdvancedScreen extends StatelessWidget {
             subtitle: _tr(context, 'Amortización, condiciones y estrategias', 'Amortization, terms and strategies'),
             onTap: () => context.push('/settings/prestamos'),
           ),
+          SettingsItemTile(
+            icon: Icons.beach_access_outlined,
+            title: _tr(context, 'Mi Retiro', 'My Retirement'),
+            subtitle: _tr(context, 'Simulador y productos privados de retiro',
+                'Private retirement simulator and products'),
+            onTap: () => context.push('/settings/retiro'),
+          ),
         ],
       ),
       bottomNavigationBar: const MainNavBar(location: '/settings'),

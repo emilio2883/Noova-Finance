@@ -306,6 +306,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Préstamos',
         'Deudas, amortización y estrategias.'
       ),
+      (
+        Icons.beach_access_outlined,
+        'Mi Retiro',
+        'Simula y compara productos privados de retiro.'
+      ),
       (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
       (
         Icons.mic_none,

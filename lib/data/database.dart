@@ -20,6 +20,10 @@ import 'models/strategy.dart';
 import 'models/pending_capture.dart';
 import 'models/merchant_rule.dart';
 import 'models/card_account.dart';
+import 'models/retirement_profile.dart';
+import 'models/retirement_product.dart';
+import 'models/retirement_scenario.dart';
+import 'models/retirement_holding.dart';
 
 /// Isar database setup. Offline-first: all data lives on device.
 class AppDatabase {
@@ -49,6 +53,10 @@ class AppDatabase {
         PendingCaptureSchema,
         MerchantRuleSchema,
         CardAccountSchema,
+        RetirementProfileSchema,
+        RetirementProductSchema,
+        RetirementScenarioSchema,
+        RetirementHoldingSchema,
       ],
       directory: dir.path,
       name: 'noova_finance',

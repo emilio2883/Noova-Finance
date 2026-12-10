@@ -8,6 +8,7 @@ import 'package:noova_finance/data/migrations/migration_runner.dart';
 import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/models/holding.dart';
 import 'package:noova_finance/data/models/investment_lot.dart';
+import 'package:noova_finance/data/models/retirement_product.dart';
 
 /// SC-004 — versioned, idempotent and reversible lots migration.
 void main() {
@@ -16,7 +17,7 @@ void main() {
   setUpAll(() async {
     await Isar.initializeIsarCore(download: true);
     isar = await Isar.open(
-      [AppSettingsSchema, HoldingSchema, InvestmentLotSchema],
+      [AppSettingsSchema, HoldingSchema, InvestmentLotSchema, RetirementProductSchema],
       directory: Directory.systemTemp.path,
       name: 'test_lots_migration_${DateTime.now().millisecondsSinceEpoch}',
     );
@@ -119,13 +120,13 @@ void main() {
 
     await MigrationRunner.run(isar);
     var s = await isar.appSettings.get(0);
-    expect(s!.dbSchemaVersion, 3);
+    expect(s!.dbSchemaVersion, MigrationRunner.currentVersion);
     expect((await allLots()).length, 1);
 
     // Second run: still version 3, still a single lot.
     await MigrationRunner.run(isar);
     s = await isar.appSettings.get(0);
-    expect(s!.dbSchemaVersion, 3);
+    expect(s!.dbSchemaVersion, MigrationRunner.currentVersion);
     expect((await allLots()).length, 1);
   });
 
@@ -133,7 +134,7 @@ void main() {
     await isar.writeTxn(() => isar.appSettings.put(AppSettings()..id = 0));
     await MigrationRunner.run(isar);
     final s = await isar.appSettings.get(0);
-    expect(s!.dbSchemaVersion, 3);
+    expect(s!.dbSchemaVersion, MigrationRunner.currentVersion);
     expect((await allLots()), isEmpty);
   });
 }

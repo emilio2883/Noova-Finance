@@ -12,6 +12,7 @@ import 'package:noova_finance/data/models/investment_lot.dart';
 import 'package:noova_finance/data/models/loan.dart';
 import 'package:noova_finance/data/models/loan_payment.dart';
 import 'package:noova_finance/data/models/recurring_rule.dart';
+import 'package:noova_finance/data/models/retirement_product.dart';
 import 'package:noova_finance/data/models/strategy.dart';
 
 /// V2 → V3 loans migration: idempotent, additive, no data loss on startup.
@@ -30,6 +31,7 @@ void main() {
         LoanPaymentSchema,
         StrategySchema,
         RecurringRuleSchema,
+        RetirementProductSchema,
       ],
       directory: Directory.systemTemp.path,
       name: 'test_loans_migration_${DateTime.now().microsecondsSinceEpoch}',
@@ -42,9 +44,9 @@ void main() {
 
   tearDownAll(() async => isar.close());
 
-  test('targetVersion is 3 and MigrationRunner.currentVersion is 3', () {
+  test('loans migration constants and current schema version', () {
     expect(LoansMigration.targetVersion, 3);
-    expect(MigrationRunner.currentVersion, 3);
+    expect(MigrationRunner.currentVersion, greaterThanOrEqualTo(3));
   });
 
   test('LoansMigration.upgrade stamps 3 and is idempotent', () async {
@@ -64,17 +66,20 @@ void main() {
       () => isar.appSettings.put(AppSettings(dbSchemaVersion: 2)..id = 0),
     );
     await MigrationRunner.run(isar);
-    expect((await isar.appSettings.get(0))!.dbSchemaVersion, 3);
+    expect((await isar.appSettings.get(0))!.dbSchemaVersion,
+        MigrationRunner.currentVersion);
 
-    // Idempotent: a second startup keeps V3.
+    // Idempotent: a second startup keeps the current version.
     await MigrationRunner.run(isar);
-    expect((await isar.appSettings.get(0))!.dbSchemaVersion, 3);
+    expect((await isar.appSettings.get(0))!.dbSchemaVersion,
+        MigrationRunner.currentVersion);
   });
 
-  test('MigrationRunner from an empty DB stamps V3', () async {
+  test('MigrationRunner from an empty DB stamps the current version', () async {
     await isar.writeTxn(() => isar.appSettings.put(AppSettings()..id = 0));
     await MigrationRunner.run(isar);
-    expect((await isar.appSettings.get(0))!.dbSchemaVersion, 3);
+    expect((await isar.appSettings.get(0))!.dbSchemaVersion,
+        MigrationRunner.currentVersion);
   });
 
   test('startup (V2 → V3) does not lose existing loans data', () async {
@@ -113,7 +118,8 @@ void main() {
 
     await MigrationRunner.run(isar);
 
-    expect((await isar.appSettings.get(0))!.dbSchemaVersion, 3);
+    expect((await isar.appSettings.get(0))!.dbSchemaVersion,
+        MigrationRunner.currentVersion);
     expect((await isar.loans.get(loanId))!.nombre, 'GG');
     expect(await isar.conditionSegments.count(), 1);
     expect(await isar.loanPayments.count(), 1);

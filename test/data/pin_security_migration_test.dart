@@ -7,6 +7,7 @@ import 'package:noova_finance/data/migrations/migration_runner.dart';
 import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/models/holding.dart';
 import 'package:noova_finance/data/models/investment_lot.dart';
+import 'package:noova_finance/data/models/retirement_product.dart';
 import 'package:noova_finance/data/services/pin_hasher.dart';
 
 /// Deterministic in-memory pepper store for migration tests.
@@ -26,7 +27,7 @@ void main() {
   setUpAll(() async {
     await Isar.initializeIsarCore(download: true);
     isar = await Isar.open(
-      [AppSettingsSchema, HoldingSchema, InvestmentLotSchema],
+      [AppSettingsSchema, HoldingSchema, InvestmentLotSchema, RetirementProductSchema],
       directory: Directory.systemTemp.path,
       name: 'pin_migration_${DateTime.now().microsecondsSinceEpoch}',
     );
@@ -54,7 +55,7 @@ void main() {
     );
 
     final s = (await isar.appSettings.get(0))!;
-    expect(s.dbSchemaVersion, 3);
+    expect(s.dbSchemaVersion, MigrationRunner.currentVersion);
     expect(PinHasher.isLegacyPin(s.pinHash!), isFalse);
     expect(s.pinHash, isNot(equals('1234')));
     expect(
@@ -125,7 +126,7 @@ void main() {
     await MigrationRunner.run(isar);
 
     final s = (await isar.appSettings.get(0))!;
-    expect(s.dbSchemaVersion, 3);
+    expect(s.dbSchemaVersion, MigrationRunner.currentVersion);
     expect(s.pinHash, isNull);
   });
 }

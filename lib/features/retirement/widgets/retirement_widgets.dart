@@ -6,6 +6,7 @@ import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/theme/app_motion.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/decimal_utils.dart';
+import '../../../core/utils/i18n_lite.dart';
 import '../../../data/services/retirement_calculator.dart';
 
 class InfoTooltip extends StatelessWidget {
@@ -133,7 +134,7 @@ class ReadinessGauge extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Text('Preparación (readiness)',
+                      Text(tr(context, 'Preparación (readiness)', 'Readiness'),
                           style: TextStyle(
                               fontSize: 13, fontWeight: FontWeight.w600)),
                       const SizedBox(width: 4),
@@ -141,7 +142,9 @@ class ReadinessGauge extends StatelessWidget {
                           'Cobertura estimada del capital proyectado frente al necesario. No es una probabilidad ni una promesa.'),
                     ],
                   ),
-                  Text('Cobertura, no probabilidad.',
+                  Text(
+                      tr(context, 'Cobertura, no probabilidad.',
+                          'Coverage, not probability.'),
                       style:
                           TextStyle(fontSize: 11, color: c.textSecondary)),
                 ],

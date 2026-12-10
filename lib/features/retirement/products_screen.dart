@@ -7,23 +7,31 @@ import '../../data/models/retirement_holding.dart';
 import '../../data/models/retirement_product.dart';
 import '../../data/services/product_matcher.dart';
 import 'retirement_providers.dart';
+import '../../core/utils/i18n_lite.dart';
 
-String _typeLabel(RetirementProductType t) => switch (t) {
-      RetirementProductType.pjp => 'Plan de Jubilación Privada',
-      RetirementProductType.rentaVitalicia => 'Renta vitalicia',
-      RetirementProductType.fondoConservador => 'Fondo conservador',
-      RetirementProductType.fondoBalanceado => 'Fondo balanceado',
-      RetirementProductType.depositoPlazo => 'Depósito a plazo',
-      RetirementProductType.cuentaAhorro => 'Cuenta de ahorros',
-      RetirementProductType.etfInternacional => 'ETF internacional',
+String _typeLabel(BuildContext context, RetirementProductType t) => switch (t) {
+      RetirementProductType.pjp =>
+        tr(context, 'Plan de Jubilación Privada', 'Private Retirement Plan'),
+      RetirementProductType.rentaVitalicia =>
+        tr(context, 'Renta vitalicia', 'Lifetime annuity'),
+      RetirementProductType.fondoConservador =>
+        tr(context, 'Fondo conservador', 'Conservative fund'),
+      RetirementProductType.fondoBalanceado =>
+        tr(context, 'Fondo balanceado', 'Balanced fund'),
+      RetirementProductType.depositoPlazo =>
+        tr(context, 'Depósito a plazo', 'Term deposit'),
+      RetirementProductType.cuentaAhorro =>
+        tr(context, 'Cuenta de ahorros', 'Savings account'),
+      RetirementProductType.etfInternacional =>
+        tr(context, 'ETF internacional', 'International ETF'),
     };
 
-String _liqLabel(RetirementLiquidity l) => switch (l) {
-      RetirementLiquidity.muyBaja => 'Muy baja',
-      RetirementLiquidity.baja => 'Baja',
-      RetirementLiquidity.media => 'Media',
-      RetirementLiquidity.alta => 'Alta',
-      RetirementLiquidity.muyAlta => 'Muy alta',
+String _liqLabel(BuildContext context, RetirementLiquidity l) => switch (l) {
+      RetirementLiquidity.muyBaja => tr(context, 'Muy baja', 'Very low'),
+      RetirementLiquidity.baja => tr(context, 'Baja', 'Low'),
+      RetirementLiquidity.media => tr(context, 'Media', 'Medium'),
+      RetirementLiquidity.alta => tr(context, 'Alta', 'High'),
+      RetirementLiquidity.muyAlta => tr(context, 'Muy alta', 'Very high'),
     };
 
 class ProductsScreen extends ConsumerStatefulWidget {
@@ -42,10 +50,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(retirementProductsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Comparador de productos')),
+      appBar: AppBar(title: Text(tr(context, 'Comparador de productos', 'Product comparator'))),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(tr(context, 'Error: $e', 'Error: $e'))),
         data: (products) {
           final ranked = ProductMatcher.rank(products,
               horizonte: _horizon, riesgo: _risk, liquidez: _liq);
@@ -56,10 +64,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               if (ranked.isNotEmpty) _best(context, ranked.first),
               for (var i = 0; i < ranked.length; i++)
                 _productCard(context, ranked[i], best: i == 0),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Datos indicativos del mercado panameño. No es una oferta ni asesoría personalizada.',
+                  tr(context, 'Datos indicativos del mercado panameño. No es una oferta ni asesoría personalizada.', 'Indicative data from the Panamanian market. Not an offer or personalized advice.'),
                   style: TextStyle(fontSize: 11),
                 ),
               ),
@@ -82,9 +90,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               value: _horizon,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Horizonte', isDense: true),
-              items: const [
-                DropdownMenuItem(value: RetirementHorizon.corto, child: Text('Corto (<3 años)')),
-                DropdownMenuItem(value: RetirementHorizon.mediano, child: Text('Mediano (3–10 años)')),
+              items:  [
+                DropdownMenuItem(value: RetirementHorizon.corto, child: Text(tr(context, 'Corto (<3 años)', 'Short (<3 years)'))),
+                DropdownMenuItem(value: RetirementHorizon.mediano, child: Text(tr(context, 'Mediano (3–10 años)', 'Medium (3–10 years)'))),
                 DropdownMenuItem(value: RetirementHorizon.largo, child: Text('Largo / retiro')),
               ],
               onChanged: (v) => setState(() => _horizon = v!),
@@ -144,7 +152,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Mejor para ti (orientativo)',
+                  Text(tr(context, 'Mejor para ti (orientativo)', 'Best for you (guidance)'),
                       style: TextStyle(fontWeight: FontWeight.w700)),
                   Text(match.product.nombre,
                       style: TextStyle(fontSize: 12, color: c.textSecondary)),
@@ -187,21 +195,21 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       decoration: BoxDecoration(
                           color: c.primary.withValues(alpha: 0.16),
                           borderRadius: context.app.radii.brSm),
-                      child: Text('Mejor para ti',
+                      child: Text(tr(context, 'Mejor para ti', 'Best for you'),
                           style: TextStyle(fontSize: 9, color: c.primary)),
                     ),
                 ],
               ),
-              Text('${_typeLabel(p.tipo)} · ${p.proveedores}',
+              Text('${_typeLabel(context, p.tipo)} · ${p.proveedores}',
                   style: TextStyle(fontSize: 11, color: c.textSecondary)),
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 2, children: [
                 Text('Retorno: ${p.retornoTexto}', style: const TextStyle(fontSize: 11)),
-                Text('Comisión: ${p.comisionTexto}', style: const TextStyle(fontSize: 11)),
+                Text(tr(context, 'Comisión: ${p.comisionTexto}', 'Commission: ${p.comisionTexto}'), style: const TextStyle(fontSize: 11)),
                 Text('Riesgo: ${p.riesgo}/5', style: const TextStyle(fontSize: 11)),
-                Text('Liquidez: ${_liqLabel(p.liquidez)}', style: const TextStyle(fontSize: 11)),
+                Text('Liquidez: ${_liqLabel(context, p.liquidez)}', style: const TextStyle(fontSize: 11)),
                 if (p.beneficioFiscal)
-                  Text('Fiscal: sí', style: TextStyle(fontSize: 11, color: c.success)),
+                  Text(tr(context, 'Fiscal: sí', 'Tax: yes'), style: TextStyle(fontSize: 11, color: c.success)),
               ]),
               const SizedBox(height: 8),
               Row(
@@ -244,14 +252,14 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             Text(p.nombre,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text('${_typeLabel(p.tipo)} · Compatibilidad $score/100',
+            Text('${_typeLabel(context, p.tipo)} · Compatibilidad $score/100',
                 style: TextStyle(fontSize: 12, color: c.textSecondary)),
             const SizedBox(height: 12),
             _row('Proveedores', p.proveedores),
             _row('Retorno', p.retornoTexto),
             _row('Comisión', p.comisionTexto),
             _row('Riesgo', '${p.riesgo}/5'),
-            _row('Liquidez', _liqLabel(p.liquidez)),
+            _row('Liquidez', _liqLabel(context, p.liquidez)),
             _row('Beneficio fiscal', p.beneficioFiscalTexto),
             _row('Mínimo', p.minimoTexto),
             _row('Supervisor', p.supervisor),
@@ -260,7 +268,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 '${p.fuenteUrl ?? "Datos indicativos"} · ${p.actualizadoEl.toIso8601String().substring(0, 10)}'),
             const SizedBox(height: 12),
             Text(
-              'Datos indicativos: no constituyen una oferta, recomendación ni asesoría personalizada.',
+              tr(context, 'Datos indicativos: no constituyen una oferta, recomendación ni asesoría personalizada.', 'Indicative data: not an offer, recommendation or personalized advice.'),
               style: TextStyle(fontSize: 11, color: c.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -282,8 +290,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   if (ctx.mounted) Navigator.pop(ctx);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: const Text(
-                          'Producto guardado para seguimiento (sin ejecutar compra).'),
+                      content: Text(
+                          tr(context, 'Producto guardado para seguimiento (sin ejecutar compra).', 'Product saved for tracking (no purchase executed).')),
                       action: SnackBarAction(
                         label: 'Ver seguimiento',
                         onPressed: () =>

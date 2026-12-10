@@ -16,6 +16,7 @@ import '../../data/services/saldo_calculator.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'retirement_providers.dart';
 import 'widgets/retirement_widgets.dart';
+import '../../core/utils/i18n_lite.dart';
 
 class RetirementScreen extends ConsumerStatefulWidget {
   const RetirementScreen({super.key});
@@ -208,7 +209,7 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
             onPressed: () => context.push('/retirement/holdings'),
           ),
           IconButton(
-            tooltip: 'Educación financiera',
+            tooltip: tr(context, 'Educación financiera', 'Financial education'),
             icon: const Icon(Icons.school_outlined),
             onPressed: () => context.push('/retirement/education'),
           ),
@@ -234,7 +235,7 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Row(
                 children: [
-                  const Text('Proyección por escenario',
+                  Text(tr(context, 'Proyección por escenario', 'Projection by scenario'),
                       style:
                           TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(width: 6),
@@ -314,7 +315,7 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
                   key: const ValueKey('ret_prefill'),
                   onPressed: _prefillFromNoova,
                   icon: const Icon(Icons.download_outlined, size: 16),
-                  label: const Text('Usar mis datos'),
+                  label: Text(tr(context, 'Usar mis datos', 'Use my data')),
                 ),
               ],
             ),
@@ -368,11 +369,11 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
                 key: const ValueKey('ret_compute'),
                 onPressed: () => _compute(),
                 icon: const Icon(Icons.calculate_outlined),
-                label: const Text('Guardar y calcular'),
+                label: Text(tr(context, 'Guardar y calcular', 'Save and calculate')),
               ),
             ),
             const SizedBox(height: 4),
-            Text('Todo se calcula y guarda en tu dispositivo.',
+            Text(tr(context, 'Todo se calcula y guarda en tu dispositivo.', 'Everything is calculated and stored on your device.'),
                 style: TextStyle(fontSize: 11, color: c.textSecondary)),
           ],
         ),
@@ -387,17 +388,17 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
           label: 'Capital proyectado',
           icon: Icons.savings_outlined,
           value: MoneyFormat.format(r.capitalProyectado),
-          tooltip: 'Valor futuro estimado con tus aportes y rendimiento real.'),
+          tooltip: tr(context, 'Valor futuro estimado con tus aportes y rendimiento real.', 'Estimated future value with your contributions and real return.')),
       RetirementKpiCard(
-          label: 'Ingreso mensual estimado',
+          label: tr(context, 'Ingreso mensual estimado', 'Estimated monthly income'),
           icon: Icons.payments_outlined,
           value: MoneyFormat.format(r.ingresoEstimado),
-          tooltip: 'Capital proyectado × tasa de retiro ÷ 12.'),
+          tooltip: tr(context, 'Capital proyectado × tasa de retiro ÷ 12.', 'Projected capital × withdrawal rate ÷ 12.')),
       RetirementKpiCard(
-          label: 'Tasa de reemplazo',
+          label: tr(context, 'Tasa de reemplazo', 'Replacement rate'),
           icon: Icons.percent,
           value: '${r.replacement.toStringAsFixed(2)}%',
-          tooltip: 'Ingreso estimado como % de tu ingreso actual.'),
+          tooltip: tr(context, 'Ingreso estimado como % de tu ingreso actual.', 'Estimated income as % of your current income.')),
       RetirementKpiCard(
           label: 'Brecha vs objetivo',
           icon: Icons.flag_outlined,
@@ -408,13 +409,13 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
           label: 'Aporte necesario',
           icon: Icons.trending_up,
           value: MoneyFormat.format(r.aporteRequerido),
-          tooltip: 'Aporte mensual adicional para cerrar la brecha.'),
+          tooltip: tr(context, 'Aporte mensual adicional para cerrar la brecha.', 'Extra monthly contribution to close the gap.')),
       RetirementKpiCard(
-          label: 'Ahorro fiscal PJP',
+          label: tr(context, 'Ahorro fiscal PJP', 'PJP tax savings'),
           icon: Icons.receipt_long_outlined,
           value: MoneyFormat.format(r.ahorroFiscal),
           valueColor: c.success,
-          tooltip: 'Estimado anual: deducción PJP × tu tasa marginal (10% del ingreso, tope US\$15,000).'),
+          tooltip: tr(context, 'Estimado anual: deducción PJP × tu tasa marginal (10% del ingreso, tope US\$15,000).', 'Annual estimate: PJP deduction × your marginal rate (10% of income, cap US\$15,000).')),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -440,8 +441,8 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(children: [
-              Text('Costo de esperar 5 años',
+            Row(children: [
+              Text(tr(context, 'Costo de esperar 5 años', 'Cost of waiting 5 years'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               SizedBox(width: 6),
               InfoTooltip('Si empiezas 5 años después, necesitas aportar más al mes para la misma meta.'),
@@ -449,7 +450,7 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
             const SizedBox(height: 6),
             Text('Aporte requerido si esperas: ${MoneyFormat.format(r.requiredIfWait5!)}',
                 style: TextStyle(fontSize: 13, color: c.textSecondary)),
-            Text('Diferencia: +${MoneyFormat.format(delta)} al mes',
+            Text(tr(context, 'Diferencia: +${MoneyFormat.format(delta)} al mes', 'Difference: +${MoneyFormat.format(delta)} per month'),
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,

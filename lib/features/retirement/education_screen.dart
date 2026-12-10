@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+import '../../core/utils/i18n_lite.dart';
 
 class EducationScreen extends StatelessWidget {
   const EducationScreen({super.key});
@@ -33,7 +34,7 @@ class EducationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.app.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Educación financiera')),
+      appBar: AppBar(title: Text(tr(context, 'Educación financiera', 'Financial education'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -54,7 +55,7 @@ class EducationScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          Text('Guía rápida (12 conceptos)',
+          Text(tr(context, 'Guía rápida (12 conceptos)', 'Quick guide (12 concepts)'),
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

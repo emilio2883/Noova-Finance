@@ -11,6 +11,7 @@ import '../../data/models/holding.dart';
 import '../../data/services/portfolio_calculator.dart';
 import '../../data/providers.dart';
 import 'retirement_providers.dart';
+import '../../core/utils/i18n_lite.dart';
 
 class HoldingsScreen extends ConsumerStatefulWidget {
   const HoldingsScreen({super.key});
@@ -78,12 +79,12 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                       ? linkedId
                       : null,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                      labelText: 'Vincular a Inversiones (opcional)',
+                  decoration: InputDecoration(
+                      labelText: tr(context, 'Vincular a Inversiones (opcional)', 'Link to Investments (optional)'),
                       isDense: true),
                   items: [
-                    const DropdownMenuItem<int?>(
-                        value: null, child: Text('Sin vínculo (manual)')),
+                    DropdownMenuItem<int?>(
+                        value: null, child: Text(tr(context, 'Sin vínculo (manual)', 'No link (manual)'))),
                     for (final inv in _investments)
                       DropdownMenuItem<int?>(
                           value: inv.id,
@@ -109,16 +110,16 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                   controller: aporte,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Aporte mensual (USD, opcional)',
+                  decoration: InputDecoration(
+                      labelText: tr(context, 'Aporte mensual (USD, opcional)', 'Monthly contribution (USD, optional)'),
                       isDense: true),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   key: const ValueKey('holding_notas'),
                   controller: notas,
-                  decoration: const InputDecoration(
-                      labelText: 'Notas (opcional)', isDense: true),
+                  decoration: InputDecoration(
+                      labelText: tr(context, 'Notas (opcional)', 'Notes (optional)'), isDense: true),
                 ),
               ],
             ),
@@ -126,11 +127,11 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(tr(context, 'Cancelar', 'Cancel'))),
             FilledButton(
                 key: const ValueKey('holding_save'),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Guardar')),
+                child: Text(tr(context, 'Guardar', 'Save'))),
           ],
         ),
       ),
@@ -173,7 +174,7 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                         size: 56, color: c.textSecondary),
                     const SizedBox(height: 12),
                     Text(
-                      'Aún no has marcado productos. En el comparador toca un producto y usa “Marcar como contratado” para seguirlo aquí.',
+                      tr(context, 'Aún no has marcado productos. En el comparador toca un producto y usa “Marcar como contratado” para seguirlo aquí.', 'You haven\'t marked any products yet. In the comparator, tap a product and use "Mark as held" to track it here.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: c.textSecondary),
                     ),
@@ -187,7 +188,7 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(10),
                         child: Text(
-                          'Inversiones es la fuente de verdad de tus posiciones. Si vinculas esta ficha a una posición, su saldo se toma de Inversiones y no se cuenta dos veces en el patrimonio.',
+                          tr(context, 'Inversiones es la fuente de verdad de tus posiciones. Si vinculas esta ficha a una posición, su saldo se toma de Inversiones y no se cuenta dos veces en el patrimonio.', 'Investments is the source of truth for your positions. If you link this record to a position, its balance is taken from Investments and is not double-counted in net worth.'),
                           style: TextStyle(fontSize: 11, color: c.textSecondary),
                         ),
                       ),
@@ -208,12 +209,16 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                  'Saldo: ${MoneyFormat.format(DecimalUtils.fromBps(h.investmentHoldingId == null ? h.saldoBps : (_valuations[h.investmentHoldingId]?.marketValueBps ?? h.saldoBps)))}'
-                                  '${h.aporteRecurrenteBps == null ? '' : ' · Aporte mensual: ${MoneyFormat.format(DecimalUtils.fromBps(h.aporteRecurrenteBps!))}'}',
+                                  tr(
+                                      context,
+                                      'Saldo: ${MoneyFormat.format(DecimalUtils.fromBps(h.investmentHoldingId == null ? h.saldoBps : (_valuations[h.investmentHoldingId]?.marketValueBps ?? h.saldoBps)))}'
+                                      '${h.aporteRecurrenteBps == null ? '' : ' · Aporte mensual: ${MoneyFormat.format(DecimalUtils.fromBps(h.aporteRecurrenteBps!))}'}',
+                                      'Balance: ${MoneyFormat.format(DecimalUtils.fromBps(h.investmentHoldingId == null ? h.saldoBps : (_valuations[h.investmentHoldingId]?.marketValueBps ?? h.saldoBps)))}'
+                                      '${h.aporteRecurrenteBps == null ? '' : ' · Monthly contribution: ${MoneyFormat.format(DecimalUtils.fromBps(h.aporteRecurrenteBps!))}'}'),
                                   style: const TextStyle(fontSize: 12)),
                               if (h.investmentHoldingId != null)
                                 Text(
-                                    'Fuente: Inversiones · ${_investments.firstWhere((x) => x.id == h.investmentHoldingId, orElse: () => Holding()).name}',
+                                    tr(context, 'Fuente: Inversiones · ${_investments.firstWhere((x) => x.id == h.investmentHoldingId, orElse: () => Holding()).name}', 'Source: Investments · ${_investments.firstWhere((x) => x.id == h.investmentHoldingId, orElse: () => Holding()).name}'),
                                     style: TextStyle(
                                         fontSize: 11, color: c.primary)),
                               Text(

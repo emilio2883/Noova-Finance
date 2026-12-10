@@ -4,6 +4,7 @@ import 'package:noova_finance/theme/app_theme.dart';
 import '../../../core/utils/decimal_utils.dart';
 import '../../../data/models/category.dart';
 import '../../../data/models/pending_capture.dart';
+import '../../../core/utils/i18n_lite.dart';
 
 typedef ApproveCapture = Future<void> Function(PendingCapture item,
     {required int amountBps, required int categoryId, String? description});
@@ -90,8 +91,8 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
                 child: TextField(
                   key: ValueKey('captureDesc_${widget.item.id}'),
                   controller: _desc,
-                  decoration: const InputDecoration(
-                      labelText: 'Comercio / descripción', isDense: true),
+                  decoration: InputDecoration(
+                      labelText: tr(context, 'Comercio / descripción', 'Merchant / description'), isDense: true),
                 ),
               ),
               const SizedBox(width: 8),
@@ -103,7 +104,7 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration:
-                      const InputDecoration(labelText: 'Monto', isDense: true),
+                      InputDecoration(labelText: tr(context, 'Monto', 'Amount'), isDense: true),
                 ),
               ),
             ]),
@@ -112,9 +113,9 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
               key: ValueKey('captureCategory_${widget.item.id}'),
               value: _categoryId,
               isExpanded: true,
-              decoration: const InputDecoration(
-                  labelText: 'Categoría', isDense: true),
-              hint: const Text('Por categorizar'),
+              decoration: InputDecoration(
+                  labelText: tr(context, 'Categoría', 'Category'), isDense: true),
+              hint: Text(tr(context, 'Por categorizar', 'Uncategorized')),
               items: [
                 for (final cat in widget.categories)
                   DropdownMenuItem(value: cat.id, child: Text(cat.name)),
@@ -146,9 +147,9 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
                               DecimalUtils.tryParse(_amount.text.trim());
                           if (amt == null || _categoryId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                     content: Text(
-                                        'Completa monto y categoría para aprobar')));
+                                        tr(context, 'Completa monto y categoría para aprobar', 'Complete amount and category to approve'))));
                             return;
                           }
                           setState(() => _busy = true);

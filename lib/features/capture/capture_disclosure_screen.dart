@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'capture_providers.dart';
+import '../../core/utils/i18n_lite.dart';
 
 /// Prominent disclosure required for Google Play (sensitive permission).
 /// Reused both as a screen and (inline text) on first enable.
@@ -20,13 +21,18 @@ class CaptureDisclosureScreen extends ConsumerWidget {
         children: [
           Icon(Icons.security_outlined, size: 48, color: c.primary),
           const SizedBox(height: 12),
-          const Text('Captura automática de pagos con Google Wallet',
+          Text(tr(context, 'Captura automática de pagos con Google Wallet', 'Automatic payment capture with Google Wallet'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Text(
-            'Noova usa el permiso de “Acceso a notificaciones” con un único fin: '
-            'leer las notificaciones de Google Wallet cuando haces una compra y '
-            'registrarla como gasto pendiente de aprobación.',
+            tr(
+              context,
+              'Noova usa el permiso de “Acceso a notificaciones” con un único fin: '
+              'leer las notificaciones de Google Wallet cuando haces una compra y '
+              'registrarla como gasto pendiente de aprobación.',
+              'Noova uses the "Notification access" permission for a single '
+              'purpose: to read Google Wallet notifications when you make a '
+              'purchase and record it as a pending expense for approval.'),
             style: TextStyle(fontSize: 14, color: c.textSecondary),
           ),
           const SizedBox(height: 12),
@@ -48,13 +54,13 @@ class CaptureDisclosureScreen extends ConsumerWidget {
               await svc.openSettings();
             },
             icon: const Icon(Icons.settings_outlined),
-            label: const Text('Abrir ajustes de notificaciones'),
+            label: Text(tr(context, 'Abrir ajustes de notificaciones', 'Open notification settings')),
           ),
           const SizedBox(height: 8),
           OutlinedButton(
             key: const ValueKey('disclosureInbox'),
             onPressed: () => context.push('/capture/inbox'),
-            child: const Text('Ir a la bandeja de capturas'),
+            child: Text(tr(context, 'Ir a la bandeja de capturas', 'Go to the capture inbox')),
           ),
         ],
       ),

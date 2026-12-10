@@ -9,6 +9,7 @@ import '../../data/providers.dart';
 import '../../data/seed/default_merchant_rules.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'capture_providers.dart';
+import '../../core/utils/i18n_lite.dart';
 
 class MerchantRulesScreen extends ConsumerStatefulWidget {
   const MerchantRulesScreen({super.key});
@@ -98,7 +99,7 @@ class _MerchantRulesScreenState extends ConsumerState<MerchantRulesScreen> {
                   value: catId,
                   isExpanded: true,
                   decoration:
-                      const InputDecoration(labelText: 'Categoría', isDense: true),
+                      InputDecoration(labelText: tr(context, 'Categoría', 'Category'), isDense: true),
                   items: [
                     for (final c in _cats)
                       DropdownMenuItem(value: c.id, child: Text(c.name)),
@@ -119,11 +120,11 @@ class _MerchantRulesScreenState extends ConsumerState<MerchantRulesScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancelar')),
+                child: Text(tr(context, 'Cancelar', 'Cancel'))),
             FilledButton(
                 key: const ValueKey('ruleSave'),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Guardar')),
+                child: Text(tr(context, 'Guardar', 'Save'))),
           ],
         ),
       ),
@@ -159,13 +160,13 @@ class _MerchantRulesScreenState extends ConsumerState<MerchantRulesScreen> {
   Widget build(BuildContext context) {
     final c = context.app.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Reglas de comercio')),
+      appBar: AppBar(title: Text(tr(context, 'Reglas de comercio', 'Merchant rules'))),
       bottomNavigationBar: const MainNavBar(location: '/settings'),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('ruleAdd'),
         onPressed: () => _editRule(null),
         icon: const Icon(Icons.add),
-        label: const Text('Nueva regla'),
+        label: Text(tr(context, 'Nueva regla', 'New rule')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -178,7 +179,7 @@ class _MerchantRulesScreenState extends ConsumerState<MerchantRulesScreen> {
                         size: 56, color: c.textSecondary),
                     const SizedBox(height: 12),
                     Text(
-                      'Sin reglas. Crea reglas para que las compras se categoricen solas (ej.: “starbucks” → Café).',
+                      tr(context, 'Sin reglas. Crea reglas para que las compras se categoricen solas (ej.: “starbucks” → Café).', 'No rules. Create rules so purchases are categorized automatically (e.g., "starbucks" → Coffee).'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: c.textSecondary),
                     ),
@@ -188,7 +189,7 @@ class _MerchantRulesScreenState extends ConsumerState<MerchantRulesScreen> {
                         key: const ValueKey('ruleSeedDefaults'),
                         onPressed: _seedDefaults,
                         icon: const Icon(Icons.auto_fix_high, size: 18),
-                        label: const Text('Cargar reglas sugeridas'),
+                        label: Text(tr(context, 'Cargar reglas sugeridas', 'Load suggested rules')),
                       ),
                     ),
                   ],

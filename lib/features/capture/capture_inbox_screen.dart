@@ -10,6 +10,7 @@ import '../../shared/widgets/main_nav_bar.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import 'capture_providers.dart';
 import 'widgets/pending_capture_tile.dart';
+import '../../core/utils/i18n_lite.dart';
 
 class CaptureInboxScreen extends ConsumerStatefulWidget {
   const CaptureInboxScreen({super.key});
@@ -119,7 +120,7 @@ class _CaptureInboxScreenState extends ConsumerState<CaptureInboxScreen> {
                         Icon(Icons.inbox_outlined, size: 56, color: c.textSecondary),
                         const SizedBox(height: 12),
                         Text(
-                          'Sin capturas pendientes.\nActiva “Captura automática” en Ajustes → General y realiza un pago con Google Wallet.',
+                          tr(context, 'Sin capturas pendientes.\nActiva “Captura automática” en Ajustes → General y realiza un pago con Google Wallet.', 'No pending captures.\nEnable "Automatic capture" in Settings → General and make a payment with Google Wallet.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, color: c.textSecondary),
                         ),

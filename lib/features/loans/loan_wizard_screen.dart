@@ -234,7 +234,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
                   decoration: InputDecoration(labelText: tr(context, 'Tipo', 'Type'), isDense: true),
                   items: [
                     for (final t in LoanType.values)
-                      DropdownMenuItem(value: t, child: Text(loanTypeLabel(t))),
+                      DropdownMenuItem(value: t, child: Text(loanTypeLabel(context, t))),
                   ],
                   onChanged: (v) => setState(() => _tipo = v!),
                 ),

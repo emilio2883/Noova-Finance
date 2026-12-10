@@ -1,4 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:isar/isar.dart';
+
+import '../../core/utils/i18n_lite.dart';
 
 part 'loan.g.dart';
 
@@ -188,17 +191,17 @@ class Loan {
 }
 
 
-String loanTypeLabel(LoanType t) => switch (t) {
-      LoanType.hipotecarioVivienda => 'Hipotecario vivienda',
-      LoanType.hipotecarioInversion => 'Hipotecario inversión',
-      LoanType.autoNuevo => 'Auto nuevo',
-      LoanType.autoUsado => 'Auto usado',
-      LoanType.personal => 'Personal',
-      LoanType.lineaCredito => 'Línea de crédito',
-      LoanType.educativo => 'Educativo',
-      LoanType.comercial => 'Comercial',
-      LoanType.leasing => 'Leasing',
-      LoanType.otro => 'Otro',
+String loanTypeLabel(BuildContext context, LoanType t) => switch (t) {
+      LoanType.hipotecarioVivienda => tr(context, 'Hipotecario vivienda', 'Home mortgage'),
+      LoanType.hipotecarioInversion => tr(context, 'Hipotecario inversión', 'Investment mortgage'),
+      LoanType.autoNuevo => tr(context, 'Auto nuevo', 'New car'),
+      LoanType.autoUsado => tr(context, 'Auto usado', 'Used car'),
+      LoanType.personal => tr(context, 'Personal', 'Personal'),
+      LoanType.lineaCredito => tr(context, 'Línea de crédito', 'Line of credit'),
+      LoanType.educativo => tr(context, 'Educativo', 'Education'),
+      LoanType.comercial => tr(context, 'Comercial', 'Commercial'),
+      LoanType.leasing => tr(context, 'Leasing', 'Leasing'),
+      LoanType.otro => tr(context, 'Otro', 'Other'),
     };
 
 

@@ -676,7 +676,7 @@ class _LoanBreakdownCard extends ConsumerWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(loanTypeLabel(row.key),
+                      child: Text(loanTypeLabel(context, row.key),
                           style: TextStyle(
                               fontSize: 11, color: app.colors.textSecondary)),
                     ),

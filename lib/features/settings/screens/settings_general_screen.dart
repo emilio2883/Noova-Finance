@@ -129,101 +129,178 @@ class _VoiceBlock extends ConsumerWidget {
 class _WalletCaptureBlock extends ConsumerWidget {
   const _WalletCaptureBlock();
 
+  Future<void> _toggle(
+      BuildContext context, WidgetRef ref, bool value, dynamic settings) async {
+    final c = context.app.colors;
+    if (value) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Divulgación: acceso a notificaciones'),
+          content: SingleChildScrollView(
+            child: Text(
+              'Noova usará el acceso a notificaciones únicamente para leer las '
+              'notificaciones de Google Wallet al pagar y registrarlas como gastos '
+              'pendientes de aprobación.\n\n'
+              '• Solo se leen notificaciones de Google Wallet.\n'
+              '• Procesamiento 100% local (sin nube).\n'
+              '• Solo se guardan los últimos 4 dígitos de la tarjeta.\n'
+              '• Es opcional y puedes desactivarlo/revocar cuando quieras.\n'
+              '• No se solicitan SMS ni se leen otras apps.',
+              style: TextStyle(fontSize: 13, color: c.textSecondary),
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancelar')),
+            FilledButton(
+                key: const ValueKey('captureDisclosureAccept'),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Aceptar y abrir ajustes')),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    final repo = await ref.read(settingsRepoProvider.future);
+    final s = await repo.get();
+    s.walletCaptureEnabled = value;
+    await repo.update(s);
+    ref.invalidate(appSettingsProvider);
+    ref.invalidate(settingsRepoProvider);
+    if (value) {
+      final svc = await ref.read(notificationCaptureServiceProvider.future);
+      await svc.drain();
+      ref.invalidate(pendingCaptureCountProvider);
+      await svc.openSettings();
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.app.colors;
     final settingsAsync = ref.watch(appSettingsProvider);
     final permAsync = ref.watch(walletPermissionProvider);
+    final pending = ref.watch(pendingCaptureCountProvider).maybeWhen(
+        data: (v) => v, orElse: () => 0);
     final granted = permAsync.maybeWhen(data: (v) => v, orElse: () => false);
     return settingsAsync.when(
       loading: () => const SizedBox.shrink(),
       error: (e, _) => const SizedBox.shrink(),
       data: (settings) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SwitchListTile(
-                key: const ValueKey('settings_capture_switch'),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                secondary: const Icon(Icons.account_balance_wallet_outlined),
-                title: const Text('Captura automática (Google Wallet)'),
-                subtitle: const Text(
-                    'Lee solo las notificaciones de Google Wallet para registrar gastos. Procesamiento local.'),
-                value: settings.walletCaptureEnabled,
-                onChanged: (v) async {
-                  final repo = await ref.read(settingsRepoProvider.future);
-                  final s = await repo.get();
-                  s.walletCaptureEnabled = v;
-                  await repo.update(s);
-                  ref.invalidate(appSettingsProvider);
-                  ref.invalidate(settingsRepoProvider);
-                  if (v) {
-                    final svc = await ref
-                        .read(notificationCaptureServiceProvider.future);
-                    await svc.drain();
-                    ref.invalidate(pendingCaptureCountProvider);
-                  }
-                },
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
+        final enabled = settings.walletCaptureEnabled;
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Icon(
-                        granted
-                            ? Icons.check_circle_outline
-                            : Icons.error_outline,
-                        size: 16,
-                        color: granted ? c.success : c.warning),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        granted
-                            ? 'Permiso de acceso a notificaciones: concedido'
-                            : 'Permiso de acceso a notificaciones: no concedido',
-                        style: TextStyle(fontSize: 12, color: c.textSecondary),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: c.primary.withValues(alpha: 0.14),
+                        borderRadius: context.app.radii.brMd,
                       ),
+                      child: Icon(Icons.account_balance_wallet_outlined,
+                          color: c.primary, size: 22),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Captura de pagos',
+                              style: TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w700)),
+                          Text('Google Wallet · solo en tu dispositivo',
+                              style: TextStyle(
+                                  fontSize: 12, color: c.textSecondary)),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      key: const ValueKey('settings_capture_switch'),
+                      value: enabled,
+                      onChanged: (v) => _toggle(context, ref, v, settings),
                     ),
                   ],
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Wrap(
-                  spacing: 8,
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    OutlinedButton(
+                    _chip(
+                        context,
+                        granted ? 'Permiso concedido' : 'Sin permiso',
+                        granted ? c.success : c.warning),
+                    if (pending > 0)
+                      _chip(context, '$pending pendientes', c.expense),
+                    _chip(context, enabled ? 'Activo' : 'Inactivo',
+                        enabled ? c.primary : c.textSecondary),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton.icon(
                       key: const ValueKey('settings_capture_open_settings'),
                       onPressed: () async {
-                        final svc = await ref.read(
-                            notificationCaptureServiceProvider.future);
+                        final svc = await ref
+                            .read(notificationCaptureServiceProvider.future);
                         await svc.openSettings();
                         ref.invalidate(walletPermissionProvider);
                       },
-                      child: const Text('Abrir ajustes de notificaciones'),
+                      icon: const Icon(Icons.settings_outlined, size: 16),
+                      label: const Text('Permiso'),
                     ),
                     TextButton.icon(
                       key: const ValueKey('settings_capture_inbox'),
                       onPressed: () => context.push('/capture/inbox'),
-                      icon: const Icon(Icons.inbox_outlined, size: 18),
-                      label: const Text('Bandeja de capturas'),
+                      icon: const Icon(Icons.inbox_outlined, size: 16),
+                      label: const Text('Bandeja'),
+                    ),
+                    TextButton.icon(
+                      key: const ValueKey('settings_capture_rules'),
+                      onPressed: () => context.push('/capture/rules'),
+                      icon: const Icon(Icons.rule_outlined, size: 16),
+                      label: const Text('Reglas'),
+                    ),
+                    TextButton.icon(
+                      key: const ValueKey('settings_capture_disclosure'),
+                      onPressed: () => context.push('/capture/disclosure'),
+                      icon: const Icon(Icons.privacy_tip_outlined, size: 16),
+                      label: const Text('Divulgación'),
                     ),
                   ],
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Privacidad: solo se guardan los últimos 4 dígitos de la tarjeta. Puedes desactivarlo cuando quieras.',
+                const SizedBox(height: 4),
+                Text(
+                  'Privacidad: solo se guardan los últimos 4 dígitos. Opt-in y revocable.',
                   style: TextStyle(fontSize: 11, color: c.textSecondary),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  Widget _chip(BuildContext context, String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: context.app.radii.brSm,
+      ),
+      child: Text(text, style: TextStyle(fontSize: 11, color: color)),
     );
   }
 }

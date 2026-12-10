@@ -14,6 +14,8 @@ import '../features/auth/lock_screen.dart';
 import '../features/budgets/budgets_screen.dart';
 import '../features/budgets/budget_strategy_screen.dart';
 import '../features/capture/capture_inbox_screen.dart';
+import '../features/capture/merchant_rules_screen.dart';
+import '../features/capture/capture_disclosure_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/goals/goals_screen.dart';
@@ -159,6 +161,14 @@ GoRouter buildRouter() {
       GoRoute(
         path: '/capture/inbox',
         builder: (context, state) => const CaptureInboxScreen(),
+      ),
+      GoRoute(
+        path: '/capture/rules',
+        builder: (context, state) => const MerchantRulesScreen(),
+      ),
+      GoRoute(
+        path: '/capture/disclosure',
+        builder: (context, state) => const CaptureDisclosureScreen(),
       ),
       GoRoute(
         path: '/settings',

@@ -311,6 +311,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Mi Retiro',
         'Simula y compara productos privados de retiro.'
       ),
+      (
+        Icons.document_scanner_outlined,
+        'OCR de recibos',
+        'Escanea una factura y propone el gasto.'
+      ),
       (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
       (
         Icons.mic_none,

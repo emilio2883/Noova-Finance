@@ -34,6 +34,13 @@ class SettingsAdvancedScreen extends StatelessWidget {
             onTap: () => context.push('/settings/prestamos'),
           ),
           SettingsItemTile(
+            icon: Icons.document_scanner_outlined,
+            title: _tr(context, 'OCR de recibos', 'Receipt OCR'),
+            subtitle: _tr(context, 'Escanea una factura y propone el gasto',
+                'Scan a receipt and suggest the expense'),
+            onTap: () => context.push('/receipts/ocr'),
+          ),
+          SettingsItemTile(
             icon: Icons.beach_access_outlined,
             title: _tr(context, 'Mi Retiro', 'My Retirement'),
             subtitle: _tr(context, 'Simulador y productos privados de retiro',

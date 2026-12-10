@@ -43,6 +43,7 @@ import '../features/loans/loan_detail_screen.dart';
 import '../features/retirement/retirement_screen.dart';
 import '../features/retirement/products_screen.dart';
 import '../features/retirement/education_screen.dart';
+import '../features/retirement/holdings_screen.dart';
 import '../features/settings/screens/settings_retirement_screen.dart';
 
 /// Session-level auth state. [pinRequired] is cached once at startup
@@ -152,6 +153,10 @@ GoRouter buildRouter() {
       GoRoute(
         path: '/retirement/education',
         builder: (context, state) => const EducationScreen(),
+      ),
+      GoRoute(
+        path: '/retirement/holdings',
+        builder: (context, state) => const HoldingsScreen(),
       ),
       GoRoute(
         path: '/loans',

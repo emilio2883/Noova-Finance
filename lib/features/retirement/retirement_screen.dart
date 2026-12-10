@@ -203,6 +203,11 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
             onPressed: () => context.push('/retirement/products'),
           ),
           IconButton(
+            tooltip: 'Productos contratados',
+            icon: const Icon(Icons.inventory_2_outlined),
+            onPressed: () => context.push('/retirement/holdings'),
+          ),
+          IconButton(
             tooltip: 'Educación financiera',
             icon: const Icon(Icons.school_outlined),
             onPressed: () => context.push('/retirement/education'),
@@ -242,7 +247,31 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
             _waitCard(context, r),
             _legend(context),
           ],
+          _holdingsEntry(context),
         ],
+      ),
+    );
+  }
+
+  Widget _holdingsEntry(BuildContext context) {
+    final holdings = ref.watch(retirementHoldingsProvider).maybeWhen(
+          data: (v) => v,
+          orElse: () => const [],
+        );
+    final c = context.app.colors;
+    return Card(
+      margin: const EdgeInsets.all(8),
+      child: ListTile(
+        key: const ValueKey('ret_holdings_entry'),
+        leading: Icon(Icons.inventory_2_outlined, color: c.primary),
+        title: const Text('Productos contratados'),
+        subtitle: Text(
+            holdings.isEmpty
+                ? 'Marca un producto en el comparador y registra su saldo aquí.'
+                : '${holdings.length} producto(s) en seguimiento',
+            style: const TextStyle(fontSize: 12)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/retirement/holdings'),
       ),
     );
   }

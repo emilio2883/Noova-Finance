@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../data/models/retirement_holding.dart';
@@ -280,9 +281,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   ));
                   if (ctx.mounted) Navigator.pop(ctx);
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text(
-                            'Producto marcado como contratado (sin ejecutar compra).')));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: const Text(
+                          'Producto guardado para seguimiento (sin ejecutar compra).'),
+                      action: SnackBarAction(
+                        label: 'Ver seguimiento',
+                        onPressed: () =>
+                            context.push('/retirement/holdings'),
+                      ),
+                    ));
                   }
                 },
                 icon: const Icon(Icons.check_circle_outline),

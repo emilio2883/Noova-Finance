@@ -65,7 +65,10 @@ void main() {
     expect((await scenarios.byProfile(id)).length, 1);
 
     final holdings = RetirementHoldingRepository(isar);
-    await holdings.insert(RetirementHolding(profileId: id, productId: 1));
-    expect((await holdings.byProfile(id)).length, 1);
+    await holdings.insert(RetirementHolding(
+        profileId: id, productId: 1, investmentHoldingId: 42));
+    final loadedHoldings = await holdings.byProfile(id);
+    expect(loadedHoldings.length, 1);
+    expect(loadedHoldings.first.investmentHoldingId, 42);
   });
 }

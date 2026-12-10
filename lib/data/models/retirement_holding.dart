@@ -12,6 +12,11 @@ class RetirementHolding {
   int profileId = 0;
 
   int productId = 0;
+
+  /// Optional FK -> Holding.id in the Inversiones module. When set, the
+  /// investment position is the source of truth for the balance.
+  int? investmentHoldingId;
+
   int saldoBps = 0;
   DateTime fechaInicio = DateTime.now();
   int? aporteRecurrenteBps;
@@ -20,6 +25,7 @@ class RetirementHolding {
   RetirementHolding({
     this.profileId = 0,
     this.productId = 0,
+    this.investmentHoldingId,
     this.saldoBps = 0,
     this.aporteRecurrenteBps,
     this.notas,

@@ -27,23 +27,28 @@ const RetirementHoldingSchema = CollectionSchema(
       name: r'fechaInicio',
       type: IsarType.dateTime,
     ),
-    r'notas': PropertySchema(
+    r'investmentHoldingId': PropertySchema(
       id: 2,
+      name: r'investmentHoldingId',
+      type: IsarType.long,
+    ),
+    r'notas': PropertySchema(
+      id: 3,
       name: r'notas',
       type: IsarType.string,
     ),
     r'productId': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'productId',
       type: IsarType.long,
     ),
     r'profileId': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'profileId',
       type: IsarType.long,
     ),
     r'saldoBps': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'saldoBps',
       type: IsarType.long,
     )
@@ -99,10 +104,11 @@ void _retirementHoldingSerialize(
 ) {
   writer.writeLong(offsets[0], object.aporteRecurrenteBps);
   writer.writeDateTime(offsets[1], object.fechaInicio);
-  writer.writeString(offsets[2], object.notas);
-  writer.writeLong(offsets[3], object.productId);
-  writer.writeLong(offsets[4], object.profileId);
-  writer.writeLong(offsets[5], object.saldoBps);
+  writer.writeLong(offsets[2], object.investmentHoldingId);
+  writer.writeString(offsets[3], object.notas);
+  writer.writeLong(offsets[4], object.productId);
+  writer.writeLong(offsets[5], object.profileId);
+  writer.writeLong(offsets[6], object.saldoBps);
 }
 
 RetirementHolding _retirementHoldingDeserialize(
@@ -113,10 +119,11 @@ RetirementHolding _retirementHoldingDeserialize(
 ) {
   final object = RetirementHolding(
     aporteRecurrenteBps: reader.readLongOrNull(offsets[0]),
-    notas: reader.readStringOrNull(offsets[2]),
-    productId: reader.readLongOrNull(offsets[3]) ?? 0,
-    profileId: reader.readLongOrNull(offsets[4]) ?? 0,
-    saldoBps: reader.readLongOrNull(offsets[5]) ?? 0,
+    investmentHoldingId: reader.readLongOrNull(offsets[2]),
+    notas: reader.readStringOrNull(offsets[3]),
+    productId: reader.readLongOrNull(offsets[4]) ?? 0,
+    profileId: reader.readLongOrNull(offsets[5]) ?? 0,
+    saldoBps: reader.readLongOrNull(offsets[6]) ?? 0,
   );
   object.fechaInicio = reader.readDateTime(offsets[1]);
   object.id = id;
@@ -135,12 +142,14 @@ P _retirementHoldingDeserializeProp<P>(
     case 1:
       return (reader.readDateTime(offset)) as P;
     case 2:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 3:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 4:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 5:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 6:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -532,6 +541,80 @@ extension RetirementHoldingQueryFilter
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+      investmentHoldingIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'investmentHoldingId',
+      ));
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+      investmentHoldingIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'investmentHoldingId',
+      ));
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+      investmentHoldingIdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'investmentHoldingId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+      investmentHoldingIdGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'investmentHoldingId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+      investmentHoldingIdLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'investmentHoldingId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+      investmentHoldingIdBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'investmentHoldingId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
       notasIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -891,6 +974,20 @@ extension RetirementHoldingQuerySortBy
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
+      sortByInvestmentHoldingId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentHoldingId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
+      sortByInvestmentHoldingIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentHoldingId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
       sortByNotas() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notas', Sort.asc);
@@ -991,6 +1088,20 @@ extension RetirementHoldingQuerySortThenBy
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
+      thenByInvestmentHoldingId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentHoldingId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
+      thenByInvestmentHoldingIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'investmentHoldingId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
       thenByNotas() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notas', Sort.asc);
@@ -1063,6 +1174,13 @@ extension RetirementHoldingQueryWhereDistinct
     });
   }
 
+  QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
+      distinctByInvestmentHoldingId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'investmentHoldingId');
+    });
+  }
+
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct> distinctByNotas(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1111,6 +1229,13 @@ extension RetirementHoldingQueryProperty
       fechaInicioProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaInicio');
+    });
+  }
+
+  QueryBuilder<RetirementHolding, int?, QQueryOperations>
+      investmentHoldingIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'investmentHoldingId');
     });
   }
 

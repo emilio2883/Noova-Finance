@@ -7,6 +7,9 @@ import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/retirement_holding.dart';
 import '../../data/models/retirement_product.dart';
+import '../../data/models/holding.dart';
+import '../../data/services/portfolio_calculator.dart';
+import '../../data/providers.dart';
 import 'retirement_providers.dart';
 
 class HoldingsScreen extends ConsumerStatefulWidget {
@@ -20,6 +23,8 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
   bool _loading = true;
   List<RetirementHolding> _holdings = const [];
   Map<int, RetirementProduct> _products = {};
+  List<Holding> _investments = const [];
+  Map<int, HoldingValuation> _valuations = {};
 
   @override
   void initState() {
@@ -33,10 +38,14 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
     final profile = await ref.read(retirementProfileProvider.future);
     final holdings = await hRepo.byProfile(profile?.id ?? 0);
     final products = await pRepo.getAll();
+    final investments = await ref.read(holdingsProvider.future);
+    final portfolio = await ref.read(portfolioProvider.future);
     if (!mounted) return;
     setState(() {
       _holdings = holdings;
       _products = {for (final p in products) p.id: p};
+      _investments = investments;
+      _valuations = {for (final v in portfolio.valuations) v.holding.id: v};
       _loading = false;
     });
   }
@@ -53,56 +62,84 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                 .toDouble()
                 .toStringAsFixed(2));
     final notas = TextEditingController(text: h.notas ?? '');
+    int? linkedId = h.investmentHoldingId;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(_productName(h.productId)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                key: const ValueKey('holding_saldo'),
-                controller: saldo,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Saldo actual (USD)', isDense: true),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const ValueKey('holding_aporte'),
-                controller: aporte,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Aporte mensual (USD, opcional)', isDense: true),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const ValueKey('holding_notas'),
-                controller: notas,
-                decoration: const InputDecoration(
-                    labelText: 'Notas (opcional)', isDense: true),
-              ),
-            ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx2, setD) => AlertDialog(
+          title: Text(_productName(h.productId)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int?>(
+                  key: const ValueKey('holding_link'),
+                  value: _investments.any((x) => x.id == linkedId)
+                      ? linkedId
+                      : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                      labelText: 'Vincular a Inversiones (opcional)',
+                      isDense: true),
+                  items: [
+                    const DropdownMenuItem<int?>(
+                        value: null, child: Text('Sin vínculo (manual)')),
+                    for (final inv in _investments)
+                      DropdownMenuItem<int?>(
+                          value: inv.id,
+                          child: Text('${inv.name} · ${inv.ticker}')),
+                  ],
+                  onChanged: (v) => setD(() => linkedId = v),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('holding_saldo'),
+                  controller: saldo,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                      labelText: linkedId == null
+                          ? 'Saldo actual (USD)'
+                          : 'Saldo manual (se ignora si está vinculado)',
+                      isDense: true),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('holding_aporte'),
+                  controller: aporte,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      labelText: 'Aporte mensual (USD, opcional)',
+                      isDense: true),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('holding_notas'),
+                  controller: notas,
+                  decoration: const InputDecoration(
+                      labelText: 'Notas (opcional)', isDense: true),
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancelar')),
+            FilledButton(
+                key: const ValueKey('holding_save'),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Guardar')),
+          ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
-          FilledButton(
-              key: const ValueKey('holding_save'),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Guardar')),
-        ],
       ),
     );
     if (ok != true) return;
     final saldoD = DecimalUtils.tryParse(saldo.text) ?? Decimal.zero;
     final aporteD = DecimalUtils.tryParse(aporte.text);
     h
+      ..investmentHoldingId = linkedId
       ..saldoBps = DecimalUtils.toBps(saldoD)
       ..aporteRecurrenteBps =
           aporteD == null ? null : DecimalUtils.toBps(aporteD)
@@ -145,6 +182,16 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
               : ListView(
                   padding: const EdgeInsets.all(12),
                   children: [
+                    Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(
+                          'Inversiones es la fuente de verdad de tus posiciones. Si vinculas esta ficha a una posición, su saldo se toma de Inversiones y no se cuenta dos veces en el patrimonio.',
+                          style: TextStyle(fontSize: 11, color: c.textSecondary),
+                        ),
+                      ),
+                    ),
                     for (final h in _holdings)
                       Card(
                         margin: const EdgeInsets.only(bottom: 8),
@@ -161,9 +208,14 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                  'Saldo: ${MoneyFormat.format(DecimalUtils.fromBps(h.saldoBps))}'
+                                  'Saldo: ${MoneyFormat.format(DecimalUtils.fromBps(h.investmentHoldingId == null ? h.saldoBps : (_valuations[h.investmentHoldingId]?.marketValueBps ?? h.saldoBps)))}'
                                   '${h.aporteRecurrenteBps == null ? '' : ' · Aporte mensual: ${MoneyFormat.format(DecimalUtils.fromBps(h.aporteRecurrenteBps!))}'}',
                                   style: const TextStyle(fontSize: 12)),
+                              if (h.investmentHoldingId != null)
+                                Text(
+                                    'Fuente: Inversiones · ${_investments.firstWhere((x) => x.id == h.investmentHoldingId, orElse: () => Holding()).name}',
+                                    style: TextStyle(
+                                        fontSize: 11, color: c.primary)),
                               Text(
                                   'Desde ${h.fechaInicio.toIso8601String().substring(0, 10)}'
                                   '${h.notas == null || h.notas!.isEmpty ? '' : ' · ${h.notas}'}',

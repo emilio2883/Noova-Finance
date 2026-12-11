@@ -42,6 +42,29 @@ void main() {
       expect(QuincenaUtils.quincenaLabel(DateTime(2026, 11, 20)), 'Nov 16-30');
     });
 
+    test('quincenaLabel localiza por languageCode (es default, en)', () {
+      // Default = ES.
+      expect(QuincenaUtils.quincenaLabel(DateTime(2026, 1, 5)), 'Ene 1-15');
+      // EN produce abreviatura en inglés.
+      expect(
+          QuincenaUtils.quincenaLabel(DateTime(2026, 1, 5),
+              languageCode: 'en'),
+          'Jan 1-15');
+    });
+
+    test('monthAbbr localiza es/en', () {
+      expect(QuincenaUtils.monthAbbr(DateTime(2026, 1, 1)), 'Ene');
+      expect(QuincenaUtils.monthAbbr(DateTime(2026, 1, 1), languageCode: 'en'),
+          'Jan');
+      expect(QuincenaUtils.monthAbbr(DateTime(2026, 8, 1)), 'Ago');
+      expect(QuincenaUtils.monthAbbr(DateTime(2026, 8, 1), languageCode: 'en'),
+          'Aug');
+      // Meses idénticos en ambos idiomas.
+      expect(QuincenaUtils.monthAbbr(DateTime(2026, 5, 1)), 'May');
+      expect(QuincenaUtils.monthAbbr(DateTime(2026, 5, 1), languageCode: 'en'),
+          'May');
+    });
+
     test('monthStart and monthEnd', () {
       final d = DateTime(2026, 11, 17);
       expect(QuincenaUtils.monthStart(d), DateTime(2026, 11, 1));

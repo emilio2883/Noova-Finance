@@ -1,12 +1,13 @@
 name: Security Audit (F2 gate)
 
-# Gate de seguridad/calidad estático. Self-hosted en CI (no sube datos a terceros
-# salvo el propio GitHub que ya aloja el código).
+# Auditoría de seguridad/calidad. Pre-merge en PR/push + semanal programada.
 on:
   push:
     branches: [main]
     paths-ignore: ['audit/**', '**.md']
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'   # lunes 06:00 UTC
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # historial completo para gitleaks
+          fetch-depth: 0            # historial completo para gitleaks
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -38,7 +39,6 @@ jobs:
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz -C /tmp gitleaks
           /tmp/gitleaks git -f sarif -r gitleaks.sarif --redact --no-banner .
-          # gitleaks sale con código != 0 si encuentra secretos -> rompe el gate
 
       - name: osv-scanner — vulnerabilidades de dependencias (gate)
         run: |
@@ -52,10 +52,24 @@ jobs:
           except Exception:
               print("osv.json no legible"); sys.exit(1)
           res = d.get('results', []) or []
-          n = sum(len(r.get('packages', [{}])) for r in res)
           print(f"OSV: {len(res)} paquete(s) con vulnerabilidades")
           sys.exit(0 if not res else 1)
           PY
+
+      - name: Resumen (job summary)
+        if: always()
+        run: |
+          {
+            echo "## Security Audit — resumen";
+            echo "";
+            echo "| Chequeo | Resultado |";
+            echo "|---|---|";
+            echo "| flutter analyze | 0 issues requerido (rompe si falla) |";
+            echo "| gitleaks (historial) | ver gitleaks.sarif (rompe si leaks) |";
+            echo "| osv-scanner (deps) | ver osv.json (rompe si vulns) |";
+            echo "";
+            echo "_Reportes adjuntos como artifact **security-reports**. Ejecución programada semanal (lunes 06:00 UTC)._";
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar reportes
         if: always()

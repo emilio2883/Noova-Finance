@@ -26,13 +26,13 @@ dependencies:
   path_provider: ^2.1.5
 
   # Charts
-  fl_chart: ^0.69.2
+  fl_chart: ^1.3.2
 
   # Excel I/O
   excel: ^2.1.0
   archive: ^3.6.1
   xml: ^6.5.0
-  syncfusion_flutter_xlsio: ^27.2.5
+  syncfusion_flutter_xlsio: ^29.2.11
 
   # Security
   local_auth: ^2.3.0
@@ -44,7 +44,7 @@ dependencies:
   timezone: ^0.9.4
 
   # Utilities
-  intl: ^0.19.0
+  intl: ^0.20.3
   decimal: ^3.0.2
   file_picker: ^8.1.6
   go_router: ^14.6.2

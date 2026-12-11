@@ -9,7 +9,8 @@ import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../shared/ui/empty_state.dart';
-import '../../shared/ui/loading_state.dart';
+import '../../shared/ui/error_state.dart';
+import '../../shared/ui/skeleton.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import 'recurring_editor_sheet.dart';
 
@@ -156,7 +157,13 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
-            return const LoadingState();
+            return const ListSkeleton();
+          }
+          if (snap.hasError) {
+            return ErrorState(
+              message: l10n.recurringLoadError,
+              onRetry: _reload,
+            );
           }
           final data = snap.data!;
           final now = DateTime.now();
@@ -199,7 +206,10 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: app.colors.expense)),
+                              color: app.colors.expense,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ])),
                     ],
                   ),
                 ),
@@ -325,9 +335,9 @@ class _RuleCard extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: isIncome
-                              ? app.colors.income
-                              : app.colors.expense)),
+                          color:
+                              isIncome ? app.colors.income : app.colors.expense,
+                          fontFeatures: const [FontFeature.tabularFigures()])),
                 ],
               ),
               SizedBox(height: app.spacing.xs),
@@ -406,7 +416,8 @@ class _UpcomingRow extends StatelessWidget {
             '${isIncome ? '+' : '-'}${MoneyFormat.format(rule.amount)}',
             style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: isIncome ? app.colors.income : app.colors.expense),
+                color: isIncome ? app.colors.income : app.colors.expense,
+                fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ],
       ),

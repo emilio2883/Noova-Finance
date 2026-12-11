@@ -1829,6 +1829,12 @@ abstract class AppLocalizations {
   /// **'Ajusta los filtros o busca otro término.'**
   String get searchNoResultsHint;
 
+  /// No description provided for @searchLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los resultados.'**
+  String get searchLoadError;
+
   /// No description provided for @searchNoCategory.
   ///
   /// In es, this message translates to:
@@ -3124,6 +3130,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Buscar regla por nombre o categoría…'**
   String get recurringSearchHint;
+
+  /// No description provided for @recurringLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las reglas recurrentes.'**
+  String get recurringLoadError;
 
   /// No description provided for @recurringRulesCount.
   ///

@@ -10,8 +10,9 @@ import '../../data/models/savings_contribution.dart';
 import '../../data/models/savings_goal.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
+import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
-import '../../shared/ui/loading_state.dart';
+import '../../shared/ui/skeleton.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../shared/widgets/date_picker_field.dart';
 import '../../shared/widgets/main_nav_bar.dart';
@@ -301,8 +302,10 @@ class GoalsScreen extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.savings_outlined,
                           color: context.app.colors.income),
-                      title: Text(MoneyFormat.format(
-                          DecimalUtils.fromBps(c.amountBps))),
+                      title: Text(
+                          MoneyFormat.format(DecimalUtils.fromBps(c.amountBps)),
+                          style: const TextStyle(
+                              fontFeatures: [FontFeature.tabularFigures()])),
                       subtitle:
                           Text('${c.date.day}/${c.date.month}/${c.date.year}'),
                       trailing: IconButton(
@@ -338,7 +341,7 @@ class GoalsScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: const MainNavBar(location: '/goals'),
       body: async.when(
-        loading: () => const LoadingState(),
+        loading: () => const ListSkeleton(),
         error: (e, _) => ErrorState(
             message: l10n.goalsLoadError,
             onRetry: () => ref.invalidate(savingsGoalsProvider)),
@@ -401,7 +404,10 @@ class GoalsScreen extends ConsumerWidget {
                                   DecimalUtils.fromBps(sumTargetBps))),
                           style: TextStyle(
                               fontSize: 12,
-                              color: context.app.colors.textSecondary)),
+                              color: context.app.colors.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ])),
                       const SizedBox(height: 6),
                       AnimatedProgressBar(
                         value: pctTotal,
@@ -422,17 +428,10 @@ class GoalsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               if (goals.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 24),
-                  child: Column(
-                    children: [
-                      const Icon(Icons.savings_outlined, size: 48),
-                      const SizedBox(height: 8),
-                      Text(l10n.goalsEmptyTitle),
-                      const SizedBox(height: 4),
-                      Text(l10n.goalsEmptyMessage, textAlign: TextAlign.center),
-                    ],
-                  ),
+                EmptyState(
+                  icon: Icons.savings_outlined,
+                  title: l10n.goalsEmptyTitle,
+                  message: l10n.goalsEmptyMessage,
                 ),
               if (goals.isNotEmpty && active.isNotEmpty) ...[
                 Text(l10n.goalsInProgressSection,
@@ -533,7 +532,10 @@ class _GoalCard extends StatelessWidget {
             Text(
                 l10n.dashGoalsOf(
                     MoneyFormat.format(saved), MoneyFormat.format(target)),
-                style: TextStyle(fontSize: 12, color: c.textSecondary)),
+                style: TextStyle(
+                    fontSize: 12,
+                    color: c.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()])),
             if (goal.periodMonths > 0)
               Text(
                   l10n.goalsMonthlyPlan(
@@ -543,7 +545,10 @@ class _GoalCard extends StatelessWidget {
                       MoneyFormat.format(DecimalUtils.fromBps(
                           goal.targetBps ~/ goal.periodMonths)),
                       goal.periodMonths),
-                  style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                  style: TextStyle(
+                      fontSize: 11,
+                      color: c.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
             if (!done)
               Builder(builder: (_) {
                 final remaining = target - saved;
@@ -565,7 +570,10 @@ class _GoalCard extends StatelessWidget {
                             Decimal.parse(
                                 (remaining.toDouble() / (monthsLeft * 2))
                                     .toStringAsFixed(2)))),
-                        style: TextStyle(fontSize: 11, color: c.primary),
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: c.primary,
+                            fontFeatures: const [FontFeature.tabularFigures()]),
                       ),
                     if (goal.deadline != null)
                       Text(

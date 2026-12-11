@@ -12,6 +12,8 @@ import '../../data/models/search_filters.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../shared/ui/empty_state.dart';
+import '../../shared/ui/error_state.dart';
+import '../../shared/ui/skeleton.dart';
 import '../transaction/transaction_detail_screen.dart';
 import 'search_providers.dart';
 
@@ -157,7 +159,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   future: _search(filters),
                   builder: (context, snap) {
                     if (snap.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const ListSkeleton();
+                    }
+                    if (snap.hasError) {
+                      return ErrorState(
+                        message: l10n.searchLoadError,
+                        onRetry: () => setState(() {}),
+                      );
                     }
                     final txns = snap.data ?? const <Transaction>[];
                     if (txns.isEmpty) {
@@ -393,7 +401,8 @@ class _ResultTile extends StatelessWidget {
         '${isIncome ? '+' : '-'}${MoneyFormat.format(txn.amount)}',
         style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: isIncome ? c.income : c.expense),
+            color: isIncome ? c.income : c.expense,
+            fontFeatures: const [FontFeature.tabularFigures()]),
       ),
       onTap: () => Navigator.push(
         context,

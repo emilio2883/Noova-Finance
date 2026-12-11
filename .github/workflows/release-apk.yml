@@ -82,7 +82,7 @@ jobs:
           --dart-define=FINNHUB_API_KEY=${{ secrets.FINNHUB_API_KEY }}
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.next }}
           name: "v${{ steps.ver.outputs.next }} — ${{ steps.ver.outputs.title }}"

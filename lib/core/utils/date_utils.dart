@@ -22,23 +22,25 @@ class QuincenaUtils {
     return DateTime(date.year, date.month, lastDay, 23, 59, 59, 999);
   }
 
-  /// Human-readable quincena label, e.g. "Nov 1-15" or "Nov 16-30".
-  static String quincenaLabel(DateTime date) {
-    const monthNames = [
-      'Ene',
-      'Feb',
-      'Mar',
-      'Abr',
-      'May',
-      'Jun',
-      'Jul',
-      'Ago',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dic'
+  /// Localized 3-letter month abbreviation (es by default, or en). Mirrors the
+  /// deterministic approach of [AppDateFormat]: no `intl` locale data needed.
+  static String monthAbbr(DateTime date, {String languageCode = 'es'}) {
+    const monthsEs = [
+      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
     ];
-    final month = monthNames[date.month - 1];
+    const monthsEn = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    final names = languageCode == 'en' ? monthsEn : monthsEs;
+    return names[date.month - 1];
+  }
+
+  /// Human-readable quincena label, e.g. "Nov 1-15" or "Nov 16-30".
+  /// Localized by [languageCode] (es default for backwards compatibility).
+  static String quincenaLabel(DateTime date, {String languageCode = 'es'}) {
+    final month = monthAbbr(date, languageCode: languageCode);
     if (date.day <= 15) return '$month 1-15';
     final lastDay = DateTime(date.year, date.month + 1, 0).day;
     return '$month 16-$lastDay';

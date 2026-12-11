@@ -13,8 +13,8 @@ import '../../data/models/search_filters.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../data/services/saldo_calculator.dart';
+import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
-import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/noova_fab.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../shared/widgets/main_nav_bar.dart';
@@ -27,21 +27,6 @@ class _Data {
   final Map<int, Category> categories;
   _Data(this.txns, this.categories);
 }
-
-const _monthNames = [
-  'Ene',
-  'Feb',
-  'Mar',
-  'Abr',
-  'May',
-  'Jun',
-  'Jul',
-  'Ago',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dic'
-];
 
 class QuincenalScreen extends ConsumerStatefulWidget {
   const QuincenalScreen({super.key});
@@ -97,8 +82,14 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
 
   String get _label {
     final l10n = AppLocalizations.of(context);
-    if (_view == 0) return QuincenaUtils.quincenaLabel(_anchor);
-    if (_view == 1) return '${_monthNames[_anchor.month - 1]} ${_anchor.year}';
+    final lang = Localizations.localeOf(context).languageCode;
+    if (_view == 0) {
+      return QuincenaUtils.quincenaLabel(_anchor, languageCode: lang);
+    }
+    if (_view == 1) {
+      return '${QuincenaUtils.monthAbbr(_anchor, languageCode: lang)} '
+          '${_anchor.year}';
+    }
     return l10n.quincenalYearLabel(_anchor.year);
   }
 
@@ -318,7 +309,7 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingState();
+            return const _QuincenalSkeleton();
           }
           if (snapshot.hasError) {
             return ErrorState(
@@ -452,6 +443,7 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 onAmount: _mfPickAmount,
                 onReset: () =>
                     setState(() => _mFilters = const SearchFilters()),
+                onAdd: _openAdd,
                 onTap: (t) async {
                   await Navigator.push(
                     context,
@@ -484,7 +476,10 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 color: context.app.colors.textSecondary, fontSize: 10)),
         Text(MoneyFormat.format(value),
             style: TextStyle(
-                color: color, fontWeight: FontWeight.bold, fontSize: 15)),
+                color: color,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                fontFeatures: const [FontFeature.tabularFigures()])),
         Text(pctText,
             style: TextStyle(
                 color: context.app.colors.textSecondary, fontSize: 10)),
@@ -541,7 +536,9 @@ class _CategoryBreakdown extends StatelessWidget {
                         Text(
                             '${MoneyFormat.format(e.value)}  ·  ${pct(e.value, total)}',
                             style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600)),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: [FontFeature.tabularFigures()])),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -624,7 +621,9 @@ class _GroupedExpenses extends StatelessWidget {
                         Text(
                             '${MoneyFormat.format(g.total)}  ·  ${pct(g.total, total)}',
                             style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700)),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()])),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -650,7 +649,11 @@ class _GroupedExpenses extends StatelessWidget {
                               ),
                               Text(
                                   '${MoneyFormat.format(ch.amount)}  ·  ${pct(ch.amount, total)}',
-                                  style: const TextStyle(fontSize: 11)),
+                                  style: const TextStyle(
+                                      fontSize: 11,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ])),
                             ],
                           ),
                         ),
@@ -714,7 +717,10 @@ class _CompareCard extends StatelessWidget {
                   _mm(curGastos.toDouble()),
                   _mm(prevGastos.toDouble()),
                   '${overallPct >= 0 ? '+' : ''}${overallPct.toStringAsFixed(0)}%'),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()]),
             ),
             if (incs.isEmpty)
               Padding(
@@ -739,7 +745,10 @@ class _CompareCard extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: c.expense)),
+                              color: c.expense,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ])),
                     ],
                   ),
                 ),
@@ -761,6 +770,7 @@ class _MovementsSection extends StatelessWidget {
   final ValueChanged<bool> onRecurring;
   final VoidCallback onAmount;
   final VoidCallback onReset;
+  final VoidCallback onAdd;
   final Future<void> Function(Transaction) onTap;
   const _MovementsSection({
     required this.movs,
@@ -772,6 +782,7 @@ class _MovementsSection extends StatelessWidget {
     required this.onRecurring,
     required this.onAmount,
     required this.onReset,
+    required this.onAdd,
     required this.onTap,
   });
 
@@ -884,9 +895,11 @@ class _MovementsSection extends StatelessWidget {
         ),
         SizedBox(height: context.app.spacing.xs),
         if (filtered.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Center(child: Text(l10n.quincenalNoMovements)),
+          EmptyState(
+            icon: Icons.receipt_long_outlined,
+            title: l10n.quincenalNoMovements,
+            actionLabel: l10n.commonAdd,
+            onAction: onAdd,
           )
         else
           for (final day in days) ...[
@@ -901,7 +914,12 @@ class _MovementsSection extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color: c.textSecondary)),
                   Text(_dayNet(byDay[day]!, l10n),
-                      style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: c.textSecondary,
+                          fontFeatures: const [
+                            FontFeature.tabularFigures()
+                          ])),
                 ],
               ),
             ),
@@ -936,9 +954,50 @@ class _MovementsSection extends StatelessWidget {
         '${isIncome ? '+' : '-'}${MoneyFormat.format(t.amount)}',
         style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: isIncome ? c.income : c.expense),
+            color: isIncome ? c.income : c.expense,
+            fontFeatures: const [FontFeature.tabularFigures()]),
       ),
       onTap: () => onTap(t),
+    );
+  }
+}
+
+/// Layout-matched loading skeleton for the Quincenal screen. Uses blocks only
+/// (no text), so it satisfies the l10n guard and mirrors the header card, the
+/// stats card and the movement rows while data loads.
+class _QuincenalSkeleton extends StatelessWidget {
+  const _QuincenalSkeleton();
+
+  Widget _block(BuildContext context, double height,
+      {double? width, double radius = 12}) {
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      children: [
+        _block(context, 96),
+        const SizedBox(height: 12),
+        _block(context, 88),
+        const SizedBox(height: 16),
+        _block(context, 120),
+        const SizedBox(height: 16),
+        for (var i = 0; i < 5; i++) ...[
+          _block(context, 20, width: 120, radius: 6),
+          const SizedBox(height: 10),
+          _block(context, 44),
+          const SizedBox(height: 10),
+        ],
+      ],
     );
   }
 }

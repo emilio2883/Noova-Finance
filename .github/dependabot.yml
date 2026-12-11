@@ -1,7 +1,6 @@
 version: 2
 updates:
-  # Dependencias Dart/Flutter: agrupa minor+patch (menos ruido) e ignora MAJOR
-  # (los major pueden romper API/build; se actualizan manualmente uno por uno).
+  # Dart/Flutter: agrupa minor+patch; ignora majors (se actualizan manualmente).
   - package-ecosystem: "pub"
     directory: "/"
     schedule:
@@ -15,9 +14,16 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-  # Acciones de GitHub
+  # GitHub Actions: agrupa minor+patch; ignora majors.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

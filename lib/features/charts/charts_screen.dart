@@ -17,7 +17,6 @@ import '../../data/providers.dart';
 import '../../data/services/saldo_calculator.dart';
 import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
-import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/period_selector.dart';
 
 class _Data {
@@ -103,7 +102,7 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
             future: _load(),
             builder: (context, snap) {
               if (snap.connectionState == ConnectionState.waiting) {
-                return const LoadingState();
+                return const _ChartsSkeleton();
               }
               if (snap.hasError) {
                 return ErrorState(
@@ -307,7 +306,9 @@ class _DonutCard extends StatelessWidget {
                       '${MoneyFormat.format(s.amount)}  ·  '
                       '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
                       style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600)),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: [FontFeature.tabularFigures()])),
                 ],
               ),
             ),
@@ -377,7 +378,9 @@ class _SaldoLineCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) => Text(
                       MoneyFormat.compact(DecimalUtils.fromDouble(v)),
                       style: TextStyle(
-                          fontSize: 10, color: app.colors.textSecondary),
+                          fontSize: 10,
+                          color: app.colors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),
                 ),
@@ -488,7 +491,9 @@ class _BarsCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) => Text(
                       MoneyFormat.compact(DecimalUtils.fromDouble(v)),
                       style: TextStyle(
-                          fontSize: 10, color: app.colors.textSecondary),
+                          fontSize: 10,
+                          color: app.colors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),
                 ),
@@ -557,4 +562,38 @@ class _BarsCard extends StatelessWidget {
           Text(label, style: const TextStyle(fontSize: 12)),
         ],
       );
+}
+
+/// Layout-matched loading skeleton for the Charts screen. Blocks only (no text)
+/// so it keeps the l10n guard green while mirroring the period selector + cards.
+class _ChartsSkeleton extends StatelessWidget {
+  const _ChartsSkeleton();
+
+  Widget _block(BuildContext context, double height, {double radius = 16}) =>
+      Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.app.spacing.md,
+        vertical: context.app.spacing.sm,
+      ),
+      children: [
+        _block(context, 44, radius: 12),
+        SizedBox(height: context.app.spacing.md),
+        _block(context, 300),
+        SizedBox(height: context.app.spacing.md),
+        _block(context, 290),
+        SizedBox(height: context.app.spacing.md),
+        _block(context, 300),
+      ],
+    );
+  }
 }

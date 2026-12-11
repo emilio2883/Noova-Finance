@@ -1,13 +1,21 @@
 version: 2
 updates:
-  # Dependencias Dart/Flutter (pubspec)
+  # Dependencias Dart/Flutter: agrupa minor+patch (menos ruido) e ignora MAJOR
+  # (los major pueden romper API/build; se actualizan manualmente uno por uno).
   - package-ecosystem: "pub"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
     labels: ["dependencies", "pub"]
-  # Acciones de GitHub usadas en los workflows
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  # Acciones de GitHub
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

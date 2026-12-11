@@ -962,6 +962,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNoResultsHint => 'Adjust the filters or search another term.';
 
   @override
+  String get searchLoadError => 'We couldn\'t load the results.';
+
+  @override
   String get searchNoCategory => 'No category';
 
   @override
@@ -1690,6 +1693,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringSearchHint => 'Search rule by name or category…';
+
+  @override
+  String get recurringLoadError => 'We couldn\'t load recurring rules.';
 
   @override
   String recurringRulesCount(int count) {

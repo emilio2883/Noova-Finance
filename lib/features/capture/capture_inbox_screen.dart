@@ -6,6 +6,7 @@ import '../../data/models/category.dart';
 import '../../data/models/pending_capture.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
+import '../../shared/ui/skeleton.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import 'capture_providers.dart';
@@ -56,9 +57,7 @@ class _CaptureInboxScreenState extends ConsumerState<CaptureInboxScreen> {
       String? description}) async {
     final svc = await ref.read(notificationCaptureServiceProvider.future);
     await svc.approve(item,
-        amountBps: amountBps,
-        categoryId: categoryId,
-        description: description);
+        amountBps: amountBps, categoryId: categoryId, description: description);
     ref.invalidate(dashboardProvider);
     ref.invalidate(pendingCapturesProvider);
     ref.invalidate(pendingCaptureCountProvider);
@@ -109,7 +108,7 @@ class _CaptureInboxScreenState extends ConsumerState<CaptureInboxScreen> {
       ),
       bottomNavigationBar: const MainNavBar(location: '/settings'),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : RefreshIndicator(
               onRefresh: _load,
               child: _items.isEmpty
@@ -117,12 +116,17 @@ class _CaptureInboxScreenState extends ConsumerState<CaptureInboxScreen> {
                       padding: const EdgeInsets.all(24),
                       children: [
                         const SizedBox(height: 80),
-                        Icon(Icons.inbox_outlined, size: 56, color: c.textSecondary),
+                        Icon(Icons.inbox_outlined,
+                            size: 56, color: c.textSecondary),
                         const SizedBox(height: 12),
                         Text(
-                          tr(context, 'Sin capturas pendientes.\nActiva “Captura automática” en Ajustes → General y realiza un pago con Google Wallet.', 'No pending captures.\nEnable "Automatic capture" in Settings → General and make a payment with Google Wallet.'),
+                          tr(
+                              context,
+                              'Sin capturas pendientes.\nActiva “Captura automática” en Ajustes → General y realiza un pago con Google Wallet.',
+                              'No pending captures.\nEnable "Automatic capture" in Settings → General and make a payment with Google Wallet.'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 13, color: c.textSecondary),
+                          style:
+                              TextStyle(fontSize: 13, color: c.textSecondary),
                         ),
                       ],
                     )

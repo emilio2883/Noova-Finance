@@ -53,6 +53,51 @@ class _SkeletonBoxState extends State<SkeletonBox>
   }
 }
 
+/// Generic list skeleton: rows of a leading circle, two text lines and a
+/// trailing value. Blocks only (no text), reused by list-type screens
+/// (search, recurring, goals, capture) while data loads.
+class ListSkeleton extends StatelessWidget {
+  final int rows;
+  final EdgeInsets padding;
+
+  const ListSkeleton({
+    super.key,
+    this.rows = 8,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: padding,
+      itemCount: rows,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (_, __) => const Row(
+        children: [
+          SkeletonBox(
+              width: 36,
+              height: 36,
+              radius: BorderRadius.all(Radius.circular(18))),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(height: 14, width: 140),
+                SizedBox(height: 8),
+                SkeletonBox(height: 10, width: 90),
+              ],
+            ),
+          ),
+          SizedBox(width: 12),
+          SkeletonBox(height: 14, width: 64),
+        ],
+      ),
+    );
+  }
+}
+
 /// Skeleton that approximates the dashboard layout (hero + stacked cards).
 class DashboardSkeleton extends StatelessWidget {
   const DashboardSkeleton({super.key});
@@ -65,7 +110,8 @@ class DashboardSkeleton extends StatelessWidget {
       children: const [
         Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: SkeletonBox(height: 132, radius: BorderRadius.all(Radius.circular(20))),
+          child: SkeletonBox(
+              height: 132, radius: BorderRadius.all(Radius.circular(20))),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 4),

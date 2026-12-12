@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,10 +46,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['xlsx'],
-      withData: true,
     );
-    if (picked == null) return;
-    final bytes = picked.files.single.bytes;
+    if (picked == null || picked.files.isEmpty) return;
+    final f0 = picked.files.single;
+    // Prefer reading from path (more reliable than withData on Android).
+    List<int>? bytes = f0.bytes;
+    if (bytes == null && f0.path != null) {
+      try {
+        bytes = await File(f0.path!).readAsBytes();
+      } catch (_) {}
+    }
     if (bytes == null) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
@@ -59,7 +67,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       }
       return;
     }
-    final fileName = picked.files.single.name;
+    final fileName = f0.name;
 
     setState(() {
       _importing = true;
@@ -91,23 +99,33 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (adjusted == null) return;
     if (mounted) setState(() => _importing = true);
 
-    final result = await importer.importPlan(adjusted);
+    ImportResult result;
+    try {
+      result = await importer.importPlan(adjusted);
+    } catch (e) {
+      result = ImportResult()
+        ..success = false
+        ..error = e.toString();
+    }
 
-    // Persist an import record + mark settings imported
-    final isar = await ref.read(isarProvider.future);
     if (result.success) {
-      await isar.writeTxn(() async {
-        await isar.importRecords.put(ImportRecord(
-          fileName: fileName,
-          imported: result.imported,
-          skipped: result.skippedDuplicates,
-          importedAt: DateTime.now(),
-        ));
-      });
-      final settingsRepo = await ref.read(settingsRepoProvider.future);
-      final settings = await settingsRepo.get();
-      settings.isImported = true;
-      await settingsRepo.update(settings);
+      try {
+        final isar = await ref.read(isarProvider.future);
+        await isar.writeTxn(() async {
+          await isar.importRecords.put(ImportRecord(
+            fileName: fileName,
+            imported: result.imported,
+            skipped: result.skippedDuplicates,
+            importedAt: DateTime.now(),
+          ));
+        });
+        final settingsRepo = await ref.read(settingsRepoProvider.future);
+        final settings = await settingsRepo.get();
+        settings.isImported = true;
+        await settingsRepo.update(settings);
+      } catch (_) {
+        // A record-save failure must not block the UI or the loaded data.
+      }
     }
 
     if (mounted) {
@@ -117,6 +135,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       });
       // Refresh every data view so new rows (e.g. Impuestos) show immediately.
       ref.invalidate(dashboardProvider);
+      ref.invalidate(categoryRepoProvider);
+      ref.invalidate(transactionRepoProvider);
       await _loadRecords();
     }
   }

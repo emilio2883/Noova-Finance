@@ -517,7 +517,7 @@ class ExcelImporter {
             month: month,
             quincena: quincena,
             value: val,
-            categoryKey: node!.key,
+            categoryKey: node.key,
           ));
         }
       }

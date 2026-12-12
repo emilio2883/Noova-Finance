@@ -130,4 +130,37 @@ void main() {
     final result = await importer.importBytes(buildWorkbook());
     expect(result.openingBalance, Decimal.parse('1000.0'));
   });
+
+  test('preview no escribe y importPlan carga el plan transformado', () async {
+    final bytes = buildWorkbook();
+    final preview = await importer.preview(bytes, sourceName: 'test.xlsx');
+
+    // Staging: nothing written to the DB yet.
+    expect((await txnRepo.getAll()).length, 0);
+    expect(preview.movements.length, 2); // Salario + Restaurante
+    expect(preview.openingBalance, Decimal.parse('1000.0'));
+
+    // Transform: user changes Restaurante from expense to income.
+    final restaurante =
+        preview.categories.firstWhere((c) => c.name == 'Restaurante');
+    restaurante.type = TransactionType.income;
+
+    final result = await importer.importPlan(preview);
+    expect(result.success, isTrue);
+    expect(result.imported, 2);
+
+    final all = await txnRepo.getAll();
+    expect(all.length, 3); // + Saldo Inicial
+    final cat = await catRepo.getByImportKey('Restaurante');
+    final t = all.firstWhere((x) => x.categoryId == cat!.id);
+    expect(t.type, TransactionType.income);
+  });
+
+  test('rechaza archivos sin hojas Ynn', () async {
+    final excel = x.Excel.createExcel();
+    excel['Sheet1'].updateCell(x.CellIndex.indexByString('A1'), 'sin formato');
+    final result = await importer.importBytes(excel.save()!);
+    expect(result.success, isFalse);
+    expect(result.error, contains('Ynn'));
+  });
 }

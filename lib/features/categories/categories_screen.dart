@@ -4,8 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
+import '../dashboard/providers/dashboard_provider.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
+
+String _tr(BuildContext c, String es, String en) =>
+    Localizations.localeOf(c).languageCode == 'en' ? en : es;
 
 /// Category management with a 2-level tree (principal -> subcategory).
 class CategoriesScreen extends ConsumerStatefulWidget {
@@ -157,9 +161,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   Future<void> _move(Category c) async {
     final l10n = AppLocalizations.of(context);
     final repo = await ref.read(categoryRepoProvider.future);
-    final principals = (await _principals())
-        .where((p) => p.isGroup && p.type == c.type && p.id != c.id)
-        .toList();
+    final principals =
+        (await _principals()).where((p) => p.isGroup && p.id != c.id).toList();
     if (!mounted) return;
     final res = await showDialog<int?>(
       context: context,
@@ -175,7 +178,18 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               ),
               for (final p in principals)
                 ListTile(
+                  leading: Icon(
+                      p.type == TransactionType.income
+                          ? Icons.arrow_downward
+                          : Icons.arrow_upward,
+                      color: p.type == TransactionType.income
+                          ? context.app.colors.income
+                          : context.app.colors.expense),
                   title: Text(p.name),
+                  subtitle: Text(_tr(
+                      context,
+                      p.type == TransactionType.income ? 'Ingreso' : 'Gasto',
+                      p.type == TransactionType.income ? 'Income' : 'Expense')),
                   onTap: () => Navigator.pop(ctx, p.id),
                 ),
             ],
@@ -189,7 +203,70 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       ),
     );
     if (res != null) {
-      await repo.setParent(c, res == -1 ? null : res);
+      if (res == -1) {
+        await repo.setParent(c, null);
+      } else {
+        final parent = principals.firstWhere((p) => p.id == res);
+        if (parent.type != c.type) {
+          await repo.changeType(c, parent.type, parentId: parent.id);
+        } else {
+          await repo.setParent(c, parent.id);
+        }
+      }
+      ref.invalidate(dashboardProvider);
+      setState(() {});
+    }
+  }
+
+  Future<void> _changeType(Category c) async {
+    final l10n = AppLocalizations.of(context);
+    var type = c.type == TransactionType.income
+        ? TransactionType.expense
+        : TransactionType.income;
+    final res = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(_tr(context, 'Cambiar tipo', 'Change type')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SegmentedButton<TransactionType>(
+                segments: [
+                  ButtonSegment(
+                      value: TransactionType.expense,
+                      label: Text(l10n.commonExpense)),
+                  ButtonSegment(
+                      value: TransactionType.income,
+                      label: Text(l10n.commonIncome)),
+                ],
+                selected: {type},
+                onSelectionChanged: (s) => setDialogState(() => type = s.first),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                  _tr(
+                      context,
+                      'Se actualizarán también sus movimientos en todas las quincenas, meses y años.',
+                      'Its movements across all fortnights, months and years will also be updated.'),
+                  style: const TextStyle(fontSize: 12)),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.commonCancel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.commonSave)),
+          ],
+        ),
+      ),
+    );
+    if (res == true) {
+      final repo = await ref.read(categoryRepoProvider.future);
+      await repo.changeType(c, type, parentId: null);
+      ref.invalidate(dashboardProvider);
       setState(() {});
     }
   }
@@ -200,7 +277,21 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.categoriesDeleteTitle),
-        content: Text(l10n.categoriesDeleteConfirm(c.name)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.categoriesDeleteConfirm(c.name)),
+            const SizedBox(height: 8),
+            Text(
+                _tr(
+                    context,
+                    'También se eliminarán sus movimientos en todas las quincenas, meses y años.',
+                    'Its movements across all fortnights, months and years will also be deleted.'),
+                style:
+                    TextStyle(fontSize: 12, color: context.app.colors.expense)),
+          ],
+        ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -216,7 +307,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     );
     if (ok == true) {
       final repo = await ref.read(categoryRepoProvider.future);
-      await repo.delete(c.id);
+      await repo.deleteCascade(c.id);
+      ref.invalidate(dashboardProvider);
       setState(() {});
     }
   }
@@ -230,6 +322,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             await _rename(c);
           case 'move':
             await _move(c);
+          case 'type':
+            await _changeType(c);
           case 'hide':
             final repo = await ref.read(categoryRepoProvider.future);
             if (c.isActive) {
@@ -250,8 +344,12 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       },
       itemBuilder: (_) => [
         PopupMenuItem(value: 'rename', child: Text(l10n.categoriesRename)),
-        if (isChild)
+        if (!c.isGroup)
           PopupMenuItem(value: 'move', child: Text(l10n.categoriesMoveTo)),
+        if (!c.isGroup)
+          PopupMenuItem(
+              value: 'type',
+              child: Text(_tr(context, 'Cambiar tipo', 'Change type'))),
         PopupMenuItem(
             value: 'hide',
             child:

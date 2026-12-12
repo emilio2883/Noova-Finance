@@ -160,6 +160,52 @@ class CategoryRepository {
     await _isar.writeTxn(() => _isar.categorys.put(c));
   }
 
+  /// Move a category (and its children, if any) to [newType], optionally
+  /// re-parenting it. Also migrates ALL transactions of the affected
+  /// categories to the new type — so the change applies to every period
+  /// (quincenas, meses y años).
+  Future<void> changeType(Category c, TransactionType newType,
+      {int? parentId}) async {
+    final ids = await getSelfAndDescendantIds(c.id);
+    await _isar.writeTxn(() async {
+      final cats = <Category>[];
+      for (final id in ids) {
+        final cat = await _isar.categorys.get(id);
+        if (cat == null) continue;
+        cat.type = newType;
+        if (cat.id == c.id) cat.parentId = parentId;
+        cats.add(cat);
+      }
+      await _isar.categorys.putAll(cats);
+
+      final allTxns = await _isar.transactions.where().findAll();
+      final affected =
+          allTxns.where((t) => ids.contains(t.categoryId)).toList();
+      for (final t in affected) {
+        t.type = newType;
+      }
+      if (affected.isNotEmpty) await _isar.transactions.putAll(affected);
+    });
+  }
+
+  /// Delete a category plus its children and ALL their transactions across
+  /// every period. Returns the number of deleted transactions.
+  Future<int> deleteCascade(int id) async {
+    final ids = await getSelfAndDescendantIds(id);
+    var deletedTxns = 0;
+    await _isar.writeTxn(() async {
+      final allTxns = await _isar.transactions.where().findAll();
+      final toDelete = allTxns
+          .where((t) => ids.contains(t.categoryId))
+          .map((t) => t.id)
+          .toList();
+      deletedTxns = toDelete.length;
+      if (toDelete.isNotEmpty) await _isar.transactions.deleteAll(toDelete);
+      await _isar.categorys.deleteAll(ids);
+    });
+    return deletedTxns;
+  }
+
   Future<void> hide(Category c) async {
     c.isActive = false;
     await _isar.writeTxn(() => _isar.categorys.put(c));

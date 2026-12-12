@@ -8,6 +8,7 @@ import '../../data/models/import_record.dart';
 import '../../data/providers.dart';
 import '../../data/services/excel_importer.dart';
 import '../dashboard/providers/dashboard_provider.dart';
+import 'import_preview_screen.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
@@ -45,7 +46,19 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       allowedExtensions: ['xlsx'],
       withData: true,
     );
-    if (picked == null || picked.files.single.bytes == null) return;
+    if (picked == null) return;
+    final bytes = picked.files.single.bytes;
+    if (bytes == null) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        final msg = Localizations.localeOf(context).languageCode == 'en'
+            ? 'Could not read the file'
+            : 'No se pudo leer el archivo';
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.importError(msg))));
+      }
+      return;
+    }
     final fileName = picked.files.single.name;
 
     setState(() {
@@ -55,10 +68,30 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     });
 
     final importer = await ref.read(excelImporterProvider.future);
-    final result = await importer.importBytes(
-      picked.files.single.bytes!,
-      sourceName: fileName,
+
+    ImportPreview preview;
+    try {
+      preview = await importer.preview(bytes, sourceName: fileName);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _importing = false;
+          _result = ImportResult()
+            ..success = false
+            ..error = e.toString();
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _importing = false);
+    final adjusted = await Navigator.of(context).push<ImportPreview>(
+      MaterialPageRoute(builder: (_) => ImportPreviewScreen(preview: preview)),
     );
+    if (adjusted == null) return;
+    if (mounted) setState(() => _importing = true);
+
+    final result = await importer.importPlan(adjusted);
 
     // Persist an import record + mark settings imported
     final isar = await ref.read(isarProvider.future);

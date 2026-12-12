@@ -6,7 +6,6 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'widgets/settings_tiles.dart';
 
-
 String _tr(BuildContext c, String es, String en) =>
     Localizations.localeOf(c).languageCode == 'en' ? en : es;
 
@@ -42,10 +41,19 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/apariencia'),
           ),
           SettingsItemTile(
+            key: const ValueKey('settings_group_basicas'),
+            icon: Icons.school_outlined,
+            title: _tr(context, 'Funciones Básicas', 'Basic features'),
+            subtitle: _tr(context, 'Préstamos, Metas y Suscripciones',
+                'Loans, Goals and Subscriptions'),
+            onTap: () => context.push('/settings/basicas'),
+          ),
+          SettingsItemTile(
             key: const ValueKey('settings_group_avanzadas'),
             icon: Icons.auto_awesome_motion,
             title: _tr(context, 'Funciones Avanzadas', 'Advanced features'),
-            subtitle: _tr(context, 'Inversiones y Préstamos', 'Investments and Loans'),
+            subtitle: _tr(
+                context, 'Inversiones y Préstamos', 'Investments and Loans'),
             onTap: () => context.push('/settings/avanzadas'),
           ),
           SettingsItemTile(

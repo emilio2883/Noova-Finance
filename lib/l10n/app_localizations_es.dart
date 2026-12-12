@@ -27,6 +27,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navMetas => 'Metas';
 
   @override
+  String get navNivel101 => 'Nivel 101';
+
+  @override
+  String get navNivelPro => 'Nivel Pro';
+
+  @override
   String get navAjustes => 'Ajustes';
 
   @override

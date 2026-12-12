@@ -131,6 +131,18 @@ abstract class AppLocalizations {
   /// **'Metas'**
   String get navMetas;
 
+  /// No description provided for @navNivel101.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel 101'**
+  String get navNivel101;
+
+  /// No description provided for @navNivelPro.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel Pro'**
+  String get navNivelPro;
+
   /// No description provided for @navAjustes.
   ///
   /// In es, this message translates to:

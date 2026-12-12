@@ -42,24 +42,8 @@ class SettingsGeneralScreen extends ConsumerWidget {
               subtitle: l10n.settingsGeneralRecurringSub,
               onTap: () => context.push('/recurring'),
             ),
-            SettingsItemTile(
-              key: const ValueKey('settings_item_subscriptions'),
-              icon: Icons.subscriptions_outlined,
-              title: l10n.settingsGeneralSubscriptions,
-              subtitle: l10n.settingsGeneralSubscriptionsSub,
-              onTap: () => context.push('/subscriptions'),
-            ),
             SettingsSectionLabel(l10n.settingsGeneralSectionVoice),
             const _VoiceBlock(),
-            const SizedBox(height: 8),
-            SettingsSectionLabel('FINANZAS'),
-            SettingsItemTile(
-              key: const ValueKey('settings_item_loans'),
-              icon: Icons.account_balance_outlined,
-              title: tr(context, 'Préstamos', 'Loans'),
-              subtitle: tr(context, 'Amortización, condiciones y estrategias de pago', 'Amortization, terms and payment strategies'),
-              onTap: () => context.push('/loans'),
-            ),
             const SizedBox(height: 8),
             SettingsSectionLabel('CAPTURA DE PAGOS'),
             const _WalletCaptureBlock(),
@@ -137,27 +121,28 @@ class _WalletCaptureBlock extends ConsumerWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(tr(context, 'Divulgación: acceso a notificaciones', 'Disclosure: notification access')),
+          title: Text(tr(context, 'Divulgación: acceso a notificaciones',
+              'Disclosure: notification access')),
           content: SingleChildScrollView(
             child: Text(
               tr(
-                context,
-                'Noova usará el acceso a notificaciones únicamente para leer las '
-                'notificaciones de Google Wallet al pagar y registrarlas como gastos '
-                'pendientes de aprobación.\n\n'
-                '• Solo se leen notificaciones de Google Wallet.\n'
-                '• Procesamiento 100% local (sin nube).\n'
-                '• Solo se guardan los últimos 4 dígitos de la tarjeta.\n'
-                '• Es opcional y puedes desactivarlo/revocar cuando quieras.\n'
-                '• No se solicitan SMS ni se leen otras apps.',
-                'Noova will use notification access only to read Google Wallet '
-                'notifications when you pay and record them as pending expenses '
-                'for approval.\n\n'
-                '• Only Google Wallet notifications are read.\n'
-                '• 100% local processing (no cloud).\n'
-                '• Only the last 4 digits of the card are stored.\n'
-                '• It is optional and you can disable/revoke it whenever you want.\n'
-                '• No SMS are requested and no other apps are read.'),
+                  context,
+                  'Noova usará el acceso a notificaciones únicamente para leer las '
+                      'notificaciones de Google Wallet al pagar y registrarlas como gastos '
+                      'pendientes de aprobación.\n\n'
+                      '• Solo se leen notificaciones de Google Wallet.\n'
+                      '• Procesamiento 100% local (sin nube).\n'
+                      '• Solo se guardan los últimos 4 dígitos de la tarjeta.\n'
+                      '• Es opcional y puedes desactivarlo/revocar cuando quieras.\n'
+                      '• No se solicitan SMS ni se leen otras apps.',
+                  'Noova will use notification access only to read Google Wallet '
+                      'notifications when you pay and record them as pending expenses '
+                      'for approval.\n\n'
+                      '• Only Google Wallet notifications are read.\n'
+                      '• 100% local processing (no cloud).\n'
+                      '• Only the last 4 digits of the card are stored.\n'
+                      '• It is optional and you can disable/revoke it whenever you want.\n'
+                      '• No SMS are requested and no other apps are read.'),
               style: TextStyle(fontSize: 13, color: c.textSecondary),
             ),
           ),
@@ -168,7 +153,8 @@ class _WalletCaptureBlock extends ConsumerWidget {
             FilledButton(
                 key: const ValueKey('captureDisclosureAccept'),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr(context, 'Aceptar y abrir ajustes', 'Accept and open settings'))),
+                child: Text(tr(context, 'Aceptar y abrir ajustes',
+                    'Accept and open settings'))),
           ],
         ),
       );
@@ -193,8 +179,9 @@ class _WalletCaptureBlock extends ConsumerWidget {
     final c = context.app.colors;
     final settingsAsync = ref.watch(appSettingsProvider);
     final permAsync = ref.watch(walletPermissionProvider);
-    final pending = ref.watch(pendingCaptureCountProvider).maybeWhen(
-        data: (v) => v, orElse: () => 0);
+    final pending = ref
+        .watch(pendingCaptureCountProvider)
+        .maybeWhen(data: (v) => v, orElse: () => 0);
     final granted = permAsync.maybeWhen(data: (v) => v, orElse: () => false);
     return settingsAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -224,10 +211,16 @@ class _WalletCaptureBlock extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(tr(context, 'Captura de pagos', 'Payment capture'),
+                          Text(
+                              tr(context, 'Captura de pagos',
+                                  'Payment capture'),
                               style: TextStyle(
                                   fontSize: 15, fontWeight: FontWeight.w700)),
-                          Text(tr(context, 'Google Wallet · solo en tu dispositivo', 'Google Wallet · only on your device'),
+                          Text(
+                              tr(
+                                  context,
+                                  'Google Wallet · solo en tu dispositivo',
+                                  'Google Wallet · only on your device'),
                               style: TextStyle(
                                   fontSize: 12, color: c.textSecondary)),
                         ],
@@ -293,7 +286,10 @@ class _WalletCaptureBlock extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  tr(context, 'Privacidad: solo se guardan los últimos 4 dígitos. Opt-in y revocable.', 'Privacy: only the last 4 digits are stored. Opt-in and revocable.'),
+                  tr(
+                      context,
+                      'Privacidad: solo se guardan los últimos 4 dígitos. Opt-in y revocable.',
+                      'Privacy: only the last 4 digits are stored. Opt-in and revocable.'),
                   style: TextStyle(fontSize: 11, color: c.textSecondary),
                 ),
               ],

@@ -17,6 +17,85 @@ class ImportResult {
   String? error;
 }
 
+/// A category node in an import preview (editable before loading).
+class ImportCategory {
+  final String key;
+  String name;
+  String? parentKey;
+  TransactionType type;
+  final bool isGroup;
+  final String? importKey;
+  bool include;
+
+  ImportCategory({
+    required this.key,
+    required this.name,
+    this.parentKey,
+    required this.type,
+    required this.isGroup,
+    this.importKey,
+    this.include = true,
+  });
+}
+
+/// A single movement row extracted from the workbook (not yet stored).
+class ImportMovement {
+  final String sheet;
+  final String rowLabel;
+  final int column;
+  final int year;
+  final int month;
+  final int quincena;
+  final double value;
+  final String categoryKey;
+
+  ImportMovement({
+    required this.sheet,
+    required this.rowLabel,
+    required this.column,
+    required this.year,
+    required this.month,
+    required this.quincena,
+    required this.value,
+    required this.categoryKey,
+  });
+}
+
+/// Staged import: extract + transform happen here; nothing is written until
+/// [ExcelImporter.importPlan] is called. Lets the UI validate and edit the
+/// taxonomy (add/remove/rename/move/change type) before loading.
+class ImportPreview {
+  final String sourceName;
+  final List<ImportCategory> categories;
+  final List<ImportMovement> movements;
+  Decimal openingBalance = Decimal.zero;
+
+  ImportPreview(this.sourceName, this.categories, this.movements);
+
+  List<ImportCategory> get groups =>
+      categories.where((c) => c.isGroup).toList();
+  List<ImportCategory> get roots =>
+      categories.where((c) => !c.isGroup && c.parentKey == null).toList();
+  List<ImportCategory> childrenOf(String key) =>
+      categories.where((c) => c.parentKey == key).toList();
+
+  int get includedMovements {
+    final byKey = {for (final c in categories) c.key: c};
+    bool effective(ImportCategory c) {
+      if (!c.include) return false;
+      final parent = c.parentKey != null ? byKey[c.parentKey] : null;
+      return parent?.include ?? true;
+    }
+
+    return movements
+        .where((m) =>
+            byKey[m.categoryKey] != null && effective(byKey[m.categoryKey]!))
+        .length;
+  }
+
+  int get excludedMovements => movements.length - includedMovements;
+}
+
 /// Parses Estado Financiero workbooks into transactions.
 /// - Matches row labels to categories by name/importKey (accent/case tolerant).
 /// - Group rows (Casa, Impuestos, ...) are totals when their children are
@@ -88,15 +167,33 @@ class ExcelImporter {
           .toList()
         ..sort();
 
+      if (sheetNames.isEmpty) {
+        result.success = false;
+        result.error =
+            'El archivo no contiene hojas con formato Ynn (ej. Y26).';
+        return result;
+      }
+
       var i = 0;
+      var processed = 0;
       for (final name in sheetNames) {
         final year = 2000 + int.parse(name.substring(1));
-        await _importSheet(sheets[name]!, year, name, result);
+        try {
+          await _importSheet(sheets[name]!, year, name, result);
+          processed++;
+        } catch (e) {
+          // One unexpected sheet must not abort the whole import.
+          result.error =
+              '${result.error == null ? '' : '${result.error!} | '}Hoja $name: $e';
+        }
         i++;
         onSheetDone?.call(i, sheetNames.length);
       }
       await _ensureOpeningBalance(result);
-      result.success = true;
+      result.success = processed > 0;
+      if (!result.success && result.error == null) {
+        result.error = 'No se pudo procesar ninguna hoja del archivo.';
+      }
     } catch (e) {
       result.error = e.toString();
     }
@@ -245,7 +342,7 @@ class ExcelImporter {
         categoryId = gid; // import group's own value
       } else if (leavesByNorm.containsKey(norm)) {
         categoryId = leavesByNorm[norm];
-      } else if (suggest) {
+      } else if (suggest || currentGroupId != null) {
         final type = currentGroupId != null
             ? (groupType[currentGroupId] ?? currentType)
             : currentType;
@@ -302,6 +399,289 @@ class ExcelImporter {
         result.imported++;
       }
     }
+  }
+
+  /// Extract-only pass: parses the workbook into an editable [ImportPreview]
+  /// without writing anything to the database (validation happens in the UI).
+  Future<ImportPreview> preview(List<int> bytes, {String? sourceName}) async {
+    final src = sourceName ?? '';
+    final sheets = XlsxReader.parse(bytes);
+    final sheetNames = sheets.keys
+        .where((k) => RegExp(r'^Y\d{2}$').hasMatch(k))
+        .toList()
+      ..sort();
+
+    final allCats = await _categoryRepo.getAll();
+    final groupsByNorm = <String, Category>{};
+    final leavesByNorm = <String, Category>{};
+    for (final c in allCats) {
+      if (c.isGroup && c.parentId == null) {
+        groupsByNorm[_norm(c.name)] = c;
+      } else {
+        if (c.importKey != null) leavesByNorm[_norm(c.importKey!)] = c;
+        leavesByNorm.putIfAbsent(_norm(c.name), () => c);
+      }
+    }
+
+    final categories = <String, ImportCategory>{};
+    final movements = <ImportMovement>[];
+    var opening = Decimal.zero;
+
+    for (final name in sheetNames) {
+      final rows = sheets[name]!;
+      final parsed = _parseHeader(rows, name);
+      if (parsed == null) continue;
+      final headerRow = parsed.$1;
+      final columnMap = parsed.$2;
+      final year = 2000 + int.parse(name.substring(1));
+      String? currentGroupKey;
+      var currentGroupType = TransactionType.expense;
+      final rowIdx = rows.keys.toList()..sort();
+
+      for (final r in rowIdx) {
+        if (r <= headerRow) continue;
+        final cells = rows[r]!;
+        if (cells.isEmpty) continue;
+        final rowName = _text(cells[0]);
+        if (rowName.isEmpty) continue;
+        if (_norm(rowName) == 'saldo inicial') {
+          final first = _firstNumeric(cells, columnMap.keys.toList());
+          if (first != null && opening == Decimal.zero) {
+            opening = DecimalUtils.fromDouble(first);
+          }
+          continue;
+        }
+        if (_skipRows.contains(rowName)) continue;
+        final norm = _norm(rowName);
+        final groupCat = groupsByNorm[norm];
+        final knownGroup = _knownGroups[norm];
+        if (groupCat != null || knownGroup != null) {
+          final type = groupCat?.type ?? knownGroup!.$2;
+          final groupName = groupCat?.name ?? knownGroup!.$1;
+          final key = 'g:$norm';
+          categories.putIfAbsent(
+              key,
+              () => ImportCategory(
+                  key: key, name: groupName, type: type, isGroup: true));
+          categories[key]!.type = type;
+          currentGroupKey = key;
+          currentGroupType = type;
+          continue;
+        }
+        ImportCategory? node;
+        final existing = leavesByNorm[norm];
+        if (existing != null) {
+          final key = 'e:${existing.id}';
+          node = categories.putIfAbsent(
+              key,
+              () => ImportCategory(
+                  key: key,
+                  name: existing.name,
+                  type: existing.type,
+                  isGroup: false,
+                  importKey: existing.importKey));
+        } else {
+          double? firstVal;
+          for (final col in columnMap.keys) {
+            final v = _num(cells[col]);
+            if (v != null && v != 0) {
+              firstVal = v;
+              break;
+            }
+          }
+          final inferred = currentGroupKey != null
+              ? currentGroupType
+              : ((firstVal ?? 0) < 0
+                  ? TransactionType.expense
+                  : TransactionType.income);
+          final key = 'l:${currentGroupKey ?? 'root'}:$norm';
+          node = categories.putIfAbsent(
+              key,
+              () => ImportCategory(
+                  key: key,
+                  name: rowName,
+                  parentKey: currentGroupKey,
+                  type: inferred,
+                  isGroup: false,
+                  importKey: rowName));
+        }
+        for (final entry in columnMap.entries) {
+          final val = _num(cells[entry.key]);
+          if (val == null || val == 0) continue;
+          final (month, quincena) = entry.value;
+          movements.add(ImportMovement(
+            sheet: name,
+            rowLabel: rowName,
+            column: entry.key,
+            year: year,
+            month: month,
+            quincena: quincena,
+            value: val,
+            categoryKey: node!.key,
+          ));
+        }
+      }
+    }
+
+    final result = ImportPreview(src, categories.values.toList(), movements);
+    result.openingBalance = opening;
+    return result;
+  }
+
+  /// Load pass: creates/updates the categories of the edited [preview] and
+  /// inserts its movements (idempotent by import hash).
+  Future<ImportResult> importPlan(ImportPreview preview) async {
+    _source = preview.sourceName;
+    final result = ImportResult();
+    try {
+      final all = await _categoryRepo.getAll();
+      final keyToId = <String, int>{};
+
+      for (final node
+          in preview.categories.where((c) => c.isGroup && c.include)) {
+        Category? existing;
+        for (final c in all) {
+          if (c.isGroup &&
+              c.parentId == null &&
+              _norm(c.name) == _norm(node.name)) {
+            existing = c;
+            break;
+          }
+        }
+        if (existing != null) {
+          keyToId[node.key] = existing.id;
+          if (existing.type != node.type) {
+            await _categoryRepo.changeType(existing, node.type);
+          }
+        } else {
+          final c = Category(name: node.name, type: node.type)
+            ..isGroup = true
+            ..isActive = true
+            ..order = 500;
+          keyToId[node.key] = await _categoryRepo.insert(c);
+        }
+      }
+
+      for (final node
+          in preview.categories.where((c) => !c.isGroup && c.include)) {
+        if (node.parentKey != null) {
+          ImportCategory? parent;
+          for (final x in preview.categories) {
+            if (x.key == node.parentKey) {
+              parent = x;
+              break;
+            }
+          }
+          if (parent != null && !parent.include) continue;
+        }
+        if (node.key.startsWith('e:')) {
+          final id = int.tryParse(node.key.substring(2));
+          if (id == null) continue;
+          keyToId[node.key] = id;
+          final existing = await _categoryRepo.getById(id);
+          if (existing != null && existing.type != node.type) {
+            await _categoryRepo.changeType(existing, node.type);
+          }
+          continue;
+        }
+        Category? existing;
+        if (node.importKey != null) {
+          existing = await _categoryRepo.getByImportKey(node.importKey!);
+        }
+        existing ??= await _findLeafByName(all, node.name);
+        final parentId =
+            node.parentKey != null ? keyToId[node.parentKey] : null;
+        if (existing != null) {
+          keyToId[node.key] = existing.id;
+          if (existing.type != node.type) {
+            await _categoryRepo.changeType(existing, node.type);
+          }
+          if (parentId != null && existing.parentId != parentId) {
+            await _categoryRepo.setParent(existing, parentId);
+          }
+        } else {
+          final c = Category(name: node.name, type: node.type)
+            ..isGroup = false
+            ..isVariable = true
+            ..isActive = true
+            ..order = 900
+            ..importKey = node.importKey
+            ..parentId = parentId;
+          keyToId[node.key] = await _categoryRepo.insert(c);
+        }
+      }
+
+      final nodeByKey = {for (final c in preview.categories) c.key: c};
+      for (final m in preview.movements) {
+        final node = nodeByKey[m.categoryKey];
+        if (node == null || !node.include) continue;
+        final parent =
+            node.parentKey != null ? nodeByKey[node.parentKey] : null;
+        if (parent != null && !parent.include) continue;
+        final categoryId = keyToId[m.categoryKey];
+        if (categoryId == null) continue;
+        final hash =
+            '${preview.sourceName}|${m.sheet}|${m.rowLabel}|${m.column}';
+        if (await _transactionRepo.existsByImportHash(hash)) {
+          result.skippedDuplicates++;
+          continue;
+        }
+        await _transactionRepo.insert(Transaction(
+          date: DateTime(m.year, m.month, m.quincena == 1 ? 1 : 16),
+          amountBps: DecimalUtils.toBps(DecimalUtils.fromDouble(m.value.abs())),
+          type: node.type,
+          categoryId: categoryId,
+          description: 'Importado (${m.sheet})',
+          importHash: hash,
+        ));
+        result.imported++;
+      }
+
+      result.openingBalance = preview.openingBalance;
+      await _ensureOpeningBalance(result);
+      result.success = true;
+    } catch (e) {
+      result.error = e.toString();
+    }
+    return result;
+  }
+
+  Future<Category?> _findLeafByName(List<Category> all, String name) async {
+    for (final c in all) {
+      if (!c.isGroup && _norm(c.name) == _norm(name)) return c;
+    }
+    return null;
+  }
+
+  (int, Map<int, (int, int)>)? _parseHeader(
+      Map<int, Map<int, dynamic>> rows, String sheetName) {
+    final rowIdx = rows.keys.toList()..sort();
+    int? headerRow;
+    for (final r in rowIdx) {
+      if (r > 10) break;
+      final texts = rows[r]!.values.map((v) => v?.toString() ?? '');
+      if (texts.any((t) => t.contains('1-15'))) {
+        headerRow = r;
+        break;
+      }
+    }
+    if (headerRow == null) return null;
+    final columnMap = <int, (int, int)>{};
+    final headerCells = rows[headerRow]!;
+    final cols = headerCells.keys.toList()..sort();
+    var occ = 0;
+    for (final col in cols) {
+      final text = headerCells[col]?.toString() ?? '';
+      if (text.contains('1-15')) {
+        columnMap[col] = ((occ ~/ 2) + 1, 1);
+        occ++;
+      } else if (text.contains('15-30')) {
+        columnMap[col] = ((occ ~/ 2) + 1, 2);
+        occ++;
+      }
+    }
+    if (columnMap.isEmpty) return null;
+    return (headerRow, columnMap);
   }
 
   String _text(dynamic v) => v == null ? '' : v.toString().trim();

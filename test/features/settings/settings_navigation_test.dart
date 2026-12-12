@@ -305,7 +305,7 @@ void main() {
         'dark_mode',
         'about',
         'goals',
-        'loans',
+        'budgets',
       };
       expect(found.containsAll(expected), isTrue,
           reason: 'faltan ajustes: ${expected.difference(found)}');

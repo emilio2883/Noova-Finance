@@ -14,8 +14,7 @@ Widget _scope(Widget child) => ProviderScope(
 
 void main() {
   group('Barra inferior — hubs de nivel (017)', () {
-    testWidgets(
-        'Nivel 101 abre menú con Préstamo/Metas/Suscripciones/Presupuestos',
+    testWidgets('Nivel 101 abre menú con Presupuestos/Metas/Suscripciones',
         (t) async {
       await t.pumpWidget(_scope(const Scaffold(
         body: MainNavBar(location: '/dashboard'),
@@ -28,10 +27,10 @@ void main() {
       await t.tap(find.text('Nivel 101'));
       await t.pumpAndSettle();
 
-      expect(find.text('Préstamo'), findsOneWidget);
+      expect(find.text('Presupuestos'), findsOneWidget);
       expect(find.text('Metas'), findsOneWidget);
       expect(find.text('Suscripciones'), findsOneWidget);
-      expect(find.text('Presupuestos'), findsOneWidget);
+      expect(find.text('Préstamo'), findsNothing);
     });
 
     testWidgets('Nivel Pro abre menú avanzado', (t) async {
@@ -43,15 +42,15 @@ void main() {
       await t.tap(find.text('Nivel Pro'));
       await t.pumpAndSettle();
 
-      expect(find.text('Inversiones / Portafolio'), findsOneWidget);
-      expect(find.text('Préstamos y Deudas'), findsOneWidget);
-      expect(find.text('QR / CUFE'), findsOneWidget);
+      expect(find.text('Préstamos'), findsOneWidget);
       expect(find.text('Mi Retiro'), findsOneWidget);
+      expect(find.text('Inversiones'), findsOneWidget);
+      expect(find.text('QR / CUFE'), findsOneWidget);
     });
   });
 
   group('Ajustes → Funciones Básicas (017)', () {
-    testWidgets('lista Préstamo, Metas y Suscripciones', (t) async {
+    testWidgets('lista Presupuestos, Metas y Suscripciones', (t) async {
       t.view.physicalSize = const Size(900, 1400);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.resetPhysicalSize);
@@ -60,7 +59,7 @@ void main() {
       await t.pumpWidget(_scope(const SettingsBasicScreen()));
       await t.pumpAndSettle();
 
-      expect(find.text('Préstamo'), findsOneWidget);
+      expect(find.text('Presupuestos'), findsOneWidget);
       expect(find.text('Metas'), findsOneWidget);
       expect(find.text('Suscripciones'), findsOneWidget);
     });

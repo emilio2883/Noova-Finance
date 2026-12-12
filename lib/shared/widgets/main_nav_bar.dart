@@ -54,15 +54,13 @@ class MainNavBar extends ConsumerWidget {
                     context,
                     title: l10n.navNivel101,
                     items: [
-                      _HubItem(Icons.account_balance_outlined,
-                          tr(context, 'Préstamo', 'Loan'), '/loans'),
+                      _HubItem(Icons.pie_chart_outline, l10n.navPresupuestos,
+                          '/budgets'),
                       _HubItem(Icons.savings_outlined, l10n.navMetas, '/goals'),
                       _HubItem(
                           Icons.subscriptions_outlined,
                           tr(context, 'Suscripciones', 'Subscriptions'),
                           '/subscriptions'),
-                      _HubItem(Icons.pie_chart_outline, l10n.navPresupuestos,
-                          '/budgets'),
                     ],
                   ),
                 ),
@@ -83,23 +81,20 @@ class MainNavBar extends ConsumerWidget {
                     context,
                     title: l10n.navNivelPro,
                     items: [
-                      _HubItem(
-                          Icons.trending_up,
-                          tr(context, 'Inversiones / Portafolio',
-                              'Investments / Portfolio'),
-                          '/investments'),
-                      _HubItem(
-                          Icons.account_balance_outlined,
-                          tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
-                          '/loans'),
-                      _HubItem(
-                          Icons.qr_code_scanner,
-                          tr(context, 'QR / CUFE', 'QR / CUFE'),
-                          '/receipts/qr'),
+                      _HubItem(Icons.account_balance_outlined,
+                          tr(context, 'Préstamos', 'Loans'), '/loans'),
                       _HubItem(
                           Icons.beach_access_outlined,
                           tr(context, 'Mi Retiro', 'My Retirement'),
                           '/retirement'),
+                      _HubItem(
+                          Icons.trending_up,
+                          tr(context, 'Inversiones', 'Investments'),
+                          '/investments'),
+                      _HubItem(
+                          Icons.qr_code_scanner,
+                          tr(context, 'QR / CUFE', 'QR / CUFE'),
+                          '/receipts/qr'),
                     ],
                   ),
                 ),

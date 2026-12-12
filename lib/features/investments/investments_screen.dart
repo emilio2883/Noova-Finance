@@ -12,6 +12,7 @@ import '../../data/services/portfolio_calculator.dart';
 import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
+import '../../shared/widgets/main_nav_bar.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/category.dart';
 import '../../data/models/holding.dart';
@@ -204,6 +205,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
         icon: const Icon(Icons.add),
         label: Text(l.invAddAsset),
       ),
+      bottomNavigationBar: const MainNavBar(location: '/investments'),
       body: portfolioAsync.when(
         loading: () => const LoadingState(),
         error: (e, _) => ErrorState(
@@ -258,7 +260,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                           style: TextStyle(
                               color: app.colors.onHero,
                               fontSize: 26,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                               fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
@@ -370,18 +374,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
               const SizedBox(height: 6),
               for (final v in p.valuations)
                 Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   child: InkWell(
                     onTap: () => _editHolding(v.holding),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               _AssetAvatar(
-                                  ticker: v.holding.ticker, name: v.holding.name),
+                                  ticker: v.holding.ticker,
+                                  name: v.holding.name),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -430,7 +437,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                                 itemBuilder: (_) => [
                                   if (v.mode == 'market')
                                     PopupMenuItem(
-                                        value: 'lotes', child: Text(l.invLotManage)),
+                                        value: 'lotes',
+                                        child: Text(l.invLotManage)),
                                   if (v.mode == 'nav')
                                     PopupMenuItem(
                                         value: 'nav',
@@ -441,11 +449,13 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                                         child: Text(l.invRegisterContribution)),
                                   if (v.mode == 'manual')
                                     PopupMenuItem(
-                                        value: 'man', child: Text(l.invUpdateValue)),
+                                        value: 'man',
+                                        child: Text(l.invUpdateValue)),
                                   PopupMenuItem(
                                       value: 'edit', child: Text(l.commonEdit)),
                                   PopupMenuItem(
-                                      value: 'del', child: Text(l.commonDelete)),
+                                      value: 'del',
+                                      child: Text(l.commonDelete)),
                                 ],
                               ),
                             ],
@@ -459,7 +469,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
-                                      fontFeatures: [FontFeature.tabularFigures()])),
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ])),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [

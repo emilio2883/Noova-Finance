@@ -10,6 +10,7 @@ import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/loading_state.dart';
+import '../../shared/widgets/main_nav_bar.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../recurring/recurring_editor_sheet.dart';
 import '../recurring/recurring_screen.dart' show upcomingOccurrences;
@@ -132,6 +133,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         icon: const Icon(Icons.add),
         label: Text(l10n.subsNew),
       ),
+      bottomNavigationBar: const MainNavBar(location: '/subscriptions'),
       body: FutureBuilder<_Data>(
         future: _future,
         builder: (context, snap) {

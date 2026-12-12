@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:noova_finance/core/utils/decimal_utils.dart';
@@ -21,6 +22,9 @@ import 'package:noova_finance/features/loans/widgets/loan_plan_tab.dart';
 import '../../support/l10n.dart';
 
 int bps(String s) => DecimalUtils.toBps(Decimal.parse(s));
+
+/// Providers required by the bottom MainNavBar.
+Widget _pumpable(Widget child) => ProviderScope(child: wrapL10n(child));
 
 Loan _calcLoan() => Loan(
       nombre: 'Préstamo Test',
@@ -45,7 +49,7 @@ void main() {
     testWidgets('estado vacío muestra CTA y el FAB dispara onNew',
         (tester) async {
       var newTapped = false;
-      await tester.pumpWidget(wrapL10n(LoansListView(
+      await tester.pumpWidget(_pumpable(LoansListView(
         entries: const [],
         consolidated: Decimal.zero,
         onNew: () => newTapped = true,
@@ -62,7 +66,7 @@ void main() {
     testWidgets('renderiza cards con saldo, cuota y % pagado', (tester) async {
       final loan = _calcLoan();
       final entry = LoanListEntry.from(loan, _calcConds(), const []);
-      await tester.pumpWidget(wrapL10n(LoansListView(
+      await tester.pumpWidget(_pumpable(LoansListView(
         entries: [entry],
         consolidated: entry.saldoActual,
         onNew: () {},
@@ -92,7 +96,7 @@ void main() {
         plan: plan,
       );
 
-      await tester.pumpWidget(wrapL10n(Builder(
+      await tester.pumpWidget(_pumpable(Builder(
         builder: (ctx) => LoansListView(
           entries: [entry],
           consolidated: entry.saldoActual,

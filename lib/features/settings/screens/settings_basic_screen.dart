@@ -22,14 +22,12 @@ class SettingsBasicScreen extends StatelessWidget {
         children: [
           SettingsSectionLabel(_tr(context, 'GESTIÓN BÁSICA', 'BASIC')),
           SettingsItemTile(
-            key: const ValueKey('settings_item_loans'),
-            icon: Icons.account_balance_outlined,
-            title: _tr(context, 'Préstamo', 'Loan'),
+            key: const ValueKey('settings_item_budgets'),
+            icon: Icons.pie_chart_outline,
+            title: l10n.navPresupuestos,
             subtitle: _tr(
-                context,
-                'Amortización, condiciones y estrategias de pago',
-                'Amortization, terms and payment strategies'),
-            onTap: () => context.push('/loans'),
+                context, 'Presupuestos por categoría', 'Budgets by category'),
+            onTap: () => context.push('/budgets'),
           ),
           SettingsItemTile(
             key: const ValueKey('settings_item_goals'),

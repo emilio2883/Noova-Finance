@@ -91,10 +91,6 @@ class MainNavBar extends ConsumerWidget {
                           Icons.trending_up,
                           tr(context, 'Inversiones', 'Investments'),
                           '/investments'),
-                      _HubItem(
-                          Icons.qr_code_scanner,
-                          tr(context, 'QR / CUFE', 'QR / CUFE'),
-                          '/receipts/qr'),
                     ],
                   ),
                 ),
@@ -223,12 +219,7 @@ class _CenterHome extends StatelessWidget {
 
 /// Routes grouped under each level hub, used to highlight the active hub tab.
 const List<String> _basicRoutes = ['/budgets', '/goals', '/subscriptions'];
-const List<String> _proRoutes = [
-  '/investments',
-  '/retirement',
-  '/receipts',
-  '/loans'
-];
+const List<String> _proRoutes = ['/investments', '/retirement', '/loans'];
 
 bool _inHub(String location, List<String> routes) =>
     routes.any((r) => location.startsWith(r));

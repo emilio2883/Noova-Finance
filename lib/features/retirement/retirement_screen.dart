@@ -57,7 +57,8 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
     super.dispose();
   }
 
-  String _moneyText(int bps) => DecimalUtils.fromBps(bps).toDouble().toStringAsFixed(2);
+  String _moneyText(int bps) =>
+      DecimalUtils.fromBps(bps).toDouble().toStringAsFixed(2);
   String _rateText(int bps) => (bps / 100).toStringAsFixed(2);
 
   void _setFromProfile(RetirementProfile p) {
@@ -144,7 +145,8 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
                 nombre: s.nombre,
                 rendimientoBps: s.rendimientoBps,
                 capitalProyectadoBps: DecimalUtils.toBps(s.capitalProyectado),
-                capitalNecesarioBps: DecimalUtils.toBps(result.capitalNecesario),
+                capitalNecesarioBps:
+                    DecimalUtils.toBps(result.capitalNecesario),
                 brechaBps: DecimalUtils.toBps(s.brecha),
                 aporteRequeridoBps: DecimalUtils.toBps(s.aporteRequerido),
                 ingresoEstimadoBps: DecimalUtils.toBps(s.ingresoEstimado),
@@ -179,8 +181,10 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
       months++;
     }
     if (months == 0) return;
-    final avgIncome = (income / Decimal.fromInt(months)).toDecimal(scaleOnInfinitePrecision: 2);
-    final avgExpense = (expense / Decimal.fromInt(months)).toDecimal(scaleOnInfinitePrecision: 2);
+    final avgIncome = (income / Decimal.fromInt(months))
+        .toDecimal(scaleOnInfinitePrecision: 2);
+    final avgExpense = (expense / Decimal.fromInt(months))
+        .toDecimal(scaleOnInfinitePrecision: 2);
     _c['ingreso']!.text = avgIncome.toStringAsFixed(2);
     _c['deseado']!.text = avgExpense.toStringAsFixed(2);
     await _compute();
@@ -215,7 +219,7 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const MainNavBar(location: '/settings'),
+      bottomNavigationBar: const MainNavBar(location: '/retirement'),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),
         children: [
@@ -235,7 +239,9 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Row(
                 children: [
-                  Text(tr(context, 'Proyección por escenario', 'Projection by scenario'),
+                  Text(
+                      tr(context, 'Proyección por escenario',
+                          'Projection by scenario'),
                       style:
                           TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(width: 6),
@@ -285,8 +291,7 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
         child: TextField(
           key: ValueKey('ret_$key'),
           controller: _c[key],
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: label,
             suffixText: suffix,
@@ -308,8 +313,8 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
               children: [
                 const Expanded(
                   child: Text('Tus supuestos',
-                      style: TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w700)),
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
                 TextButton.icon(
                   key: const ValueKey('ret_prefill'),
@@ -328,38 +333,49 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
             ),
             Row(
               children: [
-                Expanded(child: field('ingreso', 'Ingreso mensual', suffix: 'USD')),
+                Expanded(
+                    child: field('ingreso', 'Ingreso mensual', suffix: 'USD')),
                 const SizedBox(width: 8),
-                Expanded(child: field('deseado', 'Ingreso deseado', suffix: 'USD')),
+                Expanded(
+                    child: field('deseado', 'Ingreso deseado', suffix: 'USD')),
               ],
             ),
             Row(
               children: [
-                Expanded(child: field('ahorro', 'Ahorro actual', suffix: 'USD')),
+                Expanded(
+                    child: field('ahorro', 'Ahorro actual', suffix: 'USD')),
                 const SizedBox(width: 8),
-                Expanded(child: field('aporte', 'Aporte mensual', suffix: 'USD')),
+                Expanded(
+                    child: field('aporte', 'Aporte mensual', suffix: 'USD')),
               ],
             ),
             Row(
               children: [
                 Expanded(
                     child: field('rendimiento', 'Rendimiento',
-                        suffix: '%', tip: 'Tasa nominal anual antes de comisión e inflación.')),
+                        suffix: '%',
+                        tip:
+                            'Tasa nominal anual antes de comisión e inflación.')),
                 const SizedBox(width: 8),
                 Expanded(
                     child: field('comision', 'Comisión',
-                        suffix: '%', tip: 'Se resta del rendimiento cada año.')),
+                        suffix: '%',
+                        tip: 'Se resta del rendimiento cada año.')),
               ],
             ),
             Row(
               children: [
                 Expanded(
                     child: field('inflacion', 'Inflación',
-                        suffix: '%', tip: 'Se descuenta para expresar todo en dólares de hoy.')),
+                        suffix: '%',
+                        tip:
+                            'Se descuenta para expresar todo en dólares de hoy.')),
                 const SizedBox(width: 8),
                 Expanded(
                     child: field('tasaRetiro', 'Tasa de retiro',
-                        suffix: '%', tip: 'Porcentaje del capital que retirarás cada año (regla del 4% = 400 pb).')),
+                        suffix: '%',
+                        tip:
+                            'Porcentaje del capital que retirarás cada año (regla del 4% = 400 pb).')),
               ],
             ),
             const SizedBox(height: 4),
@@ -369,11 +385,14 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
                 key: const ValueKey('ret_compute'),
                 onPressed: () => _compute(),
                 icon: const Icon(Icons.calculate_outlined),
-                label: Text(tr(context, 'Guardar y calcular', 'Save and calculate')),
+                label: Text(
+                    tr(context, 'Guardar y calcular', 'Save and calculate')),
               ),
             ),
             const SizedBox(height: 4),
-            Text(tr(context, 'Todo se calcula y guarda en tu dispositivo.', 'Everything is calculated and stored on your device.'),
+            Text(
+                tr(context, 'Todo se calcula y guarda en tu dispositivo.',
+                    'Everything is calculated and stored on your device.'),
                 style: TextStyle(fontSize: 11, color: c.textSecondary)),
           ],
         ),
@@ -388,17 +407,23 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
           label: 'Capital proyectado',
           icon: Icons.savings_outlined,
           value: MoneyFormat.format(r.capitalProyectado),
-          tooltip: tr(context, 'Valor futuro estimado con tus aportes y rendimiento real.', 'Estimated future value with your contributions and real return.')),
+          tooltip: tr(
+              context,
+              'Valor futuro estimado con tus aportes y rendimiento real.',
+              'Estimated future value with your contributions and real return.')),
       RetirementKpiCard(
-          label: tr(context, 'Ingreso mensual estimado', 'Estimated monthly income'),
+          label: tr(
+              context, 'Ingreso mensual estimado', 'Estimated monthly income'),
           icon: Icons.payments_outlined,
           value: MoneyFormat.format(r.ingresoEstimado),
-          tooltip: tr(context, 'Capital proyectado × tasa de retiro ÷ 12.', 'Projected capital × withdrawal rate ÷ 12.')),
+          tooltip: tr(context, 'Capital proyectado × tasa de retiro ÷ 12.',
+              'Projected capital × withdrawal rate ÷ 12.')),
       RetirementKpiCard(
           label: tr(context, 'Tasa de reemplazo', 'Replacement rate'),
           icon: Icons.percent,
           value: '${r.replacement.toStringAsFixed(2)}%',
-          tooltip: tr(context, 'Ingreso estimado como % de tu ingreso actual.', 'Estimated income as % of your current income.')),
+          tooltip: tr(context, 'Ingreso estimado como % de tu ingreso actual.',
+              'Estimated income as % of your current income.')),
       RetirementKpiCard(
           label: 'Brecha vs objetivo',
           icon: Icons.flag_outlined,
@@ -409,13 +434,19 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
           label: 'Aporte necesario',
           icon: Icons.trending_up,
           value: MoneyFormat.format(r.aporteRequerido),
-          tooltip: tr(context, 'Aporte mensual adicional para cerrar la brecha.', 'Extra monthly contribution to close the gap.')),
+          tooltip: tr(
+              context,
+              'Aporte mensual adicional para cerrar la brecha.',
+              'Extra monthly contribution to close the gap.')),
       RetirementKpiCard(
           label: tr(context, 'Ahorro fiscal PJP', 'PJP tax savings'),
           icon: Icons.receipt_long_outlined,
           value: MoneyFormat.format(r.ahorroFiscal),
           valueColor: c.success,
-          tooltip: tr(context, 'Estimado anual: deducción PJP × tu tasa marginal (10% del ingreso, tope US\$15,000).', 'Annual estimate: PJP deduction × your marginal rate (10% of income, cap US\$15,000).')),
+          tooltip: tr(
+              context,
+              'Estimado anual: deducción PJP × tu tasa marginal (10% del ingreso, tope US\$15,000).',
+              'Annual estimate: PJP deduction × your marginal rate (10% of income, cap US\$15,000).')),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -442,15 +473,21 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Text(tr(context, 'Costo de esperar 5 años', 'Cost of waiting 5 years'),
+              Text(
+                  tr(context, 'Costo de esperar 5 años',
+                      'Cost of waiting 5 years'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               SizedBox(width: 6),
-              InfoTooltip('Si empiezas 5 años después, necesitas aportar más al mes para la misma meta.'),
+              InfoTooltip(
+                  'Si empiezas 5 años después, necesitas aportar más al mes para la misma meta.'),
             ]),
             const SizedBox(height: 6),
-            Text('Aporte requerido si esperas: ${MoneyFormat.format(r.requiredIfWait5!)}',
+            Text(
+                'Aporte requerido si esperas: ${MoneyFormat.format(r.requiredIfWait5!)}',
                 style: TextStyle(fontSize: 13, color: c.textSecondary)),
-            Text(tr(context, 'Diferencia: +${MoneyFormat.format(delta)} al mes', 'Difference: +${MoneyFormat.format(delta)} per month'),
+            Text(
+                tr(context, 'Diferencia: +${MoneyFormat.format(delta)} al mes',
+                    'Difference: +${MoneyFormat.format(delta)} per month'),
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -463,8 +500,12 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
 
   Widget _legend(BuildContext context) {
     final c = context.app.colors;
-    Widget dot(Color color, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+    Widget dot(Color color, String label) =>
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 4),
           Text(label, style: TextStyle(fontSize: 11, color: c.textSecondary)),
         ]);
@@ -478,4 +519,3 @@ class _RetirementScreenState extends ConsumerState<RetirementScreen> {
     );
   }
 }
-

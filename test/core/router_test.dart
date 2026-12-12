@@ -49,13 +49,13 @@ void main() {
     expect(_path(router), '/lock');
   });
 
-  testWidgets('redirect rebota /investments a /dashboard si feature apagada',
+  testWidgets('Inversiones es accesible siempre (sin rebote por feature flag)',
       (tester) async {
     final router = await _pumpApp(tester);
     router.go('/investments');
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(_path(router), '/dashboard');
+    expect(_path(router), '/investments');
   });
 }

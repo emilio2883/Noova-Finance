@@ -17,6 +17,7 @@ import '../../shared/ui/empty_state.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
+import '../../shared/widgets/main_nav_bar.dart';
 import 'loans_providers.dart';
 import 'widgets/loan_widgets.dart';
 
@@ -49,13 +50,12 @@ class LoansListView extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.loansNew),
       ),
+      bottomNavigationBar: const MainNavBar(location: '/loans'),
       body: entries.isEmpty
           ? EmptyState(
               icon: Icons.account_balance_outlined,
               title: l10n.loansEmptyTitle,
               message: l10n.loansEmptyMessage,
-              actionLabel: l10n.loansNew,
-              onAction: onNew,
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -89,9 +89,8 @@ class LoansListView extends StatelessWidget {
                   _LoanCard(
                       entry: e,
                       onTap: () => onOpen(e.loan.id),
-                      onDelete: onDelete == null
-                          ? null
-                          : () => onDelete!(e.loan.id)),
+                      onDelete:
+                          onDelete == null ? null : () => onDelete!(e.loan.id)),
               ],
             ),
     );
@@ -138,7 +137,8 @@ class _LoanCard extends StatelessWidget {
                   ),
                   PopupMenuButton<String>(
                     key: ValueKey('loanCardMenu_${loan.id}'),
-                    icon: Icon(Icons.more_vert, size: 20, color: c.textSecondary),
+                    icon:
+                        Icon(Icons.more_vert, size: 20, color: c.textSecondary),
                     onSelected: (v) {
                       if (v == 'edit') {
                         context.push('/loans/${loan.id}/edit');
@@ -151,7 +151,8 @@ class _LoanCard extends StatelessWidget {
                         value: 'edit',
                         child: ListTile(
                           leading: Icon(Icons.edit_outlined),
-                          title: Text(tr(context, 'Editar préstamo', 'Edit loan')),
+                          title:
+                              Text(tr(context, 'Editar préstamo', 'Edit loan')),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -160,7 +161,8 @@ class _LoanCard extends StatelessWidget {
                         value: 'delete',
                         child: ListTile(
                           leading: Icon(Icons.delete_outline, color: c.danger),
-                          title: Text(tr(context, 'Eliminar préstamo', 'Delete loan')),
+                          title: Text(
+                              tr(context, 'Eliminar préstamo', 'Delete loan')),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -248,10 +250,12 @@ class LoansScreen extends ConsumerWidget {
     return async.when(
       loading: () => Scaffold(
         appBar: AppBar(title: Text(l10n.loansTitle)),
+        bottomNavigationBar: const MainNavBar(location: '/loans'),
         body: const LoadingState(),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.loansTitle)),
+        bottomNavigationBar: const MainNavBar(location: '/loans'),
         body: ErrorState(
           message: l10n.loansLoadError,
           onRetry: () => ref.invalidate(loansListProvider),
@@ -272,7 +276,8 @@ class LoansScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr(context, 'Eliminar préstamo', 'Delete loan')),
-        content: Text(tr(context,
+        content: Text(tr(
+            context,
             'Se eliminará el préstamo junto con sus condiciones, pagos y '
                 'estrategias. Esta acción no se puede deshacer.',
             'The loan will be deleted with its terms, payments and strategies. '
@@ -298,7 +303,8 @@ class LoansScreen extends ConsumerWidget {
             await isar.conditionSegments.filter().loanIdEqualTo(id).findAll();
         final pays =
             await isar.loanPayments.filter().loanIdEqualTo(id).findAll();
-        final strats = await isar.strategys.filter().loanIdEqualTo(id).findAll();
+        final strats =
+            await isar.strategys.filter().loanIdEqualTo(id).findAll();
         await isar.conditionSegments.deleteAll(conds.map((e) => e.id).toList());
         await isar.loanPayments.deleteAll(pays.map((e) => e.id).toList());
         await isar.strategys.deleteAll(strats.map((e) => e.id).toList());
@@ -310,8 +316,9 @@ class LoansScreen extends ConsumerWidget {
       ref.invalidate(dashboardProvider);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(tr(context, 'Error al eliminar: $e', 'Error deleting: $e'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                tr(context, 'Error al eliminar: $e', 'Error deleting: $e'))));
       }
     }
   }

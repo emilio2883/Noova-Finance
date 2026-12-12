@@ -17,6 +17,7 @@ import 'package:noova_finance/features/settings/screens/settings_data_screen.dar
 import 'package:noova_finance/features/settings/screens/settings_general_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_security_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_advanced_screen.dart';
+import 'package:noova_finance/features/settings/screens/settings_basic_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_investments_screen.dart';
 import 'package:noova_finance/features/settings/screens/settings_language_screen.dart';
 import 'package:noova_finance/shared/widgets/main_nav_bar.dart';
@@ -89,6 +90,9 @@ GoRouter _testRouter() => GoRouter(
             GoRoute(
                 path: 'avanzadas',
                 builder: (c, s) => const SettingsAdvancedScreen()),
+            GoRoute(
+                path: 'basicas',
+                builder: (c, s) => const SettingsBasicScreen()),
             GoRoute(
                 path: 'seguridad',
                 builder: (c, s) => const SettingsSecurityScreen()),
@@ -190,6 +194,7 @@ void main() {
     'idioma': SettingsLanguageScreen,
     'acerca': SettingsAboutScreen,
     'avanzadas': SettingsAdvancedScreen,
+    'basicas': SettingsBasicScreen,
   };
 
   group('Ajustes agrupados — navegación (FR-001..FR-015)', () {
@@ -204,7 +209,7 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key as ValueKey<String>).value.startsWith('settings_group_'))
           .length;
-      expect(groupKeys, 7);
+      expect(groupKeys, 8);
     });
 
     testWidgets('N2 · cada grupo abre su pantalla hija', (tester) async {
@@ -221,7 +226,7 @@ void main() {
       const cases = <List<String>>[
         ['general', 'categories', 'categories'],
         ['general', 'recurring', 'recurring'],
-        ['general', 'subscriptions', 'subscriptions'],
+        ['basicas', 'subscriptions', 'subscriptions'],
         ['datos', 'import_excel', 'import'],
       ];
       for (final c in cases) {
@@ -248,7 +253,6 @@ void main() {
       await _openGroup(tester, 'general');
       await _tapItem(tester, 'voice');
       expect(fake.settings.voiceEntryEnabled, isTrue);
-
     });
 
     testWidgets('N5 · acciones abren su diálogo en ≤2 toques', (tester) async {
@@ -300,6 +304,7 @@ void main() {
         'voice_test',
         'dark_mode',
         'about',
+        'goals',
         'loans',
       };
       expect(found.containsAll(expected), isTrue,

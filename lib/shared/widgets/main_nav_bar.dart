@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
+import '../../core/utils/i18n_lite.dart';
 import '../../data/providers.dart';
 import '../../features/voice/voice_entry_sheet.dart';
 import '../../features/capture/capture_providers.dart';
@@ -20,8 +21,9 @@ class MainNavBar extends ConsumerWidget {
     final c = context.app.colors;
     final l10n = AppLocalizations.of(context);
     final voiceEnabled = ref.watch(voiceEntryEnabledProvider);
-    final pendingCaptures = ref.watch(pendingCaptureCountProvider).maybeWhen(
-        data: (v) => v, orElse: () => 0);
+    final pendingCaptures = ref
+        .watch(pendingCaptureCountProvider)
+        .maybeWhen(data: (v) => v, orElse: () => 0);
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
@@ -44,11 +46,25 @@ class MainNavBar extends ConsumerWidget {
               ),
               Expanded(
                 child: _NavItem(
-                  icon: Icons.pie_chart_outline,
-                  activeIcon: Icons.pie_chart,
-                  label: l10n.navPresupuestos,
-                  selected: location.startsWith('/budgets'),
-                  onTap: () => context.go('/budgets'),
+                  icon: Icons.school_outlined,
+                  activeIcon: Icons.school,
+                  label: l10n.navNivel101,
+                  selected: _inHub(location, _basicRoutes),
+                  onTap: () => _openHub(
+                    context,
+                    title: l10n.navNivel101,
+                    items: [
+                      _HubItem(Icons.account_balance_outlined,
+                          tr(context, 'Préstamo', 'Loan'), '/loans'),
+                      _HubItem(Icons.savings_outlined, l10n.navMetas, '/goals'),
+                      _HubItem(
+                          Icons.subscriptions_outlined,
+                          tr(context, 'Suscripciones', 'Subscriptions'),
+                          '/subscriptions'),
+                      _HubItem(Icons.pie_chart_outline, l10n.navPresupuestos,
+                          '/budgets'),
+                    ],
+                  ),
                 ),
               ),
               _CenterHome(
@@ -59,11 +75,33 @@ class MainNavBar extends ConsumerWidget {
               ),
               Expanded(
                 child: _NavItem(
-                  icon: Icons.savings_outlined,
-                  activeIcon: Icons.savings,
-                  label: l10n.navMetas,
-                  selected: location.startsWith('/goals'),
-                  onTap: () => context.go('/goals'),
+                  icon: Icons.diamond_outlined,
+                  activeIcon: Icons.diamond,
+                  label: l10n.navNivelPro,
+                  selected: _inHub(location, _proRoutes),
+                  onTap: () => _openHub(
+                    context,
+                    title: l10n.navNivelPro,
+                    items: [
+                      _HubItem(
+                          Icons.trending_up,
+                          tr(context, 'Inversiones / Portafolio',
+                              'Investments / Portfolio'),
+                          '/investments'),
+                      _HubItem(
+                          Icons.account_balance_outlined,
+                          tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
+                          '/loans'),
+                      _HubItem(
+                          Icons.qr_code_scanner,
+                          tr(context, 'QR / CUFE', 'QR / CUFE'),
+                          '/receipts/qr'),
+                      _HubItem(
+                          Icons.beach_access_outlined,
+                          tr(context, 'Mi Retiro', 'My Retirement'),
+                          '/retirement'),
+                    ],
+                  ),
                 ),
               ),
               Expanded(
@@ -123,8 +161,8 @@ class _NavItem extends StatelessWidget {
                     right: -8,
                     top: -4,
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
                           color: c.expense,
                           borderRadius: context.app.radii.brSm),
@@ -184,4 +222,65 @@ class _CenterHome extends StatelessWidget {
       ),
     );
   }
+}
+
+// --- Level hubs (Nivel 101 / Nivel Pro) -------------------------------------
+
+/// Routes grouped under each level hub, used to highlight the active hub tab.
+const List<String> _basicRoutes = ['/budgets', '/goals', '/subscriptions'];
+const List<String> _proRoutes = [
+  '/investments',
+  '/retirement',
+  '/receipts',
+  '/loans'
+];
+
+bool _inHub(String location, List<String> routes) =>
+    routes.any((r) => location.startsWith(r));
+
+class _HubItem {
+  final IconData icon;
+  final String label;
+  final String route;
+  const _HubItem(this.icon, this.label, this.route);
+}
+
+/// Opens a bottom-sheet menu of features for the tapped level hub.
+void _openHub(BuildContext context,
+    {required String title, required List<_HubItem> items}) {
+  final c = context.app.colors;
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: c.surface,
+    shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(title,
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: c.textPrimary)),
+            ),
+          ),
+          for (final it in items)
+            ListTile(
+              leading: Icon(it.icon, color: c.primary),
+              title: Text(it.label, style: TextStyle(color: c.textPrimary)),
+              onTap: () {
+                Navigator.pop(ctx);
+                context.go(it.route);
+              },
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
 }

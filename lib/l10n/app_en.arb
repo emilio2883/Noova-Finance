@@ -6,6 +6,8 @@
   "navInicio": "Home",
   "navInicioLongPressHint": "Home (hold for voice)",
   "navMetas": "Goals",
+  "navNivel101": "Nivel 101",
+  "navNivelPro": "Nivel Pro",
   "navAjustes": "Settings",
   "settingsTitle": "Settings",
   "settingsGroupGeneral": "General",

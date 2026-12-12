@@ -32,6 +32,7 @@ import '../features/settings/screens/settings_appearance_screen.dart';
 import '../features/settings/screens/settings_investments_screen.dart';
 import '../features/settings/screens/settings_data_screen.dart';
 import '../features/settings/screens/settings_advanced_screen.dart';
+import '../features/settings/screens/settings_basic_screen.dart';
 import '../features/settings/screens/settings_loans_screen.dart';
 import '../features/settings/screens/settings_security_screen.dart';
 import '../features/settings/screens/settings_language_screen.dart';
@@ -123,10 +124,10 @@ GoRouter buildRouter() {
             const NoTransitionPage(child: BudgetsScreen()),
       ),
       GoRoute(
-          path: '/budget-strategy',
-          builder: (context, state) => const BudgetStrategyScreen(),
-        ),
-        GoRoute(
+        path: '/budget-strategy',
+        builder: (context, state) => const BudgetStrategyScreen(),
+      ),
+      GoRoute(
         path: '/categories',
         builder: (context, state) => const CategoriesScreen(),
       ),
@@ -230,6 +231,11 @@ GoRouter buildRouter() {
             path: 'avanzadas',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SettingsAdvancedScreen()),
+          ),
+          GoRoute(
+            path: 'basicas',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsBasicScreen()),
           ),
           GoRoute(
             path: 'retiro',

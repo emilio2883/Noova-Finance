@@ -66,7 +66,7 @@ class _FakeTxnService extends TransactionService {
     RecurringFrequency frequency = RecurringFrequency.monthly,
     int? activationDay,
     DateTime? endDate,
-      String? importHash,
+    String? importHash,
   }) async {}
 }
 
@@ -95,8 +95,8 @@ void main() {
           _app(const MainNavBar(location: '/dashboard'), const Locale('es')));
       await _frames(t);
       expect(find.text('Consumo'), findsOneWidget);
-      expect(find.text('Presupuestos'), findsOneWidget);
-      expect(find.text('Metas'), findsOneWidget);
+      expect(find.text('Nivel 101'), findsOneWidget);
+      expect(find.text('Nivel Pro'), findsOneWidget);
       expect(find.text('Ajustes'), findsOneWidget);
     });
     testWidgets('EN', (t) async {
@@ -104,8 +104,8 @@ void main() {
           _app(const MainNavBar(location: '/dashboard'), const Locale('en')));
       await _frames(t);
       expect(find.text('Spending'), findsOneWidget);
-      expect(find.text('Budgets'), findsOneWidget);
-      expect(find.text('Goals'), findsOneWidget);
+      expect(find.text('Nivel 101'), findsOneWidget);
+      expect(find.text('Nivel Pro'), findsOneWidget);
       expect(find.text('Settings'), findsOneWidget);
     });
   });
@@ -406,7 +406,7 @@ void main() {
         saldoDelta: Decimal.zero,
         upcoming7: const [],
         comparatives: comparatives,
-      hasTransactions: true,
+        hasTransactions: true,
       );
     }
 

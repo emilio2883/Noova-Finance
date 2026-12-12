@@ -40,6 +40,7 @@ import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
 
 import '../settings_providers.dart';
+
 String _tr(BuildContext c, String es, String en) =>
     Localizations.localeOf(c).languageCode == 'en' ? en : es;
 
@@ -111,8 +112,10 @@ class SettingsDataScreen extends ConsumerWidget {
                 key: const ValueKey('settings_item_sample_switch'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 secondary: const Icon(Icons.science_outlined),
-                title: Text(_tr(context, 'Cargar datos de ejemplo', 'Load sample data')),
-                subtitle: Text(_tr(context,
+                title: Text(_tr(
+                    context, 'Cargar datos de ejemplo', 'Load sample data')),
+                subtitle: Text(_tr(
+                    context,
                     'Actívalo para probar con datos; apágalo para quitarlos',
                     'Turn on to try with data; turn off to remove it')),
                 value: on,
@@ -388,7 +391,6 @@ class SettingsDataScreen extends ConsumerWidget {
     try {
       final picked = await FilePicker.platform.pickFiles(
         type: FileType.any,
-        withData: true,
       );
       if (picked == null || picked.files.isEmpty) return;
       final chosen = picked.files.single;
@@ -410,18 +412,21 @@ class SettingsDataScreen extends ConsumerWidget {
       );
       if (ok != true) return;
       final svc = await ref.read(backupServiceProvider.future);
-      final bytes = chosen.bytes;
-      String? raw;
-      if (bytes != null) {
-        raw = utf8.decode(bytes, allowMalformed: true);
-      } else if (chosen.path != null) {
-        raw = await File(chosen.path!).readAsString();
-      } else {
+      // Prefer reading from path (more reliable than withData on Android).
+      List<int>? bytes = chosen.bytes;
+      if (bytes == null && chosen.path != null) {
+        try {
+          bytes = await File(chosen.path!).readAsBytes();
+        } catch (_) {}
+      }
+      if (bytes == null) {
         _snack(messenger, l10n.settingsDataReadFileError);
         return;
       }
+      var raw = utf8.decode(bytes, allowMalformed: true);
       if (raw.startsWith('\uFEFF')) raw = raw.substring(1);
       await svc.restoreJson(raw);
+      ref.invalidate(settingsRepoProvider);
       ref.invalidate(categoryRepoProvider);
       ref.invalidate(transactionRepoProvider);
       ref.invalidate(dashboardProvider);

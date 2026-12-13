@@ -1,0 +1,35 @@
+name: CI
+
+# Integración Continua: en cada PR y en push a main corre analyze + TESTS.
+# Es el gate que evita que cambios rompan lo que ya funcionaba (p.ej. backup/restore).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: analyze + test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Analyze (gate)
+        run: flutter analyze
+      - name: Tests (gate)
+        run: flutter test --reporter compact

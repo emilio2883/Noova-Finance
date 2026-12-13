@@ -391,6 +391,7 @@ class SettingsDataScreen extends ConsumerWidget {
     try {
       final picked = await FilePicker.platform.pickFiles(
         type: FileType.any,
+        withReadStream: true,
       );
       if (picked == null || picked.files.isEmpty) return;
       final chosen = picked.files.single;
@@ -418,6 +419,13 @@ class SettingsDataScreen extends ConsumerWidget {
         try {
           bytes = await File(chosen.path!).readAsBytes();
         } catch (_) {}
+      }
+      if (bytes == null && chosen.readStream != null) {
+        final acc = <int>[];
+        await for (final chunk in chosen.readStream!) {
+          acc.addAll(chunk);
+        }
+        bytes = acc;
       }
       if (bytes == null) {
         _snack(messenger, l10n.settingsDataReadFileError);

@@ -39,8 +39,21 @@ class _ImportPreviewScreenState extends State<ImportPreviewScreen> {
           ? TransactionType.expense
           : TransactionType.income;
       c.type = next;
-      for (final child in p.childrenOf(c.key)) {
-        child.type = next;
+      if (c.isGroup) {
+        for (final child in p.childrenOf(c.key)) {
+          child.type = next;
+        }
+      } else if (c.parentKey != null) {
+        // A subcategory cannot live under a principal of the opposite type;
+        // detach it so it shows correctly (as top-level) in Categories.
+        ImportCategory? parent;
+        for (final x in p.categories) {
+          if (x.key == c.parentKey) {
+            parent = x;
+            break;
+          }
+        }
+        if (parent != null && parent.type != next) c.parentKey = null;
       }
     });
   }

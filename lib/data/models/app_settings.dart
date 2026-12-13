@@ -72,6 +72,10 @@ class AppSettings {
   /// Opt-in: capture expenses from Google Wallet notifications (Android).
   bool walletCaptureEnabled;
 
+  /// Opt-in: mirror each loan payment as an expense transaction in Consumo.
+  /// Nullable/additive so Isar migrates the schema without friction.
+  bool? loanPaymentsToConsumo;
+
   DateTime? lastExportDate;
 
   /// When the last local backup (.noova) was created.
@@ -110,6 +114,7 @@ class AppSettings {
     this.retirementEnabled = false,
     this.sampleDataLoaded = false,
     this.walletCaptureEnabled = false,
+    this.loanPaymentsToConsumo,
     this.lastExportDate,
     this.lastBackupDate,
     this.avatarPath,

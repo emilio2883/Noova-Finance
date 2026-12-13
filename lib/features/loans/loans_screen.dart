@@ -13,6 +13,7 @@ import '../../data/models/loan.dart';
 import '../../data/models/condition_segment.dart';
 import '../../data/models/loan_payment.dart';
 import '../../data/models/strategy.dart';
+import '../../data/services/loan_payment_mirror.dart';
 import '../../shared/ui/empty_state.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../../shared/ui/error_state.dart';
@@ -298,11 +299,13 @@ class LoansScreen extends ConsumerWidget {
     if (ok != true) return;
     try {
       final isar = await ref.read(isarProvider.future);
+      final pays = await isar.loanPayments.filter().loanIdEqualTo(id).findAll();
+      // Remove mirrored Consumo expenses before deleting the payments.
+      await LoanPaymentMirror.deleteForPayments(
+          isar, pays.map((e) => e.id).toList());
       await isar.writeTxn(() async {
         final conds =
             await isar.conditionSegments.filter().loanIdEqualTo(id).findAll();
-        final pays =
-            await isar.loanPayments.filter().loanIdEqualTo(id).findAll();
         final strats =
             await isar.strategys.filter().loanIdEqualTo(id).findAll();
         await isar.conditionSegments.deleteAll(conds.map((e) => e.id).toList());

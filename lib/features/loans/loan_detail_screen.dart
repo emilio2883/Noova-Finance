@@ -17,6 +17,8 @@ import '../../data/models/loan.dart';
 import '../../data/models/loan_payment.dart';
 import '../../data/models/strategy.dart';
 import '../../data/services/loan_calculator.dart';
+import '../../data/services/loan_payment_mirror.dart';
+import '../dashboard/providers/dashboard_provider.dart';
 import '../../data/providers.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
@@ -106,8 +108,8 @@ class _LoanDetailViewState extends State<LoanDetailView> {
   Future<void> _deleteStrategy(Strategy s) async {
     await widget.onDeleteStrategy?.call(s);
     if (!mounted) return;
-    setState(() => _strategies =
-        _strategies.where((e) => e.id != s.id).toList());
+    setState(
+        () => _strategies = _strategies.where((e) => e.id != s.id).toList());
   }
 
   Future<void> _updateStrategy(Strategy s) async {
@@ -139,8 +141,8 @@ class _LoanDetailViewState extends State<LoanDetailView> {
       if (hasCollateral) const Tab(text: 'Venta'),
       const Tab(text: 'Aprender'),
     ];
-    final currentBalanceBps = loan.saldoActualBps ??
-        DecimalUtils.toBps(plan.saldoHoy);
+    final currentBalanceBps =
+        loan.saldoActualBps ?? DecimalUtils.toBps(plan.saldoHoy);
 
     return DefaultTabController(
       length: tabs.length,
@@ -201,7 +203,8 @@ class _LoanDetailViewState extends State<LoanDetailView> {
               LoanSaleTab(
                 saldoActualBps: currentBalanceBps,
                 valorCompraBps: widget.detail.collateral?.valorCompraBps ?? 0,
-                valorMercadoBps: widget.detail.collateral?.valorMercadoActualBps ?? 0,
+                valorMercadoBps:
+                    widget.detail.collateral?.valorMercadoActualBps ?? 0,
               ),
             const LoanLearningTab(),
           ],
@@ -258,6 +261,13 @@ class LoanDetailScreen extends ConsumerWidget {
           onPersistPayment: (payment) async {
             final repo = await ref.read(loanPaymentRepoProvider.future);
             await repo.upsert(payment);
+            final settingsRepo = await ref.read(settingsRepoProvider.future);
+            final settings = await settingsRepo.get();
+            if (settings.loanPaymentsToConsumo ?? false) {
+              final isar = await ref.read(isarProvider.future);
+              await LoanPaymentMirror.sync(isar, payment);
+              ref.invalidate(dashboardProvider);
+            }
             ref.invalidate(loansListProvider);
             ref.invalidate(loansDebtProvider);
           },
@@ -294,7 +304,8 @@ class LoanDetailScreen extends ConsumerWidget {
     if (cats.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(tr(context, 'Crea primero una categoría de gasto.', 'Create an expense category first.'))));
+            content: Text(tr(context, 'Crea primero una categoría de gasto.',
+                'Create an expense category first.'))));
       }
       return;
     }
@@ -305,24 +316,36 @@ class LoanDetailScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setD) => AlertDialog(
-          title: Text(tr(context, 'Crear pago recurrente', 'Create recurring payment')),
+          title: Text(
+              tr(context, 'Crear pago recurrente', 'Create recurring payment')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(tr(context, 'Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}', 'Payment: ${MoneyFormat.format(amount)} · day ${detail.loan.diaPago}'),
+              Text(
+                  tr(
+                      context,
+                      'Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}',
+                      'Payment: ${MoneyFormat.format(amount)} · day ${detail.loan.diaPago}'),
                   style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 10),
               DropdownButtonFormField<Category>(
                 value: selected,
                 isExpanded: true,
-                decoration: InputDecoration(labelText: tr(context, 'Categoría', 'Category'), isDense: true),
-                items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(c.name))],
+                decoration: InputDecoration(
+                    labelText: tr(context, 'Categoría', 'Category'),
+                    isDense: true),
+                items: [
+                  for (final c in cats)
+                    DropdownMenuItem(value: c, child: Text(c.name))
+                ],
                 onChanged: (v) => setD(() => selected = v ?? selected),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr(context, 'Cancelar', 'Cancel'))),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(tr(context, 'Cancelar', 'Cancel'))),
             FilledButton(
                 key: const ValueKey('loanRecurringSave'),
                 onPressed: () => Navigator.pop(ctx, true),
@@ -333,7 +356,8 @@ class LoanDetailScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     final now = DateTime.now();
-    final start = DateTime(now.year, now.month + 1, detail.loan.diaPago.clamp(1, 28));
+    final start =
+        DateTime(now.year, now.month + 1, detail.loan.diaPago.clamp(1, 28));
     final repo = await ref.read(recurringRepoProvider.future);
     await repo.insert(RecurringRule(
       categoryId: selected.id,
@@ -347,7 +371,10 @@ class LoanDetailScreen extends ConsumerWidget {
     ));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tr(context, 'Pago recurrente creado. Se registrará como LoanPayment al confirmar.', 'Recurring payment created. It will be recorded as LoanPayment upon confirmation.'))));
+        content: Text(tr(
+            context,
+            'Pago recurrente creado. Se registrará como LoanPayment al confirmar.',
+            'Recurring payment created. It will be recorded as LoanPayment upon confirmation.'))));
   }
 
   Future<void> _export(

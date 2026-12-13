@@ -67,88 +67,93 @@ const AppSettingsSchema = CollectionSchema(
       name: r'lastExportDate',
       type: IsarType.dateTime,
     ),
-    r'loansEnabled': PropertySchema(
+    r'loanPaymentsToConsumo': PropertySchema(
       id: 10,
+      name: r'loanPaymentsToConsumo',
+      type: IsarType.bool,
+    ),
+    r'loansEnabled': PropertySchema(
+      id: 11,
       name: r'loansEnabled',
       type: IsarType.bool,
     ),
     r'localeMode': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'localeMode',
       type: IsarType.string,
     ),
     r'navReminderEnabled': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'navReminderEnabled',
       type: IsarType.bool,
     ),
     r'onboardingDone': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'onboardingDone',
       type: IsarType.bool,
     ),
     r'pinFailedAttempts': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'pinFailedAttempts',
       type: IsarType.long,
     ),
     r'pinHash': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'pinLockoutUntil': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'pinLockoutUntil',
       type: IsarType.dateTime,
     ),
     r'reminderEnabled': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'reminderEnabled',
       type: IsarType.bool,
     ),
     r'reminderHour': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'reminderHour',
       type: IsarType.long,
     ),
     r'reminderMinute': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'reminderMinute',
       type: IsarType.long,
     ),
     r'retirementEnabled': PropertySchema(
-      id: 20,
+      id: 21,
       name: r'retirementEnabled',
       type: IsarType.bool,
     ),
     r'sampleDataLoaded': PropertySchema(
-      id: 21,
+      id: 22,
       name: r'sampleDataLoaded',
       type: IsarType.bool,
     ),
     r'themeChoiceMade': PropertySchema(
-      id: 22,
+      id: 23,
       name: r'themeChoiceMade',
       type: IsarType.bool,
     ),
     r'themeMode': PropertySchema(
-      id: 23,
+      id: 24,
       name: r'themeMode',
       type: IsarType.string,
     ),
     r'userName': PropertySchema(
-      id: 24,
+      id: 25,
       name: r'userName',
       type: IsarType.string,
     ),
     r'voiceEntryEnabled': PropertySchema(
-      id: 25,
+      id: 26,
       name: r'voiceEntryEnabled',
       type: IsarType.bool,
     ),
     r'walletCaptureEnabled': PropertySchema(
-      id: 26,
+      id: 27,
       name: r'walletCaptureEnabled',
       type: IsarType.bool,
     )
@@ -213,23 +218,24 @@ void _appSettingsSerialize(
   writer.writeBool(offsets[7], object.isImported);
   writer.writeDateTime(offsets[8], object.lastBackupDate);
   writer.writeDateTime(offsets[9], object.lastExportDate);
-  writer.writeBool(offsets[10], object.loansEnabled);
-  writer.writeString(offsets[11], object.localeMode);
-  writer.writeBool(offsets[12], object.navReminderEnabled);
-  writer.writeBool(offsets[13], object.onboardingDone);
-  writer.writeLong(offsets[14], object.pinFailedAttempts);
-  writer.writeString(offsets[15], object.pinHash);
-  writer.writeDateTime(offsets[16], object.pinLockoutUntil);
-  writer.writeBool(offsets[17], object.reminderEnabled);
-  writer.writeLong(offsets[18], object.reminderHour);
-  writer.writeLong(offsets[19], object.reminderMinute);
-  writer.writeBool(offsets[20], object.retirementEnabled);
-  writer.writeBool(offsets[21], object.sampleDataLoaded);
-  writer.writeBool(offsets[22], object.themeChoiceMade);
-  writer.writeString(offsets[23], object.themeMode);
-  writer.writeString(offsets[24], object.userName);
-  writer.writeBool(offsets[25], object.voiceEntryEnabled);
-  writer.writeBool(offsets[26], object.walletCaptureEnabled);
+  writer.writeBool(offsets[10], object.loanPaymentsToConsumo);
+  writer.writeBool(offsets[11], object.loansEnabled);
+  writer.writeString(offsets[12], object.localeMode);
+  writer.writeBool(offsets[13], object.navReminderEnabled);
+  writer.writeBool(offsets[14], object.onboardingDone);
+  writer.writeLong(offsets[15], object.pinFailedAttempts);
+  writer.writeString(offsets[16], object.pinHash);
+  writer.writeDateTime(offsets[17], object.pinLockoutUntil);
+  writer.writeBool(offsets[18], object.reminderEnabled);
+  writer.writeLong(offsets[19], object.reminderHour);
+  writer.writeLong(offsets[20], object.reminderMinute);
+  writer.writeBool(offsets[21], object.retirementEnabled);
+  writer.writeBool(offsets[22], object.sampleDataLoaded);
+  writer.writeBool(offsets[23], object.themeChoiceMade);
+  writer.writeString(offsets[24], object.themeMode);
+  writer.writeString(offsets[25], object.userName);
+  writer.writeBool(offsets[26], object.voiceEntryEnabled);
+  writer.writeBool(offsets[27], object.walletCaptureEnabled);
 }
 
 AppSettings _appSettingsDeserialize(
@@ -249,23 +255,24 @@ AppSettings _appSettingsDeserialize(
     isImported: reader.readBoolOrNull(offsets[7]) ?? false,
     lastBackupDate: reader.readDateTimeOrNull(offsets[8]),
     lastExportDate: reader.readDateTimeOrNull(offsets[9]),
-    loansEnabled: reader.readBoolOrNull(offsets[10]) ?? false,
-    localeMode: reader.readStringOrNull(offsets[11]) ?? 'es',
-    navReminderEnabled: reader.readBoolOrNull(offsets[12]) ?? true,
-    onboardingDone: reader.readBoolOrNull(offsets[13]) ?? false,
-    pinFailedAttempts: reader.readLongOrNull(offsets[14]),
-    pinHash: reader.readStringOrNull(offsets[15]),
-    pinLockoutUntil: reader.readDateTimeOrNull(offsets[16]),
-    reminderEnabled: reader.readBoolOrNull(offsets[17]) ?? false,
-    reminderHour: reader.readLongOrNull(offsets[18]) ?? 20,
-    reminderMinute: reader.readLongOrNull(offsets[19]) ?? 0,
-    retirementEnabled: reader.readBoolOrNull(offsets[20]) ?? false,
-    sampleDataLoaded: reader.readBoolOrNull(offsets[21]) ?? false,
-    themeChoiceMade: reader.readBoolOrNull(offsets[22]) ?? false,
-    themeMode: reader.readStringOrNull(offsets[23]) ?? 'light',
-    userName: reader.readStringOrNull(offsets[24]),
-    voiceEntryEnabled: reader.readBoolOrNull(offsets[25]) ?? false,
-    walletCaptureEnabled: reader.readBoolOrNull(offsets[26]) ?? false,
+    loanPaymentsToConsumo: reader.readBoolOrNull(offsets[10]),
+    loansEnabled: reader.readBoolOrNull(offsets[11]) ?? false,
+    localeMode: reader.readStringOrNull(offsets[12]) ?? 'es',
+    navReminderEnabled: reader.readBoolOrNull(offsets[13]) ?? true,
+    onboardingDone: reader.readBoolOrNull(offsets[14]) ?? false,
+    pinFailedAttempts: reader.readLongOrNull(offsets[15]),
+    pinHash: reader.readStringOrNull(offsets[16]),
+    pinLockoutUntil: reader.readDateTimeOrNull(offsets[17]),
+    reminderEnabled: reader.readBoolOrNull(offsets[18]) ?? false,
+    reminderHour: reader.readLongOrNull(offsets[19]) ?? 20,
+    reminderMinute: reader.readLongOrNull(offsets[20]) ?? 0,
+    retirementEnabled: reader.readBoolOrNull(offsets[21]) ?? false,
+    sampleDataLoaded: reader.readBoolOrNull(offsets[22]) ?? false,
+    themeChoiceMade: reader.readBoolOrNull(offsets[23]) ?? false,
+    themeMode: reader.readStringOrNull(offsets[24]) ?? 'light',
+    userName: reader.readStringOrNull(offsets[25]),
+    voiceEntryEnabled: reader.readBoolOrNull(offsets[26]) ?? false,
+    walletCaptureEnabled: reader.readBoolOrNull(offsets[27]) ?? false,
   );
   object.id = id;
   return object;
@@ -299,38 +306,40 @@ P _appSettingsDeserializeProp<P>(
     case 9:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 10:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readBoolOrNull(offset)) as P;
     case 11:
-      return (reader.readStringOrNull(offset) ?? 'es') as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 12:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
+      return (reader.readStringOrNull(offset) ?? 'es') as P;
     case 13:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readBoolOrNull(offset) ?? true) as P;
     case 14:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 15:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 16:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 17:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 18:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 19:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 20:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 19:
+      return (reader.readLongOrNull(offset) ?? 20) as P;
+    case 20:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 21:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 22:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 23:
-      return (reader.readStringOrNull(offset) ?? 'light') as P;
-    case 24:
-      return (reader.readStringOrNull(offset)) as P;
-    case 25:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 24:
+      return (reader.readStringOrNull(offset) ?? 'light') as P;
+    case 25:
+      return (reader.readStringOrNull(offset)) as P;
     case 26:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 27:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1131,6 +1140,34 @@ extension AppSettingsQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      loanPaymentsToConsumoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'loanPaymentsToConsumo',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      loanPaymentsToConsumoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'loanPaymentsToConsumo',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      loanPaymentsToConsumoEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'loanPaymentsToConsumo',
+        value: value,
       ));
     });
   }
@@ -2199,6 +2236,20 @@ extension AppSettingsQuerySortBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByLoanPaymentsToConsumo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanPaymentsToConsumo', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByLoanPaymentsToConsumoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanPaymentsToConsumo', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByLoansEnabled() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loansEnabled', Sort.asc);
@@ -2565,6 +2616,20 @@ extension AppSettingsQuerySortThenBy
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByLoanPaymentsToConsumo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanPaymentsToConsumo', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByLoanPaymentsToConsumoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'loanPaymentsToConsumo', Sort.desc);
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByLoansEnabled() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loansEnabled', Sort.asc);
@@ -2857,6 +2922,13 @@ extension AppSettingsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AppSettings, AppSettings, QDistinct>
+      distinctByLoanPaymentsToConsumo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'loanPaymentsToConsumo');
+    });
+  }
+
   QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByLoansEnabled() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'loansEnabled');
@@ -3042,6 +3114,13 @@ extension AppSettingsQueryProperty
       lastExportDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastExportDate');
+    });
+  }
+
+  QueryBuilder<AppSettings, bool?, QQueryOperations>
+      loanPaymentsToConsumoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'loanPaymentsToConsumo');
     });
   }
 

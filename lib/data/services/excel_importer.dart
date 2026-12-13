@@ -589,8 +589,18 @@ class ExcelImporter {
           existing = await _categoryRepo.getByImportKey(node.importKey!);
         }
         existing ??= await _findLeafByName(all, node.name);
-        final parentId =
-            node.parentKey != null ? keyToId[node.parentKey] : null;
+        int? parentId = node.parentKey != null ? keyToId[node.parentKey] : null;
+        if (node.parentKey != null) {
+          ImportCategory? parent;
+          for (final x in preview.categories) {
+            if (x.key == node.parentKey) {
+              parent = x;
+              break;
+            }
+          }
+          // Never nest a subcategory under a principal of the other type.
+          if (parent != null && parent.type != node.type) parentId = null;
+        }
         if (existing != null) {
           keyToId[node.key] = existing.id;
           if (existing.type != node.type) {

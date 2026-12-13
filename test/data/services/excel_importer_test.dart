@@ -163,4 +163,32 @@ void main() {
     expect(result.success, isFalse);
     expect(result.error, contains('Ynn'));
   });
+
+  test(
+      'subcategoría cambiada a tipo opuesto al grupo se desvincula al importar',
+      () async {
+    final excel = x.Excel.createExcel();
+    final sheet = excel['Y26'];
+    sheet.updateCell(x.CellIndex.indexByString('B1'), 'Enero');
+    sheet.updateCell(x.CellIndex.indexByString('B2'), '1-15');
+    sheet.updateCell(x.CellIndex.indexByString('C2'), '15-30');
+    sheet.updateCell(x.CellIndex.indexByString('A3'), 'Casa');
+    sheet.updateCell(x.CellIndex.indexByString('B3'), -50.0);
+    sheet.updateCell(x.CellIndex.indexByString('A4'), 'Mascotas');
+    sheet.updateCell(x.CellIndex.indexByString('B4'), -25.0);
+
+    final preview =
+        await importer.preview(excel.save()!, sourceName: 'tipos.xlsx');
+    final mascotas = preview.categories.firstWhere((c) => c.name == 'Mascotas');
+    // User changes it to income while still visually under the expense group.
+    mascotas.type = TransactionType.income;
+
+    final result = await importer.importPlan(preview);
+    expect(result.success, isTrue);
+
+    final cat = await catRepo.getByImportKey('Mascotas');
+    expect(cat, isNotNull);
+    expect(cat!.type, TransactionType.income);
+    expect(cat.parentId, isNull); // cannot hang under an expense group
+  });
 }

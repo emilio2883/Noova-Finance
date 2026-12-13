@@ -46,6 +46,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['xlsx'],
+      withReadStream: true,
     );
     if (picked == null || picked.files.isEmpty) return;
     final f0 = picked.files.single;
@@ -55,6 +56,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       try {
         bytes = await File(f0.path!).readAsBytes();
       } catch (_) {}
+    }
+    if (bytes == null && f0.readStream != null) {
+      final acc = <int>[];
+      await for (final chunk in f0.readStream!) {
+        acc.addAll(chunk);
+      }
+      bytes = acc;
     }
     if (bytes == null) {
       if (mounted) {

@@ -1,23 +1,25 @@
 name: Build & Release APK
+run-name: "Release ${{ github.ref_name }}"
 
-# Automático: cada push a main CON cambios de código compila, sube el versionCode
-# solo y publica un release con título descriptivo. Los pushes de solo docs/config
-# no generan release (paths-ignore).
-run-name: "APK release #${{ github.run_number }}"
+# Release por TAG (vX.Y.Z) o manual. NO en cada push a main.
+# - Tag estable  v1.2.3        -> release "latest" (canal Producción / Obtainium stable)
+# - Tag beta     v1.2.3-beta.1 -> release "pre-release" (canal Beta)
 on:
   push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'specs/**'
-      - 'docs/**'
-      - '.gitignore'
-      - '.github/**'
-      - '*.xlsx'
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Marcar como pre-release (beta)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-release:
@@ -52,24 +54,24 @@ jobs:
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
-      - name: Compute next version
+      - name: Determine version
         id: ver
-        env:
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
-          latest=$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
-          if [ -z "$latest" ]; then
-            base=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            latest=$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
+            if [ -z "$latest" ]; then
+              base=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+            else
+              base=${latest#v}
+            fi
             major=$(echo "$base" | cut -d. -f1); minor=$(echo "$base" | cut -d. -f2); patch=$(echo "$base" | cut -d. -f3)
+            next="${major}.${minor}.$((patch+1))"
+            echo "version=$next" >> "$GITHUB_OUTPUT"
+            echo "tag=v$next" >> "$GITHUB_OUTPUT"
           else
-            v=${latest#v}; major=$(echo "$v" | cut -d. -f1); minor=$(echo "$v" | cut -d. -f2); patch=$(echo "$v" | cut -d. -f3)
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
-          next="${major}.${minor}.$((patch+1))"
-          title=$(printf '%s' "${COMMIT_MSG:-}" | head -n1 | cut -c1-80)
-          if [ -z "$title" ]; then title="release"; fi
-          echo "next=$next" >> "$GITHUB_OUTPUT"
-          echo "title=$title" >> "$GITHUB_OUTPUT"
-          echo "Next version: v$next — $title"
 
       - name: Install dependencies
         run: flutter pub get
@@ -77,15 +79,16 @@ jobs:
       - name: Build release APK
         run: >
           flutter build apk --release
-          --build-name=${{ steps.ver.outputs.next }}
+          --build-name=${{ steps.ver.outputs.version }}
           --build-number=${{ github.run_number }}
           --dart-define=FINNHUB_API_KEY=${{ secrets.FINNHUB_API_KEY }}
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ steps.ver.outputs.next }}
-          name: "v${{ steps.ver.outputs.next }} — ${{ steps.ver.outputs.title }}"
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
           files: build/app/outputs/flutter-apk/app-release.apk
           generate_release_notes: true
+          prerelease: ${{ inputs.prerelease || contains(steps.ver.outputs.tag, '-') }}
           fail_on_unmatched_files: true

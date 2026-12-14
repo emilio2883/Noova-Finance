@@ -14,6 +14,7 @@ import '../../data/models/condition_segment.dart';
 import '../../data/models/loan_payment.dart';
 import '../../data/models/strategy.dart';
 import '../../data/services/loan_payment_mirror.dart';
+import 'widgets/loans_settings_section.dart';
 import '../../shared/ui/empty_state.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../../shared/ui/error_state.dart';
@@ -52,48 +53,54 @@ class LoansListView extends StatelessWidget {
         label: Text(l10n.loansNew),
       ),
       bottomNavigationBar: const MainNavBar(location: '/loans'),
-      body: entries.isEmpty
-          ? EmptyState(
-              icon: Icons.account_balance_outlined,
-              title: l10n.loansEmptyTitle,
-              message: l10n.loansEmptyMessage,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        children: [
+          const LoansSettingsSection(),
+          const SizedBox(height: 4),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 32),
+              child: EmptyState(
+                icon: Icons.account_balance_outlined,
+                title: l10n.loansEmptyTitle,
+                message: l10n.loansEmptyMessage,
+              ),
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              children: [
-                LoanSectionCard(
-                  child: Row(
-                    children: [
-                      Icon(Icons.account_balance_wallet_outlined,
-                          color: c.primary, size: 22),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.loansDebtTotal,
-                          style:
-                              TextStyle(fontSize: 13, color: c.textSecondary),
-                        ),
-                      ),
-                      Text(
-                        loanMoney(consolidated),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: c.warning,
-                        ),
-                      ),
-                    ],
+          else ...[
+            LoanSectionCard(
+              child: Row(
+                children: [
+                  Icon(Icons.account_balance_wallet_outlined,
+                      color: c.primary, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.loansDebtTotal,
+                      style: TextStyle(fontSize: 13, color: c.textSecondary),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                for (final e in entries)
-                  _LoanCard(
-                      entry: e,
-                      onTap: () => onOpen(e.loan.id),
-                      onDelete:
-                          onDelete == null ? null : () => onDelete!(e.loan.id)),
-              ],
+                  Text(
+                    loanMoney(consolidated),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: c.warning,
+                    ),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(height: 4),
+            for (final e in entries)
+              _LoanCard(
+                  entry: e,
+                  onTap: () => onOpen(e.loan.id),
+                  onDelete:
+                      onDelete == null ? null : () => onDelete!(e.loan.id)),
+          ],
+        ],
+      ),
     );
   }
 }

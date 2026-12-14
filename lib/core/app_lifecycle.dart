@@ -30,9 +30,9 @@ bool shouldRelockOnResume({
 
 /// Pure resolver: single source of truth for the entry destination.
 ///
-/// Precedence (spec.md): Onboarding > Bloqueo > destino (Inicio por defecto,
-/// con la excepción de borrador SOLO en resume). A cold start ([isResume] =
-/// false) nunca preserva un borrador, aunque el contador fuera > 0 (FR-013).
+/// Precedence (spec.md): Onboarding > Bloqueo > resume (preserva la pantalla
+/// actual, p. ej. un formulario abierto) > Inicio. A cold start ([isResume] =
+/// false) nunca preserva: entra a Inicio aunque hubiera un borrador (FR-013).
 EntryDestination resolveEntryDestination({
   required bool isResume,
   required bool onboardingDone,
@@ -42,7 +42,7 @@ EntryDestination resolveEntryDestination({
 }) {
   if (!onboardingDone) return EntryDestination.onboarding;
   if (lockRequired && !unlocked) return EntryDestination.lock;
-  if (isResume && activeDraftCount > 0) return EntryDestination.preserve;
+  if (isResume) return EntryDestination.preserve;
   return EntryDestination.dashboard;
 }
 

@@ -31,7 +31,7 @@ class SettingsAdvancedScreen extends StatelessWidget {
           ),
           SettingsItemTile(
             icon: Icons.account_balance_outlined,
-            title: _tr(context, 'Préstamos / Deudas', 'Loans / Debts'),
+            title: l10n.loansTitle,
             subtitle: _tr(context, 'Amortización, condiciones y estrategias',
                 'Amortization, terms and strategies'),
             onTap: () => context.push('/settings/prestamos'),

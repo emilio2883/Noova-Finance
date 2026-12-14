@@ -4190,7 +4190,7 @@ abstract class AppLocalizations {
   /// No description provided for @loansTitle.
   ///
   /// In es, this message translates to:
-  /// **'Préstamos'**
+  /// **'Préstamos y Deudas'**
   String get loansTitle;
 
   /// No description provided for @loansNew.

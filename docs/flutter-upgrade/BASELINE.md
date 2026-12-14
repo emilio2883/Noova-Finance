@@ -25,3 +25,8 @@ flutter --version      # 3.27.4 / Dart 3.6.2
 flutter analyze        # No issues found
 flutter test           # hang flaky (ver arriba)
 ```
+
+## Corrección tras verificación (mismo día)
+- `quincenal_screen_test.dart` **aislado → 3/3 pasan (~10 s)**.
+- El cuelgue/crash ("Connection closed before test suite loaded") es **flakiness de la suite completa en esta máquina** (paralelismo/recursos), **no** del test ni de una animación infinita.
+- Los tests están **verdes por archivo**; mitigación local: `flutter test --concurrency=1`; CI (runner limpio de Ubuntu) es la fuente autoritativa del baseline de tests.

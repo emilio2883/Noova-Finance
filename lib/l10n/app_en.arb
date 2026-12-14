@@ -689,7 +689,7 @@
   "pdfSuggestionTop": "\"{name}\" accounts for {pct}% of your spending. It is the category with the greatest optimization opportunity.",
   "pdfSuggestionUp": "Your spending rose {pct}% versus last month. Identify what changed to control it.",
   "pdfSuggestionDown": "Great! Your spending fell {pct}% versus last month.",
-  "loansTitle": "Loans",
+  "loansTitle": "Loans & Debts",
   "loansNew": "New loan",
   "loansEmptyTitle": "You have no loans yet",
   "loansEmptyMessage": "Add your first loan to see its amortization plan.",

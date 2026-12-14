@@ -1670,7 +1670,7 @@
       }
     }
   },
-  "loansTitle": "Préstamos",
+  "loansTitle": "Préstamos y Deudas",
   "loansNew": "Nuevo préstamo",
   "loansEmptyTitle": "Aún no tienes préstamos",
   "loansEmptyMessage": "Agrega tu primer préstamo para ver su plan de amortización.",

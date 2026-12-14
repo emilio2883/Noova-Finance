@@ -127,7 +127,7 @@ void main() {
       );
     });
 
-    test('resume sin borrador va a Inicio', () {
+    test('resume sin borrador preserva la pantalla actual', () {
       expect(
         resolveEntryDestination(
           isResume: true,
@@ -136,7 +136,7 @@ void main() {
           unlocked: false,
           activeDraftCount: 0,
         ),
-        EntryDestination.dashboard,
+        EntryDestination.preserve,
       );
     });
 
@@ -162,7 +162,7 @@ void main() {
           unlocked: true,
           activeDraftCount: 0,
         ),
-        EntryDestination.dashboard,
+        EntryDestination.preserve,
       );
     });
   });
@@ -297,7 +297,8 @@ void main() {
     });
   });
 
-  testWidgets('paused→resumed aterriza en Inicio desde otra pantalla',
+  testWidgets(
+      'paused→resumed preserva la pantalla actual (no resetea a Inicio)',
       (tester) async {
     final router = await _pumpApp(tester);
     expect(_path(router), '/dashboard');
@@ -312,7 +313,7 @@ void main() {
     observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await _settle(tester);
 
-    expect(_path(router), '/dashboard');
+    expect(_path(router), '/goals');
   });
 
   testWidgets('resume con borrador activo NO resetea a Inicio', (tester) async {
@@ -440,8 +441,8 @@ void main() {
       // No se re-arma el bloqueo: sigue desbloqueado y NO aparece /lock.
       expect(UnlockState.instance.unlocked, isTrue);
       expect(find.byType(LockScreen), findsNothing);
-      // El resume normal (Cambio 2) va a Inicio, pero nunca a /lock.
-      expect(_path(router), '/dashboard');
+      // El resume normal preserva la pantalla actual (nunca /lock).
+      expect(_path(router), '/goals');
     });
 
     testWidgets('con PIN: cold start y reanudar ya en /lock es idempotente',

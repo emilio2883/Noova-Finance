@@ -2315,7 +2315,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get loansTitle => 'Préstamos';
+  String get loansTitle => 'Préstamos y Deudas';
 
   @override
   String get loansNew => 'Nuevo préstamo';

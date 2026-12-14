@@ -42,20 +42,21 @@ void main() {
     expect(_path(router), '/dashboard');
   });
 
-  testWidgets('abrir desde notificación con la app en otra pantalla → Inicio',
+  testWidgets(
+      'abrir desde notificación con la app en otra pantalla preserva la pantalla',
       (tester) async {
     final router = await _pumpApp(tester);
 
-    // Estaba en otra pantalla cuando se toca la notificación.
+    // Estaba en otra pantalla cuando llega el resume de la notificación.
     router.go('/settings');
     await _settle(tester);
     expect(_path(router), '/settings');
 
-    // En v1 el destino de la notificación se ignora; resume → Inicio.
+    // v1 ignora el payload; el resume ya no resetea a Inicio (spec 023 FR-002).
     _observerOf(tester).didChangeAppLifecycleState(AppLifecycleState.resumed);
     await _settle(tester);
 
-    expect(_path(router), '/dashboard');
+    expect(_path(router), '/settings');
   });
 
   test(

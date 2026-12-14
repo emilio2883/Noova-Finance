@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
-import '../../data/models/retirement_holding.dart';
 import '../../data/models/retirement_product.dart';
 import '../../data/services/product_matcher.dart';
 import 'retirement_providers.dart';
@@ -50,10 +48,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(retirementProductsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'Comparador de productos', 'Product comparator'))),
+      appBar: AppBar(
+          title: Text(
+              tr(context, 'Comparador de productos', 'Product comparator'))),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(tr(context, 'Error: $e', 'Error: $e'))),
+        error: (e, _) =>
+            Center(child: Text(tr(context, 'Error: $e', 'Error: $e'))),
         data: (products) {
           final ranked = ProductMatcher.rank(products,
               horizonte: _horizon, riesgo: _risk, liquidez: _liq);
@@ -67,7 +68,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  tr(context, 'Datos indicativos del mercado panameño. No es una oferta ni asesoría personalizada.', 'Indicative data from the Panamanian market. Not an offer or personalized advice.'),
+                  tr(
+                      context,
+                      'Datos indicativos del mercado panameño. No es una oferta ni asesoría personalizada.',
+                      'Indicative data from the Panamanian market. Not an offer or personalized advice.'),
                   style: TextStyle(fontSize: 11),
                 ),
               ),
@@ -89,11 +93,20 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               key: const ValueKey('prod_horizon'),
               value: _horizon,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Horizonte', isDense: true),
-              items:  [
-                DropdownMenuItem(value: RetirementHorizon.corto, child: Text(tr(context, 'Corto (<3 años)', 'Short (<3 years)'))),
-                DropdownMenuItem(value: RetirementHorizon.mediano, child: Text(tr(context, 'Mediano (3–10 años)', 'Medium (3–10 years)'))),
-                DropdownMenuItem(value: RetirementHorizon.largo, child: Text('Largo / retiro')),
+              decoration:
+                  const InputDecoration(labelText: 'Horizonte', isDense: true),
+              items: [
+                DropdownMenuItem(
+                    value: RetirementHorizon.corto,
+                    child: Text(
+                        tr(context, 'Corto (<3 años)', 'Short (<3 years)'))),
+                DropdownMenuItem(
+                    value: RetirementHorizon.mediano,
+                    child: Text(tr(context, 'Mediano (3–10 años)',
+                        'Medium (3–10 years)'))),
+                DropdownMenuItem(
+                    value: RetirementHorizon.largo,
+                    child: Text('Largo / retiro')),
               ],
               onChanged: (v) => setState(() => _horizon = v!),
             ),
@@ -105,11 +118,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     key: const ValueKey('prod_risk'),
                     value: _risk,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Riesgo', isDense: true),
+                    decoration: const InputDecoration(
+                        labelText: 'Riesgo', isDense: true),
                     items: const [
-                      DropdownMenuItem(value: RiskTolerance.baja, child: Text('Baja')),
-                      DropdownMenuItem(value: RiskTolerance.media, child: Text('Media')),
-                      DropdownMenuItem(value: RiskTolerance.alta, child: Text('Alta')),
+                      DropdownMenuItem(
+                          value: RiskTolerance.baja, child: Text('Baja')),
+                      DropdownMenuItem(
+                          value: RiskTolerance.media, child: Text('Media')),
+                      DropdownMenuItem(
+                          value: RiskTolerance.alta, child: Text('Alta')),
                     ],
                     onChanged: (v) => setState(() => _risk = v!),
                   ),
@@ -120,11 +137,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     key: const ValueKey('prod_liquidity'),
                     value: _liq,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Liquidez', isDense: true),
+                    decoration: const InputDecoration(
+                        labelText: 'Liquidez', isDense: true),
                     items: const [
-                      DropdownMenuItem(value: LiquidityNeed.baja, child: Text('Baja')),
-                      DropdownMenuItem(value: LiquidityNeed.media, child: Text('Media')),
-                      DropdownMenuItem(value: LiquidityNeed.alta, child: Text('Alta')),
+                      DropdownMenuItem(
+                          value: LiquidityNeed.baja, child: Text('Baja')),
+                      DropdownMenuItem(
+                          value: LiquidityNeed.media, child: Text('Media')),
+                      DropdownMenuItem(
+                          value: LiquidityNeed.alta, child: Text('Alta')),
                     ],
                     onChanged: (v) => setState(() => _liq = v!),
                   ),
@@ -152,7 +173,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr(context, 'Mejor para ti (orientativo)', 'Best for you (guidance)'),
+                  Text(
+                      tr(context, 'Mejor para ti (orientativo)',
+                          'Best for you (guidance)'),
                       style: TextStyle(fontWeight: FontWeight.w700)),
                   Text(match.product.nombre,
                       style: TextStyle(fontSize: 12, color: c.textSecondary)),
@@ -160,15 +183,16 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               ),
             ),
             Text('${match.score}/100',
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, color: c.primary)),
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: c.primary)),
           ],
         ),
       ),
     );
   }
 
-  Widget _productCard(BuildContext context, ProductMatch match, {required bool best}) {
+  Widget _productCard(BuildContext context, ProductMatch match,
+      {required bool best}) {
     final c = context.app.colors;
     final p = match.product;
     return Card(
@@ -204,12 +228,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   style: TextStyle(fontSize: 11, color: c.textSecondary)),
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 2, children: [
-                Text('Retorno: ${p.retornoTexto}', style: const TextStyle(fontSize: 11)),
-                Text(tr(context, 'Comisión: ${p.comisionTexto}', 'Commission: ${p.comisionTexto}'), style: const TextStyle(fontSize: 11)),
-                Text('Riesgo: ${p.riesgo}/5', style: const TextStyle(fontSize: 11)),
-                Text('Liquidez: ${_liqLabel(context, p.liquidez)}', style: const TextStyle(fontSize: 11)),
+                Text('Retorno: ${p.retornoTexto}',
+                    style: const TextStyle(fontSize: 11)),
+                Text(
+                    tr(context, 'Comisión: ${p.comisionTexto}',
+                        'Commission: ${p.comisionTexto}'),
+                    style: const TextStyle(fontSize: 11)),
+                Text('Riesgo: ${p.riesgo}/5',
+                    style: const TextStyle(fontSize: 11)),
+                Text('Liquidez: ${_liqLabel(context, p.liquidez)}',
+                    style: const TextStyle(fontSize: 11)),
                 if (p.beneficioFiscal)
-                  Text(tr(context, 'Fiscal: sí', 'Tax: yes'), style: TextStyle(fontSize: 11, color: c.success)),
+                  Text(tr(context, 'Fiscal: sí', 'Tax: yes'),
+                      style: TextStyle(fontSize: 11, color: c.success)),
               ]),
               const SizedBox(height: 8),
               Row(
@@ -237,7 +268,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
   }
 
-  Future<void> _detail(BuildContext context, RetirementProduct p, int score) async {
+  Future<void> _detail(
+      BuildContext context, RetirementProduct p, int score) async {
     final c = context.app.colors;
     await showModalBottomSheet<void>(
       context: context,
@@ -250,7 +282,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(p.nombre,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text('${_typeLabel(context, p.tipo)} · Compatibilidad $score/100',
                 style: TextStyle(fontSize: 12, color: c.textSecondary)),
@@ -268,41 +301,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 '${p.fuenteUrl ?? "Datos indicativos"} · ${p.actualizadoEl.toIso8601String().substring(0, 10)}'),
             const SizedBox(height: 12),
             Text(
-              tr(context, 'Datos indicativos: no constituyen una oferta, recomendación ni asesoría personalizada.', 'Indicative data: not an offer, recommendation or personalized advice.'),
+              tr(
+                  context,
+                  'Datos indicativos: no constituyen una oferta, recomendación ni asesoría personalizada.',
+                  'Indicative data: not an offer, recommendation or personalized advice.'),
               style: TextStyle(fontSize: 11, color: c.textSecondary),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const ValueKey('prod_mark_holding'),
-                onPressed: () async {
-                  final profile =
-                      await ref.read(retirementProfileProvider.future);
-                  final repo = await ref
-                      .read(retirementHoldingRepoProvider.future);
-                  await repo.insert(RetirementHolding(
-                    profileId: profile?.id ?? 0,
-                    productId: p.id,
-                    saldoBps: 0,
-                    notas: 'Marcado como contratado (seguimiento)',
-                  ));
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(
-                          tr(context, 'Producto guardado para seguimiento (sin ejecutar compra).', 'Product saved for tracking (no purchase executed).')),
-                      action: SnackBarAction(
-                        label: 'Ver seguimiento',
-                        onPressed: () =>
-                            context.push('/retirement/holdings'),
-                      ),
-                    ));
-                  }
-                },
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Marcar como contratado'),
-              ),
             ),
           ],
         ),
@@ -318,7 +321,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             SizedBox(
                 width: 100,
                 child: Text(label,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+                    style: const TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
             Expanded(child: Text(value, style: const TextStyle(fontSize: 11))),
           ],
         ),

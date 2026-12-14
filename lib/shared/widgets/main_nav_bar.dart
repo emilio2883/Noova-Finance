@@ -81,8 +81,10 @@ class MainNavBar extends ConsumerWidget {
                     context,
                     title: l10n.navNivelPro,
                     items: [
-                      _HubItem(Icons.account_balance_outlined,
-                          tr(context, 'Préstamos', 'Loans'), '/loans'),
+                      _HubItem(
+                          Icons.account_balance_outlined,
+                          tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
+                          '/loans'),
                       _HubItem(
                           Icons.beach_access_outlined,
                           tr(context, 'Mi Retiro', 'My Retirement'),

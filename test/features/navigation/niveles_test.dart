@@ -42,7 +42,7 @@ void main() {
       await t.tap(find.text('Nivel Pro'));
       await t.pumpAndSettle();
 
-      expect(find.text('Préstamos'), findsOneWidget);
+      expect(find.text('Préstamos y Deudas'), findsOneWidget);
       expect(find.text('Mi Retiro'), findsOneWidget);
       expect(find.text('Inversiones'), findsOneWidget);
       expect(find.text('QR / CUFE'), findsNothing);

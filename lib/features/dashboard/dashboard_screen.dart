@@ -26,7 +26,6 @@ import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
 import 'widgets/wealth_cards.dart';
 import '../loans/loans_providers.dart';
-import '../../data/models/loan.dart';
 import '../../shared/widgets/animated_progress_bar.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_radii.dart';
@@ -421,38 +420,15 @@ class _GoalsSummary extends ConsumerWidget {
   }
 }
 
-class _UpcomingPaymentsCard extends ConsumerWidget {
+class _UpcomingPaymentsCard extends StatelessWidget {
   final List<UpcomingPayment> upcoming;
   const _UpcomingPaymentsCard({required this.upcoming});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final app = context.app;
     final l10n = AppLocalizations.of(context);
-    final loans = ref.watch(loansListProvider).valueOrNull ?? const [];
-    final now = DateTime.now();
-    final start = DateTime(now.year, now.month, now.day);
-    final in7 = start.add(const Duration(days: 7));
-    final merged = <UpcomingPayment>[...upcoming];
-    for (final e in loans) {
-      if (e.loan.estado != EstadoPrestamo.activo) continue;
-      final dia = e.loan.diaPago.clamp(1, 28);
-      var next = DateTime(start.year, start.month, dia);
-      if (next.isBefore(start)) {
-        next = DateTime(start.year, start.month + 1, dia);
-      }
-      if (!next.isAfter(in7)) {
-        merged.add(
-          UpcomingPayment(
-            next,
-            '${e.loan.nombre} · cuota',
-            e.plan.cuotaVigente,
-            false,
-          ),
-        );
-      }
-    }
-    merged.sort((a, b) => a.date.compareTo(b.date));
+    if (upcoming.isEmpty) return const SizedBox.shrink();
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Padding(
@@ -469,59 +445,42 @@ class _UpcomingPaymentsCard extends ConsumerWidget {
               ),
             ),
             SizedBox(height: app.spacing.xs),
-            if (merged.isEmpty)
+            _UpcomingHeatmap(upcoming: upcoming),
+            SizedBox(height: app.spacing.xs),
+            for (final p in upcoming.take(5))
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  tr(
-                    context,
-                    'Sin pagos próximos en los próximos 7 días',
-                    'No upcoming payments in the next 7 days',
-                  ),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: app.colors.textSecondary,
-                  ),
-                ),
-              )
-            else ...[
-              _UpcomingHeatmap(upcoming: merged),
-              SizedBox(height: app.spacing.xs),
-              for (final p in merged.take(5))
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 46,
-                        child: Text(
-                          '${p.date.day}/${p.date.month}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: app.colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          p.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        '${p.isIncome ? '+' : '-'}${MoneyFormat.format(p.amount)}',
+                padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 46,
+                      child: Text(
+                        '${p.date.day}/${p.date.month}',
                         style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: p.isIncome
-                              ? app.colors.income
-                              : app.colors.expense,
+                          fontSize: 11,
+                          color: app.colors.textSecondary,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        p.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      '${p.isIncome ? '+' : '-'}${MoneyFormat.format(p.amount)}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: p.isIncome
+                            ? app.colors.income
+                            : app.colors.expense,
+                      ),
+                    ),
+                  ],
                 ),
-            ],
+              ),
           ],
         ),
       ),

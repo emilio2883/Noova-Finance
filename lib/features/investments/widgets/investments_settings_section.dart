@@ -21,67 +21,29 @@ class InvestmentsSettingsSection extends ConsumerWidget {
     final settingsAsync = ref.watch(appSettingsProvider);
     return settingsAsync.maybeWhen(
       data: (settings) => Card(
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.tune,
-                      size: 18,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.settingsInvestmentsTitle,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SwitchListTile(
-                key: const ValueKey('settings_item_investments_show'),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                title: Text(l10n.settingsInvestmentsShow),
-                subtitle: Text(l10n.settingsInvestmentsShowSub),
-                value: settings.investmentsEnabled,
-                onChanged: (v) async {
-                  final repo = await ref.read(settingsRepoProvider.future);
-                  final s = await repo.get();
-                  s.investmentsEnabled = v;
-                  await repo.update(s);
-                  AppFlags.investmentsEnabled = v;
-                  ref.read(investmentsEnabledProvider.notifier).state = v;
-                  ref.invalidate(appSettingsProvider);
-                  ref.invalidate(settingsRepoProvider);
-                  ref.invalidate(dashboardProvider);
-                },
-              ),
-              const Divider(height: 1),
-              SwitchListTile(
-                key: const ValueKey('settings_item_investments_nav_reminder'),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                title: Text(l10n.settingsInvestmentsNavReminder),
-                subtitle: Text(l10n.settingsInvestmentsNavReminderSub),
-                value: settings.navReminderEnabled,
-                onChanged: (v) async {
-                  final repo = await ref.read(settingsRepoProvider.future);
-                  final s = await repo.get();
-                  s.navReminderEnabled = v;
-                  await repo.update(s);
-                  ref.invalidate(appSettingsProvider);
-                  ref.invalidate(settingsRepoProvider);
-                },
-              ),
-            ],
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        child: SwitchListTile(
+          key: const ValueKey('settings_item_investments_show'),
+          dense: true,
+          visualDensity: VisualDensity.compact,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          secondary: const Icon(Icons.trending_up, size: 20),
+          title: Text(
+            l10n.settingsInvestmentsShow,
+            style: const TextStyle(fontSize: 13),
           ),
+          value: settings.investmentsEnabled,
+          onChanged: (v) async {
+            final repo = await ref.read(settingsRepoProvider.future);
+            final s = await repo.get();
+            s.investmentsEnabled = v;
+            await repo.update(s);
+            AppFlags.investmentsEnabled = v;
+            ref.read(investmentsEnabledProvider.notifier).state = v;
+            ref.invalidate(appSettingsProvider);
+            ref.invalidate(settingsRepoProvider);
+            ref.invalidate(dashboardProvider);
+          },
         ),
       ),
       orElse: () => const SizedBox.shrink(),

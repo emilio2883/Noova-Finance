@@ -27,34 +27,39 @@ int bps(String s) => DecimalUtils.toBps(Decimal.parse(s));
 Widget _pumpable(Widget child) => ProviderScope(child: wrapL10n(child));
 
 Loan _calcLoan() => Loan(
-      nombre: 'Préstamo Test',
-      principalBps: bps('1000.00'),
-      diaPago: 1,
-      baseAnual: 360,
-      convencion: Convencion.conv30360,
-      modo: ModoPrestamo.calc,
-    )..fechaEmision = DateTime(2023, 1, 1);
+  nombre: 'Préstamo Test',
+  principalBps: bps('1000.00'),
+  diaPago: 1,
+  baseAnual: 360,
+  convencion: Convencion.conv30360,
+  modo: ModoPrestamo.calc,
+)..fechaEmision = DateTime(2023, 1, 1);
 
 List<ConditionSegment> _calcConds() => [
-      ConditionSegment(
-        loanId: 1,
-        fechaInicio: DateTime(2023, 1, 1),
-        tasaBps: 0,
-        cuotaBps: bps('250.00'),
-      ),
-    ];
+  ConditionSegment(
+    loanId: 1,
+    fechaInicio: DateTime(2023, 1, 1),
+    tasaBps: 0,
+    cuotaBps: bps('250.00'),
+  ),
+];
 
 void main() {
   group('Lista de préstamos', () {
-    testWidgets('estado vacío muestra CTA y el FAB dispara onNew',
-        (tester) async {
+    testWidgets('estado vacío muestra CTA y el FAB dispara onNew', (
+      tester,
+    ) async {
       var newTapped = false;
-      await tester.pumpWidget(_pumpable(LoansListView(
-        entries: const [],
-        consolidated: Decimal.zero,
-        onNew: () => newTapped = true,
-        onOpen: (_) {},
-      )));
+      await tester.pumpWidget(
+        _pumpable(
+          LoansListView(
+            entries: const [],
+            consolidated: Decimal.zero,
+            onNew: () => newTapped = true,
+            onOpen: (_) {},
+          ),
+        ),
+      );
 
       expect(find.text('Aún no tienes préstamos'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('loansNewFab')));
@@ -66,15 +71,19 @@ void main() {
     testWidgets('renderiza cards con saldo, cuota y % pagado', (tester) async {
       final loan = _calcLoan();
       final entry = LoanListEntry.from(loan, _calcConds(), const []);
-      await tester.pumpWidget(_pumpable(LoansListView(
-        entries: [entry],
-        consolidated: entry.saldoActual,
-        onNew: () {},
-        onOpen: (_) {},
-      )));
+      await tester.pumpWidget(
+        _pumpable(
+          LoansListView(
+            entries: [entry],
+            consolidated: entry.saldoActual,
+            onNew: () {},
+            onOpen: (_) {},
+          ),
+        ),
+      );
 
       expect(find.text('Préstamo Test'), findsOneWidget);
-      expect(find.text('Deuda consolidada'), findsOneWidget);
+      expect(find.text('Deuda por tipo'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       // calc mode badge
       expect(find.text('Calculado'), findsWidgets);
@@ -82,8 +91,9 @@ void main() {
   });
 
   group('Navegación lista → detalle → tabs', () {
-    testWidgets('tocar una card abre el detalle y se ven las 4 tabs',
-        (tester) async {
+    testWidgets('tocar una card abre el detalle y se ven las 4 tabs', (
+      tester,
+    ) async {
       final loan = _calcLoan();
       final conds = _calcConds();
       final entry = LoanListEntry.from(loan, conds, const []);
@@ -96,16 +106,22 @@ void main() {
         plan: plan,
       );
 
-      await tester.pumpWidget(_pumpable(Builder(
-        builder: (ctx) => LoansListView(
-          entries: [entry],
-          consolidated: entry.saldoActual,
-          onNew: () {},
-          onOpen: (_) => Navigator.of(ctx).push(MaterialPageRoute(
-            builder: (_) => LoanDetailView(detail: detail),
-          )),
+      await tester.pumpWidget(
+        _pumpable(
+          Builder(
+            builder: (ctx) => LoansListView(
+              entries: [entry],
+              consolidated: entry.saldoActual,
+              onNew: () {},
+              onOpen: (_) => Navigator.of(ctx).push(
+                MaterialPageRoute(
+                  builder: (_) => LoanDetailView(detail: detail),
+                ),
+              ),
+            ),
+          ),
         ),
-      )));
+      );
 
       await tester.tap(find.text('Préstamo Test'));
       await tester.pumpAndSettle();
@@ -124,37 +140,37 @@ void main() {
 
   group('Plan (interés editable recalcula)', () {
     Loan realLoan() => Loan(
-          nombre: 'Real',
-          principalBps: bps('1000.00'),
-          diaPago: 1,
-          baseAnual: 360,
-          convencion: Convencion.conv30360,
-          modo: ModoPrestamo.real,
-        )..fechaEmision = DateTime(2022, 12, 1);
+      nombre: 'Real',
+      principalBps: bps('1000.00'),
+      diaPago: 1,
+      baseAnual: 360,
+      convencion: Convencion.conv30360,
+      modo: ModoPrestamo.real,
+    )..fechaEmision = DateTime(2022, 12, 1);
 
     List<ConditionSegment> realConds() => [
-          ConditionSegment(
-            loanId: 1,
-            fechaInicio: DateTime(2022, 12, 1),
-            tasaBps: 0,
-            cuotaBps: bps('250.00'),
-          ),
-        ];
+      ConditionSegment(
+        loanId: 1,
+        fechaInicio: DateTime(2022, 12, 1),
+        tasaBps: 0,
+        cuotaBps: bps('250.00'),
+      ),
+    ];
 
     List<LoanPayment> realPagos() => [
-          LoanPayment(
-            loanId: 1,
-            fecha: DateTime(2023, 1, 1),
-            cuotaBps: bps('250.00'),
-            interesRealBps: bps('10.00'),
-          ),
-          LoanPayment(
-            loanId: 1,
-            fecha: DateTime(2023, 2, 1),
-            cuotaBps: bps('250.00'),
-            interesRealBps: bps('20.00'),
-          ),
-        ];
+      LoanPayment(
+        loanId: 1,
+        fecha: DateTime(2023, 1, 1),
+        cuotaBps: bps('250.00'),
+        interesRealBps: bps('10.00'),
+      ),
+      LoanPayment(
+        loanId: 1,
+        fecha: DateTime(2023, 2, 1),
+        cuotaBps: bps('250.00'),
+        interesRealBps: bps('20.00'),
+      ),
+    ];
 
     String? cellText(WidgetTester tester, String key) {
       final finder = find.byKey(ValueKey(key));
@@ -162,23 +178,28 @@ void main() {
       return (tester.widget<Text>(finder)).data;
     }
 
-    testWidgets('editar el interés de un pago real recalcula la fila',
-        (tester) async {
+    testWidgets('editar el interés de un pago real recalcula la fila', (
+      tester,
+    ) async {
       final loan = realLoan();
       final conds = realConds();
       final pagos = realPagos();
       final persisted = <LoanPayment>[];
       var exported = 0;
 
-      await tester.pumpWidget(wrapL10n(Scaffold(
-        body: LoanPlanTab(
-          loan: loan,
-          conds: conds,
-          pagos: pagos,
-          onPersistPayment: (p) async => persisted.add(p),
-          onExport: (_) async => exported++,
+      await tester.pumpWidget(
+        wrapL10n(
+          Scaffold(
+            body: LoanPlanTab(
+              loan: loan,
+              conds: conds,
+              pagos: pagos,
+              onPersistPayment: (p) async => persisted.add(p),
+              onExport: (_) async => exported++,
+            ),
+          ),
         ),
-      )));
+      );
 
       // Fila 0: capital = 250 - 10 = 240.
       expect(cellText(tester, 'planCapital_0'), '\$240.00');
@@ -204,13 +225,17 @@ void main() {
     });
 
     testWidgets('en modo calc el interés NO es editable', (tester) async {
-      await tester.pumpWidget(wrapL10n(Scaffold(
-        body: LoanPlanTab(
-          loan: _calcLoan(),
-          conds: _calcConds(),
-          pagos: const [],
+      await tester.pumpWidget(
+        wrapL10n(
+          Scaffold(
+            body: LoanPlanTab(
+              loan: _calcLoan(),
+              conds: _calcConds(),
+              pagos: const [],
+            ),
+          ),
         ),
-      )));
+      );
       await tester.tap(find.byKey(const ValueKey('planInteresCell_0')));
       await tester.pumpAndSettle();
       expect(find.text('Editar interés'), findsNothing);
@@ -223,17 +248,23 @@ void main() {
       final conds = _calcConds();
       List<ConditionSegment>? saved;
 
-      await tester.pumpWidget(wrapL10n(Scaffold(
-        body: LoanCondicionesTab(
-          loanId: 1,
-          conds: conds,
-          onSave: (l) async => saved = l,
+      await tester.pumpWidget(
+        wrapL10n(
+          Scaffold(
+            body: LoanCondicionesTab(
+              loanId: 1,
+              conds: conds,
+              onSave: (l) async => saved = l,
+            ),
+          ),
         ),
-      )));
+      );
       await tester.pumpAndSettle();
 
       await tester.enterText(
-          find.byKey(const ValueKey('loansCondTasa_0')), '12.00');
+        find.byKey(const ValueKey('loansCondTasa_0')),
+        '12.00',
+      );
       await tester.tap(find.byKey(const ValueKey('loansCondSaveButton')));
       await tester.pumpAndSettle();
 
@@ -248,8 +279,9 @@ void main() {
   });
 
   group('Estrategias (comparador muestra impacto)', () {
-    testWidgets('una estrategia con ahorro muestra su descripción e impacto',
-        (tester) async {
+    testWidgets('una estrategia con ahorro muestra su descripción e impacto', (
+      tester,
+    ) async {
       final loan = Loan(
         nombre: 'Estrategia',
         principalBps: bps('200000.00'),
@@ -276,14 +308,18 @@ void main() {
         ),
       ];
 
-      await tester.pumpWidget(wrapL10n(Scaffold(
-        body: LoanEstrategiasTab(
-          loan: loan,
-          conds: conds,
-          pagos: const [],
-          strategies: strategies,
+      await tester.pumpWidget(
+        wrapL10n(
+          Scaffold(
+            body: LoanEstrategiasTab(
+              loan: loan,
+              conds: conds,
+              pagos: const [],
+              strategies: strategies,
+            ),
+          ),
         ),
-      )));
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Abono 300'), findsOneWidget);
@@ -308,8 +344,12 @@ void main() {
         'Total Pagado',
         'Saldo',
       ];
-      final bytes = const LoanExcelExporter()
-          .buildWorkbookBytes(loan, plan, headers: headers, title: loan.nombre);
+      final bytes = const LoanExcelExporter().buildWorkbookBytes(
+        loan,
+        plan,
+        headers: headers,
+        title: loan.nombre,
+      );
       expect(bytes, isNotEmpty);
       // XLSX files are ZIP archives (PK header).
       expect(bytes.length, greaterThan(100));

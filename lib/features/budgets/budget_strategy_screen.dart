@@ -3,17 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
+import '../../data/models/savings_goal.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../data/services/budget_suggestion_engine.dart';
 import '../../data/services/saldo_calculator.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../dashboard/providers/dashboard_provider.dart';
+import '../goals/goals_providers.dart';
 
 /// Estrategia de presupuesto: 50/30/20 + Base cero.
 ///
@@ -38,6 +41,8 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
   List<Transaction> _txns = const [];
   double _income = 0;
   int _incomeBps = 0;
+  int _savingsBps = 0;
+  final TextEditingController _incomeCtrl = TextEditingController();
   final Map<int, TextEditingController> _amounts = {};
   final Map<int, String> _buckets = {};
 
@@ -49,6 +54,7 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
 
   @override
   void dispose() {
+    _incomeCtrl.dispose();
     for (final c in _amounts.values) {
       c.dispose();
     }
@@ -65,14 +71,19 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     final txnRepo = await ref.read(transactionRepoProvider.future);
     final budgets = await budgetRepo.getActive();
     final cats = (await catRepo.getAll())
-        .where((c) =>
-            c.type == TransactionType.expense && !c.isGroup && c.isActive)
+        .where(
+          (c) => c.type == TransactionType.expense && !c.isGroup && c.isActive,
+        )
         .toList();
     final txns = await txnRepo.getAll();
     final now = DateTime.now();
     final incomeDecimal = SaldoCalculator.ingresos(
-        txns, QuincenaUtils.monthStart(now), QuincenaUtils.monthEnd(now));
+      txns,
+      QuincenaUtils.monthStart(now),
+      QuincenaUtils.monthEnd(now),
+    );
     final income = incomeDecimal.toDouble();
+    _incomeCtrl.text = income.toStringAsFixed(2);
     final byCat = {for (final b in budgets) b.categoryId: b};
     for (final c in cats) {
       final b = byCat[c.id];
@@ -109,12 +120,13 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
   String _moneyBps(int bps) => MoneyFormat.format(DecimalUtils.fromBps(bps));
 
   String _suggestionLabel(String id) => switch (id) {
-        BudgetSuggestionEngine.realist =>
-          _t('Realista (tu historial)', 'Realistic (your history)'),
-        BudgetSuggestionEngine.rule503020 =>
-          _t('Regla 50/30/20', '50/30/20 rule'),
-        _ => _t('Conservadora 60/25/15', 'Conservative 60/25/15'),
-      };
+    BudgetSuggestionEngine.realist => _t(
+      'Realista (tu historial)',
+      'Realistic (your history)',
+    ),
+    BudgetSuggestionEngine.rule503020 => _t('Regla 50/30/20', '50/30/20 rule'),
+    _ => _t('Conservadora 60/25/15', 'Conservative 60/25/15'),
+  };
 
   String _suggestionSummary(BudgetSuggestion s) {
     final totals = <String, int>{'nec': 0, 'gust': 0, 'ahorro': 0};
@@ -122,9 +134,14 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
       final b = s.bucketByCategory[id] ?? 'none';
       totals[b] = (totals[b] ?? 0) + bps;
     });
-    return '${_t('Nec', 'Needs')} ${_moneyBps(totals['nec']!)} · '
+    final base =
+        '${_t('Nec', 'Needs')} ${_moneyBps(totals['nec']!)} · '
         '${_t('Gust', 'Wants')} ${_moneyBps(totals['gust']!)} · '
         '${_t('Ahorro', 'Savings')} ${_moneyBps(totals['ahorro']!)}';
+    if (s.savingsTargetBps > 0) {
+      return '$base · ${_t('Meta', 'Goal')} ${_moneyBps(s.savingsTargetBps)}';
+    }
+    return base;
   }
 
   Future<void> _openSuggestions() async {
@@ -144,16 +161,22 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _t('Estrategias automáticas sugeridas',
-                  'Suggested automatic strategies'),
+              _t(
+                'Estrategias automáticas sugeridas',
+                'Suggested automatic strategies',
+              ),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
-              _t('Calculadas con tus categorías y tus gastos de los últimos 3 meses. Elige una y ajusta antes de guardar.',
-                  'Calculated from your categories and last 3 months of spending. Pick one and adjust before saving.'),
+              _t(
+                'Calculadas con tus categorías y tus gastos de los últimos 3 meses. Elige una y ajusta antes de guardar.',
+                'Calculated from your categories and last 3 months of spending. Pick one and adjust before saving.',
+              ),
               style: TextStyle(
-                  fontSize: 12, color: context.app.colors.textSecondary),
+                fontSize: 12,
+                color: context.app.colors.textSecondary,
+              ),
             ),
             const SizedBox(height: 10),
             for (final s in suggestions)
@@ -161,10 +184,14 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   key: ValueKey('budgetSuggestion_${s.id}'),
-                  title: Text(_suggestionLabel(s.id),
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(_suggestionSummary(s),
-                      style: const TextStyle(fontSize: 11)),
+                  title: Text(
+                    _suggestionLabel(s.id),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    _suggestionSummary(s),
+                    style: const TextStyle(fontSize: 11),
+                  ),
                   trailing: FilledButton(
                     onPressed: () => Navigator.pop(ctx, s),
                     child: Text(_t('Aplicar', 'Apply')),
@@ -177,29 +204,117 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     );
     if (chosen == null || !mounted) return;
     setState(() {
+      _savingsBps = chosen.savingsTargetBps;
       for (final c in _cats) {
         _buckets[c.id] = chosen.bucketByCategory[c.id] ?? 'none';
         final bps = chosen.monthlyAmountBps[c.id] ?? 0;
-        _amounts[c.id]?.text =
-            bps > 0 ? DecimalUtils.fromBps(bps).toStringAsFixed(2) : '';
+        _amounts[c.id]?.text = bps > 0
+            ? DecimalUtils.fromBps(bps).toStringAsFixed(2)
+            : '';
       }
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_t(
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _t(
             'Sugerencia aplicada. Ajusta los montos si lo necesitas.',
-            'Suggestion applied. Adjust amounts if needed.'))));
+            'Suggestion applied. Adjust amounts if needed.',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _createSavingsGoal() async {
+    if (_savingsBps <= 0) return;
+    final nameCtrl = TextEditingController(
+      text: _t('Ahorro sugerido', 'Suggested savings'),
+    );
+    final monthsCtrl = TextEditingController(text: '12');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_t('Crear Meta de Ahorro', 'Create savings goal')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              decoration: InputDecoration(labelText: _t('Nombre', 'Name')),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _t(
+                'Aporte mensual: ${_moneyBps(_savingsBps)}',
+                'Monthly contribution: ${_moneyBps(_savingsBps)}',
+              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: monthsCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: _t('Meses para la meta', 'Months for the goal'),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(_t('Cancelar', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(_t('Crear', 'Create')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final months = int.tryParse(monthsCtrl.text.trim()) ?? 12;
+    final repo = await ref.read(savingsGoalRepoProvider.future);
+    await repo.insert(
+      SavingsGoal(
+        name: nameCtrl.text.trim().isEmpty
+            ? _t('Ahorro sugerido', 'Suggested savings')
+            : nameCtrl.text.trim(),
+        targetBps: _savingsBps * (months <= 0 ? 12 : months),
+        periodMonths: months <= 0 ? 12 : months,
+        isRecurring: true,
+        period: GoalPeriod.mes,
+      ),
+    );
+    ref.invalidate(savingsGoalsProvider);
+    ref.invalidate(dashboardProvider);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _t('Meta de Ahorro creada ✓', 'Savings goal created ✓'),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final total = _totalAllocated();
     if (_income > 0 && total > _income + 0.005) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(_t(
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            _t(
               'Base cero: asignaste ${_money(total)} pero tu ingreso es '
                   '${_money(_income)}. Reduce montos para no sobre-asignar.',
               'Zero-based: you allocated ${_money(total)} but your income is '
-                  '${_money(_income)}. Reduce amounts to avoid over-allocation.'))));
+                  '${_money(_income)}. Reduce amounts to avoid over-allocation.',
+            ),
+          ),
+        ),
+      );
       return;
     }
     final catRepo = await ref.read(categoryRepoProvider.future);
@@ -213,17 +328,21 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
       final b = existing[c.id];
       if (amount > 0) {
         if (b == null) {
-          await budgetRepo.insert(Budget(
-            categoryId: c.id,
-            amountPerQuincenaBps:
-                DecimalUtils.toBps(Decimal.parse(amount.toStringAsFixed(2))),
-            period: BudgetPeriod.mes,
-            alertThreshold: 80,
-          ));
+          await budgetRepo.insert(
+            Budget(
+              categoryId: c.id,
+              amountPerQuincenaBps: DecimalUtils.toBps(
+                Decimal.parse(amount.toStringAsFixed(2)),
+              ),
+              period: BudgetPeriod.mes,
+              alertThreshold: 80,
+            ),
+          );
         } else {
           b
-            ..amountPerQuincenaBps =
-                DecimalUtils.toBps(Decimal.parse(amount.toStringAsFixed(2)))
+            ..amountPerQuincenaBps = DecimalUtils.toBps(
+              Decimal.parse(amount.toStringAsFixed(2)),
+            )
             ..period = BudgetPeriod.mes
             ..isActive = true;
           await budgetRepo.update(b);
@@ -236,8 +355,9 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     ref.invalidate(budgetRepoProvider);
     ref.invalidate(dashboardProvider);
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(
-        content: Text(_t('Estrategia guardada ✓', 'Strategy saved ✓'))));
+    messenger.showSnackBar(
+      SnackBar(content: Text(_t('Estrategia guardada ✓', 'Strategy saved ✓'))),
+    );
     Navigator.pop(context);
   }
 
@@ -245,8 +365,9 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
   Widget build(BuildContext context) {
     final c = context.app.colors;
     return Scaffold(
-      appBar:
-          AppBar(title: Text(_t('Estrategia 50/30/20', '50/30/20 strategy'))),
+      appBar: AppBar(
+        title: Text(_t('Estrategia 50/30/20', '50/30/20 strategy')),
+      ),
       bottomNavigationBar: const MainNavBar(location: '/budgets'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -260,21 +381,52 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
                   onPressed: _openSuggestions,
                   icon: const Icon(Icons.auto_awesome, size: 18),
                   label: Text(
-                      _t('Sugerir automáticamente', 'Suggest automatically')),
+                    _t('Sugerir automáticamente', 'Suggest automatically'),
+                  ),
                 ),
+                if (_savingsBps > 0) ...[
+                  const SizedBox(height: 8),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.savings_outlined),
+                      title: Text(
+                        _t(
+                          'Ahorro sugerido: ${_moneyBps(_savingsBps)}/mes',
+                          'Suggested savings: ${_moneyBps(_savingsBps)}/month',
+                        ),
+                      ),
+                      subtitle: Text(
+                        _t(
+                          'Sin categoría de ahorro: conviértelo en Meta de Ahorro.',
+                          'No savings category: turn it into a Savings Goal.',
+                        ),
+                      ),
+                      trailing: FilledButton(
+                        key: const ValueKey('budgetStrategyCreateGoal'),
+                        onPressed: _createSavingsGoal,
+                        child: Text(_t('Crear Meta', 'Create goal')),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
-                Text(_t('Asignar por categoría', 'Assign by category'),
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: c.textPrimary)),
                 Text(
-                    _t(
-                        'Clasifica cada categoría y define su monto mensual. '
-                            'La suma no puede superar tu ingreso (base cero).',
-                        'Classify each category and set a monthly amount. The '
-                            'total cannot exceed your income (zero-based).'),
-                    style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                  _t('Asignar por categoría', 'Assign by category'),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: c.textPrimary,
+                  ),
+                ),
+                Text(
+                  _t(
+                    'Clasifica cada categoría y define su monto mensual. '
+                        'La suma no puede superar tu ingreso (base cero).',
+                    'Classify each category and set a monthly amount. The '
+                        'total cannot exceed your income (zero-based).',
+                  ),
+                  style: TextStyle(fontSize: 11, color: c.textSecondary),
+                ),
                 const SizedBox(height: 8),
                 for (final key in ['nec', 'gust', 'ahorro', 'none'])
                   _bucketSection(context, key),
@@ -301,26 +453,62 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-                "${_t('Ingreso del mes', 'Monthly income')}: ${_money(_income)}",
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+              _t('Ingreso base (neto)', 'Base income (net)'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              key: const ValueKey('budgetStrategyIncome'),
+              controller: _incomeCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                prefixText: r'$ ',
+                hintText: '0.00',
+                helperText: _t(
+                  'Se distribuye sobre el ingreso neto que realmente recibes.',
+                  'Distributed over the net income you actually receive.',
+                ),
+              ),
+              onChanged: (v) {
+                final d = DecimalUtils.tryParse(v);
+                setState(() {
+                  _income = d?.toDouble() ?? 0;
+                  _incomeBps = d == null ? 0 : DecimalUtils.toBps(d);
+                });
+              },
+            ),
             const SizedBox(height: 8),
-            _bar(_t('Necesidades', 'Needs'), 0.5, _bucketTotal('nec'),
-                c.primary),
+            _bar(
+              _t('Necesidades', 'Needs'),
+              0.5,
+              _bucketTotal('nec'),
+              c.primary,
+            ),
             _bar(_t('Gustos', 'Wants'), 0.3, _bucketTotal('gust'), c.warning),
-            _bar(_t('Ahorro', 'Savings'), 0.2, _bucketTotal('ahorro'),
-                c.success),
+            _bar(
+              _t('Ahorro', 'Savings'),
+              0.2,
+              _bucketTotal('ahorro'),
+              c.success,
+            ),
             const SizedBox(height: 8),
             Text(
               _income <= 0
                   ? _t(
                       'Registra ingresos este mes para calcular los objetivos 50/30/20.',
-                      'Record income this month to compute 50/30/20 goals.')
+                      'Record income this month to compute 50/30/20 goals.',
+                    )
                   : diff >= 0
-                      ? "${_t('Base cero', 'Zero-based')} · ${_t('Asignado', 'Allocated')} ${_money(total)} / ${_money(_income)} · "
-                          "${_t('Sin asignar', 'Unassigned')} ${_money(diff)}"
-                      : "${_t('Base cero', 'Zero-based')} · ${_t('Excedido en', 'Over by')} ${_money(-diff)}",
+                  ? "${_t('Base cero', 'Zero-based')} · ${_t('Asignado', 'Allocated')} ${_money(total)} / ${_money(_income)} · "
+                        "${_t('Sin asignar', 'Unassigned')} ${_money(diff)}"
+                  : "${_t('Base cero', 'Zero-based')} · ${_t('Excedido en', 'Over by')} ${_money(-diff)}",
               style: TextStyle(
-                  fontSize: 12, color: diff < 0 ? c.danger : c.textSecondary),
+                fontSize: 12,
+                color: diff < 0 ? c.danger : c.textSecondary,
+              ),
             ),
           ],
         ),
@@ -341,11 +529,18 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
           Row(
             children: [
               Expanded(
-                  child: Text('$label ${(pct * 100).round()}%',
-                      style: TextStyle(fontSize: 12, color: c.textSecondary))),
-              Text('${_money(assigned)} / ${_money(target)}',
-                  style: TextStyle(
-                      fontSize: 12, color: over ? c.danger : c.textSecondary)),
+                child: Text(
+                  '$label ${(pct * 100).round()}%',
+                  style: TextStyle(fontSize: 12, color: c.textSecondary),
+                ),
+              ),
+              Text(
+                '${_money(assigned)} / ${_money(target)}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: over ? c.danger : c.textSecondary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -369,10 +564,10 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     final title = key == 'none'
         ? _t('Sin grupo', 'Ungrouped')
         : (key == 'nec'
-            ? _t('Necesidades', 'Needs')
-            : key == 'gust'
-                ? _t('Gustos', 'Wants')
-                : _t('Ahorro', 'Savings'));
+              ? _t('Necesidades', 'Needs')
+              : key == 'gust'
+              ? _t('Gustos', 'Wants')
+              : _t('Ahorro', 'Savings'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -381,19 +576,25 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
           child: Row(
             children: [
               Expanded(
-                  child: Text('$title · ${_money(_bucketTotal(key))}',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: c.textPrimary))),
+                child: Text(
+                  '$title · ${_money(_bucketTotal(key))}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
         if (items.isEmpty)
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 4),
-            child: Text('—',
-                style: TextStyle(fontSize: 12, color: c.textSecondary)),
+            child: Text(
+              '—',
+              style: TextStyle(fontSize: 12, color: c.textSecondary),
+            ),
           )
         else
           for (final cat in items) _catRow(context, cat),
@@ -408,9 +609,11 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
         children: [
           Expanded(
             flex: 3,
-            child: Text(cat.name,
-                style: const TextStyle(fontSize: 13),
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              cat.name,
+              style: const TextStyle(fontSize: 13),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           DropdownButton<String>(
             value: _buckets[cat.id] ?? 'none',
@@ -418,17 +621,21 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
             underline: const SizedBox.shrink(),
             items: const [
               DropdownMenuItem(
-                  value: 'nec',
-                  child: Text('Nec', style: TextStyle(fontSize: 12))),
+                value: 'nec',
+                child: Text('Nec', style: TextStyle(fontSize: 12)),
+              ),
               DropdownMenuItem(
-                  value: 'gust',
-                  child: Text('Gust', style: TextStyle(fontSize: 12))),
+                value: 'gust',
+                child: Text('Gust', style: TextStyle(fontSize: 12)),
+              ),
               DropdownMenuItem(
-                  value: 'ahorro',
-                  child: Text('Aho', style: TextStyle(fontSize: 12))),
+                value: 'ahorro',
+                child: Text('Aho', style: TextStyle(fontSize: 12)),
+              ),
               DropdownMenuItem(
-                  value: 'none',
-                  child: Text('—', style: TextStyle(fontSize: 12))),
+                value: 'none',
+                child: Text('—', style: TextStyle(fontSize: 12)),
+              ),
             ],
             onChanged: (v) => setState(() => _buckets[cat.id] = v ?? 'none'),
           ),
@@ -438,12 +645,14 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
             child: TextField(
               key: ValueKey('budgetStrategyAmount_${cat.id}'),
               controller: _amounts[cat.id],
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
-                  isDense: true,
-                  hintText: '0.00',
-                  border: OutlineInputBorder()),
+                isDense: true,
+                hintText: '0.00',
+                border: OutlineInputBorder(),
+              ),
               onChanged: (_) => setState(() {}),
             ),
           ),

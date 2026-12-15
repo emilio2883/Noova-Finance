@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/price_snapshot.dart';
@@ -13,6 +14,7 @@ import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/main_nav_bar.dart';
+import 'widgets/investments_settings_section.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/category.dart';
 import '../../data/models/holding.dart';
@@ -38,8 +40,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _maybeScheduleNavReminder());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _maybeScheduleNavReminder(),
+    );
   }
 
   Future<void> _maybeScheduleNavReminder() async {
@@ -50,10 +53,12 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       if (!s.navReminderEnabled) return;
       final holdings = await ref.read(holdingsProvider.future);
       final overdue = holdings
-          .where((h) =>
-              h.valuationMode == 'nav' &&
-              (h.navUpdatedAt == null ||
-                  DateTime.now().difference(h.navUpdatedAt!).inDays > 35))
+          .where(
+            (h) =>
+                h.valuationMode == 'nav' &&
+                (h.navUpdatedAt == null ||
+                    DateTime.now().difference(h.navUpdatedAt!).inDays > 35),
+          )
           .toList();
       if (overdue.isEmpty) return;
       await NotificationService.scheduleMonthlyReminder(
@@ -101,10 +106,15 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (mounted) {
       setState(() => _refreshing = false);
       if (!silent) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(ok == 0
-                ? l10n.invPricesFetchFailed
-                : l10n.invPricesUpdated(ok, holdings.length))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ok == 0
+                  ? l10n.invPricesFetchFailed
+                  : l10n.invPricesUpdated(ok, holdings.length),
+            ),
+          ),
+        );
       }
     }
   }
@@ -129,13 +139,16 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
         content: Text(l10n.invDeleteConfirm(h.ticker)),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(
-                  backgroundColor: context.app.colors.expense),
-              child: Text(l10n.commonDelete)),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.app.colors.expense,
+            ),
+            child: Text(l10n.commonDelete),
+          ),
         ],
       ),
     );
@@ -195,7 +208,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.refresh),
           ),
         ],
@@ -209,14 +223,21 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       body: portfolioAsync.when(
         loading: () => const LoadingState(),
         error: (e, _) => ErrorState(
-            message: l.invLoadError,
-            onRetry: () => ref.invalidate(portfolioProvider)),
+          message: l.invLoadError,
+          onRetry: () => ref.invalidate(portfolioProvider),
+        ),
         data: (p) {
           if (p.valuations.isEmpty) {
-            return EmptyState(
-              icon: Icons.trending_up,
-              title: l.invEmptyTitle,
-              message: l.invEmptyMessage,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+              children: [
+                const InvestmentsSettingsSection(),
+                EmptyState(
+                  icon: Icons.trending_up,
+                  title: l.invEmptyTitle,
+                  message: l.invEmptyMessage,
+                ),
+              ],
             );
           }
           final prices =
@@ -244,6 +265,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
             children: [
+              const InvestmentsSettingsSection(),
               Card(
                 color: app.colors.hero,
                 child: Padding(
@@ -251,39 +273,47 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l.invPortfolioValue,
-                          style: TextStyle(
-                              color: app.colors.onHero.withValues(alpha: 0.8),
-                              fontSize: 12)),
+                      Text(
+                        l.invPortfolioValue,
+                        style: TextStyle(
+                          color: app.colors.onHero.withValues(alpha: 0.8),
+                          fontSize: 12,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(_money(p.marketValueBps),
-                          style: TextStyle(
-                              color: app.colors.onHero,
-                              fontSize: 26,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                              fontWeight: FontWeight.bold)),
+                      Text(
+                        _money(p.marketValueBps),
+                        style: TextStyle(
+                          color: app.colors.onHero,
+                          fontSize: 26,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         l.invPortfolioToday(
-                            '${dayPositive ? '+' : ''}${_money(p.dayChangeBps)}',
-                            '${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}'),
+                          '${dayPositive ? '+' : ''}${_money(p.dayChangeBps)}',
+                          '${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}',
+                        ),
                         style: TextStyle(
-                            color: dayPositive
-                                ? app.colors.income
-                                : app.colors.expense,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600),
+                          color: dayPositive
+                              ? app.colors.income
+                              : app.colors.expense,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       if (lastAsOf != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text(l.invUpdatedAgo(_ago(lastAsOf)),
-                              style: TextStyle(
-                                  color:
-                                      app.colors.onHero.withValues(alpha: 0.6),
-                                  fontSize: 11)),
+                          child: Text(
+                            l.invUpdatedAgo(_ago(lastAsOf)),
+                            style: TextStyle(
+                              color: app.colors.onHero.withValues(alpha: 0.6),
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -294,20 +324,27 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                 Card(
                   child: Padding(
                     padding: EdgeInsets.all(app.spacing.md),
-                    child: Row(children: [
-                      Icon(Icons.info_outline,
-                          color: app.colors.warning, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          overdueNav.first.holding.navUpdatedAt == null
-                              ? l.invOverdueNav(overdueNav.first.holding.name)
-                              : '${l.invOverdueNav(overdueNav.first.holding.name)} ${l.invOverdueLastDays(DateTime.now().difference(overdueNav.first.holding.navUpdatedAt!).inDays)}',
-                          style: TextStyle(
-                              fontSize: 12, color: app.colors.warning),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          color: app.colors.warning,
+                          size: 18,
                         ),
-                      ),
-                    ]),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            overdueNav.first.holding.navUpdatedAt == null
+                                ? l.invOverdueNav(overdueNav.first.holding.name)
+                                : '${l.invOverdueNav(overdueNav.first.holding.name)} ${l.invOverdueLastDays(DateTime.now().difference(overdueNav.first.holding.navUpdatedAt!).inDays)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: app.colors.warning,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -320,16 +357,18 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(l.invDistributionTitle,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(
+                            l.invDistributionTitle,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                           Text(
                             '${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct.toStringAsFixed(1)}%',
                             style: TextStyle(
-                                color: p.pnlBps >= 0
-                                    ? app.colors.income
-                                    : app.colors.expense,
-                                fontWeight: FontWeight.bold),
+                              color: p.pnlBps >= 0
+                                  ? app.colors.income
+                                  : app.colors.expense,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -355,10 +394,12 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                          l.invPnlCost(
-                              _money(p.pnlBps), _money(p.costBasisBps)),
-                          style: TextStyle(
-                              fontSize: 12, color: app.colors.textSecondary)),
+                        l.invPnlCost(_money(p.pnlBps), _money(p.costBasisBps)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: app.colors.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -366,54 +407,66 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
               const SizedBox(height: 12),
               const _HistoryCard(),
               const SizedBox(height: 12),
-              Text(l.invPositionsHeader(p.valuations.length),
-                  style: TextStyle(
-                      color: app.colors.textSecondary,
-                      fontSize: 12,
-                      letterSpacing: 1.2)),
+              Text(
+                l.invPositionsHeader(p.valuations.length),
+                style: TextStyle(
+                  color: app.colors.textSecondary,
+                  fontSize: 12,
+                  letterSpacing: 1.2,
+                ),
+              ),
               const SizedBox(height: 6),
               for (final v in p.valuations)
                 Card(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   child: InkWell(
                     onTap: () => _editHolding(v.holding),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               _AssetAvatar(
-                                  ticker: v.holding.ticker,
-                                  name: v.holding.name),
+                                ticker: v.holding.ticker,
+                                name: v.holding.name,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                        v.holding.ticker.isEmpty
-                                            ? v.holding.name
-                                            : v.holding.ticker,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14)),
+                                      v.holding.ticker.isEmpty
+                                          ? v.holding.name
+                                          : v.holding.ticker,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      ),
+                                    ),
                                     Text(
-                                        v.holding.ticker.isEmpty
-                                            ? (v.mode == 'nav'
+                                      v.holding.ticker.isEmpty
+                                          ? (v.mode == 'nav'
                                                 ? '${(v.holding.quantityBps / 10000).toStringAsFixed(2)} cuotas'
                                                 : 'Manual')
-                                            : '${v.holding.name} · ${(v.weight * 100).toStringAsFixed(0)}%',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            fontSize: 11,
-                                            color: app.colors.textSecondary)),
+                                          : '${v.holding.name} · ${(v.weight * 100).toStringAsFixed(0)}%',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: app.colors.textSecondary,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -437,25 +490,32 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                                 itemBuilder: (_) => [
                                   if (v.mode == 'market')
                                     PopupMenuItem(
-                                        value: 'lotes',
-                                        child: Text(l.invLotManage)),
+                                      value: 'lotes',
+                                      child: Text(l.invLotManage),
+                                    ),
                                   if (v.mode == 'nav')
                                     PopupMenuItem(
-                                        value: 'nav',
-                                        child: Text(l.invUpdateNavShort)),
+                                      value: 'nav',
+                                      child: Text(l.invUpdateNavShort),
+                                    ),
                                   if (v.mode == 'nav')
                                     PopupMenuItem(
-                                        value: 'ap',
-                                        child: Text(l.invRegisterContribution)),
+                                      value: 'ap',
+                                      child: Text(l.invRegisterContribution),
+                                    ),
                                   if (v.mode == 'manual')
                                     PopupMenuItem(
-                                        value: 'man',
-                                        child: Text(l.invUpdateValue)),
+                                      value: 'man',
+                                      child: Text(l.invUpdateValue),
+                                    ),
                                   PopupMenuItem(
-                                      value: 'edit', child: Text(l.commonEdit)),
+                                    value: 'edit',
+                                    child: Text(l.commonEdit),
+                                  ),
                                   PopupMenuItem(
-                                      value: 'del',
-                                      child: Text(l.commonDelete)),
+                                    value: 'del',
+                                    child: Text(l.commonDelete),
+                                  ),
                                 ],
                               ),
                             ],
@@ -465,13 +525,14 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text(_money(v.marketValueBps),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures()
-                                      ])),
+                              Text(
+                                _money(v.marketValueBps),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
@@ -479,32 +540,41 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                                     '${v.pnlBps >= 0 ? '+' : ''}${_money(v.pnlBps)} '
                                     '(${v.pnlPct >= 0 ? '+' : ''}${v.pnlPct.toStringAsFixed(1)}%)',
                                     style: TextStyle(
-                                        fontSize: 11,
-                                        color: v.pnlBps >= 0
-                                            ? app.colors.income
-                                            : app.colors.expense),
+                                      fontSize: 11,
+                                      color: v.pnlBps >= 0
+                                          ? app.colors.income
+                                          : app.colors.expense,
+                                    ),
                                   ),
                                   if (prices.containsKey(
-                                      v.holding.ticker.toUpperCase()))
-                                    Builder(builder: (_) {
-                                      final snap = prices[
-                                          v.holding.ticker.toUpperCase()]!;
-                                      final dayBps = v.marketValueBps *
-                                          snap.changePctBps ~/
-                                          10000;
-                                      final dayPct = snap.changePctBps / 100.0;
-                                      final up = dayBps >= 0;
-                                      return Text(
-                                        l.invPortfolioToday(
+                                    v.holding.ticker.toUpperCase(),
+                                  ))
+                                    Builder(
+                                      builder: (_) {
+                                        final snap =
+                                            prices[v.holding.ticker
+                                                .toUpperCase()]!;
+                                        final dayBps =
+                                            v.marketValueBps *
+                                            snap.changePctBps ~/
+                                            10000;
+                                        final dayPct =
+                                            snap.changePctBps / 100.0;
+                                        final up = dayBps >= 0;
+                                        return Text(
+                                          l.invPortfolioToday(
                                             '${up ? '+' : ''}${_money(dayBps)}',
-                                            '${up ? '+' : ''}${dayPct.toStringAsFixed(2)}'),
-                                        style: TextStyle(
+                                            '${up ? '+' : ''}${dayPct.toStringAsFixed(2)}',
+                                          ),
+                                          style: TextStyle(
                                             fontSize: 10,
                                             color: up
                                                 ? app.colors.income
-                                                : app.colors.expense),
-                                      );
-                                    }),
+                                                : app.colors.expense,
+                                          ),
+                                        );
+                                      },
+                                    ),
                                 ],
                               ),
                             ],
@@ -544,32 +614,43 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
           title: Text(l10n.invRegisterDividend),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
                 controller: tkrCtrl,
-                decoration:
-                    InputDecoration(labelText: l10n.invFieldTickerOptional)),
-            TextField(
-                controller: amtCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                    labelText: l10n.commonAmount, prefixText: r'$ ')),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.invDividendRecurringTitle),
-              subtitle: Text(l10n.invDividendRecurringSub),
-              value: recurrent,
-              onChanged: (v) => setSt(() => recurrent = v),
-            ),
-          ]),
+                  labelText: l10n.invFieldTickerOptional,
+                ),
+              ),
+              TextField(
+                controller: amtCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.commonAmount,
+                  prefixText: r'$ ',
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.invDividendRecurringTitle),
+                subtitle: Text(l10n.invDividendRecurringSub),
+                value: recurrent,
+                onChanged: (v) => setSt(() => recurrent = v),
+              ),
+            ],
+          ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.commonSave)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonSave),
+            ),
           ],
         ),
       ),
@@ -594,20 +675,25 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       );
     } else {
       final txnRepo = await ref.read(transactionRepoProvider.future);
-      await txnRepo.insert(Transaction(
-        date: DateTime.now(),
-        amountBps: amt.shift(4).toBigInt().toInt(),
-        type: TransactionType.income,
-        categoryId: catId,
-        description: desc,
-      ));
+      await txnRepo.insert(
+        Transaction(
+          date: DateTime.now(),
+          amountBps: amt.shift(4).toBigInt().toInt(),
+          type: TransactionType.income,
+          categoryId: catId,
+          description: desc,
+        ),
+      );
     }
     ref.invalidate(dashboardProvider);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(recurrent
-              ? l10n.invDividendSavedRecurring
-              : l10n.invDividendSaved)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            recurrent ? l10n.invDividendSavedRecurring : l10n.invDividendSaved,
+          ),
+        ),
+      );
     }
   }
 
@@ -624,39 +710,52 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
           title: Text(l10n.invRegisterSale),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<int>(
-              value: hid,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.invFieldAsset),
-              items: [
-                for (final h in holdings)
-                  DropdownMenuItem(
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<int>(
+                value: hid,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.invFieldAsset),
+                items: [
+                  for (final h in holdings)
+                    DropdownMenuItem(
                       value: h.id,
                       child: Text(
-                          '${h.ticker} (${(h.quantityBps / 10000).toStringAsFixed(2)})')),
-              ],
-              onChanged: (v) => setSt(() => hid = v),
-            ),
-            TextField(
+                        '${h.ticker} (${(h.quantityBps / 10000).toStringAsFixed(2)})',
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setSt(() => hid = v),
+              ),
+              TextField(
                 controller: qtyCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: l10n.invFieldQtyToSell)),
-            TextField(
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: l10n.invFieldQtyToSell),
+              ),
+              TextField(
                 controller: priceCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
-                    labelText: l10n.invFieldSalePrice, prefixText: r'$ ')),
-          ]),
+                  labelText: l10n.invFieldSalePrice,
+                  prefixText: r'$ ',
+                ),
+              ),
+            ],
+          ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.invSell)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.invSell),
+            ),
           ],
         ),
       ),
@@ -677,52 +776,70 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     h.quantityBps -= soldQty;
     await hRepo.update(h);
     final txnRepo = await ref.read(transactionRepoProvider.future);
-    final invCat =
-        await _ensureCategory('Inversiones', TransactionType.expense);
+    final invCat = await _ensureCategory(
+      'Inversiones',
+      TransactionType.expense,
+    );
     if (costSold > 0) {
-      await txnRepo.insert(Transaction(
-        date: DateTime.now(),
-        amountBps: costSold,
-        type: TransactionType.income,
-        categoryId: invCat,
-        description: 'Venta ${h.ticker} (capital)',
-        isTransfer: true,
-        holdingId: h.id,
-      ));
+      await txnRepo.insert(
+        Transaction(
+          date: DateTime.now(),
+          amountBps: costSold,
+          type: TransactionType.income,
+          categoryId: invCat,
+          description: 'Venta ${h.ticker} (capital)',
+          isTransfer: true,
+          holdingId: h.id,
+        ),
+      );
     }
     if (gain > 0) {
       final gc = await _ensureCategory(
-          'Ganancias de inversión', TransactionType.income);
-      await txnRepo.insert(Transaction(
-        date: DateTime.now(),
-        amountBps: gain,
-        type: TransactionType.income,
-        categoryId: gc,
-        description: 'Plusvalía ${h.ticker}',
-        holdingId: h.id,
-      ));
+        'Ganancias de inversión',
+        TransactionType.income,
+      );
+      await txnRepo.insert(
+        Transaction(
+          date: DateTime.now(),
+          amountBps: gain,
+          type: TransactionType.income,
+          categoryId: gc,
+          description: 'Plusvalía ${h.ticker}',
+          holdingId: h.id,
+        ),
+      );
     } else if (gain < 0) {
       final lc = await _ensureCategory(
-          'Pérdidas de inversión', TransactionType.expense);
-      await txnRepo.insert(Transaction(
-        date: DateTime.now(),
-        amountBps: -gain,
-        type: TransactionType.expense,
-        categoryId: lc,
-        description: 'Pérdida ${h.ticker}',
-        holdingId: h.id,
-      ));
+        'Pérdidas de inversión',
+        TransactionType.expense,
+      );
+      await txnRepo.insert(
+        Transaction(
+          date: DateTime.now(),
+          amountBps: -gain,
+          type: TransactionType.expense,
+          categoryId: lc,
+          description: 'Pérdida ${h.ticker}',
+          holdingId: h.id,
+        ),
+      );
     }
     ref.invalidate(holdingsProvider);
     ref.invalidate(portfolioProvider);
     ref.invalidate(dashboardProvider);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(gain == 0
-              ? l10n.invSaleRegistered
-              : l10n.invSaleRegisteredWith(
-                  gain > 0 ? l10n.invGain : l10n.invLoss,
-                  (gain.abs() / 10000).toStringAsFixed(2)))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            gain == 0
+                ? l10n.invSaleRegistered
+                : l10n.invSaleRegisteredWith(
+                    gain > 0 ? l10n.invGain : l10n.invLoss,
+                    (gain.abs() / 10000).toStringAsFixed(2),
+                  ),
+          ),
+        ),
+      );
     }
   }
 
@@ -745,8 +862,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       Colors.deepPurpleAccent,
       Colors.orangeAccent,
     ];
-    final entries =
-        p.allocationByClass.entries.where((e) => e.value > 0).toList();
+    final entries = p.allocationByClass.entries
+        .where((e) => e.value > 0)
+        .toList();
     final total = entries.fold<int>(0, (a, e) => a + e.value);
     if (total <= 0) return [];
     var i = 0;
@@ -763,8 +881,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
 
   Widget _legend(PortfolioSummary p, AppTheme app) {
     final total = p.marketValueBps;
-    final entries =
-        p.allocationByClass.entries.where((e) => e.value > 0).toList();
+    final entries = p.allocationByClass.entries
+        .where((e) => e.value > 0)
+        .toList();
     final colors = [
       app.colors.primary,
       app.colors.income,
@@ -781,18 +900,23 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
         for (final e in entries)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(children: [
-              Container(
-                  width: 10, height: 10, color: colors[i++ % colors.length]),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  '${e.key} ${total <= 0 ? 0 : (e.value / total * 100).toStringAsFixed(0)}%',
-                  style: const TextStyle(fontSize: 11),
-                  overflow: TextOverflow.ellipsis,
+            child: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  color: colors[i++ % colors.length],
                 ),
-              ),
-            ]),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${e.key} ${total <= 0 ? 0 : (e.value / total * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(fontSize: 11),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
     );
@@ -813,7 +937,8 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final app = context.app;
-    final hist = ref.watch(priceHistoryProvider).asData?.value ??
+    final hist =
+        ref.watch(priceHistoryProvider).asData?.value ??
         const <PriceSnapshot>[];
     final holdings =
         ref.watch(holdingsProvider).asData?.value ?? const <Holding>[];
@@ -832,13 +957,17 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l.invHistoryTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text('${ret >= 0 ? '+' : ''}${ret.toStringAsFixed(1)}%',
-                    style: TextStyle(
-                        color:
-                            ret >= 0 ? app.colors.income : app.colors.expense,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  l.invHistoryTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '${ret >= 0 ? '+' : ''}${ret.toStringAsFixed(1)}%',
+                  style: TextStyle(
+                    color: ret >= 0 ? app.colors.income : app.colors.expense,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -857,21 +986,27 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
             if (pts.length < 2)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(l.invHistoryEmpty,
-                    style: TextStyle(
-                        fontSize: 12, color: app.colors.textSecondary)),
+                child: Text(
+                  l.invHistoryEmpty,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: app.colors.textSecondary,
+                  ),
+                ),
               )
             else
               SizedBox(
                 height: 120,
                 child: LineChart(
                   LineChartData(
-                    minY: pts
+                    minY:
+                        pts
                             .map((p) => p.valueBps)
                             .reduce((a, b) => a < b ? a : b)
                             .toDouble() *
                         0.98,
-                    maxY: (pts
+                    maxY:
+                        (pts
                                 .map((p) => p.valueBps)
                                 .reduce((a, b) => a > b ? a : b)
                                 .toDouble() *
@@ -918,7 +1053,7 @@ class _AssetAvatar extends StatelessWidget {
     final label = src.isEmpty
         ? '?'
         : (src.length >= 2 ? src.substring(0, 2) : src.substring(0, 1))
-            .toUpperCase();
+              .toUpperCase();
     final palette = [
       Colors.teal,
       Colors.indigo,
@@ -932,9 +1067,14 @@ class _AssetAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: 18,
       backgroundColor: color.withValues(alpha: 0.9),
-      child: Text(label,
-          style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
+      ),
     );
   }
 }

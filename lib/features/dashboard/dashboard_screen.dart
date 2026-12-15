@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/skeleton.dart';
 import '../../shared/widgets/noova_logo.dart';
@@ -72,8 +73,9 @@ class DashboardScreen extends ConsumerWidget {
         child: dashboardAsync.when(
           loading: () => const DashboardSkeleton(),
           error: (e, _) => ErrorState(
-              message: l10n.dashLoadError,
-              onRetry: () => ref.invalidate(dashboardProvider)),
+            message: l10n.dashLoadError,
+            onRetry: () => ref.invalidate(dashboardProvider),
+          ),
           data: (d) {
             return RefreshIndicator(
               onRefresh: () async => ref.invalidate(dashboardProvider),
@@ -102,11 +104,14 @@ class DashboardScreen extends ConsumerWidget {
                   if (d.hasTransactions) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                      child: Text(l10n.dashSectionComparativas,
-                          style: TextStyle(
-                              color: context.app.colors.textSecondary,
-                              fontSize: 12,
-                              letterSpacing: 1.5)),
+                      child: Text(
+                        l10n.dashSectionComparativas,
+                        style: TextStyle(
+                          color: context.app.colors.textSecondary,
+                          fontSize: 12,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
                     ),
                     ComparativesCard(
                       result: d.comparatives,
@@ -133,7 +138,7 @@ class _GlobalBudgetCard extends StatelessWidget {
     final pct = data.globalBudget == Decimal.zero
         ? 0
         : (data.globalSpent.shift(4).toBigInt().toInt() * 100) ~/
-            data.globalBudget.shift(4).toBigInt().toInt();
+              data.globalBudget.shift(4).toBigInt().toInt();
     final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
@@ -144,8 +149,10 @@ class _GlobalBudgetCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.dashGlobalBudget,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  l10n.dashGlobalBudget,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 Text(
                   '${MoneyFormat.format(data.globalSpent)} / ${MoneyFormat.format(data.globalBudget)}',
                   style: const TextStyle(fontSize: 13),
@@ -157,40 +164,51 @@ class _GlobalBudgetCard extends StatelessWidget {
               value: (pct / 100).clamp(0.0, 1.0),
               minHeight: 8,
               borderRadius: AppRadii.standard.brXs,
-              backgroundColor:
-                  Theme.of(context).colorScheme.surfaceContainerHighest,
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest,
               color: pct >= 100
                   ? context.app.colors.expense
                   : pct >= 80
-                      ? context.app.colors.warning
-                      : context.app.colors.primary,
+                  ? context.app.colors.warning
+                  : context.app.colors.primary,
             ),
             const SizedBox(height: 4),
-            Text(l10n.dashGlobalBudgetUsed(pct),
-                style: TextStyle(
-                    fontSize: 11, color: context.app.colors.textSecondary)),
+            Text(
+              l10n.dashGlobalBudgetUsed(pct),
+              style: TextStyle(
+                fontSize: 11,
+                color: context.app.colors.textSecondary,
+              ),
+            ),
             if (data.budgetAlerts.isNotEmpty) ...[
               const SizedBox(height: 6),
               for (final a in data.budgetAlerts)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Row(children: [
-                    Icon(Icons.warning_amber_rounded,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
                         size: 15,
                         color: a.exceeded
                             ? context.app.colors.expense
-                            : context.app.colors.warning),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
+                            : context.app.colors.warning,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
                           l10n.dashBudgetAlert(a.name, a.percent, a.threshold),
                           style: TextStyle(
-                              fontSize: 11,
-                              color: a.exceeded
-                                  ? context.app.colors.expense
-                                  : context.app.colors.warning)),
-                    ),
-                  ]),
+                            fontSize: 11,
+                            color: a.exceeded
+                                ? context.app.colors.expense
+                                : context.app.colors.warning,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ],
@@ -216,11 +234,14 @@ class _InsightsSection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(l10n.dashSectionInsights,
-                style: TextStyle(
-                    color: context.app.colors.textSecondary,
-                    fontSize: 12,
-                    letterSpacing: 1.5)),
+            child: Text(
+              l10n.dashSectionInsights,
+              style: TextStyle(
+                color: context.app.colors.textSecondary,
+                fontSize: 12,
+                letterSpacing: 1.5,
+              ),
+            ),
           ),
           for (final i in insights) _InsightCard(insight: i),
         ],
@@ -260,11 +281,15 @@ class _InsightCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(insight.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    insight.title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 2),
-                  Text(insight.subtitle,
-                      style: TextStyle(fontSize: 12, color: c.textSecondary)),
+                  Text(
+                    insight.subtitle,
+                    style: TextStyle(fontSize: 12, color: c.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -296,9 +321,11 @@ class _GoalsSummary extends ConsumerWidget {
         for (final g in goals) {
           final gp = g.targetBps <= 0 ? 0.0 : (g.savedBps / g.targetBps * 100);
           if (gp >= 100) {
-            msgs.add(g.savedBps > g.targetBps
-                ? l10n.dashGoalExceeded(g.name, gp.round())
-                : l10n.dashGoalReached(g.name));
+            msgs.add(
+              g.savedBps > g.targetBps
+                  ? l10n.dashGoalExceeded(g.name, gp.round())
+                  : l10n.dashGoalReached(g.name),
+            );
           } else if (gp >= 75) {
             msgs.add(l10n.dashGoalAlmost(g.name, gp.round()));
           } else if (gp >= 50) {
@@ -314,16 +341,23 @@ class _GoalsSummary extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(children: [
-                      Icon(Icons.savings_outlined, size: 18, color: c.income),
-                      const SizedBox(width: 6),
-                      Text(l10n.dashGoalsTitle,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                    ]),
-                    Text('${(pct * 100).round()}%',
-                        style: TextStyle(
-                            color: c.textSecondary,
-                            fontWeight: FontWeight.bold)),
+                    Row(
+                      children: [
+                        Icon(Icons.savings_outlined, size: 18, color: c.income),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.dashGoalsTitle,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '${(pct * 100).round()}%',
+                      style: TextStyle(
+                        color: c.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -331,14 +365,16 @@ class _GoalsSummary extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                        l10n.dashGoalsOf(
-                            MoneyFormat.format(
-                                DecimalUtils.fromBps(totalSaved)),
-                            MoneyFormat.format(
-                                DecimalUtils.fromBps(totalTarget))),
-                        style: const TextStyle(fontSize: 13)),
-                    Text(l10n.dashGoalsCount(goals.length),
-                        style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                      l10n.dashGoalsOf(
+                        MoneyFormat.format(DecimalUtils.fromBps(totalSaved)),
+                        MoneyFormat.format(DecimalUtils.fromBps(totalTarget)),
+                      ),
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                    Text(
+                      l10n.dashGoalsCount(goals.length),
+                      style: TextStyle(fontSize: 11, color: c.textSecondary),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -346,24 +382,34 @@ class _GoalsSummary extends ConsumerWidget {
                   value: pct,
                   minHeight: 8,
                   borderRadius: AppRadii.standard.brXs,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.surfaceContainerHighest,
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHighest,
                   color: c.income,
                 ),
                 if (msgs.isNotEmpty) const SizedBox(height: 8),
                 for (final m in msgs)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Row(children: [
-                      Icon(Icons.emoji_events_outlined,
-                          size: 15, color: c.primary),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(m,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.emoji_events_outlined,
+                          size: 15,
+                          color: c.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            m,
                             style: TextStyle(
-                                fontSize: 11, color: c.textSecondary)),
-                      ),
-                    ]),
+                              fontSize: 11,
+                              color: c.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -375,15 +421,38 @@ class _GoalsSummary extends ConsumerWidget {
   }
 }
 
-class _UpcomingPaymentsCard extends StatelessWidget {
+class _UpcomingPaymentsCard extends ConsumerWidget {
   final List<UpcomingPayment> upcoming;
   const _UpcomingPaymentsCard({required this.upcoming});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final app = context.app;
     final l10n = AppLocalizations.of(context);
-    if (upcoming.isEmpty) return const SizedBox.shrink();
+    final loans = ref.watch(loansListProvider).valueOrNull ?? const [];
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final in7 = start.add(const Duration(days: 7));
+    final merged = <UpcomingPayment>[...upcoming];
+    for (final e in loans) {
+      if (e.loan.estado != EstadoPrestamo.activo) continue;
+      final dia = e.loan.diaPago.clamp(1, 28);
+      var next = DateTime(start.year, start.month, dia);
+      if (next.isBefore(start)) {
+        next = DateTime(start.year, start.month + 1, dia);
+      }
+      if (!next.isAfter(in7)) {
+        merged.add(
+          UpcomingPayment(
+            next,
+            '${e.loan.nombre} · cuota',
+            e.plan.cuotaVigente,
+            false,
+          ),
+        );
+      }
+    }
+    merged.sort((a, b) => a.date.compareTo(b.date));
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Padding(
@@ -391,40 +460,68 @@ class _UpcomingPaymentsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.dashSectionUpcoming,
-                style: TextStyle(
-                    color: app.colors.textSecondary,
-                    fontSize: 11,
-                    letterSpacing: 1.2)),
+            Text(
+              l10n.dashSectionUpcoming,
+              style: TextStyle(
+                color: app.colors.textSecondary,
+                fontSize: 11,
+                letterSpacing: 1.2,
+              ),
+            ),
             SizedBox(height: app.spacing.xs),
-            _UpcomingHeatmap(upcoming: upcoming),
-            SizedBox(height: app.spacing.xs),
-            for (final p in upcoming.take(5))
+            if (merged.isEmpty)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 46,
-                      child: Text('${p.date.day}/${p.date.month}',
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  tr(
+                    context,
+                    'Sin pagos próximos en los próximos 7 días',
+                    'No upcoming payments in the next 7 days',
+                  ),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: app.colors.textSecondary,
+                  ),
+                ),
+              )
+            else ...[
+              _UpcomingHeatmap(upcoming: merged),
+              SizedBox(height: app.spacing.xs),
+              for (final p in merged.take(5))
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 46,
+                        child: Text(
+                          '${p.date.day}/${p.date.month}',
                           style: TextStyle(
-                              fontSize: 11, color: app.colors.textSecondary)),
-                    ),
-                    Expanded(
-                      child: Text(p.label,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                    Text(
-                      '${p.isIncome ? '+' : '-'}${MoneyFormat.format(p.amount)}',
-                      style: TextStyle(
+                            fontSize: 11,
+                            color: app.colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          p.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        '${p.isIncome ? '+' : '-'}${MoneyFormat.format(p.amount)}',
+                        style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: p.isIncome
                               ? app.colors.income
-                              : app.colors.expense),
-                    ),
-                  ],
+                              : app.colors.expense,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+            ],
           ],
         ),
       ),
@@ -461,23 +558,31 @@ class _UpcomingHeatmap extends StatelessWidget {
                     height: 22,
                     decoration: BoxDecoration(
                       borderRadius: app.radii.brXs,
-                      color: perDay.containsKey(
-                              '${start.add(Duration(days: i)).year}-${start.add(Duration(days: i)).month}-${start.add(Duration(days: i)).day}')
+                      color:
+                          perDay.containsKey(
+                            '${start.add(Duration(days: i)).year}-${start.add(Duration(days: i)).month}-${start.add(Duration(days: i)).day}',
+                          )
                           ? app.colors.expense.withValues(
-                              alpha: 0.25 +
+                              alpha:
+                                  0.25 +
                                   0.75 *
                                       ((perDay['${start.add(Duration(days: i)).year}-${start.add(Duration(days: i)).month}-${start.add(Duration(days: i)).day}'] ??
                                               0) /
-                                          (maxV <= 0 ? 1 : maxV)))
+                                          (maxV <= 0 ? 1 : maxV)),
+                            )
                           : Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
+                                .colorScheme
+                                .surfaceContainerHighest,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(wd[start.add(Duration(days: i)).weekday - 1],
-                      style: TextStyle(
-                          fontSize: 9, color: app.colors.textSecondary)),
+                  Text(
+                    wd[start.add(Duration(days: i)).weekday - 1],
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: app.colors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -495,11 +600,19 @@ class _LoansEntryCard extends StatelessWidget {
     final app = context.app;
     return Card(
       child: ListTile(
-        leading:
-            Icon(Icons.account_balance_outlined, color: app.colors.primary),
+        leading: Icon(
+          Icons.account_balance_outlined,
+          color: app.colors.primary,
+        ),
         title: Text(tr(context, 'Préstamos', 'Loans')),
-        subtitle: Text(tr(context, 'Agrega y controla tus préstamos', 'Add and manage your loans'),
-            style: TextStyle(fontSize: 12)),
+        subtitle: Text(
+          tr(
+            context,
+            'Agrega y controla tus préstamos',
+            'Add and manage your loans',
+          ),
+          style: TextStyle(fontSize: 12),
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/loans'),
       ),
@@ -517,14 +630,9 @@ class _InvestmentsCards extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final invOn = ref.watch(investmentsEnabledProvider);
     final loansOn = ref.watch(loansEnabledProvider);
-    final debt = ref.watch(loansDebtProvider).maybeWhen(
-          data: (v) => v,
-          orElse: () => Decimal.zero,
-        );
-    final loanEntries = ref.watch(loansListProvider).maybeWhen(
-          data: (v) => v,
-          orElse: () => const <LoanListEntry>[],
-        );
+    final debt = ref
+        .watch(loansDebtProvider)
+        .maybeWhen(data: (v) => v, orElse: () => Decimal.zero);
 
     final widgets = <Widget>[];
 
@@ -540,40 +648,49 @@ class _InvestmentsCards extends ConsumerWidget {
           final dayTxt =
               '${dayPositive ? '+' : ''}${MoneyFormat.format(DecimalUtils.fromBps(p.dayChangeBps))} '
               '(${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}%)';
-          widgets.add(Card(
-            child: ListTile(
-              leading: Icon(Icons.trending_up, color: app.colors.primary),
-              title: Text(l10n.dashInvestments),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.dashInvestmentValue(MoneyFormat.format(invValue)),
-                      style: const TextStyle(fontSize: 12)),
-                  Text(l10n.dashInvestmentToday(dayTxt),
+          widgets.add(
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.trending_up, color: app.colors.primary),
+                title: Text(l10n.dashInvestments),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dashInvestmentValue(MoneyFormat.format(invValue)),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      l10n.dashInvestmentToday(dayTxt),
                       style: TextStyle(
-                          fontSize: 12,
-                          color: dayPositive
-                              ? app.colors.income
-                              : app.colors.expense)),
-                ],
+                        fontSize: 12,
+                        color: dayPositive
+                            ? app.colors.income
+                            : app.colors.expense,
+                      ),
+                    ),
+                  ],
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/investments'),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/investments'),
             ),
-          ));
+          );
         },
         orElse: () {},
       );
-      widgets.add(NetWorthCard(
-          cash: cash, invValue: invValue, debt: loansOn ? debt : Decimal.zero));
+      widgets.add(
+        NetWorthCard(
+          cash: cash,
+          invValue: invValue,
+          debt: loansOn ? debt : Decimal.zero,
+        ),
+      );
     }
 
     if (loansOn) {
       if (debt > Decimal.zero) {
         widgets.add(DebtCard(debt: debt, onTap: () => context.push('/loans')));
-        if (loanEntries.isNotEmpty) {
-          widgets.add(_LoanBreakdownCard(entries: loanEntries));
-        }
       } else {
         widgets.add(const _LoansEntryCard());
       }
@@ -597,11 +714,19 @@ class _RetirementCard extends ConsumerWidget {
         if (r == null || !r.valid) {
           return Card(
             child: ListTile(
-              leading: Icon(Icons.beach_access_outlined,
-                  color: app.colors.primary),
+              leading: Icon(
+                Icons.beach_access_outlined,
+                color: app.colors.primary,
+              ),
               title: const Text('Mi Retiro'),
-              subtitle: Text(tr(context, 'Simula y compara productos privados de retiro', 'Simulate and compare private retirement products'),
-                  style: TextStyle(fontSize: 12)),
+              subtitle: Text(
+                tr(
+                  context,
+                  'Simula y compara productos privados de retiro',
+                  'Simulate and compare private retirement products',
+                ),
+                style: TextStyle(fontSize: 12),
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/retirement'),
             ),
@@ -609,99 +734,25 @@ class _RetirementCard extends ConsumerWidget {
         }
         return Card(
           child: ListTile(
-            leading: Icon(Icons.beach_access_outlined,
-                color: app.colors.primary),
+            leading: Icon(
+              Icons.beach_access_outlined,
+              color: app.colors.primary,
+            ),
             title: const Text('Mi Retiro'),
             subtitle: Text(
-                tr(context, 'Preparación ${r.readiness}/100 · Capital proyectado ${MoneyFormat.format(r.capitalProyectado)}', 'Readiness ${r.readiness}/100 · Projected capital ${MoneyFormat.format(r.capitalProyectado)}'),
-                style: const TextStyle(fontSize: 12)),
+              tr(
+                context,
+                'Preparación ${r.readiness}/100 · Capital proyectado ${MoneyFormat.format(r.capitalProyectado)}',
+                'Readiness ${r.readiness}/100 · Projected capital ${MoneyFormat.format(r.capitalProyectado)}',
+              ),
+              style: const TextStyle(fontSize: 12),
+            ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/retirement'),
           ),
         );
       },
       orElse: () => const SizedBox.shrink(),
-    );
-  }
-}
-
-class _LoanBreakdownCard extends ConsumerWidget {
-  final List<LoanListEntry> entries;
-  const _LoanBreakdownCard({required this.entries});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final app = context.app;
-    final byType = <LoanType, Decimal>{};
-    for (final e in entries) {
-      if (e.loan.estado == EstadoPrestamo.activo) {
-        byType[e.loan.tipo] = (byType[e.loan.tipo] ?? Decimal.zero) + e.saldoActual;
-      }
-    }
-    final equity = ref.watch(loansEquityProvider).maybeWhen(
-          data: (v) => v,
-          orElse: () => Decimal.zero,
-        );
-    final sorted = byType.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final total = entries.fold<Decimal>(
-        Decimal.zero,
-        (a, e) => e.loan.estado == EstadoPrestamo.activo
-            ? a + e.saldoActual
-            : a);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.account_balance_outlined,
-                    size: 18, color: app.colors.primary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(tr(context, 'Deuda por tipo', 'Debt by type'),
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                ),
-                Text(MoneyFormat.format(total),
-                    style: TextStyle(fontSize: 12, color: app.colors.warning)),
-              ],
-            ),
-            const SizedBox(height: 4),
-            for (final row in sorted.take(3))
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(loanTypeLabel(context, row.key),
-                          style: TextStyle(
-                              fontSize: 11, color: app.colors.textSecondary)),
-                    ),
-                    Text(MoneyFormat.format(row.value),
-                        style: const TextStyle(fontSize: 11)),
-                  ],
-                ),
-              ),
-            if (equity != Decimal.zero) ...[
-              const Divider(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(tr(context, 'Equity de garantías', 'Collateral equity'),
-                        style: TextStyle(fontSize: 11)),
-                  ),
-                  Text(MoneyFormat.format(equity),
-                      style: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.w700)),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

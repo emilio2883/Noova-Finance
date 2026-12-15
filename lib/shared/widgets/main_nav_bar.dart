@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../core/utils/i18n_lite.dart';
 import '../../data/providers.dart';
 import '../../features/voice/voice_entry_sheet.dart';
@@ -54,13 +55,17 @@ class MainNavBar extends ConsumerWidget {
                     context,
                     title: l10n.navNivel101,
                     items: [
-                      _HubItem(Icons.pie_chart_outline, l10n.navPresupuestos,
-                          '/budgets'),
+                      _HubItem(
+                        Icons.pie_chart_outline,
+                        l10n.navPresupuestos,
+                        '/budgets',
+                      ),
                       _HubItem(Icons.savings_outlined, l10n.navMetas, '/goals'),
                       _HubItem(
-                          Icons.subscriptions_outlined,
-                          tr(context, 'Suscripciones', 'Subscriptions'),
-                          '/subscriptions'),
+                        Icons.subscriptions_outlined,
+                        tr(context, 'Suscripciones', 'Subscriptions'),
+                        '/subscriptions',
+                      ),
                     ],
                   ),
                 ),
@@ -68,8 +73,9 @@ class MainNavBar extends ConsumerWidget {
               _CenterHome(
                 selected: location.startsWith('/dashboard'),
                 onTap: () => context.go('/dashboard'),
-                onLongPress:
-                    voiceEnabled ? () => startVoiceEntry(context, ref) : null,
+                onLongPress: voiceEnabled
+                    ? () => startVoiceEntry(context, ref)
+                    : null,
               ),
               Expanded(
                 child: _NavItem(
@@ -82,17 +88,24 @@ class MainNavBar extends ConsumerWidget {
                     title: l10n.navNivelPro,
                     items: [
                       _HubItem(
-                          Icons.account_balance_outlined,
-                          tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
-                          '/loans'),
+                        Icons.account_balance_outlined,
+                        tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
+                        '/loans',
+                      ),
                       _HubItem(
-                          Icons.beach_access_outlined,
-                          tr(context, 'Mi Retiro', 'My Retirement'),
-                          '/retirement'),
+                        Icons.beach_access_outlined,
+                        tr(context, 'Mi Retiro', 'My Retirement'),
+                        '/retirement',
+                      ),
                       _HubItem(
-                          Icons.trending_up,
-                          tr(context, 'Inversiones', 'Investments'),
-                          '/investments'),
+                        Icons.trending_up,
+                        tr(
+                          context,
+                          'Inversiones y Portafolio',
+                          'Investments & Portfolio',
+                        ),
+                        '/investments',
+                      ),
                     ],
                   ),
                 ),
@@ -155,15 +168,21 @@ class _NavItem extends StatelessWidget {
                     top: -4,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 4, vertical: 1),
+                        horizontal: 4,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
-                          color: c.expense,
-                          borderRadius: context.app.radii.brSm),
-                      child: Text('$badge',
-                          style: const TextStyle(
-                              fontSize: 9,
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold)),
+                        color: c.expense,
+                        borderRadius: context.app.radii.brSm,
+                      ),
+                      child: Text(
+                        '$badge',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -171,9 +190,14 @@ class _NavItem extends StatelessWidget {
             const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(label,
-                  style: TextStyle(
-                      fontSize: 10, color: color, fontWeight: FontWeight.w500)),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: color,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ],
         ),
@@ -187,8 +211,11 @@ class _CenterHome extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
-  const _CenterHome(
-      {required this.selected, required this.onTap, this.onLongPress});
+  const _CenterHome({
+    required this.selected,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -234,14 +261,18 @@ class _HubItem {
 }
 
 /// Opens a bottom-sheet menu of features for the tapped level hub.
-void _openHub(BuildContext context,
-    {required String title, required List<_HubItem> items}) {
+void _openHub(
+  BuildContext context, {
+  required String title,
+  required List<_HubItem> items,
+}) {
   final c = context.app.colors;
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: c.surface,
     shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
     builder: (ctx) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -250,11 +281,14 @@ void _openHub(BuildContext context,
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(title,
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: c.textPrimary)),
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: c.textPrimary,
+                ),
+              ),
             ),
           ),
           for (final it in items)

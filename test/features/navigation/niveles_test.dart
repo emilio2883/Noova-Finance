@@ -8,17 +8,17 @@ import 'package:noova_finance/shared/widgets/main_nav_bar.dart';
 
 import '../../support/l10n.dart';
 
-Widget _scope(Widget child) => ProviderScope(
-      child: wrapL10n(child, theme: NoovaTheme.lightTheme),
-    );
+Widget _scope(Widget child) =>
+    ProviderScope(child: wrapL10n(child, theme: NoovaTheme.lightTheme));
 
 void main() {
   group('Barra inferior — hubs de nivel (017)', () {
-    testWidgets('Nivel 101 abre menú con Presupuestos/Metas/Suscripciones',
-        (t) async {
-      await t.pumpWidget(_scope(const Scaffold(
-        body: MainNavBar(location: '/dashboard'),
-      )));
+    testWidgets('Nivel 101 abre menú con Presupuestos/Metas/Suscripciones', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        _scope(const Scaffold(body: MainNavBar(location: '/dashboard'))),
+      );
       await t.pump();
 
       expect(find.text('Nivel 101'), findsOneWidget);
@@ -34,9 +34,9 @@ void main() {
     });
 
     testWidgets('Nivel Pro abre menú avanzado', (t) async {
-      await t.pumpWidget(_scope(const Scaffold(
-        body: MainNavBar(location: '/dashboard'),
-      )));
+      await t.pumpWidget(
+        _scope(const Scaffold(body: MainNavBar(location: '/dashboard'))),
+      );
       await t.pump();
 
       await t.tap(find.text('Nivel Pro'));
@@ -44,7 +44,7 @@ void main() {
 
       expect(find.text('Préstamos y Deudas'), findsOneWidget);
       expect(find.text('Mi Retiro'), findsOneWidget);
-      expect(find.text('Inversiones'), findsOneWidget);
+      expect(find.text('Inversiones y Portafolio'), findsOneWidget);
       expect(find.text('QR / CUFE'), findsNothing);
     });
   });

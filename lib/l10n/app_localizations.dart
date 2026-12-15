@@ -63,7 +63,7 @@ import 'app_localizations_es.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('es'),
+    Locale('es')
   ];
 
   /// No description provided for @appTitle.
@@ -926,13 +926,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsInvestmentsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Inversiones/Portafolio'**
+  /// **'Inversiones y Portafolio'**
   String get settingsInvestmentsTitle;
 
   /// No description provided for @settingsInvestmentsShow.
   ///
   /// In es, this message translates to:
-  /// **'Mostrar Inversiones en Inicio'**
+  /// **'Mostrar Inversiones y Portafolio en Inicio'**
   String get settingsInvestmentsShow;
 
   /// No description provided for @settingsInvestmentsShowSub.
@@ -956,7 +956,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsInvestmentsPortfolio.
   ///
   /// In es, this message translates to:
-  /// **'Inversiones'**
+  /// **'Abrir Inversiones y Portafolio'**
   String get settingsInvestmentsPortfolio;
 
   /// No description provided for @settingsInvestmentsPortfolioSub.
@@ -3698,7 +3698,7 @@ abstract class AppLocalizations {
   /// No description provided for @invTitle.
   ///
   /// In es, this message translates to:
-  /// **'Inversiones'**
+  /// **'Inversiones y Portafolio'**
   String get invTitle;
 
   /// No description provided for @invMovementsTooltip.
@@ -4881,9 +4881,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

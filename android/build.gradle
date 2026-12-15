@@ -32,8 +32,8 @@ subprojects {
         } else if (current instanceof String && current.contains('-')) {
             ver = current.split('-')[-1].toInteger()
         }
-        if (ver == null || ver < 34) {
-            project.android.compileSdk = 34
+        if (ver == null || ver < 36) {
+            project.android.compileSdk = 36
         }
     }
 }

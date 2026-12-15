@@ -21,7 +21,7 @@ subprojects {
         if (project.name == 'app') return
         if (!project.hasProperty('android')) return
         if (project.android.namespace == null) {
-            def manifest = new XmlSlurper().parse(
+            def manifest = new groovy.xml.XmlSlurper().parse(
                 file(project.android.sourceSets.main.manifest.srcFile))
             project.android.namespace = manifest.@package.toString()
         }

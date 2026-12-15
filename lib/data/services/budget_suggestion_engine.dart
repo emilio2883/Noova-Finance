@@ -7,10 +7,15 @@ class BudgetSuggestion {
   final Map<int, String> bucketByCategory;
   final Map<int, int> monthlyAmountBps;
 
+  /// Savings portion that has no category (because the user saves through
+  /// Metas, not expense categories). Can be converted into a SavingsGoal.
+  final int savingsTargetBps;
+
   const BudgetSuggestion({
     required this.id,
     required this.bucketByCategory,
     required this.monthlyAmountBps,
+    this.savingsTargetBps = 0,
   });
 
   int totalBps() =>
@@ -126,8 +131,9 @@ class BudgetSuggestionEngine {
     final today = now ?? DateTime.now();
     final start = DateTime(today.year, today.month - 2, 1);
     final cats = categories
-        .where((c) =>
-            c.type == TransactionType.expense && !c.isGroup && c.isActive)
+        .where(
+          (c) => c.type == TransactionType.expense && !c.isGroup && c.isActive,
+        )
         .toList();
     final avgByCat = <int, int>{};
     for (final cat in cats) {
@@ -177,6 +183,7 @@ class BudgetSuggestionEngine {
     required Map<String, int> shares,
   }) {
     final amounts = <int, int>{};
+    var unassignedSavings = 0;
     if (incomeBps <= 0) {
       return BudgetSuggestion(
         id: id,
@@ -187,10 +194,15 @@ class BudgetSuggestionEngine {
     for (final entry in shares.entries) {
       final bucket = entry.key;
       final members = categories.where((c) => buckets[c.id] == bucket).toList();
-      if (members.isEmpty) continue;
       final target = incomeBps * entry.value ~/ 10000;
-      final weightSum =
-          members.fold<int>(0, (sum, c) => sum + (avgByCat[c.id] ?? 0));
+      if (members.isEmpty) {
+        if (bucket == 'ahorro') unassignedSavings = target;
+        continue;
+      }
+      final weightSum = members.fold<int>(
+        0,
+        (sum, c) => sum + (avgByCat[c.id] ?? 0),
+      );
       for (final c in members) {
         final weight = avgByCat[c.id] ?? 0;
         final share = weightSum > 0
@@ -203,6 +215,7 @@ class BudgetSuggestionEngine {
       id: id,
       bucketByCategory: Map.of(buckets),
       monthlyAmountBps: amounts,
+      savingsTargetBps: unassignedSavings,
     );
   }
 }

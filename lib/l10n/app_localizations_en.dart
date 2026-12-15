@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -465,10 +464,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppearanceDarkModeSub => 'Turn off for light mode';
 
   @override
-  String get settingsInvestmentsTitle => 'Investments/Portfolio';
+  String get settingsInvestmentsTitle => 'Investments & Portfolio';
 
   @override
-  String get settingsInvestmentsShow => 'Show Investments on Home';
+  String get settingsInvestmentsShow => 'Show Investments & Portfolio on Home';
 
   @override
   String get settingsInvestmentsShowSub => 'Portfolio and net worth cards';
@@ -482,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Monthly reminder for funds (NAV)';
 
   @override
-  String get settingsInvestmentsPortfolio => 'Investments';
+  String get settingsInvestmentsPortfolio => 'Open Investments & Portfolio';
 
   @override
   String get settingsInvestmentsPortfolioSub => 'Portfolio, value and return';
@@ -2066,7 +2065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invTitle => 'Investments';
+  String get invTitle => 'Investments & Portfolio';
 
   @override
   String get invMovementsTooltip => 'Movements';

@@ -72,8 +72,9 @@ class _FakeCategoryRepo implements CategoryRepository {
   @override
   Future<Category?> getById(int id) async => null;
   @override
-  Future<List<int>> getSelfAndDescendantIds(int categoryId) async =>
-      [categoryId];
+  Future<List<int>> getSelfAndDescendantIds(int categoryId) async => [
+    categoryId,
+  ];
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
@@ -83,20 +84,25 @@ class _FakeTransactionRepo implements TransactionRepository {
   Future<List<Transaction>> getAll() async => const [];
   @override
   Future<List<Transaction>> getByDateRange(
-          DateTime start, DateTime end) async =>
-      const [];
+    DateTime start,
+    DateTime end,
+  ) async => const [];
   @override
   Future<List<Transaction>> getRecent({int limit = 15}) async => const [];
   @override
   Future<List<Transaction>> getUpTo(DateTime date) async => const [];
   @override
   Future<List<Transaction>> getByCategoryAndRange(
-          int categoryId, DateTime start, DateTime end) async =>
-      const [];
+    int categoryId,
+    DateTime start,
+    DateTime end,
+  ) async => const [];
   @override
   Future<Decimal> totalByCategoryAndRange(
-          int categoryId, DateTime start, DateTime end) async =>
-      Decimal.zero;
+    int categoryId,
+    DateTime start,
+    DateTime end,
+  ) async => Decimal.zero;
   @override
   Future<List<Transaction>> search(SearchFilters f) async => const [];
   @override
@@ -149,15 +155,13 @@ class _FakeSavingsGoalRepo implements SavingsGoalRepository {
 
 /// Overrides de repositorios para montar pantallas sin Isar.
 List<Override> _repos() => [
-      settingsRepoProvider.overrideWith((ref) async => _FakeSettingsRepo()),
-      categoryRepoProvider.overrideWith((ref) async => _FakeCategoryRepo()),
-      transactionRepoProvider
-          .overrideWith((ref) async => _FakeTransactionRepo()),
-      budgetRepoProvider.overrideWith((ref) async => _FakeBudgetRepo()),
-      recurringRepoProvider.overrideWith((ref) async => _FakeRecurringRepo()),
-      savingsGoalRepoProvider
-          .overrideWith((ref) async => _FakeSavingsGoalRepo()),
-    ];
+  settingsRepoProvider.overrideWith((ref) async => _FakeSettingsRepo()),
+  categoryRepoProvider.overrideWith((ref) async => _FakeCategoryRepo()),
+  transactionRepoProvider.overrideWith((ref) async => _FakeTransactionRepo()),
+  budgetRepoProvider.overrideWith((ref) async => _FakeBudgetRepo()),
+  recurringRepoProvider.overrideWith((ref) async => _FakeRecurringRepo()),
+  savingsGoalRepoProvider.overrideWith((ref) async => _FakeSavingsGoalRepo()),
+];
 
 // ── Arnés de render ─────────────────────────────────────────────────────────
 
@@ -167,8 +171,11 @@ Future<void> _frames(WidgetTester t, [int n = 12]) async {
   }
 }
 
-Widget _app(Widget child, Locale locale,
-    {List<Override> overrides = const []}) {
+Widget _app(
+  Widget child,
+  Locale locale, {
+  List<Override> overrides = const [],
+}) {
   return ProviderScope(
     overrides: overrides,
     child: wrapL10n(child, locale: locale, theme: NoovaTheme.lightTheme),
@@ -199,8 +206,11 @@ Future<void> _checkBilingual(
 
   await t.pumpWidget(_app(screen(), const Locale('es'), overrides: overrides));
   await _frames(t);
-  expect(find.textContaining(esSentinel, findRichText: true), findsWidgets,
-      reason: 'ES debe contener "$esSentinel"');
+  expect(
+    find.textContaining(esSentinel, findRichText: true),
+    findsWidgets,
+    reason: 'ES debe contener "$esSentinel"',
+  );
   final esTexts = _texts(t);
 
   await t.pumpWidget(const SizedBox.shrink());
@@ -208,12 +218,18 @@ Future<void> _checkBilingual(
 
   await t.pumpWidget(_app(screen(), const Locale('en'), overrides: overrides));
   await _frames(t);
-  expect(find.textContaining(esSentinel, findRichText: true), findsNothing,
-      reason: 'EN no debe contener el texto ES "$esSentinel"');
+  expect(
+    find.textContaining(esSentinel, findRichText: true),
+    findsNothing,
+    reason: 'EN no debe contener el texto ES "$esSentinel"',
+  );
   final enTexts = _texts(t);
 
-  expect(esTexts, isNot(equals(enTexts)),
-      reason: 'El texto renderizado debe cambiar entre es y en');
+  expect(
+    esTexts,
+    isNot(equals(enTexts)),
+    reason: 'El texto renderizado debe cambiar entre es y en',
+  );
 }
 
 void main() {
@@ -234,20 +250,32 @@ void main() {
 
     // 2 · budgets
     testWidgets('budgets — BudgetsScreen', (t) async {
-      await _checkBilingual(t, () => const BudgetsScreen(), 'Presupuestos',
-          overrides: _repos());
+      await _checkBilingual(
+        t,
+        () => const BudgetsScreen(),
+        'Presupuestos',
+        overrides: _repos(),
+      );
     });
 
     // 3 · categories
     testWidgets('categories — CategoriesScreen', (t) async {
-      await _checkBilingual(t, () => const CategoriesScreen(), 'Categorías',
-          overrides: _repos());
+      await _checkBilingual(
+        t,
+        () => const CategoriesScreen(),
+        'Categorías',
+        overrides: _repos(),
+      );
     });
 
     // 4 · charts (resto) — incluye PeriodSelector (F1)
     testWidgets('charts — ChartsScreen (Análisis)', (t) async {
-      await _checkBilingual(t, () => const ChartsScreen(), 'Análisis',
-          overrides: _repos());
+      await _checkBilingual(
+        t,
+        () => const ChartsScreen(),
+        'Análisis',
+        overrides: _repos(),
+      );
     });
 
     // 5 · dashboard (resto)
@@ -275,8 +303,12 @@ void main() {
 
     // 7 · import
     testWidgets('import — ImportScreen', (t) async {
-      await _checkBilingual(t, () => const ImportScreen(), 'Importar Excel',
-          overrides: _repos());
+      await _checkBilingual(
+        t,
+        () => const ImportScreen(),
+        'Importar Excel',
+        overrides: _repos(),
+      );
     });
 
     // 8 · investments (resto)
@@ -284,7 +316,8 @@ void main() {
       await _checkBilingual(
         t,
         () => const Scaffold(
-            body: SingleChildScrollView(child: InvestmentEditorSheet())),
+          body: SingleChildScrollView(child: InvestmentEditorSheet()),
+        ),
         'Agregar activo',
         overrides: _repos(),
       );
@@ -293,26 +326,40 @@ void main() {
     // 9 · onboarding
     testWidgets('onboarding — OnboardingScreen', (t) async {
       await _checkBilingual(
-          t, () => const OnboardingScreen(), 'Bienvenido a Noova Finance');
+        t,
+        () => const OnboardingScreen(),
+        'Bienvenido a Noova Finance',
+      );
     });
 
     // 10 · quincenal (Consumo)
     testWidgets('quincenal — QuincenalScreen (Consumo)', (t) async {
-      await _checkBilingual(t, () => const QuincenalScreen(), 'Consumo',
-          overrides: _repos());
+      await _checkBilingual(
+        t,
+        () => const QuincenalScreen(),
+        'Consumo',
+        overrides: _repos(),
+      );
     });
 
     // 11 · recurring
     testWidgets('recurring — RecurringScreen', (t) async {
-      await _checkBilingual(t, () => const RecurringScreen(), 'Recurrentes',
-          overrides: _repos());
+      await _checkBilingual(
+        t,
+        () => const RecurringScreen(),
+        'Recurrentes',
+        overrides: _repos(),
+      );
     });
 
     // 12 · search
     testWidgets('search — SearchScreen', (t) async {
       await _checkBilingual(
-          t, () => const SearchScreen(), 'Buscar en descripciones…',
-          overrides: _repos());
+        t,
+        () => const SearchScreen(),
+        'Buscar en descripciones…',
+        overrides: _repos(),
+      );
     });
 
     // 13 · settings (hijas + PIN)
@@ -338,7 +385,7 @@ void main() {
       await _checkBilingual(
         t,
         () => const SettingsInvestmentsScreen(),
-        'Mostrar Inversiones en Inicio',
+        'Mostrar Inversiones y Portafolio en Inicio',
         overrides: _repos(),
       );
     });
@@ -373,8 +420,11 @@ void main() {
     // 14 · subscriptions
     testWidgets('subscriptions — SubscriptionsScreen', (t) async {
       await _checkBilingual(
-          t, () => const SubscriptionsScreen(), 'Suscripciones',
-          overrides: _repos());
+        t,
+        () => const SubscriptionsScreen(),
+        'Suscripciones',
+        overrides: _repos(),
+      );
     });
 
     // 15 · transaction (detalle)
@@ -419,31 +469,33 @@ void main() {
       );
     });
 
-    testWidgets('shared (resto) — PeriodSelector año usa periodYearLabel (F1)',
-        (t) async {
-      Widget year(Locale l) => _app(
-            Scaffold(
-              body: PeriodSelector(
-                view: PeriodView.anio,
-                anchor: DateTime(2026, 5, 10),
-                onViewChanged: (_) {},
-                onShift: (_) {},
-              ),
+    testWidgets(
+      'shared (resto) — PeriodSelector año usa periodYearLabel (F1)',
+      (t) async {
+        Widget year(Locale l) => _app(
+          Scaffold(
+            body: PeriodSelector(
+              view: PeriodView.anio,
+              anchor: DateTime(2026, 5, 10),
+              onViewChanged: (_) {},
+              onShift: (_) {},
             ),
-            l,
-          );
+          ),
+          l,
+        );
 
-      await t.pumpWidget(year(const Locale('es')));
-      await t.pump();
-      expect(find.text('Año 2026'), findsOneWidget);
+        await t.pumpWidget(year(const Locale('es')));
+        await t.pump();
+        expect(find.text('Año 2026'), findsOneWidget);
 
-      await t.pumpWidget(const SizedBox.shrink());
-      await t.pump();
+        await t.pumpWidget(const SizedBox.shrink());
+        await t.pump();
 
-      await t.pumpWidget(year(const Locale('en')));
-      await t.pump();
-      expect(find.text('Year 2026'), findsOneWidget);
-      expect(find.text('Año 2026'), findsNothing);
-    });
+        await t.pumpWidget(year(const Locale('en')));
+        await t.pump();
+        expect(find.text('Year 2026'), findsOneWidget);
+        expect(find.text('Año 2026'), findsNothing);
+      },
+    );
   });
 }

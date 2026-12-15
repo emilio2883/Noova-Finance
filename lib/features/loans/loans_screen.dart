@@ -43,7 +43,6 @@ class LoansListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final c = context.app.colors;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.loansTitle)),
       floatingActionButton: FloatingActionButton.extended(
@@ -68,38 +67,115 @@ class LoansListView extends StatelessWidget {
               ),
             )
           else ...[
-            LoanSectionCard(
-              child: Row(
+            _LoanBreakdownCard(entries: entries),
+            const SizedBox(height: 4),
+            for (final e in entries)
+              _LoanCard(
+                entry: e,
+                onTap: () => onOpen(e.loan.id),
+                onDelete: onDelete == null ? null : () => onDelete!(e.loan.id),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LoanBreakdownCard extends ConsumerWidget {
+  final List<LoanListEntry> entries;
+  const _LoanBreakdownCard({required this.entries});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = context.app;
+    final byType = <LoanType, Decimal>{};
+    for (final e in entries) {
+      if (e.loan.estado == EstadoPrestamo.activo) {
+        byType[e.loan.tipo] =
+            (byType[e.loan.tipo] ?? Decimal.zero) + e.saldoActual;
+      }
+    }
+    final equity = ref
+        .watch(loansEquityProvider)
+        .maybeWhen(data: (v) => v, orElse: () => Decimal.zero);
+    final sorted = byType.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = entries.fold<Decimal>(
+      Decimal.zero,
+      (a, e) => e.loan.estado == EstadoPrestamo.activo ? a + e.saldoActual : a,
+    );
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.account_balance_outlined,
+                  size: 18,
+                  color: app.colors.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    tr(context, 'Deuda por tipo', 'Debt by type'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  loanMoney(total),
+                  style: TextStyle(fontSize: 12, color: app.colors.warning),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (final row in sorted.take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        loanTypeLabel(context, row.key),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: app.colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      loanMoney(row.value),
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            if (equity != Decimal.zero) ...[
+              const Divider(height: 14),
+              Row(
                 children: [
-                  Icon(Icons.account_balance_wallet_outlined,
-                      color: c.primary, size: 22),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      l10n.loansDebtTotal,
-                      style: TextStyle(fontSize: 13, color: c.textSecondary),
+                      tr(context, 'Equity de garantías', 'Collateral equity'),
+                      style: const TextStyle(fontSize: 11),
                     ),
                   ),
                   Text(
-                    loanMoney(consolidated),
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: c.warning,
+                    loanMoney(equity),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 4),
-            for (final e in entries)
-              _LoanCard(
-                  entry: e,
-                  onTap: () => onOpen(e.loan.id),
-                  onDelete:
-                      onDelete == null ? null : () => onDelete!(e.loan.id)),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -134,7 +210,9 @@ class _LoanCard extends StatelessWidget {
                     child: Text(
                       loan.nombre,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   LoanModeBadge(
@@ -145,8 +223,11 @@ class _LoanCard extends StatelessWidget {
                   ),
                   PopupMenuButton<String>(
                     key: ValueKey('loanCardMenu_${loan.id}'),
-                    icon:
-                        Icon(Icons.more_vert, size: 20, color: c.textSecondary),
+                    icon: Icon(
+                      Icons.more_vert,
+                      size: 20,
+                      color: c.textSecondary,
+                    ),
                     onSelected: (v) {
                       if (v == 'edit') {
                         context.push('/loans/${loan.id}/edit');
@@ -159,8 +240,9 @@ class _LoanCard extends StatelessWidget {
                         value: 'edit',
                         child: ListTile(
                           leading: Icon(Icons.edit_outlined),
-                          title:
-                              Text(tr(context, 'Editar préstamo', 'Edit loan')),
+                          title: Text(
+                            tr(context, 'Editar préstamo', 'Edit loan'),
+                          ),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -170,7 +252,8 @@ class _LoanCard extends StatelessWidget {
                         child: ListTile(
                           leading: Icon(Icons.delete_outline, color: c.danger),
                           title: Text(
-                              tr(context, 'Eliminar préstamo', 'Delete loan')),
+                            tr(context, 'Eliminar préstamo', 'Delete loan'),
+                          ),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -213,7 +296,8 @@ class _LoanCard extends StatelessWidget {
                   minHeight: 7,
                   backgroundColor: c.surfaceVariant,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                      entry.isReal ? c.success : c.primary),
+                    entry.isReal ? c.success : c.primary,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -229,7 +313,11 @@ class _LoanCard extends StatelessWidget {
   }
 
   Widget _metric(
-      BuildContext context, String label, String value, Color color) {
+    BuildContext context,
+    String label,
+    String value,
+    Color color,
+  ) {
     final c = context.app.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +327,10 @@ class _LoanCard extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-              fontSize: 15, fontWeight: FontWeight.w700, color: color),
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
         ),
       ],
     );
@@ -284,19 +375,24 @@ class LoansScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr(context, 'Eliminar préstamo', 'Delete loan')),
-        content: Text(tr(
+        content: Text(
+          tr(
             context,
             'Se eliminará el préstamo junto con sus condiciones, pagos y '
                 'estrategias. Esta acción no se puede deshacer.',
             'The loan will be deleted with its terms, payments and strategies. '
-                'This cannot be undone.')),
+                'This cannot be undone.',
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(tr(context, 'Cancelar', 'Cancel'))),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr(context, 'Cancelar', 'Cancel')),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: context.app.colors.danger),
+              backgroundColor: context.app.colors.danger,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(tr(context, 'Eliminar', 'Delete')),
           ),
@@ -309,12 +405,18 @@ class LoansScreen extends ConsumerWidget {
       final pays = await isar.loanPayments.filter().loanIdEqualTo(id).findAll();
       // Remove mirrored Consumo expenses before deleting the payments.
       await LoanPaymentMirror.deleteForPayments(
-          isar, pays.map((e) => e.id).toList());
+        isar,
+        pays.map((e) => e.id).toList(),
+      );
       await isar.writeTxn(() async {
-        final conds =
-            await isar.conditionSegments.filter().loanIdEqualTo(id).findAll();
-        final strats =
-            await isar.strategys.filter().loanIdEqualTo(id).findAll();
+        final conds = await isar.conditionSegments
+            .filter()
+            .loanIdEqualTo(id)
+            .findAll();
+        final strats = await isar.strategys
+            .filter()
+            .loanIdEqualTo(id)
+            .findAll();
         await isar.conditionSegments.deleteAll(conds.map((e) => e.id).toList());
         await isar.loanPayments.deleteAll(pays.map((e) => e.id).toList());
         await isar.strategys.deleteAll(strats.map((e) => e.id).toList());
@@ -326,9 +428,13 @@ class LoansScreen extends ConsumerWidget {
       ref.invalidate(dashboardProvider);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
             content: Text(
-                tr(context, 'Error al eliminar: $e', 'Error deleting: $e'))));
+              tr(context, 'Error al eliminar: $e', 'Error deleting: $e'),
+            ),
+          ),
+        );
       }
     }
   }

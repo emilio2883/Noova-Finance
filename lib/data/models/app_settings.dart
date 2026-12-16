@@ -103,7 +103,7 @@ class AppSettings {
     this.defaultCurrency = 'USD',
     this.themeMode = 'light',
     this.themeChoiceMade = false,
-    this.localeMode = 'es',
+    this.localeMode = 'system',
     this.userName,
     this.isImported = false,
     this.onboardingDone = false,

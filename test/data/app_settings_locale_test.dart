@@ -32,9 +32,9 @@ ProviderContainer _container(_FakeSettingsRepo repo) {
 }
 
 void main() {
-  group('AppSettings.localeMode — default Español (SC-002 / FR-002)', () {
-    test('el modelo nuevo arranca en "es"', () {
-      expect(AppSettings().localeMode, 'es');
+  group('AppSettings.localeMode — default sistema (nuevo)', () {
+    test('el modelo nuevo arranca en "system"', () {
+      expect(AppSettings().localeMode, 'system');
     });
 
     test('acepta explícitamente el valor', () {
@@ -43,11 +43,11 @@ void main() {
   });
 
   group('LocaleModeNotifier — default, cambio y persistencia (SC-004)', () {
-    test('estado inicial por defecto es Español', () async {
+    test('estado inicial por defecto sigue al sistema', () async {
       final c = _container(_FakeSettingsRepo(AppSettings()));
       await c.read(localeModeProvider.notifier).initialized;
       final mode = c.read(localeModeProvider);
-      expect(mode, AppLocaleMode.es);
+      expect(mode, AppLocaleMode.system);
     });
 
     test('setMode persiste en AppSettings y actualiza el estado', () async {

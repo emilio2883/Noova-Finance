@@ -35,20 +35,9 @@ Future<void> main() async {
   // Versioned, idempotent data migration (lots backfill). Cheap when current.
   await MigrationRunner.run(isar);
 
-  // Generation is best-effort: a failure must never keep the app from opening.
-  try {
-    final generator = RecurringGenerator(
-      RecurringRepository(isar),
-      TransactionRepository(isar),
-      loanRepo: LoanRepository(isar),
-      conditionSegmentRepo: ConditionSegmentRepository(isar),
-      loanPaymentRepo: LoanPaymentRepository(isar),
-    );
-    await generator.generateDue();
-    await SavingsGoalRepository(isar).generateRecurring();
-  } catch (_) {
-    // Ignore: the app is still usable; retried on next launch.
-  }
+  // Recurring generation and savings goals are deferred to _postStartup so
+  // they never block the first frame (large imported datasets made cold start
+  // look frozen on Android).
 
   final settingsRepo = SettingsRepository(isar);
   final settings = await settingsRepo.get();
@@ -78,6 +67,21 @@ Future<void> main() async {
 
 /// Background startup tasks — auto-backup + reminders, off the UI path.
 Future<void> _postStartup(Isar isar) async {
+  // Deferred off the first-frame path: on large imported datasets these
+  // queries can take seconds and previously delayed the first frame.
+  try {
+    final generator = RecurringGenerator(
+      RecurringRepository(isar),
+      TransactionRepository(isar),
+      loanRepo: LoanRepository(isar),
+      conditionSegmentRepo: ConditionSegmentRepository(isar),
+      loanPaymentRepo: LoanPaymentRepository(isar),
+    );
+    await generator.generateDue();
+    await SavingsGoalRepository(isar).generateRecurring();
+  } catch (_) {
+    // Best-effort: retried on next launch.
+  }
   await _autoBackup(isar);
   await _scheduleReminders(isar);
 }

@@ -24,6 +24,7 @@ class SettingsGeneralScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsGeneralTitle)),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 96),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -19,6 +19,7 @@ class SettingsBasicScreen extends StatelessWidget {
       appBar: AppBar(
           title: Text(_tr(context, 'Funciones Básicas', 'Basic features'))),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: 96),
         children: [
           SettingsSectionLabel(_tr(context, 'GESTIÓN BÁSICA', 'BASIC')),
           SettingsItemTile(

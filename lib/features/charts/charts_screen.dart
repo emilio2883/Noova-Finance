@@ -244,6 +244,8 @@ class _DonutCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final slices = _slices(app.colors, l10n);
     final total = slices.fold<Decimal>(Decimal.zero, (a, s) => a + s.amount);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final largeText = textScale > 1.3;
     if (slices.isEmpty || total == Decimal.zero) {
       return _ChartCard(
         title: l10n.chartExpensesByCategory,
@@ -264,14 +266,15 @@ class _DonutCard extends StatelessWidget {
           child: PieChart(
             PieChartData(
               sectionsSpace: 2,
-              centerSpaceRadius: 46,
+              centerSpaceRadius: largeText ? 38 : 46,
               sections: [
                 for (final s in slices)
                   PieChartSectionData(
                     value: s.amount.toDouble(),
                     color: s.color,
-                    radius: 58,
-                    showTitle: (s.amount.toDouble() / total.toDouble()) > 0.07,
+                    radius: largeText ? 50 : 58,
+                    showTitle: !largeText &&
+                        (s.amount.toDouble() / total.toDouble()) > 0.07,
                     title:
                         '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
                     titleStyle: TextStyle(

@@ -150,9 +150,11 @@ class _NavItem extends StatelessWidget {
     final c = context.app.colors;
     final color = selected ? c.primary : c.textSecondary;
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: label,
+      excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -192,6 +194,8 @@ class _NavItem extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 10,
                   color: color,

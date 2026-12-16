@@ -905,6 +905,24 @@ abstract class AppLocalizations {
   /// **'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.'**
   String get settingsAboutBody;
 
+  /// No description provided for @settingsPrivacyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get settingsPrivacyTitle;
+
+  /// No description provided for @settingsPrivacySub.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo cuidamos tus datos'**
+  String get settingsPrivacySub;
+
+  /// No description provided for @settingsPrivacyOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir política completa'**
+  String get settingsPrivacyOpen;
+
   /// No description provided for @settingsAppearanceTitle.
   ///
   /// In es, this message translates to:

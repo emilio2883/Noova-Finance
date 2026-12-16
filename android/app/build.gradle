@@ -55,6 +55,10 @@ android {
             // Firma con tu keystore si key.properties existe; si no, cae a debug
             // (así un build local sin keystore no se rompe).
             signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+            // R8 obligatorio para Play (febrero 2027) y reducción del APK.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

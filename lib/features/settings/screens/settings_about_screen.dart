@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
@@ -31,6 +32,13 @@ class SettingsAboutScreen extends ConsumerWidget {
                   Text(l10n.settingsAboutBody),
                 ],
               ),
+            ),
+            SettingsItemTile(
+              key: const ValueKey('settings_item_privacy'),
+              icon: Icons.privacy_tip_outlined,
+              title: l10n.settingsPrivacyTitle,
+              subtitle: l10n.settingsPrivacySub,
+              onTap: () => context.push('/settings/privacy'),
             ),
           ],
         ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:noova_finance/l10n/app_localizations.dart';
+import '../../core/utils/i18n_lite.dart';
 import '../../data/providers.dart';
 import 'noova_logo.dart';
 
@@ -63,7 +63,6 @@ class _NoovaFabState extends ConsumerState<NoovaFab> {
   }
 
   Widget _buildOverlay(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final mq = MediaQuery.of(context).size;
     final maxX = (mq.width - _size).clamp(0.0, double.infinity);
     final maxY = (mq.height - _size).clamp(0.0, double.infinity);
@@ -102,7 +101,8 @@ class _NoovaFabState extends ConsumerState<NoovaFab> {
             },
             child: Semantics(
               button: true,
-              label: l10n.fabAddMove,
+              label: tr(context, 'Agregar movimiento', 'Add transaction'),
+              excludeSemantics: true,
               child: Material(
                 elevation: 6,
                 shape: const CircleBorder(),

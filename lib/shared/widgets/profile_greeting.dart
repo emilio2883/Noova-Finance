@@ -31,24 +31,36 @@ class ProfileGreeting extends ConsumerWidget {
           final hasPhoto =
               avatar != null && avatar.isNotEmpty && File(avatar).existsSync();
           return Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(l10n.profileGreeting(display),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Text(
+                l10n.profileGreeting(display),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: c.onHero,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14)),
+                    fontSize: 14),
+              ),
+            ),
             const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () => _editProfile(context, ref),
-              child: CircleAvatar(
-                radius: 16,
-                backgroundColor: c.primary,
-                backgroundImage: hasPhoto ? FileImage(File(avatar)) : null,
-                child: hasPhoto
-                    ? null
-                    : Text(initial,
-                        style: TextStyle(
-                            color: c.textOnPrimary,
-                            fontWeight: FontWeight.bold)),
+            Semantics(
+              button: true,
+              label: l10n.profileTitle,
+              child: GestureDetector(
+                onTap: () => _editProfile(context, ref),
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: c.primary,
+                  backgroundImage:
+                      hasPhoto ? FileImage(File(avatar)) : null,
+                  child: hasPhoto
+                      ? null
+                      : Text(initial,
+                          style: TextStyle(
+                              color: c.textOnPrimary,
+                              fontWeight: FontWeight.bold)),
+                ),
               ),
             ),
           ]);
@@ -73,10 +85,14 @@ class ProfileGreeting extends ConsumerWidget {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                  controller: ctrl,
-                  decoration:
-                      InputDecoration(labelText: l10n.profileNamePrompt)),
+              Semantics(
+                label: l10n.profileNamePrompt,
+                textField: true,
+                child: TextField(
+                    controller: ctrl,
+                    decoration:
+                        InputDecoration(labelText: l10n.profileNamePrompt)),
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [

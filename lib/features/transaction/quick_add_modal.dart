@@ -355,17 +355,21 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
               const SizedBox(height: 16),
 
               // Description (searchable)
-              TextField(
-                controller: _descCtrl,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) {
-                  setState(() {});
-                  _syncDraftRegistration();
-                },
-                decoration: InputDecoration(
-                  labelText: l10n.quickAddDescLabel,
-                  hintText: l10n.quickAddDescHint,
-                  prefixIcon: const Icon(Icons.notes),
+              Semantics(
+                label: l10n.quickAddDescLabel,
+                textField: true,
+                child: TextField(
+                  controller: _descCtrl,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) {
+                    setState(() {});
+                    _syncDraftRegistration();
+                  },
+                  decoration: InputDecoration(
+                    labelText: l10n.quickAddDescLabel,
+                    hintText: l10n.quickAddDescHint,
+                    prefixIcon: const Icon(Icons.notes),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),

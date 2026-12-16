@@ -41,6 +41,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    final english = Localizations.localeOf(context).languageCode == 'en';
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
     settings.onboardingDone = true;
@@ -51,11 +52,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     await repo.update(settings);
     AppFlags.onboardingDone = true;
 
-    // Seed the default category tree so a brand-new account can record its
-    // first movement immediately (P0: "start from scratch" left the selector
-    // empty and Save disabled with no explanation).
+    // Seed a starter tree so a brand-new account can record its first
+    // movement immediately. Import users get the Y26 hierarchy (needed by the
+    // Excel importer); "start from scratch" users get generic categories.
     final catRepo = await ref.read(categoryRepoProvider.future);
-    await catRepo.seedDefaults();
+    if (_wantsImport) {
+      await catRepo.seedDefaults();
+    } else {
+      await catRepo.seedGeneric(english: english);
+    }
 
     // Offer sample data once, so a new user can explore the full value.
     if (mounted && !_wantsImport) {
@@ -211,12 +216,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     required Widget action,
     Widget? leading,
   }) {
-    return Padding(
-      padding: EdgeInsets.all(app.spacing.lg),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        app.spacing.lg,
+        app.spacing.lg,
+        app.spacing.lg,
+        app.spacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Spacer(),
+          SizedBox(height: app.spacing.lg),
           Center(
               child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
           SizedBox(height: app.spacing.lg),
@@ -232,7 +242,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               style: TextStyle(
                   fontSize: 14,
                   color: app.colors.onHero.withValues(alpha: 0.85))),
-          const Spacer(),
+          SizedBox(height: app.spacing.lg),
           action,
           SizedBox(height: app.spacing.md),
           _dots(app, index),

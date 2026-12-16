@@ -88,6 +88,128 @@ class CategoryRepository {
     });
   }
 
+  /// Generic starter tree for a brand-new "start from scratch" account.
+  /// Deliberately NOT the Y26 personal hierarchy (which includes private
+  /// names/payees); that one is only seeded when the user chooses to import.
+  Future<void> seedGeneric({bool english = false}) async {
+    final spec = english
+        ? <({String name, TransactionType type, List<String> children})>[
+            (
+              name: 'Income',
+              type: TransactionType.income,
+              children: ['Salary', 'Other income']
+            ),
+            (
+              name: 'Food',
+              type: TransactionType.expense,
+              children: ['Groceries', 'Dining']
+            ),
+            (
+              name: 'Transport',
+              type: TransactionType.expense,
+              children: ['Fuel', 'Public transport']
+            ),
+            (
+              name: 'Home',
+              type: TransactionType.expense,
+              children: ['Rent', 'Utilities']
+            ),
+            (
+              name: 'Health',
+              type: TransactionType.expense,
+              children: ['Pharmacy', 'Doctor']
+            ),
+            (
+              name: 'Leisure',
+              type: TransactionType.expense,
+              children: ['Entertainment', 'Travel']
+            ),
+            (
+              name: 'Other',
+              type: TransactionType.expense,
+              children: ['General expenses']
+            ),
+          ]
+        : <({String name, TransactionType type, List<String> children})>[
+            (
+              name: 'Ingresos',
+              type: TransactionType.income,
+              children: ['Salario', 'Otros ingresos']
+            ),
+            (
+              name: 'Alimentos',
+              type: TransactionType.expense,
+              children: ['Supermercado', 'Restaurante']
+            ),
+            (
+              name: 'Transporte',
+              type: TransactionType.expense,
+              children: ['Gasolina', 'Transporte público']
+            ),
+            (
+              name: 'Hogar',
+              type: TransactionType.expense,
+              children: ['Alquiler', 'Servicios']
+            ),
+            (
+              name: 'Salud',
+              type: TransactionType.expense,
+              children: ['Farmacia', 'Médico']
+            ),
+            (
+              name: 'Ocio',
+              type: TransactionType.expense,
+              children: ['Entretenimiento', 'Viajes']
+            ),
+            (
+              name: 'Otros',
+              type: TransactionType.expense,
+              children: ['Gastos generales']
+            ),
+          ];
+    await _isar.writeTxn(() async {
+      var order = 1;
+      for (final g in spec) {
+        Category? parent = await _isar.categorys
+            .filter()
+            .nameEqualTo(g.name)
+            .and()
+            .isGroupEqualTo(true)
+            .findFirst();
+        parent ??= Category(name: g.name, type: g.type);
+        parent
+          ..name = g.name
+          ..type = g.type
+          ..isGroup = true
+          ..isActive = true
+          ..isVariable = false
+          ..order = order
+          ..parentId = null;
+        final parentId = await _isar.categorys.put(parent);
+        var childOrder = order * 100;
+        for (final childName in g.children) {
+          Category? child = await _isar.categorys
+              .filter()
+              .nameEqualTo(childName)
+              .and()
+              .parentIdEqualTo(parentId)
+              .findFirst();
+          child ??= Category(name: childName, type: g.type);
+          child
+            ..name = childName
+            ..type = g.type
+            ..isGroup = false
+            ..isVariable = true
+            ..isActive = true
+            ..order = childOrder++
+            ..parentId = parentId;
+          await _isar.categorys.put(child);
+        }
+        order++;
+      }
+    });
+  }
+
   /// All categories, ordered.
   Future<List<Category>> getAll() =>
       _isar.categorys.where().sortByOrder().findAll();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
+import '../../core/utils/i18n_lite.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
@@ -26,6 +27,40 @@ class CategorySelector extends ConsumerWidget {
     required this.onChanged,
   });
 
+  /// P0 fix: a brand-new account could have zero categories, leaving the form
+  /// unusable (Save disabled with no explanation). Offer inline creation.
+  Future<void> _createCategory(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr(context, 'Nueva categoría', 'New category')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(labelText: tr(context, 'Nombre', 'Name')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr(context, 'Cancelar', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: Text(tr(context, 'Crear', 'Create')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.isEmpty || !context.mounted) return;
+    final repo = await ref.read(categoryRepoProvider.future);
+    final id = await repo.insert(Category(name: name, type: type));
+    ref.invalidate(categoryRepoProvider);
+    onChanged(id);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -39,7 +74,25 @@ class CategorySelector extends ConsumerWidget {
         builder: (context, snapshot) {
           final categories = snapshot.data ?? [];
           if (categories.isEmpty) {
-            return Text(l10n.categoryEmpty);
+            return Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.categoryEmpty,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  key: const ValueKey('categoryCreate'),
+                  onPressed: () => _createCategory(context, ref),
+                  icon: const Icon(Icons.add, size: 16),
+                  label: Text(tr(context, 'Crear categoría', 'Create category')),
+                ),
+              ],
+            );
           }
           // Auto-select first if none selected
           if (autoSelectFirst && selectedId == null && categories.isNotEmpty) {

@@ -425,6 +425,21 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
               ),
               const SizedBox(height: 8),
 
+              if (!_isValid)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    _tr(
+                      context,
+                      'Para guardar: monto mayor a 0 y una categoría.',
+                      'To save: an amount greater than 0 and a category.',
+                    ),
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: context.app.colors.textSecondary),
+                  ),
+                ),
+
               // Guardar y seguir (principal) · Cerrar (secundario)
               Row(
                 children: [

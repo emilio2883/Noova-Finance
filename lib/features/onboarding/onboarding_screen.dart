@@ -49,6 +49,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     await repo.update(settings);
     AppFlags.onboardingDone = true;
 
+    // Seed the default category tree so a brand-new account can record its
+    // first movement immediately (P0: "start from scratch" left the selector
+    // empty and Save disabled with no explanation).
+    final catRepo = await ref.read(categoryRepoProvider.future);
+    await catRepo.seedDefaults();
+
     // Offer sample data once, so a new user can explore the full value.
     if (mounted && !_wantsImport) {
       final l10n = AppLocalizations.of(context);

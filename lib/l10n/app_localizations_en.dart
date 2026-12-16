@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -27,10 +28,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMetas => 'Goals';
 
   @override
-  String get navNivel101 => 'Nivel 101';
+  String get navNivel101 => 'Level 101';
 
   @override
-  String get navNivelPro => 'Nivel Pro';
+  String get navNivelPro => 'Level Pro';
 
   @override
   String get navAjustes => 'Settings';

@@ -104,8 +104,8 @@ void main() {
           _app(const MainNavBar(location: '/dashboard'), const Locale('en')));
       await _frames(t);
       expect(find.text('Spending'), findsOneWidget);
-      expect(find.text('Nivel 101'), findsOneWidget);
-      expect(find.text('Nivel Pro'), findsOneWidget);
+      expect(find.text('Level 101'), findsOneWidget);
+      expect(find.text('Level Pro'), findsOneWidget);
       expect(find.text('Settings'), findsOneWidget);
     });
   });

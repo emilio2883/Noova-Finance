@@ -281,13 +281,18 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
               if (widget.bannerText != null && widget.bannerText!.isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -423,11 +428,26 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                 value: _recurring,
                 onChanged: (v) => setState(() => _recurring = v),
               ),
-              const SizedBox(height: 8),
-
-              if (!_isValid)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border(
+                  top: BorderSide(color: context.app.colors.divider),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!_isValid)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     _tr(
                       context,
@@ -468,17 +488,18 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(l10n.quickAddSaveAndAnotherSub,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: context.app.colors.textSecondary)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(l10n.quickAddSaveAndAnotherSub,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: context.app.colors.textSecondary)),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

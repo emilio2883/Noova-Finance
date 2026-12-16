@@ -697,6 +697,9 @@
   "txnDeleteConfirm": "¿Seguro que deseas eliminar esta transacción?",
   "txnTitle": "Transacción",
   "txnRecurringHint": "Recurrente mensual · cambiar el monto actualiza la regla automática",
+  "txnMakeRecurring": "Definir como recurrente",
+  "txnMakeRecurringSub": "Crea una regla a partir de este movimiento",
+  "txnRecurringCreated": "Recurrente creado y vinculado",
   "txnSaveChanges": "Guardar cambios",
   "profileGreeting": "Hola, {name}!",
   "@profileGreeting": {

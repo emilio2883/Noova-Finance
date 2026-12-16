@@ -9,6 +9,8 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 import '../../shared/widgets/noova_logo.dart';
 import '../../core/app_flags.dart';
+import '../../core/app_locale.dart';
+import '../../core/locale_provider.dart';
 import '../../theme/app_motion.dart';
 import '../../data/providers.dart';
 import '../dashboard/providers/dashboard_provider.dart';
@@ -61,6 +63,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       final loadSample = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
+          scrollable: true,
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           title: Text(l10n.onboardReadyTitle),
           content: Text(l10n.onboardReadyBody),
           actions: [
@@ -114,15 +119,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         duration: AppMotion.medium, curve: Curves.easeOutCubic);
   }
 
+  Widget _buildLocaleToggle(BuildContext context, AppTheme app) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    return TextButton.icon(
+      key: const ValueKey('onboardLanguage'),
+      style: TextButton.styleFrom(foregroundColor: app.colors.onHero),
+      onPressed: () => ref
+          .read(localeModeProvider.notifier)
+          .setMode(isEn ? AppLocaleMode.es : AppLocaleMode.en),
+      icon: const Icon(Icons.language, size: 16),
+      label: Text(isEn ? 'EN' : 'ES', style: const TextStyle(fontSize: 12)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     return Scaffold(
       backgroundColor: app.colors.hero,
       body: SafeArea(
-        child: PageView(
-          controller: _controller,
+        child: Stack(
           children: [
+            PageView(
+              controller: _controller,
+              children: [
             _page(app, 0,
                 leading: const NoovaLogoImage(height: 44),
                 icon: Icons.account_balance_wallet_outlined,
@@ -169,6 +189,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ])),
             _profilePage(app),
+              ],
+            ),
+            Positioned(
+              top: 8,
+              right: 12,
+              child: _buildLocaleToggle(context, app),
+            ),
           ],
         ),
       ),
@@ -346,6 +373,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(height: app.spacing.md),
           Expanded(
             child: GridView.count(
+              padding: const EdgeInsets.only(bottom: 16),
               crossAxisCount: 3,
               childAspectRatio: 0.82,
               mainAxisSpacing: app.spacing.xs,

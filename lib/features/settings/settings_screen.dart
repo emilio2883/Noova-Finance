@@ -25,6 +25,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: 96),
         children: [
           SettingsItemTile(
             key: const ValueKey('settings_group_general'),

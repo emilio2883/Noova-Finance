@@ -148,15 +148,23 @@ class _GlobalBudgetCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  l10n.dashGlobalBudget,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Text(
+                    l10n.dashGlobalBudget,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
-                Text(
-                  '${MoneyFormat.format(data.globalSpent)} / ${MoneyFormat.format(data.globalBudget)}',
-                  style: const TextStyle(fontSize: 13),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${MoneyFormat.format(data.globalSpent)} / ${MoneyFormat.format(data.globalBudget)}',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ),
                 ),
               ],
             ),

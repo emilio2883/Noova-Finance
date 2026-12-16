@@ -45,30 +45,41 @@ class SaldoCard extends StatelessWidget {
               Icon(Icons.account_balance_wallet_outlined,
                   size: 18, color: c.onHero.withValues(alpha: 0.85)),
               const SizedBox(width: 8),
-              Text(l10n.saldoDisponible,
-                  style: TextStyle(
-                      color: c.onHero.withValues(alpha: 0.85),
-                      fontSize: 12,
-                      letterSpacing: 1.5)),
+              Expanded(
+                child: Text(l10n.saldoDisponible,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: c.onHero.withValues(alpha: 0.85),
+                        fontSize: 12,
+                        letterSpacing: 1.5)),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            disponibleFormatted,
-            style: TextStyle(
-              color: c.onHero,
-              fontSize: 40,
-              fontWeight: FontWeight.bold,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              disponibleFormatted,
+              maxLines: 1,
+              style: TextStyle(
+                color: c.onHero,
+                fontSize: 40,
+                fontWeight: FontWeight.bold,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           const SizedBox(height: 6),
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(l10n.saldoTotal(saldoFormatted),
                   style: TextStyle(
                       color: c.onHero.withValues(alpha: 0.85), fontSize: 12)),
-              const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(

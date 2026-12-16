@@ -34,9 +34,16 @@ class ComparativesCard extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
-            Text(MoneyFormat.format(s.current),
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(MoneyFormat.format(s.current),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w600)),
+              ),
+            ),
             SizedBox(width: app.spacing.sm),
             Icon(icon, size: 16, color: color),
             Text('${s.pct.abs().toStringAsFixed(0)}%',
@@ -50,12 +57,20 @@ class ComparativesCard extends StatelessWidget {
     Widget promedio(String l, Decimal v) => Padding(
           padding: EdgeInsets.symmetric(vertical: app.spacing.xxs),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l, style: const TextStyle(fontSize: 12)),
-              Text(MoneyFormat.format(v),
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text(l, style: const TextStyle(fontSize: 12)),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(MoneyFormat.format(v),
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w600)),
+                ),
+              ),
             ],
           ),
         );

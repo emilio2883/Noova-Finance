@@ -239,6 +239,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(height: app.spacing.md),
           Text(body,
               textAlign: TextAlign.center,
+              softWrap: true,
               style: TextStyle(
                   fontSize: 14,
                   color: app.colors.onHero.withValues(alpha: 0.85))),
@@ -280,6 +281,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(height: app.spacing.md),
           Text(l10n.onboardProfileBody,
               textAlign: TextAlign.center,
+              softWrap: true,
               style: TextStyle(
                   fontSize: 14,
                   color: app.colors.onHero.withValues(alpha: 0.85))),

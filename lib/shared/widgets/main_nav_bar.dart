@@ -25,16 +25,18 @@ class MainNavBar extends ConsumerWidget {
     final pendingCaptures = ref
         .watch(pendingCaptureCountProvider)
         .maybeWhen(data: (v) => v, orElse: () => 0);
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.divider)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 66,
-          child: Row(
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border(top: BorderSide(color: c.divider)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 72,
+            child: Row(
             children: [
               Expanded(
                 child: _NavItem(
@@ -123,6 +125,7 @@ class MainNavBar extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

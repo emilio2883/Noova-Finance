@@ -21,6 +21,7 @@ import '../charts/comparatives_card.dart';
 import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
 import '../retirement/retirement_providers.dart';
+import '../capture/capture_providers.dart';
 import '../../data/providers.dart';
 import 'widgets/saldo_card.dart';
 import 'widgets/utilidad_card.dart';
@@ -95,6 +96,7 @@ class DashboardScreen extends ConsumerWidget {
                     utilidadPositiva: d.utilidadTotalAnio >= Decimal.zero,
                   ),
                   _InvestmentsCards(cash: d.saldo),
+                  const _CaptureInboxCard(),
                   const _RetirementCard(),
                   _InsightsSection(insights: buildInsights(d, l10n)),
                   _UpcomingPaymentsCard(upcoming: d.upcoming7),
@@ -660,9 +662,47 @@ class _InvestmentsCards extends ConsumerWidget {
   }
 }
 
+class _CaptureInboxCard extends ConsumerWidget {
+  const _CaptureInboxCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pending = ref
+        .watch(pendingCaptureCountProvider)
+        .maybeWhen(data: (v) => v, orElse: () => 0);
+    if (pending <= 0) return const SizedBox.shrink();
+    final app = context.app;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: ListTile(
+        key: const ValueKey('dashboardCaptureInbox'),
+        dense: true,
+        leading: Icon(
+          Icons.account_balance_wallet_outlined,
+          color: app.colors.primary,
+          size: 22,
+        ),
+        title: Text(
+          tr(context, 'Pagos por confirmar', 'Payments to confirm'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          tr(
+            context,
+            '$pending captura(s) de Google Wallet',
+            '$pending Google Wallet capture(s)',
+          ),
+          style: TextStyle(fontSize: 11, color: app.colors.textSecondary),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/capture/inbox'),
+      ),
+    );
+  }
+}
+
 class _RetirementCard extends ConsumerWidget {
   const _RetirementCard();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(retirementEnabledProvider)) return const SizedBox.shrink();

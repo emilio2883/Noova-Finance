@@ -39,21 +39,25 @@ class _AmountInputState extends State<AmountInput> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextField(
-      controller: _controller,
-      focusNode: _focusNode,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'^[\d]*[\.,]?[\d]{0,4}')),
-      ],
-      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-      textAlign: TextAlign.center,
-      decoration: InputDecoration(
-        prefixText: l10n.amountPrefix,
-        hintText: l10n.amountHint,
-        border: InputBorder.none,
+    return Semantics(
+      label: l10n.commonAmount,
+      textField: true,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focusNode,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'^[\d]*[\.,]?[\d]{0,4}')),
+        ],
+        style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+        textAlign: TextAlign.center,
+        decoration: InputDecoration(
+          prefixText: l10n.amountPrefix,
+          hintText: l10n.amountHint,
+          border: InputBorder.none,
+        ),
+        onChanged: widget.onChanged,
       ),
-      onChanged: widget.onChanged,
     );
   }
 }

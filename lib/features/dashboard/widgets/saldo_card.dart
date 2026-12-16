@@ -104,9 +104,13 @@ class SaldoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(l10n.saldoPending(pendingFormatted),
-              style: TextStyle(
-                  color: c.onHero.withValues(alpha: 0.7), fontSize: 11)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(l10n.saldoPending(pendingFormatted),
+                style: TextStyle(
+                    color: c.onHero.withValues(alpha: 0.7), fontSize: 11)),
+          ),
         ],
       ),
     );

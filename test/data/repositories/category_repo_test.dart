@@ -54,6 +54,25 @@ void main() {
     expect(all.length, 34);
   });
 
+  test('seedGeneric builds a clean generic tree (no personal names)', () async {
+    await repo.seedGeneric();
+    final all = await repo.getAll();
+    expect(all.length, 20); // 7 groups + 13 leaves
+    expect(all.where((c) => c.isGroup).length, 7);
+    expect(all.any((c) => c.name == 'Valeria' || c.name == 'Lala'), isFalse);
+    expect((await repo.getActive(TransactionType.income)).length, 2);
+  });
+
+  test('seedGeneric english uses English names and is idempotent', () async {
+    await repo.seedGeneric(english: true);
+    await repo.seedGeneric(english: true);
+    final all = await repo.getAll();
+    expect(all.length, 20);
+    expect(all.map((c) => c.name), contains('Food'));
+    expect(all.map((c) => c.name), contains('Groceries'));
+    expect(all.map((c) => c.name), isNot(contains('Alimentos')));
+  });
+
   test('getChildren returns subcategories of a principal', () async {
     await repo.seedDefaults();
     final casa =

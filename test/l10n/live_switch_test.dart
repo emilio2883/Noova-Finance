@@ -41,7 +41,7 @@ void main() {
   });
 
   testWidgets('es -> en -> es en vivo sin reiniciar', (tester) async {
-    final repo = _FakeSettingsRepo(AppSettings());
+    final repo = _FakeSettingsRepo(AppSettings(localeMode: 'es'));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

@@ -246,15 +246,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final hasPhoto = _avatarPath != null &&
         _avatarPath!.isNotEmpty &&
         File(_avatarPath!).existsSync();
-    return _page(
-      app,
-      3,
-      icon: Icons.person_outline,
-      title: l10n.onboardProfileTitle,
-      body: l10n.onboardProfileBody,
-      action: Column(
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        app.spacing.lg,
+        app.spacing.lg,
+        app.spacing.lg,
+        app.spacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Center(
+            child: Icon(Icons.person_outline,
+                size: 72, color: app.colors.onHero),
+          ),
+          SizedBox(height: app.spacing.lg),
+          Text(l10n.onboardProfileTitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: app.colors.onHero)),
+          SizedBox(height: app.spacing.md),
+          Text(l10n.onboardProfileBody,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 14,
+                  color: app.colors.onHero.withValues(alpha: 0.85))),
+          SizedBox(height: app.spacing.lg),
           Center(
             child: GestureDetector(
               onTap: () async {
@@ -301,57 +320,83 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 style:
                     TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),
           ),
+          SizedBox(height: app.spacing.md),
+          _dots(app, 3),
         ],
       ),
     );
   }
 
+  String _tr(String es, String en) =>
+      Localizations.localeOf(context).languageCode == 'en' ? en : es;
+
   Widget _featuresPage(AppTheme app) {
     final l10n = AppLocalizations.of(context);
-    const features = [
+    final features = [
       (
         Icons.flash_on,
-        'Registro rápido',
-        'Anota gastos e ingresos en segundos.'
+        _tr('Registro rápido', 'Quick entry'),
+        _tr('Anota gastos e ingresos en segundos.',
+            'Log expenses and income in seconds.')
       ),
       (
         Icons.pie_chart_outline,
-        'Presupuestos',
-        'Límites por categoría con alertas.'
+        _tr('Presupuestos', 'Budgets'),
+        _tr('Límites por categoría con alertas.',
+            'Category limits with alerts.')
       ),
       (
         Icons.savings_outlined,
-        'Metas de ahorro',
-        'Aparta dinero y sigue tu progreso.'
+        _tr('Metas de ahorro', 'Savings goals'),
+        _tr('Aparta dinero y sigue tu progreso.',
+            'Set money aside and track your progress.')
       ),
       (
         Icons.autorenew,
-        'Suscripciones',
-        'Controla cobros recurrentes y su costo anual.'
+        _tr('Suscripciones', 'Subscriptions'),
+        _tr('Controla cobros recurrentes y su costo anual.',
+            'Track recurring charges and their annual cost.')
       ),
       (
         Icons.trending_up,
-        'Inversiones',
-        'Portafolio, fondos (nav) y patrimonio neto.'
+        _tr('Inversiones', 'Investments'),
+        _tr('Portafolio, fondos (nav) y patrimonio neto.',
+            'Portfolio, funds (NAV), and net worth.')
       ),
       (
         Icons.account_balance_outlined,
-        'Préstamos',
-        'Deudas, amortización y estrategias.'
+        _tr('Préstamos', 'Loans'),
+        _tr('Deudas, amortización y estrategias.',
+            'Debts, amortization, and strategies.')
       ),
       (
         Icons.beach_access_outlined,
-        'Mi Retiro',
-        'Simula y compara productos privados de retiro.'
+        _tr('Mi Retiro', 'My Retirement'),
+        _tr('Simula y compara productos privados de retiro.',
+            'Simulate and compare private retirement products.')
       ),
-      (Icons.bar_chart, 'Análisis', 'Gráficas y comparativos por periodo.'),
+      (
+        Icons.bar_chart,
+        _tr('Análisis', 'Analytics'),
+        _tr('Gráficas y comparativos por periodo.',
+            'Charts and period comparisons.')
+      ),
       (
         Icons.mic_none,
-        'Registro por voz',
-        'Dicta tus movimientos, 100% local.'
+        _tr('Registro por voz', 'Voice entry'),
+        _tr('Dicta tus movimientos, 100% local.',
+            'Dictate transactions, 100% local.')
       ),
-      (Icons.backup_outlined, 'Respaldo', 'Exporta e importa todos tus datos.'),
+      (
+        Icons.backup_outlined,
+        _tr('Respaldo', 'Backup'),
+        _tr('Exporta e importa todos tus datos.',
+            'Export and import all your data.')
+      ),
     ];
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final cols = scale > 1.5 ? 1 : (scale > 1.2 ? 2 : 3);
+    final ratio = cols == 1 ? 3.2 : (cols == 2 ? 1.4 : 0.82);
     return Padding(
       padding: EdgeInsets.all(app.spacing.lg),
       child: Column(
@@ -374,8 +419,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Expanded(
             child: GridView.count(
               padding: const EdgeInsets.only(bottom: 16),
-              crossAxisCount: 3,
-              childAspectRatio: 0.82,
+              crossAxisCount: cols,
+              childAspectRatio: ratio,
               mainAxisSpacing: app.spacing.xs,
               crossAxisSpacing: app.spacing.xs,
               children: [

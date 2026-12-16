@@ -7,12 +7,13 @@ import 'app_locale.dart';
 /// ('es' | 'en' | 'system'). Mirror of [ThemeModeNotifier]: a persisted
 /// preference + a StateNotifier that rebuilds the root MaterialApp.
 ///
-/// The initial state is [AppLocaleMode.es] (default Español, never Auto) so a
-/// fresh install never flashes English even when the system is in English.
+/// The initial state is [AppLocaleMode.system] so a fresh install follows the
+/// device language (with Spanish fallback); an explicit saved choice overrides
+/// it after settings load.
 class LocaleModeNotifier extends StateNotifier<AppLocaleMode> {
   final Ref _ref;
   late final Future<void> initialized;
-  LocaleModeNotifier(this._ref) : super(AppLocaleMode.es) {
+  LocaleModeNotifier(this._ref) : super(AppLocaleMode.system) {
     initialized = _load();
   }
 

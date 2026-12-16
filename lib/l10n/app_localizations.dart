@@ -2153,6 +2153,24 @@ abstract class AppLocalizations {
   /// **'Recurrente mensual · cambiar el monto actualiza la regla automática'**
   String get txnRecurringHint;
 
+  /// No description provided for @txnMakeRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Definir como recurrente'**
+  String get txnMakeRecurring;
+
+  /// No description provided for @txnMakeRecurringSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una regla a partir de este movimiento'**
+  String get txnMakeRecurringSub;
+
+  /// No description provided for @txnRecurringCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente creado y vinculado'**
+  String get txnRecurringCreated;
+
   /// No description provided for @txnSaveChanges.
   ///
   /// In es, this message translates to:

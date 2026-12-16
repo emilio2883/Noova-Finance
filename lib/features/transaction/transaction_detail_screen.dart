@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import '../../core/utils/decimal_utils.dart';
+import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
+import '../recurring/recurring_editor_sheet.dart';
 import '../../shared/widgets/category_selector.dart';
 import '../../shared/widgets/date_picker_field.dart';
 import 'providers/transaction_provider.dart';
@@ -89,6 +91,50 @@ class _TransactionDetailScreenState
     }
   }
 
+  /// Crea una regla recurrente a partir del movimiento abierto y la vincula.
+  /// Pensado para datos importados: convierte un gasto/ingreso existente en
+  /// recurrente sin tener que crear la regla desde cero.
+  Future<void> _makeRecurring() async {
+    final l10n = AppLocalizations.of(context);
+    final amount =
+        DecimalUtils.tryParse(_amountCtrl.text) ?? widget.transaction.amount;
+    final amountBps = amount.shift(4).toBigInt().toInt();
+    RecurringRule? created;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => RecurringEditorSheet(
+        initialType: _type,
+        initialCategoryId: _categoryId,
+        initialAmountBps: amountBps,
+        initialStartDate: _date,
+        initialLabel:
+            _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+        onSaved: (rule) => created = rule,
+      ),
+    );
+    final rule = created;
+    if (ok != true || rule == null || !mounted) return;
+    final t = widget.transaction
+      ..amountBps = amountBps
+      ..type = _type
+      ..categoryId = _categoryId
+      ..date = _date
+      ..description =
+          _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim()
+      ..isRecurring = true
+      ..recurringRuleId = rule.id
+      ..updatedAt = DateTime.now();
+    await ref.read(transactionServiceProvider).update(t);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.txnRecurringCreated)),
+      );
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -154,6 +200,19 @@ class _TransactionDetailScreenState
                           color: context.app.colors.textSecondary)),
                 ),
               ]),
+            ),
+          if (!widget.transaction.isRecurring)
+            Card(
+              margin: const EdgeInsets.only(top: 16),
+              child: ListTile(
+                key: const ValueKey('txnMakeRecurring'),
+                leading: Icon(Icons.autorenew,
+                    color: context.app.colors.primary),
+                title: Text(l10n.txnMakeRecurring),
+                subtitle: Text(l10n.txnMakeRecurringSub),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _makeRecurring,
+              ),
             ),
           const SizedBox(height: 28),
           FilledButton(

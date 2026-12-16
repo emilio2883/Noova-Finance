@@ -1178,6 +1178,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Monthly recurring · changing the amount updates the automatic rule';
 
   @override
+  String get txnMakeRecurring => 'Make recurring';
+
+  @override
+  String get txnMakeRecurringSub => 'Create a rule from this movement';
+
+  @override
+  String get txnRecurringCreated => 'Recurring rule created and linked';
+
+  @override
   String get txnSaveChanges => 'Save changes';
 
   @override

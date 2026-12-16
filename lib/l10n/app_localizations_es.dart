@@ -1183,6 +1183,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recurrente mensual · cambiar el monto actualiza la regla automática';
 
   @override
+  String get txnMakeRecurring => 'Definir como recurrente';
+
+  @override
+  String get txnMakeRecurringSub =>
+      'Crea una regla a partir de este movimiento';
+
+  @override
+  String get txnRecurringCreated => 'Recurrente creado y vinculado';
+
+  @override
   String get txnSaveChanges => 'Guardar cambios';
 
   @override

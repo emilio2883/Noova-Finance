@@ -21,6 +21,11 @@ class RecurringEditorSheet extends ConsumerStatefulWidget {
   final String? initialName;
   final int? initialAmountBps;
   final String? initialPeriod;
+  final TransactionType? initialType;
+  final int? initialCategoryId;
+  final DateTime? initialStartDate;
+  final String? initialLabel;
+  final ValueChanged<RecurringRule>? onSaved;
   const RecurringEditorSheet({
     super.key,
     this.rule,
@@ -28,6 +33,11 @@ class RecurringEditorSheet extends ConsumerStatefulWidget {
     this.initialName,
     this.initialAmountBps,
     this.initialPeriod,
+    this.initialType,
+    this.initialCategoryId,
+    this.initialStartDate,
+    this.initialLabel,
+    this.onSaved,
   });
 
   @override
@@ -57,15 +67,15 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
   void initState() {
     super.initState();
     final r = widget.rule;
-    _type = r?.type ?? TransactionType.expense;
+    _type = r?.type ?? widget.initialType ?? TransactionType.expense;
     _frequency = r?.frequency ?? RecurringFrequency.monthly;
-    _activationDay = r?.activationDay ?? DateTime.now().day;
-    _startDate = r?.startDate ?? DateTime.now();
+    _startDate = r?.startDate ?? widget.initialStartDate ?? DateTime.now();
+    _activationDay = r?.activationDay ?? _startDate.day;
     _endDate = r?.endDate;
     _active = r?.isActive ?? true;
-    _categoryId = r?.categoryId;
+    _categoryId = r?.categoryId ?? widget.initialCategoryId;
     _amountText = r == null ? '' : r.amount.toString();
-    _labelCtrl = TextEditingController(text: r?.label ?? '');
+    _labelCtrl = TextEditingController(text: r?.label ?? widget.initialLabel ?? '');
     _subCtrl = TextEditingController();
     _initialAmountText = r != null
         ? r.amount.toString()
@@ -128,6 +138,7 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     final amountBps =
         DecimalUtils.tryParse(_amountText)!.shift(4).toBigInt().toInt();
     final existing = widget.rule;
+    final RecurringRule saved;
     if (existing != null) {
       existing
         ..categoryId = _categoryId!
@@ -141,8 +152,9 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         ..label = _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim()
         ..isSubscription = widget.isSubscription || existing.isSubscription;
       await recRepo.update(existing);
+      saved = existing;
     } else {
-      await recRepo.insert(RecurringRule(
+      final rule = RecurringRule(
         categoryId: _categoryId!,
         amountBps: amountBps,
         frequency: _frequency,
@@ -153,13 +165,16 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         endDate: _endDate,
         label: _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim(),
         isSubscription: widget.isSubscription,
-      ));
+      );
+      rule.id = await recRepo.insert(rule);
+      saved = rule;
     }
     try {
       final gen = await ref.read(recurringGeneratorProvider.future);
       await gen.generateDue();
     } catch (_) {}
     ref.invalidate(dashboardProvider);
+    widget.onSaved?.call(saved);
     if (mounted) Navigator.pop(context, true);
   }
 

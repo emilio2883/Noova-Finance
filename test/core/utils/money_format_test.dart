@@ -19,6 +19,12 @@ void main() {
       expect(MoneyFormat.compact(Decimal.parse('2300000')), r'$2.3M');
     });
 
+    test('compact preserves the sign for negative amounts (UTILIDAD bug)', () {
+      expect(MoneyFormat.compact(Decimal.parse('-1500')), r'-$1.5k');
+      expect(MoneyFormat.compact(Decimal.parse('-2300000')), r'-$2.3M');
+      expect(MoneyFormat.compact(Decimal.parse('-999')), r'-$999.00');
+    });
+
     test('percent formats without decimals', () {
       expect(MoneyFormat.percent(Decimal.parse('42.4')), '42%');
     });

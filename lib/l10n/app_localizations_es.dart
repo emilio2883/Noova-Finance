@@ -458,6 +458,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Finanzas personales 100% offline. Tus datos nunca salen del dispositivo.';
 
   @override
+  String get settingsPrivacyTitle => 'Política de privacidad';
+
+  @override
+  String get settingsPrivacySub => 'Cómo cuidamos tus datos';
+
+  @override
+  String get settingsPrivacyOpen => 'Abrir política completa';
+
+  @override
   String get settingsAppearanceTitle => 'Apariencia';
 
   @override

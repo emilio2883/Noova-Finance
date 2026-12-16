@@ -37,6 +37,7 @@ import '../features/settings/screens/settings_loans_screen.dart';
 import '../features/settings/screens/settings_security_screen.dart';
 import '../features/settings/screens/settings_language_screen.dart';
 import '../features/settings/screens/settings_about_screen.dart';
+import '../features/settings/screens/settings_privacy_screen.dart';
 import '../features/investments/investments_screen.dart';
 import '../features/loans/loans_screen.dart';
 import '../features/loans/loan_edit_screen.dart';
@@ -248,6 +249,11 @@ GoRouter buildRouter() {
             path: 'acerca',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SettingsAboutScreen()),
+          ),
+          GoRoute(
+            path: 'privacy',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsPrivacyScreen()),
           ),
         ],
       ),

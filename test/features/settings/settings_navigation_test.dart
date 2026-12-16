@@ -304,6 +304,7 @@ void main() {
         'voice_test',
         'dark_mode',
         'about',
+        'privacy',
         'goals',
         'budgets',
       };

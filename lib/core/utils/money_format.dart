@@ -30,13 +30,15 @@ class MoneyFormat {
   /// Format for compact display, e.g. "$1.2k" for charts (non-monetary display
   /// approximation for chart axis labels only — never used for exact ledgers).
   static String compact(Decimal value) {
-    final abs = value < Decimal.zero ? -value : value;
+    final negative = value < Decimal.zero;
+    final abs = negative ? -value : value;
     final d = abs.toDouble();
+    final sign = negative ? '-' : '';
     if (d >= 1000000) {
-      return '\$${(d / 1000000).toStringAsFixed(1)}M';
+      return '$sign\$${(d / 1000000).toStringAsFixed(1)}M';
     }
     if (d >= 1000) {
-      return '\$${(d / 1000).toStringAsFixed(1)}k';
+      return '$sign\$${(d / 1000).toStringAsFixed(1)}k';
     }
     return format(value);
   }

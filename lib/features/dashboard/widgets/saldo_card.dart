@@ -25,6 +25,7 @@ class SaldoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
+    final t = context.app.typography;
     final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -42,17 +43,22 @@ class SaldoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.account_balance_wallet_outlined,
-                  size: 18, color: c.onHero.withValues(alpha: 0.85)),
+              Icon(
+                Icons.account_balance_wallet_outlined,
+                size: 18,
+                color: c.onHero.withValues(alpha: 0.85),
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(l10n.saldoDisponible,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: c.onHero.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        letterSpacing: 1.5)),
+                child: Text(
+                  l10n.saldoDisponible,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.label.copyWith(
+                    color: c.onHero.withValues(alpha: 0.85),
+                    letterSpacing: 1.5,
+                  ),
+                ),
               ),
             ],
           ),
@@ -63,12 +69,7 @@ class SaldoCard extends StatelessWidget {
             child: Text(
               disponibleFormatted,
               maxLines: 1,
-              style: TextStyle(
-                color: c.onHero,
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: t.moneyHero.copyWith(color: c.onHero, fontSize: 40),
             ),
           ),
           const SizedBox(height: 6),
@@ -77,9 +78,12 @@ class SaldoCard extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(l10n.saldoTotal(saldoFormatted),
-                  style: TextStyle(
-                      color: c.onHero.withValues(alpha: 0.85), fontSize: 12)),
+              Text(
+                l10n.saldoTotal(saldoFormatted),
+                style: t.caption.copyWith(
+                  color: c.onHero.withValues(alpha: 0.85),
+                ),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -90,14 +94,15 @@ class SaldoCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                        deltaPositive
-                            ? Icons.arrow_upward
-                            : Icons.arrow_downward,
-                        size: 12,
-                        color: c.onHero),
+                      deltaPositive ? Icons.arrow_upward : Icons.arrow_downward,
+                      size: 12,
+                      color: c.onHero,
+                    ),
                     const SizedBox(width: 2),
-                    Text(deltaFormatted,
-                        style: TextStyle(color: c.onHero, fontSize: 11)),
+                    Text(
+                      deltaFormatted,
+                      style: t.caption.copyWith(color: c.onHero),
+                    ),
                   ],
                 ),
               ),
@@ -107,9 +112,10 @@ class SaldoCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(l10n.saldoPending(pendingFormatted),
-                style: TextStyle(
-                    color: c.onHero.withValues(alpha: 0.7), fontSize: 11)),
+            child: Text(
+              l10n.saldoPending(pendingFormatted),
+              style: t.caption.copyWith(color: c.onHero.withValues(alpha: 0.7)),
+            ),
           ),
         ],
       ),

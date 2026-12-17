@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/decimal_utils.dart';
@@ -33,19 +34,19 @@ class _Slice {
 }
 
 List<String> _monthAbbr(AppLocalizations l10n) => [
-      l10n.chartMonthJan,
-      l10n.chartMonthFeb,
-      l10n.chartMonthMar,
-      l10n.chartMonthApr,
-      l10n.chartMonthMay,
-      l10n.chartMonthJun,
-      l10n.chartMonthJul,
-      l10n.chartMonthAug,
-      l10n.chartMonthSep,
-      l10n.chartMonthOct,
-      l10n.chartMonthNov,
-      l10n.chartMonthDec,
-    ];
+  l10n.chartMonthJan,
+  l10n.chartMonthFeb,
+  l10n.chartMonthMar,
+  l10n.chartMonthApr,
+  l10n.chartMonthMay,
+  l10n.chartMonthJun,
+  l10n.chartMonthJul,
+  l10n.chartMonthAug,
+  l10n.chartMonthSep,
+  l10n.chartMonthOct,
+  l10n.chartMonthNov,
+  l10n.chartMonthDec,
+];
 
 class ChartsScreen extends ConsumerStatefulWidget {
   const ChartsScreen({super.key});
@@ -91,9 +92,7 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.chartTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.chartTitle)),
       body: RepaintBoundary(
         key: _boundaryKey,
         child: ColoredBox(
@@ -163,21 +162,20 @@ class _ChartCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title,
-                style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
             if (subtitle != null) ...[
               SizedBox(height: app.spacing.xxs),
-              Text(subtitle!,
-                  style:
-                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              Text(
+                subtitle!,
+                style: TextStyle(fontSize: 12, color: app.colors.textSecondary),
+              ),
             ],
             SizedBox(height: app.spacing.md),
             body,
-            if (legend != null) ...[
-              SizedBox(height: app.spacing.md),
-              legend!,
-            ],
+            if (legend != null) ...[SizedBox(height: app.spacing.md), legend!],
           ],
         ),
       ),
@@ -191,8 +189,14 @@ class _DonutCard extends StatelessWidget {
   final DateTime start;
   final DateTime end;
 
-  const _DonutCard(
-      {required this.data, required this.start, required this.end});
+  const _DonutCard({
+    required this.data,
+    required this.start,
+    required this.end,
+  });
+
+  /// Accessible 6th slice color; `hero` is too close to the dark card/background.
+  static const Color _chartViolet = Color(0xFF8B7CF6);
 
   List<_Slice> _slices(AppColors colors, AppLocalizations l10n) {
     final palette = [
@@ -200,22 +204,25 @@ class _DonutCard extends StatelessWidget {
       colors.income,
       colors.expense,
       colors.warning,
-      colors.secondary,
-      colors.hero
+      _chartViolet,
+      colors.textSecondary,
     ];
     final byLeaf = SaldoCalculator.gastosPorCategoria(data.txns, start, end);
     final principals = data.categories.values
-        .where((c) =>
-            c.isGroup &&
-            c.parentId == null &&
-            c.isActive &&
-            c.type == TransactionType.expense)
+        .where(
+          (c) =>
+              c.isGroup &&
+              c.parentId == null &&
+              c.isActive &&
+              c.type == TransactionType.expense,
+        )
         .toList();
     final totals = <Category, Decimal>{};
     for (final p in principals) {
       var total = byLeaf[p.id] ?? Decimal.zero;
-      for (final ch
-          in data.categories.values.where((c) => c.parentId == p.id)) {
+      for (final ch in data.categories.values.where(
+        (c) => c.parentId == p.id,
+      )) {
         total += byLeaf[ch.id] ?? Decimal.zero;
       }
       if (total > Decimal.zero) totals[p] = total;
@@ -230,7 +237,8 @@ class _DonutCard extends StatelessWidget {
     final slices = <_Slice>[];
     for (var i = 0; i < top.length; i++) {
       slices.add(
-          _Slice(top[i].key.name, top[i].value, palette[i % palette.length]));
+        _Slice(top[i].key.name, top[i].value, palette[i % palette.length]),
+      );
     }
     if (rest > Decimal.zero) {
       slices.add(_Slice(l10n.chartOthers, rest, colors.textSecondary));
@@ -273,7 +281,8 @@ class _DonutCard extends StatelessWidget {
                     value: s.amount.toDouble(),
                     color: s.color,
                     radius: largeText ? 50 : 58,
-                    showTitle: !largeText &&
+                    showTitle:
+                        !largeText &&
                         (s.amount.toDouble() / total.toDouble()) > 0.07,
                     title:
                         '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
@@ -299,19 +308,23 @@ class _DonutCard extends StatelessWidget {
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                        color: s.color, borderRadius: app.radii.brXs),
+                      color: s.color,
+                      borderRadius: app.radii.brXs,
+                    ),
                   ),
                   SizedBox(width: app.spacing.sm),
                   Expanded(
-                      child:
-                          Text(s.name, style: const TextStyle(fontSize: 13))),
+                    child: Text(s.name, style: const TextStyle(fontSize: 13)),
+                  ),
                   Text(
-                      '${MoneyFormat.format(s.amount)}  ·  '
-                      '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: [FontFeature.tabularFigures()])),
+                    '${MoneyFormat.format(s.amount)}  ·  '
+                    '${(s.amount.toDouble() / total.toDouble() * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -340,7 +353,7 @@ class _SaldoLineCard extends StatelessWidget {
     final series = SaldoCalculator.saldoMensual(data.txns, anchor, 12);
     final values = series.map((d) => d.toDouble()).toList();
     final spots = [
-      for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i])
+      for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i]),
     ];
     final minV = values.reduce(math.min);
     final maxV = values.reduce(math.max);
@@ -370,10 +383,12 @@ class _SaldoLineCard extends StatelessWidget {
                     FlLine(color: app.colors.divider, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
-                topTitles:
-                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles:
-                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -381,9 +396,10 @@ class _SaldoLineCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) => Text(
                       MoneyFormat.compact(DecimalUtils.fromDouble(v)),
                       style: TextStyle(
-                          fontSize: 10,
-                          color: app.colors.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()]),
+                        fontSize: 10,
+                        color: app.colors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
@@ -395,9 +411,13 @@ class _SaldoLineCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) {
                       final i = v.round();
                       if (i >= 0 && i < ends.length) {
-                        return Text(_monthAbbr(l10n)[ends[i].month - 1],
-                            style: TextStyle(
-                                fontSize: 10, color: app.colors.textSecondary));
+                        return Text(
+                          _monthAbbr(l10n)[ends[i].month - 1],
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: app.colors.textSecondary,
+                          ),
+                        );
                       }
                       return const SizedBox.shrink();
                     },
@@ -483,10 +503,12 @@ class _BarsCard extends StatelessWidget {
                     FlLine(color: app.colors.divider, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
-                topTitles:
-                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles:
-                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -494,9 +516,10 @@ class _BarsCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) => Text(
                       MoneyFormat.compact(DecimalUtils.fromDouble(v)),
                       style: TextStyle(
-                          fontSize: 10,
-                          color: app.colors.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()]),
+                        fontSize: 10,
+                        color: app.colors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
@@ -508,9 +531,13 @@ class _BarsCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) {
                       final i = v.round();
                       if (i >= 0 && i < ends.length) {
-                        return Text(_monthAbbr(l10n)[ends[i].month - 1],
-                            style: TextStyle(
-                                fontSize: 10, color: app.colors.textSecondary));
+                        return Text(
+                          _monthAbbr(l10n)[ends[i].month - 1],
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: app.colors.textSecondary,
+                          ),
+                        );
                       }
                       return const SizedBox.shrink();
                     },
@@ -554,17 +581,19 @@ class _BarsCard extends StatelessWidget {
   }
 
   Widget _dot(BuildContext context, Color color, String label) => Row(
-        children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-                color: color, borderRadius: context.app.radii.brXs),
-          ),
-          SizedBox(width: context.app.spacing.xs),
-          Text(label, style: const TextStyle(fontSize: 12)),
-        ],
-      );
+    children: [
+      Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: context.app.radii.brXs,
+        ),
+      ),
+      SizedBox(width: context.app.spacing.xs),
+      Text(label, style: const TextStyle(fontSize: 12)),
+    ],
+  );
 }
 
 /// Layout-matched loading skeleton for the Charts screen. Blocks only (no text)

@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_radii.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Noova theme — built FROM design tokens (single source of truth = AppColors).
 /// The static color getters are backward-compatible aliases over AppColors so
@@ -27,15 +28,46 @@ class NoovaTheme {
         ? ThemeData.dark(useMaterial3: true)
         : ThemeData.light(useMaterial3: true);
     final radii = AppRadii.standard;
-    final scheme =
-        ColorScheme.fromSeed(seedColor: c.primary, brightness: b).copyWith(
-      primary: c.primary,
-      secondary: c.secondary,
-      error: c.expense,
-      surface: c.surface,
-      onSurface: c.textPrimary,
-      onPrimary: c.textOnPrimary,
+    final textTheme = base.textTheme.apply(
+      fontFamily: AppTypography.fontBody,
+      bodyColor: c.textPrimary,
+      displayColor: c.textPrimary,
     );
+    final headingTheme = textTheme.copyWith(
+      displayLarge: textTheme.displayLarge?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      displayMedium: textTheme.displayMedium?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      displaySmall: textTheme.displaySmall?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      headlineLarge: textTheme.headlineLarge?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      headlineMedium: textTheme.headlineMedium?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      headlineSmall: textTheme.headlineSmall?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      titleLarge: textTheme.titleLarge?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+      titleMedium: textTheme.titleMedium?.copyWith(
+        fontFamily: AppTypography.fontHeading,
+      ),
+    );
+    final scheme = ColorScheme.fromSeed(seedColor: c.primary, brightness: b)
+        .copyWith(
+          primary: c.primary,
+          secondary: c.secondary,
+          error: c.expense,
+          surface: c.surface,
+          onSurface: c.textPrimary,
+          onPrimary: c.textOnPrimary,
+        );
 
     return base.copyWith(
       scaffoldBackgroundColor: c.background,
@@ -45,6 +77,12 @@ class NoovaTheme {
         foregroundColor: c.onHero,
         elevation: 0,
         centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontFamily: AppTypography.fontHeading,
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: c.onHero,
+        ),
         iconTheme: IconThemeData(color: c.onHero),
         actionsIconTheme: IconThemeData(color: c.onHero),
       ),
@@ -52,18 +90,28 @@ class NoovaTheme {
         color: c.card,
         elevation: b == Brightness.dark ? 2 : 1,
         shadowColor: Colors.black26,
+        surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: radii.brLg),
+        shape: RoundedRectangleBorder(
+          borderRadius: radii.brLg,
+          // El borde es la separación real en dark: card vs background = 1.14:1.
+          side: BorderSide(color: c.border),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
+          fontFamily: AppTypography.fontHeading,
           color: c.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w600,
         ),
-        contentTextStyle: TextStyle(color: c.textPrimary, fontSize: 14),
+        contentTextStyle: TextStyle(
+          fontFamily: AppTypography.fontBody,
+          color: c.textPrimary,
+          fontSize: 14,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surface,
@@ -94,12 +142,16 @@ class NoovaTheme {
           borderRadius: radii.brMd,
           borderSide: BorderSide(color: c.primary, width: 2),
         ),
-        labelStyle: TextStyle(color: c.textSecondary),
+        labelStyle: TextStyle(
+          fontFamily: AppTypography.fontBody,
+          color: c.textSecondary,
+        ),
+        hintStyle: TextStyle(
+          fontFamily: AppTypography.fontBody,
+          color: c.textSecondary,
+        ),
       ),
-      textTheme: base.textTheme.apply(
-        bodyColor: c.textPrimary,
-        displayColor: c.textPrimary,
-      ),
+      textTheme: headingTheme,
       navigationBarTheme: NavigationBarThemeData(backgroundColor: c.surface),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.surfaceVariant,
@@ -107,13 +159,15 @@ class NoovaTheme {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: radii.brSm),
       ),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: _FadeSlidePageTransitionsBuilder(),
-        TargetPlatform.iOS: _FadeSlidePageTransitionsBuilder(),
-        TargetPlatform.macOS: _FadeSlidePageTransitionsBuilder(),
-        TargetPlatform.windows: _FadeSlidePageTransitionsBuilder(),
-        TargetPlatform.linux: _FadeSlidePageTransitionsBuilder(),
-      }),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _FadeSlidePageTransitionsBuilder(),
+          TargetPlatform.iOS: _FadeSlidePageTransitionsBuilder(),
+          TargetPlatform.macOS: _FadeSlidePageTransitionsBuilder(),
+          TargetPlatform.windows: _FadeSlidePageTransitionsBuilder(),
+          TargetPlatform.linux: _FadeSlidePageTransitionsBuilder(),
+        },
+      ),
       extensions: [b == Brightness.dark ? AppTheme.dark : AppTheme.light],
     );
   }

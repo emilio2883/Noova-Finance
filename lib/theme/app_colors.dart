@@ -61,25 +61,27 @@ class AppColors {
   });
 
   /// Light theme — the reference look (light body + navy hero).
+  /// Contrast-audited against WCAG AA: text, primary, income/expense and
+  /// warning tokens are darkened from the original decorative palette.
   static const AppColors light = AppColors(
     background: Color(0xFFF4F6F9),
     surface: Color(0xFFFFFFFF),
     surfaceVariant: Color(0xFFEEF1F5),
     card: Color(0xFFFFFFFF),
-    primary: Color(0xFF12A8D8),
-    secondary: Color(0xFF22A06B),
+    primary: Color(0xFF0B6E8E),
+    secondary: Color(0xFF0F7A4F),
     hero: Color(0xFF0B2C45),
     onHero: Color(0xFFFFFFFF),
-    income: Color(0xFF22A06B),
-    expense: Color(0xFFFA6F76),
-    warning: Color(0xFFF05A3C),
-    success: Color(0xFF22A06B),
-    danger: Color(0xFFFA6F76),
+    income: Color(0xFF0F7A4F),
+    expense: Color(0xFFC0392B),
+    warning: Color(0xFFB54708),
+    success: Color(0xFF0F7A4F),
+    danger: Color(0xFFC0392B),
     textPrimary: Color(0xFF0B2135),
-    textSecondary: Color(0xFF6F7B86),
+    textSecondary: Color(0xFF5B6673),
     textOnPrimary: Color(0xFFFFFFFF),
-    divider: Color(0xFFE6EAEF),
-    border: Color(0xFFDDE3E9),
+    divider: Color(0xFFDDE3E9),
+    border: Color(0xFFAEBBC8),
     scrim: Color(0x660B2C45),
   );
 
@@ -107,24 +109,24 @@ class AppColors {
   );
 
   static AppColors lerp(AppColors a, AppColors b, double t) => AppColors(
-        background: Color.lerp(a.background, b.background, t)!,
-        surface: Color.lerp(a.surface, b.surface, t)!,
-        surfaceVariant: Color.lerp(a.surfaceVariant, b.surfaceVariant, t)!,
-        card: Color.lerp(a.card, b.card, t)!,
-        primary: Color.lerp(a.primary, b.primary, t)!,
-        secondary: Color.lerp(a.secondary, b.secondary, t)!,
-        hero: Color.lerp(a.hero, b.hero, t)!,
-        onHero: Color.lerp(a.onHero, b.onHero, t)!,
-        income: Color.lerp(a.income, b.income, t)!,
-        expense: Color.lerp(a.expense, b.expense, t)!,
-        warning: Color.lerp(a.warning, b.warning, t)!,
-        success: Color.lerp(a.success, b.success, t)!,
-        danger: Color.lerp(a.danger, b.danger, t)!,
-        textPrimary: Color.lerp(a.textPrimary, b.textPrimary, t)!,
-        textSecondary: Color.lerp(a.textSecondary, b.textSecondary, t)!,
-        textOnPrimary: Color.lerp(a.textOnPrimary, b.textOnPrimary, t)!,
-        divider: Color.lerp(a.divider, b.divider, t)!,
-        border: Color.lerp(a.border, b.border, t)!,
-        scrim: Color.lerp(a.scrim, b.scrim, t)!,
-      );
+    background: Color.lerp(a.background, b.background, t)!,
+    surface: Color.lerp(a.surface, b.surface, t)!,
+    surfaceVariant: Color.lerp(a.surfaceVariant, b.surfaceVariant, t)!,
+    card: Color.lerp(a.card, b.card, t)!,
+    primary: Color.lerp(a.primary, b.primary, t)!,
+    secondary: Color.lerp(a.secondary, b.secondary, t)!,
+    hero: Color.lerp(a.hero, b.hero, t)!,
+    onHero: Color.lerp(a.onHero, b.onHero, t)!,
+    income: Color.lerp(a.income, b.income, t)!,
+    expense: Color.lerp(a.expense, b.expense, t)!,
+    warning: Color.lerp(a.warning, b.warning, t)!,
+    success: Color.lerp(a.success, b.success, t)!,
+    danger: Color.lerp(a.danger, b.danger, t)!,
+    textPrimary: Color.lerp(a.textPrimary, b.textPrimary, t)!,
+    textSecondary: Color.lerp(a.textSecondary, b.textSecondary, t)!,
+    textOnPrimary: Color.lerp(a.textOnPrimary, b.textOnPrimary, t)!,
+    divider: Color.lerp(a.divider, b.divider, t)!,
+    border: Color.lerp(a.border, b.border, t)!,
+    scrim: Color.lerp(a.scrim, b.scrim, t)!,
+  );
 }

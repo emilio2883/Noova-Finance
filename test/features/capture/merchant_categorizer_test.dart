@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:noova_finance/data/models/merchant_rule.dart';
 import 'package:noova_finance/data/models/transaction.dart';
 import 'package:noova_finance/data/repositories/merchant_rule_repo.dart';

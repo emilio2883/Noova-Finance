@@ -7,7 +7,7 @@ part of 'retirement_holding.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetRetirementHoldingCollection on Isar {
   IsarCollection<RetirementHolding> get retirementHoldings => this.collection();
@@ -32,11 +32,7 @@ const RetirementHoldingSchema = CollectionSchema(
       name: r'investmentHoldingId',
       type: IsarType.long,
     ),
-    r'notas': PropertySchema(
-      id: 3,
-      name: r'notas',
-      type: IsarType.string,
-    ),
+    r'notas': PropertySchema(id: 3, name: r'notas', type: IsarType.string),
     r'productId': PropertySchema(
       id: 4,
       name: r'productId',
@@ -47,12 +43,9 @@ const RetirementHoldingSchema = CollectionSchema(
       name: r'profileId',
       type: IsarType.long,
     ),
-    r'saldoBps': PropertySchema(
-      id: 6,
-      name: r'saldoBps',
-      type: IsarType.long,
-    )
+    r'saldoBps': PropertySchema(id: 6, name: r'saldoBps', type: IsarType.long),
   },
+
   estimateSize: _retirementHoldingEstimateSize,
   serialize: _retirementHoldingSerialize,
   deserialize: _retirementHoldingDeserialize,
@@ -69,16 +62,17 @@ const RetirementHoldingSchema = CollectionSchema(
           name: r'profileId',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _retirementHoldingGetId,
   getLinks: _retirementHoldingGetLinks,
   attach: _retirementHoldingAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _retirementHoldingEstimateSize(
@@ -161,12 +155,16 @@ Id _retirementHoldingGetId(RetirementHolding object) {
 }
 
 List<IsarLinkBase<dynamic>> _retirementHoldingGetLinks(
-    RetirementHolding object) {
+  RetirementHolding object,
+) {
   return [];
 }
 
 void _retirementHoldingAttach(
-    IsarCollection<dynamic> col, Id id, RetirementHolding object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  RetirementHolding object,
+) {
   object.id = id;
 }
 
@@ -179,7 +177,7 @@ extension RetirementHoldingQueryWhereSort
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhere>
-      anyProfileId() {
+  anyProfileId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'profileId'),
@@ -191,17 +189,14 @@ extension RetirementHoldingQueryWhereSort
 extension RetirementHoldingQueryWhere
     on QueryBuilder<RetirementHolding, RetirementHolding, QWhereClause> {
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      idEqualTo(Id id) {
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -224,7 +219,7 @@ extension RetirementHoldingQueryWhere
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -233,7 +228,7 @@ extension RetirementHoldingQueryWhere
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      idLessThan(Id id, {bool include = false}) {
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -242,112 +237,121 @@ extension RetirementHoldingQueryWhere
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      idBetween(
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      profileIdEqualTo(int profileId) {
+  profileIdEqualTo(int profileId) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'profileId',
-        value: [profileId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'profileId', value: [profileId]),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      profileIdNotEqualTo(int profileId) {
+  profileIdNotEqualTo(int profileId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'profileId',
-              lower: [],
-              upper: [profileId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'profileId',
-              lower: [profileId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'profileId',
+                lower: [],
+                upper: [profileId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'profileId',
+                lower: [profileId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'profileId',
-              lower: [profileId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'profileId',
-              lower: [],
-              upper: [profileId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'profileId',
+                lower: [profileId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'profileId',
+                lower: [],
+                upper: [profileId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      profileIdGreaterThan(
-    int profileId, {
-    bool include = false,
-  }) {
+  profileIdGreaterThan(int profileId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'profileId',
-        lower: [profileId],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'profileId',
+          lower: [profileId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      profileIdLessThan(
-    int profileId, {
-    bool include = false,
-  }) {
+  profileIdLessThan(int profileId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'profileId',
-        lower: [],
-        upper: [profileId],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'profileId',
+          lower: [],
+          upper: [profileId],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterWhereClause>
-      profileIdBetween(
+  profileIdBetween(
     int lowerProfileId,
     int upperProfileId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'profileId',
-        lower: [lowerProfileId],
-        includeLower: includeLower,
-        upper: [upperProfileId],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'profileId',
+          lower: [lowerProfileId],
+          includeLower: includeLower,
+          upper: [upperProfileId],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -355,331 +359,330 @@ extension RetirementHoldingQueryWhere
 extension RetirementHoldingQueryFilter
     on QueryBuilder<RetirementHolding, RetirementHolding, QFilterCondition> {
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      aporteRecurrenteBpsIsNull() {
+  aporteRecurrenteBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'aporteRecurrenteBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'aporteRecurrenteBps'),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      aporteRecurrenteBpsIsNotNull() {
+  aporteRecurrenteBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'aporteRecurrenteBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'aporteRecurrenteBps'),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      aporteRecurrenteBpsEqualTo(int? value) {
+  aporteRecurrenteBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'aporteRecurrenteBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'aporteRecurrenteBps', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      aporteRecurrenteBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  aporteRecurrenteBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'aporteRecurrenteBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'aporteRecurrenteBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      aporteRecurrenteBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  aporteRecurrenteBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'aporteRecurrenteBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'aporteRecurrenteBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      aporteRecurrenteBpsBetween(
+  aporteRecurrenteBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'aporteRecurrenteBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'aporteRecurrenteBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      fechaInicioEqualTo(DateTime value) {
+  fechaInicioEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fechaInicio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fechaInicio', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      fechaInicioGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  fechaInicioGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fechaInicio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fechaInicio',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      fechaInicioLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  fechaInicioLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fechaInicio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fechaInicio',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      fechaInicioBetween(
+  fechaInicioBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fechaInicio',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fechaInicio',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      idEqualTo(Id value) {
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      idBetween(
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      investmentHoldingIdIsNull() {
+  investmentHoldingIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'investmentHoldingId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'investmentHoldingId'),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      investmentHoldingIdIsNotNull() {
+  investmentHoldingIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'investmentHoldingId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'investmentHoldingId'),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      investmentHoldingIdEqualTo(int? value) {
+  investmentHoldingIdEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'investmentHoldingId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'investmentHoldingId', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      investmentHoldingIdGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  investmentHoldingIdGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'investmentHoldingId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'investmentHoldingId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      investmentHoldingIdLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  investmentHoldingIdLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'investmentHoldingId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'investmentHoldingId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      investmentHoldingIdBetween(
+  investmentHoldingIdBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'investmentHoldingId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'investmentHoldingId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasIsNull() {
+  notasIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'notas',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'notas'),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasIsNotNull() {
+  notasIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'notas',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'notas'),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  notasEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasLessThan(
+  notasGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasBetween(
+  notasLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
+  notasBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -687,252 +690,251 @@ extension RetirementHoldingQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'notas',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'notas',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notasStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notasEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasContains(String value, {bool caseSensitive = true}) {
+  notasContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasMatches(String pattern, {bool caseSensitive = true}) {
+  notasMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'notas',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'notas',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasIsEmpty() {
+  notasIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notas',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'notas', value: ''),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      notasIsNotEmpty() {
+  notasIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'notas',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'notas', value: ''),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      productIdEqualTo(int value) {
+  productIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'productId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'productId', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      productIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  productIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'productId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'productId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      productIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  productIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'productId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'productId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      productIdBetween(
+  productIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'productId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'productId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      profileIdEqualTo(int value) {
+  profileIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'profileId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'profileId', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      profileIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  profileIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'profileId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'profileId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      profileIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  profileIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'profileId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'profileId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      profileIdBetween(
+  profileIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'profileId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'profileId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      saldoBpsEqualTo(int value) {
+  saldoBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'saldoBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'saldoBps', value: value),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      saldoBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  saldoBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'saldoBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'saldoBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      saldoBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  saldoBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'saldoBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'saldoBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterFilterCondition>
-      saldoBpsBetween(
+  saldoBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'saldoBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'saldoBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -946,98 +948,98 @@ extension RetirementHoldingQueryLinks
 extension RetirementHoldingQuerySortBy
     on QueryBuilder<RetirementHolding, RetirementHolding, QSortBy> {
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByAporteRecurrenteBps() {
+  sortByAporteRecurrenteBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aporteRecurrenteBps', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByAporteRecurrenteBpsDesc() {
+  sortByAporteRecurrenteBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aporteRecurrenteBps', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByFechaInicio() {
+  sortByFechaInicio() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByFechaInicioDesc() {
+  sortByFechaInicioDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByInvestmentHoldingId() {
+  sortByInvestmentHoldingId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'investmentHoldingId', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByInvestmentHoldingIdDesc() {
+  sortByInvestmentHoldingIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'investmentHoldingId', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByNotas() {
+  sortByNotas() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notas', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByNotasDesc() {
+  sortByNotasDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notas', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByProductId() {
+  sortByProductId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'productId', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByProductIdDesc() {
+  sortByProductIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'productId', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByProfileId() {
+  sortByProfileId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'profileId', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortByProfileIdDesc() {
+  sortByProfileIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'profileId', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortBySaldoBps() {
+  sortBySaldoBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'saldoBps', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      sortBySaldoBpsDesc() {
+  sortBySaldoBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'saldoBps', Sort.desc);
     });
@@ -1047,28 +1049,28 @@ extension RetirementHoldingQuerySortBy
 extension RetirementHoldingQuerySortThenBy
     on QueryBuilder<RetirementHolding, RetirementHolding, QSortThenBy> {
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByAporteRecurrenteBps() {
+  thenByAporteRecurrenteBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aporteRecurrenteBps', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByAporteRecurrenteBpsDesc() {
+  thenByAporteRecurrenteBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'aporteRecurrenteBps', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByFechaInicio() {
+  thenByFechaInicio() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByFechaInicioDesc() {
+  thenByFechaInicioDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.desc);
     });
@@ -1081,77 +1083,77 @@ extension RetirementHoldingQuerySortThenBy
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByInvestmentHoldingId() {
+  thenByInvestmentHoldingId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'investmentHoldingId', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByInvestmentHoldingIdDesc() {
+  thenByInvestmentHoldingIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'investmentHoldingId', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByNotas() {
+  thenByNotas() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notas', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByNotasDesc() {
+  thenByNotasDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'notas', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByProductId() {
+  thenByProductId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'productId', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByProductIdDesc() {
+  thenByProductIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'productId', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByProfileId() {
+  thenByProfileId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'profileId', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenByProfileIdDesc() {
+  thenByProfileIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'profileId', Sort.desc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenBySaldoBps() {
+  thenBySaldoBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'saldoBps', Sort.asc);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QAfterSortBy>
-      thenBySaldoBpsDesc() {
+  thenBySaldoBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'saldoBps', Sort.desc);
     });
@@ -1161,49 +1163,49 @@ extension RetirementHoldingQuerySortThenBy
 extension RetirementHoldingQueryWhereDistinct
     on QueryBuilder<RetirementHolding, RetirementHolding, QDistinct> {
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
-      distinctByAporteRecurrenteBps() {
+  distinctByAporteRecurrenteBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'aporteRecurrenteBps');
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
-      distinctByFechaInicio() {
+  distinctByFechaInicio() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaInicio');
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
-      distinctByInvestmentHoldingId() {
+  distinctByInvestmentHoldingId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'investmentHoldingId');
     });
   }
 
-  QueryBuilder<RetirementHolding, RetirementHolding, QDistinct> distinctByNotas(
-      {bool caseSensitive = true}) {
+  QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
+  distinctByNotas({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notas', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
-      distinctByProductId() {
+  distinctByProductId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'productId');
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
-      distinctByProfileId() {
+  distinctByProfileId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'profileId');
     });
   }
 
   QueryBuilder<RetirementHolding, RetirementHolding, QDistinct>
-      distinctBySaldoBps() {
+  distinctBySaldoBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'saldoBps');
     });
@@ -1219,21 +1221,21 @@ extension RetirementHoldingQueryProperty
   }
 
   QueryBuilder<RetirementHolding, int?, QQueryOperations>
-      aporteRecurrenteBpsProperty() {
+  aporteRecurrenteBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'aporteRecurrenteBps');
     });
   }
 
   QueryBuilder<RetirementHolding, DateTime, QQueryOperations>
-      fechaInicioProperty() {
+  fechaInicioProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaInicio');
     });
   }
 
   QueryBuilder<RetirementHolding, int?, QQueryOperations>
-      investmentHoldingIdProperty() {
+  investmentHoldingIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'investmentHoldingId');
     });

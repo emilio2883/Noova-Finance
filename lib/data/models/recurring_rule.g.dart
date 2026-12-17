@@ -7,7 +7,7 @@ part of 'recurring_rule.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetRecurringRuleCollection on Isar {
   IsarCollection<RecurringRule> get recurringRules => this.collection();
@@ -43,31 +43,19 @@ const RecurringRuleSchema = CollectionSchema(
       type: IsarType.string,
       enumMap: _RecurringRulefrequencyEnumValueMap,
     ),
-    r'isActive': PropertySchema(
-      id: 5,
-      name: r'isActive',
-      type: IsarType.bool,
-    ),
+    r'isActive': PropertySchema(id: 5, name: r'isActive', type: IsarType.bool),
     r'isSubscription': PropertySchema(
       id: 6,
       name: r'isSubscription',
       type: IsarType.bool,
     ),
-    r'label': PropertySchema(
-      id: 7,
-      name: r'label',
-      type: IsarType.string,
-    ),
+    r'label': PropertySchema(id: 7, name: r'label', type: IsarType.string),
     r'lastGenerated': PropertySchema(
       id: 8,
       name: r'lastGenerated',
       type: IsarType.dateTime,
     ),
-    r'loanId': PropertySchema(
-      id: 9,
-      name: r'loanId',
-      type: IsarType.long,
-    ),
+    r'loanId': PropertySchema(id: 9, name: r'loanId', type: IsarType.long),
     r'reminderDaysBefore': PropertySchema(
       id: 10,
       name: r'reminderDaysBefore',
@@ -83,8 +71,9 @@ const RecurringRuleSchema = CollectionSchema(
       name: r'type',
       type: IsarType.string,
       enumMap: _RecurringRuletypeEnumValueMap,
-    )
+    ),
   },
+
   estimateSize: _recurringRuleEstimateSize,
   serialize: _recurringRuleSerialize,
   deserialize: _recurringRuleDeserialize,
@@ -93,10 +82,11 @@ const RecurringRuleSchema = CollectionSchema(
   indexes: {},
   links: {},
   embeddedSchemas: {},
+
   getId: _recurringRuleGetId,
   getLinks: _recurringRuleGetLinks,
   attach: _recurringRuleAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _recurringRuleEstimateSize(
@@ -148,8 +138,10 @@ RecurringRule _recurringRuleDeserialize(
     amountBps: reader.readLong(offsets[1]),
     categoryId: reader.readLong(offsets[2]),
     endDate: reader.readDateTimeOrNull(offsets[3]),
-    frequency: _RecurringRulefrequencyValueEnumMap[
-            reader.readStringOrNull(offsets[4])] ??
+    frequency:
+        _RecurringRulefrequencyValueEnumMap[reader.readStringOrNull(
+          offsets[4],
+        )] ??
         RecurringFrequency.quincenal,
     isActive: reader.readBoolOrNull(offsets[5]) ?? true,
     isSubscription: reader.readBoolOrNull(offsets[6]) ?? false,
@@ -160,7 +152,7 @@ RecurringRule _recurringRuleDeserialize(
     startDate: reader.readDateTime(offsets[11]),
     type:
         _RecurringRuletypeValueEnumMap[reader.readStringOrNull(offsets[12])] ??
-            TransactionType.expense,
+        TransactionType.expense,
   );
   object.id = id;
   return object;
@@ -182,9 +174,11 @@ P _recurringRuleDeserializeProp<P>(
     case 3:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 4:
-      return (_RecurringRulefrequencyValueEnumMap[
-              reader.readStringOrNull(offset)] ??
-          RecurringFrequency.quincenal) as P;
+      return (_RecurringRulefrequencyValueEnumMap[reader.readStringOrNull(
+                offset,
+              )] ??
+              RecurringFrequency.quincenal)
+          as P;
     case 5:
       return (reader.readBoolOrNull(offset) ?? true) as P;
     case 6:
@@ -201,7 +195,8 @@ P _recurringRuleDeserializeProp<P>(
       return (reader.readDateTime(offset)) as P;
     case 12:
       return (_RecurringRuletypeValueEnumMap[reader.readStringOrNull(offset)] ??
-          TransactionType.expense) as P;
+              TransactionType.expense)
+          as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -233,7 +228,10 @@ List<IsarLinkBase<dynamic>> _recurringRuleGetLinks(RecurringRule object) {
 }
 
 void _recurringRuleAttach(
-    IsarCollection<dynamic> col, Id id, RecurringRule object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  RecurringRule object,
+) {
   object.id = id;
 }
 
@@ -249,17 +247,16 @@ extension RecurringRuleQueryWhereSort
 extension RecurringRuleQueryWhere
     on QueryBuilder<RecurringRule, RecurringRule, QWhereClause> {
   QueryBuilder<RecurringRule, RecurringRule, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -282,8 +279,9 @@ extension RecurringRuleQueryWhere
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -292,8 +290,9 @@ extension RecurringRuleQueryWhere
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -308,12 +307,14 @@ extension RecurringRuleQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -321,295 +322,294 @@ extension RecurringRuleQueryWhere
 extension RecurringRuleQueryFilter
     on QueryBuilder<RecurringRule, RecurringRule, QFilterCondition> {
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      activationDayEqualTo(int value) {
+  activationDayEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'activationDay',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'activationDay', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      activationDayGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  activationDayGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'activationDay',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'activationDay',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      activationDayLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  activationDayLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'activationDay',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'activationDay',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      activationDayBetween(
+  activationDayBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'activationDay',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'activationDay',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      amountBpsEqualTo(int value) {
+  amountBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'amountBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'amountBps', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      amountBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  amountBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'amountBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'amountBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      amountBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  amountBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'amountBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'amountBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      amountBpsBetween(
+  amountBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'amountBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'amountBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      categoryIdEqualTo(int value) {
+  categoryIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'categoryId', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      categoryIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  categoryIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'categoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      categoryIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  categoryIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'categoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      categoryIdBetween(
+  categoryIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'categoryId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'categoryId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      endDateIsNull() {
+  endDateIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'endDate',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'endDate'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      endDateIsNotNull() {
+  endDateIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'endDate',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'endDate'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      endDateEqualTo(DateTime? value) {
+  endDateEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'endDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'endDate', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      endDateGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  endDateGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'endDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'endDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      endDateLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  endDateLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'endDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'endDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      endDateBetween(
+  endDateBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'endDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'endDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyEqualTo(
-    RecurringFrequency value, {
-    bool caseSensitive = true,
-  }) {
+  frequencyEqualTo(RecurringFrequency value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'frequency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'frequency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyGreaterThan(
-    RecurringFrequency value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'frequency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyLessThan(
+  frequencyGreaterThan(
     RecurringFrequency value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'frequency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'frequency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyBetween(
+  frequencyLessThan(
+    RecurringFrequency value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'frequency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+  frequencyBetween(
     RecurringFrequency lower,
     RecurringFrequency upper, {
     bool includeLower = true,
@@ -617,108 +617,109 @@ extension RecurringRuleQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'frequency',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'frequency',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  frequencyStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'frequency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'frequency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  frequencyEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'frequency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'frequency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyContains(String value, {bool caseSensitive = true}) {
+  frequencyContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'frequency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'frequency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyMatches(String pattern, {bool caseSensitive = true}) {
+  frequencyMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'frequency',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'frequency',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyIsEmpty() {
+  frequencyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'frequency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'frequency', value: ''),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      frequencyIsNotEmpty() {
+  frequencyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'frequency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'frequency', value: ''),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -727,11 +728,13 @@ extension RecurringRuleQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -742,102 +745,105 @@ extension RecurringRuleQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      isActiveEqualTo(bool value) {
+  isActiveEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isActive',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isActive', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      isSubscriptionEqualTo(bool value) {
+  isSubscriptionEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isSubscription',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isSubscription', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelIsNull() {
+  labelIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'label',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'label'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelIsNotNull() {
+  labelIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'label',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'label'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  labelEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'label',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'label',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'label',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelLessThan(
+  labelGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'label',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'label',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelBetween(
+  labelLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'label',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
+  labelBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -845,344 +851,342 @@ extension RecurringRuleQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'label',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'label',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  labelStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'label',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'label',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  labelEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'label',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'label',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelContains(String value, {bool caseSensitive = true}) {
+  labelContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'label',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'label',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelMatches(String pattern, {bool caseSensitive = true}) {
+  labelMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'label',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'label',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelIsEmpty() {
+  labelIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'label',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'label', value: ''),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      labelIsNotEmpty() {
+  labelIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'label',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'label', value: ''),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      lastGeneratedIsNull() {
+  lastGeneratedIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastGenerated',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'lastGenerated'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      lastGeneratedIsNotNull() {
+  lastGeneratedIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastGenerated',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'lastGenerated'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      lastGeneratedEqualTo(DateTime? value) {
+  lastGeneratedEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastGenerated',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'lastGenerated', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      lastGeneratedGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  lastGeneratedGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastGenerated',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'lastGenerated',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      lastGeneratedLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  lastGeneratedLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastGenerated',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'lastGenerated',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      lastGeneratedBetween(
+  lastGeneratedBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastGenerated',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'lastGenerated',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      loanIdIsNull() {
+  loanIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'loanId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'loanId'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      loanIdIsNotNull() {
+  loanIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'loanId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'loanId'),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      loanIdEqualTo(int? value) {
+  loanIdEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'loanId', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      loanIdGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      loanIdLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  loanIdLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      loanIdBetween(
+  loanIdBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'loanId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'loanId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      reminderDaysBeforeEqualTo(int value) {
+  reminderDaysBeforeEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'reminderDaysBefore',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'reminderDaysBefore', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      reminderDaysBeforeGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  reminderDaysBeforeGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'reminderDaysBefore',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'reminderDaysBefore',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      reminderDaysBeforeLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  reminderDaysBeforeLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'reminderDaysBefore',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'reminderDaysBefore',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      reminderDaysBeforeBetween(
+  reminderDaysBeforeBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'reminderDaysBefore',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'reminderDaysBefore',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      startDateEqualTo(DateTime value) {
+  startDateEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'startDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'startDate', value: value),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      startDateGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  startDateGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'startDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'startDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      startDateLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  startDateLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'startDate',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'startDate',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      startDateBetween(
+  startDateBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'startDate',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'startDate',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
@@ -1191,43 +1195,49 @@ extension RecurringRuleQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'type',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeGreaterThan(
+  typeGreaterThan(
     TransactionType value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'type',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeLessThan(
+  typeLessThan(
     TransactionType value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'type',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1239,85 +1249,88 @@ extension RecurringRuleQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'type',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'type',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  typeStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'type',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  typeEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'type',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeContains(String value, {bool caseSensitive = true}) {
+  typeContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'type',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'type',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition> typeMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'type',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'type',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeIsEmpty() {
+  typeIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'type',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'type', value: ''),
+      );
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterFilterCondition>
-      typeIsNotEmpty() {
+  typeIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'type',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'type', value: ''),
+      );
     });
   }
 }
@@ -1331,14 +1344,14 @@ extension RecurringRuleQueryLinks
 extension RecurringRuleQuerySortBy
     on QueryBuilder<RecurringRule, RecurringRule, QSortBy> {
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByActivationDay() {
+  sortByActivationDay() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activationDay', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByActivationDayDesc() {
+  sortByActivationDayDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activationDay', Sort.desc);
     });
@@ -1351,7 +1364,7 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByAmountBpsDesc() {
+  sortByAmountBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amountBps', Sort.desc);
     });
@@ -1364,7 +1377,7 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByCategoryIdDesc() {
+  sortByCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.desc);
     });
@@ -1389,7 +1402,7 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByFrequencyDesc() {
+  sortByFrequencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequency', Sort.desc);
     });
@@ -1402,21 +1415,21 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByIsActiveDesc() {
+  sortByIsActiveDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isActive', Sort.desc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByIsSubscription() {
+  sortByIsSubscription() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSubscription', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByIsSubscriptionDesc() {
+  sortByIsSubscriptionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSubscription', Sort.desc);
     });
@@ -1435,14 +1448,14 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByLastGenerated() {
+  sortByLastGenerated() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastGenerated', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByLastGeneratedDesc() {
+  sortByLastGeneratedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastGenerated', Sort.desc);
     });
@@ -1461,14 +1474,14 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByReminderDaysBefore() {
+  sortByReminderDaysBefore() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'reminderDaysBefore', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByReminderDaysBeforeDesc() {
+  sortByReminderDaysBeforeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'reminderDaysBefore', Sort.desc);
     });
@@ -1481,7 +1494,7 @@ extension RecurringRuleQuerySortBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      sortByStartDateDesc() {
+  sortByStartDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'startDate', Sort.desc);
     });
@@ -1503,14 +1516,14 @@ extension RecurringRuleQuerySortBy
 extension RecurringRuleQuerySortThenBy
     on QueryBuilder<RecurringRule, RecurringRule, QSortThenBy> {
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByActivationDay() {
+  thenByActivationDay() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activationDay', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByActivationDayDesc() {
+  thenByActivationDayDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activationDay', Sort.desc);
     });
@@ -1523,7 +1536,7 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByAmountBpsDesc() {
+  thenByAmountBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amountBps', Sort.desc);
     });
@@ -1536,7 +1549,7 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByCategoryIdDesc() {
+  thenByCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.desc);
     });
@@ -1561,7 +1574,7 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByFrequencyDesc() {
+  thenByFrequencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'frequency', Sort.desc);
     });
@@ -1586,21 +1599,21 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByIsActiveDesc() {
+  thenByIsActiveDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isActive', Sort.desc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByIsSubscription() {
+  thenByIsSubscription() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSubscription', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByIsSubscriptionDesc() {
+  thenByIsSubscriptionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSubscription', Sort.desc);
     });
@@ -1619,14 +1632,14 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByLastGenerated() {
+  thenByLastGenerated() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastGenerated', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByLastGeneratedDesc() {
+  thenByLastGeneratedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastGenerated', Sort.desc);
     });
@@ -1645,14 +1658,14 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByReminderDaysBefore() {
+  thenByReminderDaysBefore() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'reminderDaysBefore', Sort.asc);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByReminderDaysBeforeDesc() {
+  thenByReminderDaysBeforeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'reminderDaysBefore', Sort.desc);
     });
@@ -1665,7 +1678,7 @@ extension RecurringRuleQuerySortThenBy
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QAfterSortBy>
-      thenByStartDateDesc() {
+  thenByStartDateDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'startDate', Sort.desc);
     });
@@ -1687,7 +1700,7 @@ extension RecurringRuleQuerySortThenBy
 extension RecurringRuleQueryWhereDistinct
     on QueryBuilder<RecurringRule, RecurringRule, QDistinct> {
   QueryBuilder<RecurringRule, RecurringRule, QDistinct>
-      distinctByActivationDay() {
+  distinctByActivationDay() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'activationDay');
     });
@@ -1711,8 +1724,9 @@ extension RecurringRuleQueryWhereDistinct
     });
   }
 
-  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByFrequency(
-      {bool caseSensitive = true}) {
+  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByFrequency({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'frequency', caseSensitive: caseSensitive);
     });
@@ -1725,21 +1739,22 @@ extension RecurringRuleQueryWhereDistinct
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QDistinct>
-      distinctByIsSubscription() {
+  distinctByIsSubscription() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isSubscription');
     });
   }
 
-  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByLabel(
-      {bool caseSensitive = true}) {
+  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByLabel({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'label', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QDistinct>
-      distinctByLastGenerated() {
+  distinctByLastGenerated() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastGenerated');
     });
@@ -1752,7 +1767,7 @@ extension RecurringRuleQueryWhereDistinct
   }
 
   QueryBuilder<RecurringRule, RecurringRule, QDistinct>
-      distinctByReminderDaysBefore() {
+  distinctByReminderDaysBefore() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'reminderDaysBefore');
     });
@@ -1764,8 +1779,9 @@ extension RecurringRuleQueryWhereDistinct
     });
   }
 
-  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByType(
-      {bool caseSensitive = true}) {
+  QueryBuilder<RecurringRule, RecurringRule, QDistinct> distinctByType({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'type', caseSensitive: caseSensitive);
     });
@@ -1805,7 +1821,7 @@ extension RecurringRuleQueryProperty
   }
 
   QueryBuilder<RecurringRule, RecurringFrequency, QQueryOperations>
-      frequencyProperty() {
+  frequencyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'frequency');
     });
@@ -1830,7 +1846,7 @@ extension RecurringRuleQueryProperty
   }
 
   QueryBuilder<RecurringRule, DateTime?, QQueryOperations>
-      lastGeneratedProperty() {
+  lastGeneratedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'lastGenerated');
     });
@@ -1843,7 +1859,7 @@ extension RecurringRuleQueryProperty
   }
 
   QueryBuilder<RecurringRule, int, QQueryOperations>
-      reminderDaysBeforeProperty() {
+  reminderDaysBeforeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'reminderDaysBefore');
     });
@@ -1856,7 +1872,7 @@ extension RecurringRuleQueryProperty
   }
 
   QueryBuilder<RecurringRule, TransactionType, QQueryOperations>
-      typeProperty() {
+  typeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'type');
     });

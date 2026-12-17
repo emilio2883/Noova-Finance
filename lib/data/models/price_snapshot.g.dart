@@ -7,7 +7,7 @@ part of 'price_snapshot.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetPriceSnapshotCollection on Isar {
   IsarCollection<PriceSnapshot> get priceSnapshots => this.collection();
@@ -17,11 +17,7 @@ const PriceSnapshotSchema = CollectionSchema(
   name: r'PriceSnapshot',
   id: -6732704072822832147,
   properties: {
-    r'asOf': PropertySchema(
-      id: 0,
-      name: r'asOf',
-      type: IsarType.dateTime,
-    ),
+    r'asOf': PropertySchema(id: 0, name: r'asOf', type: IsarType.dateTime),
     r'changePctBps': PropertySchema(
       id: 1,
       name: r'changePctBps',
@@ -32,17 +28,10 @@ const PriceSnapshotSchema = CollectionSchema(
       name: r'currency',
       type: IsarType.string,
     ),
-    r'priceBps': PropertySchema(
-      id: 3,
-      name: r'priceBps',
-      type: IsarType.long,
-    ),
-    r'ticker': PropertySchema(
-      id: 4,
-      name: r'ticker',
-      type: IsarType.string,
-    )
+    r'priceBps': PropertySchema(id: 3, name: r'priceBps', type: IsarType.long),
+    r'ticker': PropertySchema(id: 4, name: r'ticker', type: IsarType.string),
   },
+
   estimateSize: _priceSnapshotEstimateSize,
   serialize: _priceSnapshotSerialize,
   deserialize: _priceSnapshotDeserialize,
@@ -59,16 +48,17 @@ const PriceSnapshotSchema = CollectionSchema(
           name: r'ticker',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _priceSnapshotGetId,
   getLinks: _priceSnapshotGetLinks,
   attach: _priceSnapshotAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _priceSnapshotEstimateSize(
@@ -143,7 +133,10 @@ List<IsarLinkBase<dynamic>> _priceSnapshotGetLinks(PriceSnapshot object) {
 }
 
 void _priceSnapshotAttach(
-    IsarCollection<dynamic> col, Id id, PriceSnapshot object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  PriceSnapshot object,
+) {
   object.id = id;
 }
 
@@ -159,17 +152,16 @@ extension PriceSnapshotQueryWhereSort
 extension PriceSnapshotQueryWhere
     on QueryBuilder<PriceSnapshot, PriceSnapshot, QWhereClause> {
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -192,8 +184,9 @@ extension PriceSnapshotQueryWhere
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -202,8 +195,9 @@ extension PriceSnapshotQueryWhere
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -218,56 +212,66 @@ extension PriceSnapshotQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterWhereClause> tickerEqualTo(
-      String ticker) {
+    String ticker,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'ticker',
-        value: [ticker],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'ticker', value: [ticker]),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterWhereClause>
-      tickerNotEqualTo(String ticker) {
+  tickerNotEqualTo(String ticker) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'ticker',
-              lower: [],
-              upper: [ticker],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'ticker',
-              lower: [ticker],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'ticker',
+                lower: [],
+                upper: [ticker],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'ticker',
+                lower: [ticker],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'ticker',
-              lower: [ticker],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'ticker',
-              lower: [],
-              upper: [ticker],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'ticker',
+                lower: [ticker],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'ticker',
+                lower: [],
+                upper: [ticker],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -276,40 +280,38 @@ extension PriceSnapshotQueryWhere
 extension PriceSnapshotQueryFilter
     on QueryBuilder<PriceSnapshot, PriceSnapshot, QFilterCondition> {
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition> asOfEqualTo(
-      DateTime value) {
+    DateTime value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'asOf',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'asOf', value: value),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      asOfGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  asOfGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'asOf',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'asOf',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      asOfLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  asOfLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'asOf',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'asOf',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -320,120 +322,124 @@ extension PriceSnapshotQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'asOf',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'asOf',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      changePctBpsEqualTo(int value) {
+  changePctBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'changePctBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'changePctBps', value: value),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      changePctBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  changePctBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'changePctBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'changePctBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      changePctBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  changePctBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'changePctBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'changePctBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      changePctBpsBetween(
+  changePctBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'changePctBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'changePctBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  currencyEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyLessThan(
+  currencyGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyBetween(
+  currencyLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
+  currencyBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -441,108 +447,109 @@ extension PriceSnapshotQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'currency',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'currency',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  currencyStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  currencyEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyContains(String value, {bool caseSensitive = true}) {
+  currencyContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'currency',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'currency',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyMatches(String pattern, {bool caseSensitive = true}) {
+  currencyMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'currency',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'currency',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyIsEmpty() {
+  currencyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'currency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'currency', value: ''),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      currencyIsNotEmpty() {
+  currencyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'currency',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'currency', value: ''),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -551,11 +558,13 @@ extension PriceSnapshotQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -566,120 +575,124 @@ extension PriceSnapshotQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      priceBpsEqualTo(int value) {
+  priceBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'priceBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'priceBps', value: value),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      priceBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  priceBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'priceBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'priceBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      priceBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  priceBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'priceBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'priceBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      priceBpsBetween(
+  priceBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'priceBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'priceBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  tickerEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ticker',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'ticker',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'ticker',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerLessThan(
+  tickerGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'ticker',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'ticker',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerBetween(
+  tickerLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'ticker',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
+  tickerBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -687,84 +700,86 @@ extension PriceSnapshotQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'ticker',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'ticker',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  tickerStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'ticker',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'ticker',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  tickerEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'ticker',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'ticker',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerContains(String value, {bool caseSensitive = true}) {
+  tickerContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'ticker',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'ticker',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerMatches(String pattern, {bool caseSensitive = true}) {
+  tickerMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'ticker',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'ticker',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerIsEmpty() {
+  tickerIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ticker',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'ticker', value: ''),
+      );
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterFilterCondition>
-      tickerIsNotEmpty() {
+  tickerIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'ticker',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'ticker', value: ''),
+      );
     });
   }
 }
@@ -790,14 +805,14 @@ extension PriceSnapshotQuerySortBy
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      sortByChangePctBps() {
+  sortByChangePctBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'changePctBps', Sort.asc);
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      sortByChangePctBpsDesc() {
+  sortByChangePctBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'changePctBps', Sort.desc);
     });
@@ -810,7 +825,7 @@ extension PriceSnapshotQuerySortBy
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      sortByCurrencyDesc() {
+  sortByCurrencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.desc);
     });
@@ -823,7 +838,7 @@ extension PriceSnapshotQuerySortBy
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      sortByPriceBpsDesc() {
+  sortByPriceBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'priceBps', Sort.desc);
     });
@@ -857,14 +872,14 @@ extension PriceSnapshotQuerySortThenBy
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      thenByChangePctBps() {
+  thenByChangePctBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'changePctBps', Sort.asc);
     });
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      thenByChangePctBpsDesc() {
+  thenByChangePctBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'changePctBps', Sort.desc);
     });
@@ -877,7 +892,7 @@ extension PriceSnapshotQuerySortThenBy
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      thenByCurrencyDesc() {
+  thenByCurrencyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'currency', Sort.desc);
     });
@@ -902,7 +917,7 @@ extension PriceSnapshotQuerySortThenBy
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QAfterSortBy>
-      thenByPriceBpsDesc() {
+  thenByPriceBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'priceBps', Sort.desc);
     });
@@ -930,14 +945,15 @@ extension PriceSnapshotQueryWhereDistinct
   }
 
   QueryBuilder<PriceSnapshot, PriceSnapshot, QDistinct>
-      distinctByChangePctBps() {
+  distinctByChangePctBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'changePctBps');
     });
   }
 
-  QueryBuilder<PriceSnapshot, PriceSnapshot, QDistinct> distinctByCurrency(
-      {bool caseSensitive = true}) {
+  QueryBuilder<PriceSnapshot, PriceSnapshot, QDistinct> distinctByCurrency({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'currency', caseSensitive: caseSensitive);
     });
@@ -949,8 +965,9 @@ extension PriceSnapshotQueryWhereDistinct
     });
   }
 
-  QueryBuilder<PriceSnapshot, PriceSnapshot, QDistinct> distinctByTicker(
-      {bool caseSensitive = true}) {
+  QueryBuilder<PriceSnapshot, PriceSnapshot, QDistinct> distinctByTicker({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'ticker', caseSensitive: caseSensitive);
     });

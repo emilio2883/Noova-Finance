@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/models/budget.dart';

@@ -7,7 +7,7 @@ part of 'condition_segment.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetConditionSegmentCollection on Isar {
   IsarCollection<ConditionSegment> get conditionSegments => this.collection();
@@ -22,11 +22,7 @@ const ConditionSegmentSchema = CollectionSchema(
       name: r'comisionBps',
       type: IsarType.long,
     ),
-    r'cuotaBps': PropertySchema(
-      id: 1,
-      name: r'cuotaBps',
-      type: IsarType.long,
-    ),
+    r'cuotaBps': PropertySchema(id: 1, name: r'cuotaBps', type: IsarType.long),
     r'fechaFin': PropertySchema(
       id: 2,
       name: r'fechaFin',
@@ -37,27 +33,16 @@ const ConditionSegmentSchema = CollectionSchema(
       name: r'fechaInicio',
       type: IsarType.dateTime,
     ),
-    r'feciBps': PropertySchema(
-      id: 4,
-      name: r'feciBps',
-      type: IsarType.long,
-    ),
-    r'loanId': PropertySchema(
-      id: 5,
-      name: r'loanId',
-      type: IsarType.long,
-    ),
+    r'feciBps': PropertySchema(id: 4, name: r'feciBps', type: IsarType.long),
+    r'loanId': PropertySchema(id: 5, name: r'loanId', type: IsarType.long),
     r'seguroBps': PropertySchema(
       id: 6,
       name: r'seguroBps',
       type: IsarType.long,
     ),
-    r'tasaBps': PropertySchema(
-      id: 7,
-      name: r'tasaBps',
-      type: IsarType.long,
-    )
+    r'tasaBps': PropertySchema(id: 7, name: r'tasaBps', type: IsarType.long),
   },
+
   estimateSize: _conditionSegmentEstimateSize,
   serialize: _conditionSegmentSerialize,
   deserialize: _conditionSegmentDeserialize,
@@ -74,16 +59,17 @@ const ConditionSegmentSchema = CollectionSchema(
           name: r'loanId',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _conditionSegmentGetId,
   getLinks: _conditionSegmentGetLinks,
   attach: _conditionSegmentAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _conditionSegmentEstimateSize(
@@ -168,7 +154,10 @@ List<IsarLinkBase<dynamic>> _conditionSegmentGetLinks(ConditionSegment object) {
 }
 
 void _conditionSegmentAttach(
-    IsarCollection<dynamic> col, Id id, ConditionSegment object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  ConditionSegment object,
+) {
   object.id = id;
 }
 
@@ -192,17 +181,15 @@ extension ConditionSegmentQueryWhereSort
 extension ConditionSegmentQueryWhere
     on QueryBuilder<ConditionSegment, ConditionSegment, QWhereClause> {
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -225,7 +212,7 @@ extension ConditionSegmentQueryWhere
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -234,7 +221,7 @@ extension ConditionSegmentQueryWhere
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      idLessThan(Id id, {bool include = false}) {
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -249,105 +236,114 @@ extension ConditionSegmentQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      loanIdEqualTo(int loanId) {
+  loanIdEqualTo(int loanId) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'loanId',
-        value: [loanId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'loanId', value: [loanId]),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      loanIdNotEqualTo(int loanId) {
+  loanIdNotEqualTo(int loanId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [],
-              upper: [loanId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [loanId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [],
+                upper: [loanId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [loanId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [loanId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [],
-              upper: [loanId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [loanId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [],
+                upper: [loanId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      loanIdGreaterThan(
-    int loanId, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int loanId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [loanId],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [loanId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      loanIdLessThan(
-    int loanId, {
-    bool include = false,
-  }) {
+  loanIdLessThan(int loanId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [],
-        upper: [loanId],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [],
+          upper: [loanId],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterWhereClause>
-      loanIdBetween(
+  loanIdBetween(
     int lowerLoanId,
     int upperLoanId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [lowerLoanId],
-        includeLower: includeLower,
-        upper: [upperLoanId],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [lowerLoanId],
+          includeLower: includeLower,
+          upper: [upperLoanId],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -355,524 +351,515 @@ extension ConditionSegmentQueryWhere
 extension ConditionSegmentQueryFilter
     on QueryBuilder<ConditionSegment, ConditionSegment, QFilterCondition> {
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      comisionBpsEqualTo(int value) {
+  comisionBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'comisionBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'comisionBps', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      comisionBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  comisionBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'comisionBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'comisionBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      comisionBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  comisionBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'comisionBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'comisionBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      comisionBpsBetween(
+  comisionBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'comisionBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'comisionBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      cuotaBpsEqualTo(int value) {
+  cuotaBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'cuotaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cuotaBps', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      cuotaBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  cuotaBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'cuotaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cuotaBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      cuotaBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  cuotaBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'cuotaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cuotaBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      cuotaBpsBetween(
+  cuotaBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'cuotaBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cuotaBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaFinIsNull() {
+  fechaFinIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'fechaFin',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'fechaFin'),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaFinIsNotNull() {
+  fechaFinIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'fechaFin',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'fechaFin'),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaFinEqualTo(DateTime? value) {
+  fechaFinEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fechaFin',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fechaFin', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaFinGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  fechaFinGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fechaFin',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fechaFin',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaFinLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  fechaFinLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fechaFin',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fechaFin',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaFinBetween(
+  fechaFinBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fechaFin',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fechaFin',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaInicioEqualTo(DateTime value) {
+  fechaInicioEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fechaInicio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fechaInicio', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaInicioGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  fechaInicioGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fechaInicio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fechaInicio',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaInicioLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  fechaInicioLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fechaInicio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fechaInicio',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      fechaInicioBetween(
+  fechaInicioBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fechaInicio',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fechaInicio',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      feciBpsEqualTo(int value) {
+  feciBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'feciBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'feciBps', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      feciBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  feciBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'feciBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'feciBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      feciBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  feciBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'feciBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'feciBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      feciBpsBetween(
+  feciBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'feciBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'feciBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      idEqualTo(Id value) {
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      idBetween(
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      loanIdEqualTo(int value) {
+  loanIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'loanId', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      loanIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      loanIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  loanIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      loanIdBetween(
+  loanIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'loanId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'loanId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      seguroBpsEqualTo(int value) {
+  seguroBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'seguroBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'seguroBps', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      seguroBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  seguroBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'seguroBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'seguroBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      seguroBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  seguroBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'seguroBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'seguroBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      seguroBpsBetween(
+  seguroBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'seguroBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'seguroBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      tasaBpsEqualTo(int value) {
+  tasaBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'tasaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'tasaBps', value: value),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      tasaBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  tasaBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'tasaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'tasaBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      tasaBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  tasaBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'tasaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'tasaBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterFilterCondition>
-      tasaBpsBetween(
+  tasaBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'tasaBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'tasaBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -886,112 +873,112 @@ extension ConditionSegmentQueryLinks
 extension ConditionSegmentQuerySortBy
     on QueryBuilder<ConditionSegment, ConditionSegment, QSortBy> {
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByComisionBps() {
+  sortByComisionBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByComisionBpsDesc() {
+  sortByComisionBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByCuotaBps() {
+  sortByCuotaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cuotaBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByCuotaBpsDesc() {
+  sortByCuotaBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cuotaBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByFechaFin() {
+  sortByFechaFin() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaFin', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByFechaFinDesc() {
+  sortByFechaFinDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaFin', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByFechaInicio() {
+  sortByFechaInicio() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByFechaInicioDesc() {
+  sortByFechaInicioDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByFeciBps() {
+  sortByFeciBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'feciBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByFeciBpsDesc() {
+  sortByFeciBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'feciBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByLoanId() {
+  sortByLoanId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByLoanIdDesc() {
+  sortByLoanIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortBySeguroBps() {
+  sortBySeguroBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seguroBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortBySeguroBpsDesc() {
+  sortBySeguroBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seguroBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByTasaBps() {
+  sortByTasaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tasaBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      sortByTasaBpsDesc() {
+  sortByTasaBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tasaBps', Sort.desc);
     });
@@ -1001,70 +988,70 @@ extension ConditionSegmentQuerySortBy
 extension ConditionSegmentQuerySortThenBy
     on QueryBuilder<ConditionSegment, ConditionSegment, QSortThenBy> {
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByComisionBps() {
+  thenByComisionBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByComisionBpsDesc() {
+  thenByComisionBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByCuotaBps() {
+  thenByCuotaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cuotaBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByCuotaBpsDesc() {
+  thenByCuotaBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cuotaBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByFechaFin() {
+  thenByFechaFin() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaFin', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByFechaFinDesc() {
+  thenByFechaFinDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaFin', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByFechaInicio() {
+  thenByFechaInicio() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByFechaInicioDesc() {
+  thenByFechaInicioDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaInicio', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByFeciBps() {
+  thenByFeciBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'feciBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByFeciBpsDesc() {
+  thenByFeciBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'feciBps', Sort.desc);
     });
@@ -1077,49 +1064,49 @@ extension ConditionSegmentQuerySortThenBy
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByLoanId() {
+  thenByLoanId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByLoanIdDesc() {
+  thenByLoanIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenBySeguroBps() {
+  thenBySeguroBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seguroBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenBySeguroBpsDesc() {
+  thenBySeguroBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seguroBps', Sort.desc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByTasaBps() {
+  thenByTasaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tasaBps', Sort.asc);
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QAfterSortBy>
-      thenByTasaBpsDesc() {
+  thenByTasaBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tasaBps', Sort.desc);
     });
@@ -1129,56 +1116,56 @@ extension ConditionSegmentQuerySortThenBy
 extension ConditionSegmentQueryWhereDistinct
     on QueryBuilder<ConditionSegment, ConditionSegment, QDistinct> {
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByComisionBps() {
+  distinctByComisionBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'comisionBps');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByCuotaBps() {
+  distinctByCuotaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'cuotaBps');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByFechaFin() {
+  distinctByFechaFin() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaFin');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByFechaInicio() {
+  distinctByFechaInicio() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaInicio');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByFeciBps() {
+  distinctByFeciBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'feciBps');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByLoanId() {
+  distinctByLoanId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'loanId');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctBySeguroBps() {
+  distinctBySeguroBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'seguroBps');
     });
   }
 
   QueryBuilder<ConditionSegment, ConditionSegment, QDistinct>
-      distinctByTasaBps() {
+  distinctByTasaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'tasaBps');
     });
@@ -1206,14 +1193,14 @@ extension ConditionSegmentQueryProperty
   }
 
   QueryBuilder<ConditionSegment, DateTime?, QQueryOperations>
-      fechaFinProperty() {
+  fechaFinProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaFin');
     });
   }
 
   QueryBuilder<ConditionSegment, DateTime, QQueryOperations>
-      fechaInicioProperty() {
+  fechaInicioProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaInicio');
     });

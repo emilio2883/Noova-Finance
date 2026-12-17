@@ -7,7 +7,7 @@ part of 'loan_valuation.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetLoanValuationCollection on Isar {
   IsarCollection<LoanValuation> get loanValuations => this.collection();
@@ -17,33 +17,18 @@ const LoanValuationSchema = CollectionSchema(
   name: r'LoanValuation',
   id: -2438805785236608570,
   properties: {
-    r'fecha': PropertySchema(
-      id: 0,
-      name: r'fecha',
-      type: IsarType.dateTime,
-    ),
+    r'fecha': PropertySchema(id: 0, name: r'fecha', type: IsarType.dateTime),
     r'fuente': PropertySchema(
       id: 1,
       name: r'fuente',
       type: IsarType.string,
       enumMap: _LoanValuationfuenteEnumValueMap,
     ),
-    r'loanId': PropertySchema(
-      id: 2,
-      name: r'loanId',
-      type: IsarType.long,
-    ),
-    r'notas': PropertySchema(
-      id: 3,
-      name: r'notas',
-      type: IsarType.string,
-    ),
-    r'valorBps': PropertySchema(
-      id: 4,
-      name: r'valorBps',
-      type: IsarType.long,
-    )
+    r'loanId': PropertySchema(id: 2, name: r'loanId', type: IsarType.long),
+    r'notas': PropertySchema(id: 3, name: r'notas', type: IsarType.string),
+    r'valorBps': PropertySchema(id: 4, name: r'valorBps', type: IsarType.long),
   },
+
   estimateSize: _loanValuationEstimateSize,
   serialize: _loanValuationSerialize,
   deserialize: _loanValuationDeserialize,
@@ -60,16 +45,17 @@ const LoanValuationSchema = CollectionSchema(
           name: r'loanId',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _loanValuationGetId,
   getLinks: _loanValuationGetLinks,
   attach: _loanValuationAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _loanValuationEstimateSize(
@@ -110,7 +96,7 @@ LoanValuation _loanValuationDeserialize(
   final object = LoanValuation(
     fuente:
         _LoanValuationfuenteValueEnumMap[reader.readStringOrNull(offsets[1])] ??
-            ValuationSource.propio,
+        ValuationSource.propio,
     loanId: reader.readLongOrNull(offsets[2]) ?? 0,
     notas: reader.readStringOrNull(offsets[3]),
     valorBps: reader.readLongOrNull(offsets[4]) ?? 0,
@@ -130,9 +116,11 @@ P _loanValuationDeserializeProp<P>(
     case 0:
       return (reader.readDateTime(offset)) as P;
     case 1:
-      return (_LoanValuationfuenteValueEnumMap[
-              reader.readStringOrNull(offset)] ??
-          ValuationSource.propio) as P;
+      return (_LoanValuationfuenteValueEnumMap[reader.readStringOrNull(
+                offset,
+              )] ??
+              ValuationSource.propio)
+          as P;
     case 2:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 3:
@@ -168,7 +156,10 @@ List<IsarLinkBase<dynamic>> _loanValuationGetLinks(LoanValuation object) {
 }
 
 void _loanValuationAttach(
-    IsarCollection<dynamic> col, Id id, LoanValuation object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  LoanValuation object,
+) {
   object.id = id;
 }
 
@@ -192,17 +183,16 @@ extension LoanValuationQueryWhereSort
 extension LoanValuationQueryWhere
     on QueryBuilder<LoanValuation, LoanValuation, QWhereClause> {
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -225,8 +215,9 @@ extension LoanValuationQueryWhere
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -235,8 +226,9 @@ extension LoanValuationQueryWhere
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -251,72 +243,81 @@ extension LoanValuationQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause> loanIdEqualTo(
-      int loanId) {
+    int loanId,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'loanId',
-        value: [loanId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'loanId', value: [loanId]),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause>
-      loanIdNotEqualTo(int loanId) {
+  loanIdNotEqualTo(int loanId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [],
-              upper: [loanId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [loanId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [],
+                upper: [loanId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [loanId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [loanId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [],
-              upper: [loanId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [loanId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [],
+                upper: [loanId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterWhereClause>
-      loanIdGreaterThan(
-    int loanId, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int loanId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [loanId],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [loanId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
@@ -325,12 +326,14 @@ extension LoanValuationQueryWhere
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [],
-        upper: [loanId],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [],
+          upper: [loanId],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
@@ -341,13 +344,15 @@ extension LoanValuationQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [lowerLoanId],
-        includeLower: includeLower,
-        upper: [upperLoanId],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [lowerLoanId],
+          includeLower: includeLower,
+          upper: [upperLoanId],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -355,109 +360,111 @@ extension LoanValuationQueryWhere
 extension LoanValuationQueryFilter
     on QueryBuilder<LoanValuation, LoanValuation, QFilterCondition> {
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fechaEqualTo(DateTime value) {
+  fechaEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fecha',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fecha', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fechaGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  fechaGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fecha',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fecha',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fechaLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  fechaLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fecha',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fecha',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fechaBetween(
+  fechaBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fecha',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fecha',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteEqualTo(
-    ValuationSource value, {
-    bool caseSensitive = true,
-  }) {
+  fuenteEqualTo(ValuationSource value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fuente',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'fuente',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteGreaterThan(
-    ValuationSource value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fuente',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteLessThan(
+  fuenteGreaterThan(
     ValuationSource value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fuente',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fuente',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteBetween(
+  fuenteLessThan(
+    ValuationSource value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fuente',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
+  fuenteBetween(
     ValuationSource lower,
     ValuationSource upper, {
     bool includeLower = true,
@@ -465,108 +472,109 @@ extension LoanValuationQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fuente',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fuente',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fuenteStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'fuente',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'fuente',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fuenteEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'fuente',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'fuente',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteContains(String value, {bool caseSensitive = true}) {
+  fuenteContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'fuente',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'fuente',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteMatches(String pattern, {bool caseSensitive = true}) {
+  fuenteMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'fuente',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'fuente',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteIsEmpty() {
+  fuenteIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fuente',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fuente', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      fuenteIsNotEmpty() {
+  fuenteIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'fuente',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'fuente', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -575,11 +583,13 @@ extension LoanValuationQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -590,138 +600,142 @@ extension LoanValuationQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      loanIdEqualTo(int value) {
+  loanIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'loanId', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      loanIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      loanIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  loanIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      loanIdBetween(
+  loanIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'loanId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'loanId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasIsNull() {
+  notasIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'notas',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'notas'),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasIsNotNull() {
+  notasIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'notas',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'notas'),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  notasEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasLessThan(
+  notasGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasBetween(
+  notasLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
+  notasBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -729,140 +743,141 @@ extension LoanValuationQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'notas',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'notas',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notasStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  notasEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasContains(String value, {bool caseSensitive = true}) {
+  notasContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'notas',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'notas',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasMatches(String pattern, {bool caseSensitive = true}) {
+  notasMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'notas',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'notas',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasIsEmpty() {
+  notasIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notas',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'notas', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      notasIsNotEmpty() {
+  notasIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'notas',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'notas', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      valorBpsEqualTo(int value) {
+  valorBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'valorBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'valorBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      valorBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  valorBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'valorBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'valorBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      valorBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  valorBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'valorBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'valorBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterFilterCondition>
-      valorBpsBetween(
+  valorBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'valorBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'valorBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -930,7 +945,7 @@ extension LoanValuationQuerySortBy
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterSortBy>
-      sortByValorBpsDesc() {
+  sortByValorBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorBps', Sort.desc);
     });
@@ -1006,7 +1021,7 @@ extension LoanValuationQuerySortThenBy
   }
 
   QueryBuilder<LoanValuation, LoanValuation, QAfterSortBy>
-      thenByValorBpsDesc() {
+  thenByValorBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorBps', Sort.desc);
     });
@@ -1021,8 +1036,9 @@ extension LoanValuationQueryWhereDistinct
     });
   }
 
-  QueryBuilder<LoanValuation, LoanValuation, QDistinct> distinctByFuente(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanValuation, LoanValuation, QDistinct> distinctByFuente({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fuente', caseSensitive: caseSensitive);
     });
@@ -1034,8 +1050,9 @@ extension LoanValuationQueryWhereDistinct
     });
   }
 
-  QueryBuilder<LoanValuation, LoanValuation, QDistinct> distinctByNotas(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanValuation, LoanValuation, QDistinct> distinctByNotas({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'notas', caseSensitive: caseSensitive);
     });
@@ -1063,7 +1080,7 @@ extension LoanValuationQueryProperty
   }
 
   QueryBuilder<LoanValuation, ValuationSource, QQueryOperations>
-      fuenteProperty() {
+  fuenteProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fuente');
     });

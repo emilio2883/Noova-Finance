@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:excel/excel.dart' as x;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'dart:io';
 
 import 'package:noova_finance/data/models/app_settings.dart';

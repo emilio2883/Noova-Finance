@@ -23,10 +23,26 @@ class NoovaFab extends ConsumerStatefulWidget {
 class _NoovaFabState extends ConsumerState<NoovaFab> {
   static const double _size = 58;
   OverlayEntry? _entry;
+  ModalRoute<dynamic>? _route;
   Offset _frac = const Offset(0.85, 0.78);
   Offset? _pos;
   Offset _startPos = Offset.zero;
   bool _dragging = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != _route) {
+      _route?.secondaryAnimation?.removeListener(_onRouteAnimation);
+      _route = route;
+      _route?.secondaryAnimation?.addListener(_onRouteAnimation);
+    }
+  }
+
+  void _onRouteAnimation() {
+    _entry?.markNeedsBuild();
+  }
 
   @override
   void initState() {
@@ -57,12 +73,18 @@ class _NoovaFabState extends ConsumerState<NoovaFab> {
 
   @override
   void dispose() {
+    _route?.secondaryAnimation?.removeListener(_onRouteAnimation);
     _entry?.remove();
     _entry = null;
     super.dispose();
   }
 
   Widget _buildOverlay(BuildContext context) {
+    // A modal bottom sheet keeps the dashboard route behind it. Hide the
+    // floating FAB while that route is not current so it cannot cover forms.
+    if (_route != null && !_route!.isCurrent) {
+      return const SizedBox.shrink();
+    }
     final mq = MediaQuery.of(context).size;
     final maxX = (mq.width - _size).clamp(0.0, double.infinity);
     final maxY = (mq.height - _size).clamp(0.0, double.infinity);

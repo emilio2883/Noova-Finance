@@ -7,7 +7,7 @@ part of 'import_record.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetImportRecordCollection on Isar {
   IsarCollection<ImportRecord> get importRecords => this.collection();
@@ -22,22 +22,15 @@ const ImportRecordSchema = CollectionSchema(
       name: r'fileName',
       type: IsarType.string,
     ),
-    r'imported': PropertySchema(
-      id: 1,
-      name: r'imported',
-      type: IsarType.long,
-    ),
+    r'imported': PropertySchema(id: 1, name: r'imported', type: IsarType.long),
     r'importedAt': PropertySchema(
       id: 2,
       name: r'importedAt',
       type: IsarType.dateTime,
     ),
-    r'skipped': PropertySchema(
-      id: 3,
-      name: r'skipped',
-      type: IsarType.long,
-    )
+    r'skipped': PropertySchema(id: 3, name: r'skipped', type: IsarType.long),
   },
+
   estimateSize: _importRecordEstimateSize,
   serialize: _importRecordSerialize,
   deserialize: _importRecordDeserialize,
@@ -46,10 +39,11 @@ const ImportRecordSchema = CollectionSchema(
   indexes: {},
   links: {},
   embeddedSchemas: {},
+
   getId: _importRecordGetId,
   getLinks: _importRecordGetLinks,
   attach: _importRecordAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _importRecordEstimateSize(
@@ -119,7 +113,10 @@ List<IsarLinkBase<dynamic>> _importRecordGetLinks(ImportRecord object) {
 }
 
 void _importRecordAttach(
-    IsarCollection<dynamic> col, Id id, ImportRecord object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  ImportRecord object,
+) {
   object.id = id;
 }
 
@@ -136,15 +133,13 @@ extension ImportRecordQueryWhere
     on QueryBuilder<ImportRecord, ImportRecord, QWhereClause> {
   QueryBuilder<ImportRecord, ImportRecord, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -167,8 +162,9 @@ extension ImportRecordQueryWhere
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -176,8 +172,10 @@ extension ImportRecordQueryWhere
     });
   }
 
-  QueryBuilder<ImportRecord, ImportRecord, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<ImportRecord, ImportRecord, QAfterWhereClause> idLessThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -192,12 +190,14 @@ extension ImportRecordQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -205,53 +205,56 @@ extension ImportRecordQueryWhere
 extension ImportRecordQueryFilter
     on QueryBuilder<ImportRecord, ImportRecord, QFilterCondition> {
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fileNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fileName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fileName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameLessThan(
+  fileNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fileName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameBetween(
+  fileNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
+  fileNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -259,94 +262,96 @@ extension ImportRecordQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fileName',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fileName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fileNameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'fileName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fileNameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'fileName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameContains(String value, {bool caseSensitive = true}) {
+  fileNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'fileName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'fileName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameMatches(String pattern, {bool caseSensitive = true}) {
+  fileNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'fileName',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'fileName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameIsEmpty() {
+  fileNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fileName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fileName', value: ''),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      fileNameIsNotEmpty() {
+  fileNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'fileName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'fileName', value: ''),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
@@ -355,11 +360,13 @@ extension ImportRecordQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -368,11 +375,13 @@ extension ImportRecordQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -383,181 +392,180 @@ extension ImportRecordQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedEqualTo(int value) {
+  importedEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'imported',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'imported', value: value),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  importedGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'imported',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'imported',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  importedLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'imported',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'imported',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedBetween(
+  importedBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'imported',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'imported',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedAtEqualTo(DateTime value) {
+  importedAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'importedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'importedAt', value: value),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  importedAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'importedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'importedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  importedAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'importedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'importedAt',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      importedAtBetween(
+  importedAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'importedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'importedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      skippedEqualTo(int value) {
+  skippedEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'skipped',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'skipped', value: value),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      skippedGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  skippedGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'skipped',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'skipped',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      skippedLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  skippedLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'skipped',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'skipped',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterFilterCondition>
-      skippedBetween(
+  skippedBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'skipped',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'skipped',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -601,7 +609,7 @@ extension ImportRecordQuerySortBy
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterSortBy>
-      sortByImportedAtDesc() {
+  sortByImportedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'importedAt', Sort.desc);
     });
@@ -665,7 +673,7 @@ extension ImportRecordQuerySortThenBy
   }
 
   QueryBuilder<ImportRecord, ImportRecord, QAfterSortBy>
-      thenByImportedAtDesc() {
+  thenByImportedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'importedAt', Sort.desc);
     });
@@ -686,8 +694,9 @@ extension ImportRecordQuerySortThenBy
 
 extension ImportRecordQueryWhereDistinct
     on QueryBuilder<ImportRecord, ImportRecord, QDistinct> {
-  QueryBuilder<ImportRecord, ImportRecord, QDistinct> distinctByFileName(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ImportRecord, ImportRecord, QDistinct> distinctByFileName({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fileName', caseSensitive: caseSensitive);
     });

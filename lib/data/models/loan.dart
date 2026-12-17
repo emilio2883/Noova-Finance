@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../../core/utils/i18n_lite.dart';
 

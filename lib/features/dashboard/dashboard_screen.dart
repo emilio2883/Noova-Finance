@@ -107,9 +107,8 @@ class DashboardScreen extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                       child: Text(
                         l10n.dashSectionComparativas,
-                        style: TextStyle(
+                        style: context.app.typography.label.copyWith(
                           color: context.app.colors.textSecondary,
-                          fontSize: 12,
                           letterSpacing: 1.5,
                         ),
                       ),

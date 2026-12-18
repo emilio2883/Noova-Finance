@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/holding.dart';
@@ -44,7 +45,10 @@ class InvestmentLotsSection extends ConsumerWidget {
   }
 
   Future<void> _openEditor(
-      BuildContext context, WidgetRef ref, InvestmentLot? lot) async {
+    BuildContext context,
+    WidgetRef ref,
+    InvestmentLot? lot,
+  ) async {
     await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -58,7 +62,10 @@ class InvestmentLotsSection extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, InvestmentLot lot) async {
+    BuildContext context,
+    WidgetRef ref,
+    InvestmentLot lot,
+  ) async {
     final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -73,7 +80,8 @@ class InvestmentLotsSection extends ConsumerWidget {
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
-                backgroundColor: context.app.colors.expense),
+              backgroundColor: context.app.colors.expense,
+            ),
             child: Text(l.invLotDelete),
           ),
         ],
@@ -126,13 +134,21 @@ class LotsView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l.invLotSectionTitle,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(
+                l.invLotSectionTitle,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               if (lots.isNotEmpty)
-                Text(l.invLotCount(lots.length),
-                    style: TextStyle(
-                        fontSize: 12, color: app.colors.textSecondary)),
+                Text(
+                  l.invLotCount(lots.length),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: app.colors.textSecondary,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -164,7 +180,9 @@ class LotsView extends StatelessWidget {
                     '${_shares(lot.quantityBps)} ${l.invLotSummaryShares} · '
                     '${_money(lot.pricePerShareBps)}',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 13),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
                   ),
                   subtitle: Text(
                     '${lot.purchaseDate.day}/${lot.purchaseDate.month}/'
@@ -184,8 +202,11 @@ class LotsView extends StatelessWidget {
                       IconButton(
                         key: Key('lotDelete_${lot.id}'),
                         tooltip: l.invLotDelete,
-                        icon: Icon(Icons.delete,
-                            size: 18, color: app.colors.expense),
+                        icon: Icon(
+                          Icons.delete,
+                          size: 18,
+                          color: app.colors.expense,
+                        ),
                         onPressed: () => onDelete(lot),
                       ),
                     ],
@@ -207,19 +228,28 @@ class LotsView extends StatelessWidget {
 
   Widget _summaryCard(BuildContext context, AppLocalizations l, AppTheme app) {
     Widget cell(String label, String value) => Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style:
-                      TextStyle(fontSize: 11, color: app.colors.textSecondary)),
-              const SizedBox(height: 2),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold)),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: app.colors.onHero.withValues(alpha: 0.8),
+            ),
           ),
-        );
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: app.colors.onHero,
+            ),
+          ),
+        ],
+      ),
+    );
     return Card(
       color: app.colors.hero,
       child: Padding(
@@ -227,10 +257,13 @@ class LotsView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.invLotSummaryTitle,
-                style: TextStyle(
-                    fontSize: 11,
-                    color: app.colors.onHero.withValues(alpha: 0.8))),
+            Text(
+              l.invLotSummaryTitle,
+              style: TextStyle(
+                fontSize: 11,
+                color: app.colors.onHero.withValues(alpha: 0.8),
+              ),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [

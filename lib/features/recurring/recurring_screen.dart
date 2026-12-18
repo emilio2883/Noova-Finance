@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/money_format.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
@@ -22,7 +23,10 @@ class _Data {
 
 /// Occurrences of [r] within [from, to] (inclusive, day-granularity).
 List<DateTime> upcomingOccurrences(
-    RecurringRule r, DateTime from, DateTime to) {
+  RecurringRule r,
+  DateTime from,
+  DateTime to,
+) {
   if (!r.isActive) return const [];
   final res = <DateTime>[];
   final fromDay = DateTime(from.year, from.month, from.day);
@@ -71,6 +75,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => RecurringEditorSheet(rule: rule),
     );
     if (ok == true) {
@@ -96,11 +101,13 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
         content: Text(l10n.recurringDeleteConfirm),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.recurringDelete)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.recurringDelete),
+          ),
         ],
       ),
     );
@@ -115,19 +122,21 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
   Future<void> _duplicate(RecurringRule r) async {
     final l10n = AppLocalizations.of(context);
     final recRepo = await ref.read(recurringRepoProvider.future);
-    await recRepo.insert(RecurringRule(
-      categoryId: r.categoryId,
-      amountBps: r.amountBps,
-      frequency: r.frequency,
-      type: r.type,
-      activationDay: r.activationDay,
-      isActive: r.isActive,
-      startDate: r.startDate,
-      endDate: r.endDate,
-      label: l10n.recurringCopyLabel(r.label ?? l10n.recurringRule),
-      isSubscription: r.isSubscription,
-      reminderDaysBefore: r.reminderDaysBefore,
-    ));
+    await recRepo.insert(
+      RecurringRule(
+        categoryId: r.categoryId,
+        amountBps: r.amountBps,
+        frequency: r.frequency,
+        type: r.type,
+        activationDay: r.activationDay,
+        isActive: r.isActive,
+        startDate: r.startDate,
+        endDate: r.endDate,
+        label: l10n.recurringCopyLabel(r.label ?? l10n.recurringRule),
+        isSubscription: r.isSubscription,
+        reminderDaysBefore: r.reminderDaysBefore,
+      ),
+    );
     ref.invalidate(dashboardProvider);
     _reload();
   }
@@ -191,8 +200,12 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
           }
 
           return ListView(
-            padding: EdgeInsets.fromLTRB(app.spacing.md, app.spacing.sm,
-                app.spacing.md, app.spacing.xxl),
+            padding: EdgeInsets.fromLTRB(
+              app.spacing.md,
+              app.spacing.sm,
+              app.spacing.md,
+              app.spacing.xxl,
+            ),
             children: [
               Card(
                 child: Padding(
@@ -200,16 +213,19 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(l10n.recurringCommittedPerMonth,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text(MoneyFormat.format(committed),
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: app.colors.expense,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ])),
+                      Text(
+                        l10n.recurringCommittedPerMonth,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        MoneyFormat.format(committed),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: app.colors.expense,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -223,11 +239,14 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                 ),
               ),
               SizedBox(height: app.spacing.sm),
-              Text(l10n.recurringRulesCount(filtered.length),
-                  style: TextStyle(
-                      color: app.colors.textSecondary,
-                      fontSize: 12,
-                      letterSpacing: 1.5)),
+              Text(
+                l10n.recurringRulesCount(filtered.length),
+                style: TextStyle(
+                  color: app.colors.textSecondary,
+                  fontSize: 12,
+                  letterSpacing: 1.5,
+                ),
+              ),
               SizedBox(height: app.spacing.sm),
               if (data.rules.isEmpty)
                 EmptyState(
@@ -248,24 +267,30 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
                     onSkip: () => _skipNext(r),
                   ),
               SizedBox(height: app.spacing.lg),
-              Text(l10n.recurringUpcomingSection,
-                  style: TextStyle(
-                      color: app.colors.textSecondary,
-                      fontSize: 12,
-                      letterSpacing: 1.5)),
+              Text(
+                l10n.recurringUpcomingSection,
+                style: TextStyle(
+                  color: app.colors.textSecondary,
+                  fontSize: 12,
+                  letterSpacing: 1.5,
+                ),
+              ),
               SizedBox(height: app.spacing.sm),
               if (upcoming.isEmpty)
                 Padding(
                   padding: EdgeInsets.all(app.spacing.md),
-                  child: Text(l10n.recurringNoUpcoming,
-                      style: TextStyle(color: app.colors.textSecondary)),
+                  child: Text(
+                    l10n.recurringNoUpcoming,
+                    style: TextStyle(color: app.colors.textSecondary),
+                  ),
                 )
               else
                 for (final entry in upcoming)
                   _UpcomingRow(
                     date: entry.$1,
                     rule: entry.$2,
-                    categoryName: data.catName[entry.$2.categoryId] ??
+                    categoryName:
+                        data.catName[entry.$2.categoryId] ??
                         l10n.commonCategory,
                   ),
             ],
@@ -304,11 +329,15 @@ class _RuleCard extends StatelessWidget {
         : l10n.recurringFreqBiweekly(rule.activationDay);
     final isIncome = rule.type == TransactionType.income;
     final next = upcomingOccurrences(
-        rule, DateTime.now(), DateTime.now().add(const Duration(days: 366)));
+      rule,
+      DateTime.now(),
+      DateTime.now().add(const Duration(days: 366)),
+    );
     final nextLabel = next.isEmpty
         ? l10n.recurringNoNextDate
         : l10n.recurringNextDate(
-            '${next.first.day}/${next.first.month}/${next.first.year}');
+            '${next.first.day}/${next.first.month}/${next.first.year}',
+          );
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -320,43 +349,54 @@ class _RuleCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                      size: 18,
-                      color: isIncome ? app.colors.income : app.colors.expense),
+                  Icon(
+                    isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+                    size: 18,
+                    color: isIncome ? app.colors.income : app.colors.expense,
+                  ),
                   SizedBox(width: app.spacing.sm),
                   Expanded(
-                    child: Text(rule.label ?? categoryName,
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      rule.label ?? categoryName,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  Text(MoneyFormat.format(rule.amount),
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color:
-                              isIncome ? app.colors.income : app.colors.expense,
-                          fontFeatures: const [FontFeature.tabularFigures()])),
+                  Text(
+                    MoneyFormat.format(rule.amount),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: isIncome ? app.colors.income : app.colors.expense,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
               SizedBox(height: app.spacing.xs),
-              Text('$categoryName · $freq',
-                  style:
-                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
-              Text(nextLabel,
-                  style:
-                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              Text(
+                '$categoryName · $freq',
+                style: TextStyle(fontSize: 12, color: app.colors.textSecondary),
+              ),
+              Text(
+                nextLabel,
+                style: TextStyle(fontSize: 12, color: app.colors.textSecondary),
+              ),
               SizedBox(height: app.spacing.xs),
               Row(
                 children: [
                   Switch(value: rule.isActive, onChanged: onToggle),
                   Text(
-                      rule.isActive
-                          ? l10n.commonActive
-                          : l10n.recurringInactive,
-                      style: TextStyle(
-                          fontSize: 12, color: app.colors.textSecondary)),
+                    rule.isActive ? l10n.commonActive : l10n.recurringInactive,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: app.colors.textSecondary,
+                    ),
+                  ),
                   const Spacer(),
                   PopupMenuButton<String>(
                     onSelected: (v) {
@@ -366,11 +406,17 @@ class _RuleCard extends StatelessWidget {
                     },
                     itemBuilder: (_) => [
                       PopupMenuItem(
-                          value: 'dup', child: Text(l10n.recurringDuplicate)),
+                        value: 'dup',
+                        child: Text(l10n.recurringDuplicate),
+                      ),
                       PopupMenuItem(
-                          value: 'skip', child: Text(l10n.recurringSkipNext)),
+                        value: 'skip',
+                        child: Text(l10n.recurringSkipNext),
+                      ),
                       PopupMenuItem(
-                          value: 'delete', child: Text(l10n.recurringDelete)),
+                        value: 'delete',
+                        child: Text(l10n.recurringDelete),
+                      ),
                     ],
                   ),
                 ],
@@ -404,20 +450,25 @@ class _UpcomingRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 64,
-            child: Text('${date.day}/${date.month}',
-                style:
-                    TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+            child: Text(
+              '${date.day}/${date.month}',
+              style: TextStyle(fontSize: 12, color: app.colors.textSecondary),
+            ),
           ),
           Expanded(
-            child: Text(rule.label ?? categoryName,
-                maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(
+              rule.label ?? categoryName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           Text(
             '${isIncome ? '+' : '-'}${MoneyFormat.format(rule.amount)}',
             style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: isIncome ? app.colors.income : app.colors.expense,
-                fontFeatures: const [FontFeature.tabularFigures()]),
+              fontWeight: FontWeight.w600,
+              color: isIncome ? app.colors.income : app.colors.expense,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

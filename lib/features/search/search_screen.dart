@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/money_format.dart';
 import '../../data/models/category.dart';
 import '../../data/models/search_filters.dart';
@@ -32,8 +33,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _textCtrl =
-        TextEditingController(text: ref.read(searchFiltersProvider).text);
+    _textCtrl = TextEditingController(
+      text: ref.read(searchFiltersProvider).text,
+    );
     _catsFuture = _loadCats();
   }
 
@@ -80,7 +82,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                    app.spacing.md, app.spacing.sm, app.spacing.md, 0),
+                  app.spacing.md,
+                  app.spacing.sm,
+                  app.spacing.md,
+                  0,
+                ),
                 child: TextField(
                   controller: _textCtrl,
                   onChanged: _onTextChanged,
@@ -103,23 +109,36 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.symmetric(
-                    horizontal: app.spacing.md, vertical: app.spacing.sm),
+                  horizontal: app.spacing.md,
+                  vertical: app.spacing.sm,
+                ),
                 child: Row(
                   children: [
                     _typeChip(l10n.commonAll, null, filters, notifier),
                     SizedBox(width: app.spacing.xs),
-                    _typeChip(l10n.utilidadIngresos, TransactionType.income,
-                        filters, notifier),
+                    _typeChip(
+                      l10n.utilidadIngresos,
+                      TransactionType.income,
+                      filters,
+                      notifier,
+                    ),
                     SizedBox(width: app.spacing.xs),
-                    _typeChip(l10n.utilidadGastos, TransactionType.expense,
-                        filters, notifier),
+                    _typeChip(
+                      l10n.utilidadGastos,
+                      TransactionType.expense,
+                      filters,
+                      notifier,
+                    ),
                     SizedBox(width: app.spacing.sm),
                     ActionChip(
                       avatar: const Icon(Icons.category_outlined, size: 16),
-                      label: Text(filters.categoryIds.isEmpty
-                          ? l10n.categoryHint
-                          : l10n.searchCategoriesCount(
-                              filters.categoryIds.length)),
+                      label: Text(
+                        filters.categoryIds.isEmpty
+                            ? l10n.categoryHint
+                            : l10n.searchCategoriesCount(
+                                filters.categoryIds.length,
+                              ),
+                      ),
                       onPressed: () => _pickCategories(cats),
                     ),
                     SizedBox(width: app.spacing.xs),
@@ -192,8 +211,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           width: double.infinity,
                           color: app.colors.surfaceVariant,
                           padding: EdgeInsets.symmetric(
-                              horizontal: app.spacing.md,
-                              vertical: app.spacing.sm),
+                            horizontal: app.spacing.md,
+                            vertical: app.spacing.sm,
+                          ),
                           child: Text(
                             l10n.searchSummary(
                               txns.length,
@@ -201,14 +221,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               MoneyFormat.format(gas),
                             ),
                             style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: app.colors.textSecondary),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: app.colors.textSecondary,
+                            ),
                           ),
                         ),
                         for (final t in txns)
                           _ResultTile(
-                              txn: t, categoryName: catName[t.categoryId]),
+                            txn: t,
+                            categoryName: catName[t.categoryId],
+                          ),
                       ],
                     );
                   },
@@ -221,8 +244,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _typeChip(String label, TransactionType? value, SearchFilters f,
-      SearchFiltersNotifier notifier) {
+  Widget _typeChip(
+    String label,
+    TransactionType? value,
+    SearchFilters f,
+    SearchFiltersNotifier notifier,
+  ) {
     return ChoiceChip(
       label: Text(label),
       selected: f.type == value,
@@ -251,6 +278,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => DraggableScrollableSheet(
           expand: false,
@@ -263,9 +291,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l10n.categoryHint,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      l10n.categoryHint,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     TextButton(
                       onPressed: () {
                         notifier.setCategories(selected);
@@ -324,9 +356,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final notifier = ref.read(searchFiltersProvider.notifier);
     final f = ref.read(searchFiltersProvider);
     final minCtrl = TextEditingController(
-        text: f.minBps == null ? '' : (f.minBps! / 10000).toString());
+      text: f.minBps == null ? '' : (f.minBps! / 10000).toString(),
+    );
     final maxCtrl = TextEditingController(
-        text: f.maxBps == null ? '' : (f.maxBps! / 10000).toString());
+      text: f.maxBps == null ? '' : (f.maxBps! / 10000).toString(),
+    );
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -400,14 +434,16 @@ class _ResultTile extends StatelessWidget {
       trailing: Text(
         '${isIncome ? '+' : '-'}${MoneyFormat.format(txn.amount)}',
         style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: isIncome ? c.income : c.expense,
-            fontFeatures: const [FontFeature.tabularFigures()]),
+          fontWeight: FontWeight.bold,
+          color: isIncome ? c.income : c.expense,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (_) => TransactionDetailScreen(transaction: txn)),
+          builder: (_) => TransactionDetailScreen(transaction: txn),
+        ),
       ),
     );
   }

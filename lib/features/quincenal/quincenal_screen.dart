@@ -108,6 +108,7 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => DraggableScrollableSheet(
           expand: false,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../transaction/quick_add_modal.dart';
 
 /// FAB that opens the QuickAddModal.
@@ -21,6 +22,7 @@ class QuickAddButton extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

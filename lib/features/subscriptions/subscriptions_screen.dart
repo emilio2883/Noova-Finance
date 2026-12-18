@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/services/notification_service.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/recurring_rule.dart';
@@ -44,10 +45,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     final catRepo = await ref.read(categoryRepoProvider.future);
     final rules = await recRepo.getAll();
     final cats = await catRepo.getAll();
-    return _Data(
-      rules.where((r) => r.isSubscription).toList(),
-      {for (final c in cats) c.id: c.name},
-    );
+    return _Data(rules.where((r) => r.isSubscription).toList(), {
+      for (final c in cats) c.id: c.name,
+    });
   }
 
   void _reload() => setState(() => _future = _load());
@@ -75,6 +75,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => RecurringEditorSheet(rule: rule, isSubscription: true),
     );
     if (ok == true) {
@@ -101,11 +102,13 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         content: Text(l10n.subsDeleteConfirm),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.subsDeleteButton)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.subsDeleteButton),
+          ),
         ],
       ),
     );
@@ -153,8 +156,12 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
               .map((e) => e.key)
               .toList();
           return ListView(
-            padding: EdgeInsets.fromLTRB(app.spacing.md, app.spacing.sm,
-                app.spacing.md, app.spacing.xxl),
+            padding: EdgeInsets.fromLTRB(
+              app.spacing.md,
+              app.spacing.sm,
+              app.spacing.md,
+              app.spacing.xxl,
+            ),
             children: [
               Card(
                 child: Padding(
@@ -162,10 +169,16 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _stat(app, l10n.subsTotalMonthly,
-                          MoneyFormat.format(monthly)),
-                      _stat(app, l10n.subsAnnualProjection,
-                          MoneyFormat.format(annual)),
+                      _stat(
+                        app,
+                        l10n.subsTotalMonthly,
+                        MoneyFormat.format(monthly),
+                      ),
+                      _stat(
+                        app,
+                        l10n.subsAnnualProjection,
+                        MoneyFormat.format(annual),
+                      ),
                     ],
                   ),
                 ),
@@ -178,14 +191,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                       padding: EdgeInsets.all(app.spacing.md),
                       child: Row(
                         children: [
-                          Icon(Icons.warning_amber_rounded,
-                              color: app.colors.warning, size: 18),
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            color: app.colors.warning,
+                            size: 18,
+                          ),
                           SizedBox(width: app.spacing.sm),
                           Expanded(
                             child: Text(
                               l10n.subsPossibleDuplicates(dupNames.join(', ')),
                               style: TextStyle(
-                                  fontSize: 12, color: app.colors.warning),
+                                fontSize: 12,
+                                color: app.colors.warning,
+                              ),
                             ),
                           ),
                         ],
@@ -194,11 +212,14 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   ),
                 ),
               SizedBox(height: app.spacing.md),
-              Text(l10n.subsListHeader(data.subs.length),
-                  style: TextStyle(
-                      color: app.colors.textSecondary,
-                      fontSize: 12,
-                      letterSpacing: 1.5)),
+              Text(
+                l10n.subsListHeader(data.subs.length),
+                style: TextStyle(
+                  color: app.colors.textSecondary,
+                  fontSize: 12,
+                  letterSpacing: 1.5,
+                ),
+              ),
               SizedBox(height: app.spacing.sm),
               if (data.subs.isEmpty)
                 EmptyState(
@@ -224,15 +245,18 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   }
 
   Widget _stat(AppTheme app, String label, String value) => Column(
-        children: [
-          Text(label.toUpperCase(),
-              style: TextStyle(color: app.colors.textSecondary, fontSize: 10)),
-          SizedBox(height: app.spacing.xxs),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        ],
-      );
+    children: [
+      Text(
+        label.toUpperCase(),
+        style: TextStyle(color: app.colors.textSecondary, fontSize: 10),
+      ),
+      SizedBox(height: app.spacing.xxs),
+      Text(
+        value,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    ],
+  );
 }
 
 class _SubCard extends StatelessWidget {
@@ -255,8 +279,11 @@ class _SubCard extends StatelessWidget {
     final app = context.app;
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    final next =
-        upcomingOccurrences(rule, now, now.add(const Duration(days: 366)));
+    final next = upcomingOccurrences(
+      rule,
+      now,
+      now.add(const Duration(days: 366)),
+    );
     final freq = rule.frequency == RecurringFrequency.monthly
         ? l10n.commonMonthly
         : l10n.commonBiweekly;
@@ -267,18 +294,23 @@ class _SubCard extends StatelessWidget {
       child: ListTile(
         onTap: onEdit,
         leading: Icon(Icons.subscriptions_outlined, color: app.colors.primary),
-        title: Text(rule.label ?? categoryName,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          rule.label ?? categoryName,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         subtitle: Text(
-            '${l10n.subsSubtitle(categoryName, freq, nextLabel)}'
-            '${rule.reminderDaysBefore > 0 ? l10n.subsReminderSuffix(rule.reminderDaysBefore) : ''}'
-            '${rule.isActive ? '' : l10n.subsPausedSuffix}',
-            style: const TextStyle(fontSize: 12)),
+          '${l10n.subsSubtitle(categoryName, freq, nextLabel)}'
+          '${rule.reminderDaysBefore > 0 ? l10n.subsReminderSuffix(rule.reminderDaysBefore) : ''}'
+          '${rule.isActive ? '' : l10n.subsPausedSuffix}',
+          style: const TextStyle(fontSize: 12),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(MoneyFormat.format(rule.amount),
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              MoneyFormat.format(rule.amount),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             Switch(value: rule.isActive, onChanged: onToggle),
             IconButton(
               icon: Icon(Icons.delete_outline, color: app.colors.expense),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../../core/utils/money_format.dart';
 import '../../budgets/budget_editor_sheet.dart';
 import '../../transaction/quick_add_modal.dart';
@@ -37,6 +38,7 @@ class CategoryDashboardCard extends ConsumerWidget {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -54,6 +56,7 @@ class CategoryDashboardCard extends ConsumerWidget {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -67,6 +70,7 @@ class CategoryDashboardCard extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -79,12 +83,15 @@ class CategoryDashboardCard extends ConsumerWidget {
           controller: controller,
           padding: const EdgeInsets.all(20),
           children: [
-            Text(spend.parent.name,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              spend.parent.name,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 4),
-            Text(l10n.dashCatCardMonthSpend(MoneyFormat.format(spend.total)),
-                style: TextStyle(color: context.app.colors.textSecondary)),
+            Text(
+              l10n.dashCatCardMonthSpend(MoneyFormat.format(spend.total)),
+              style: TextStyle(color: context.app.colors.textSecondary),
+            ),
             const SizedBox(height: 16),
             for (final child in spend.children) _ChildRow(child: child),
             const SizedBox(height: 16),
@@ -143,24 +150,34 @@ class CategoryDashboardCard extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(spend.parent.name,
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      spend.parent.name,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(MoneyFormat.format(spend.total),
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.bold)),
+                      Text(
+                        MoneyFormat.format(spend.total),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       if (periodTotal > 0)
                         Text(
                           l10n.dashCatCardPercentOfMonth(
-                              (spend.total.toDouble() / periodTotal * 100)
-                                  .toStringAsFixed(0)),
+                            (spend.total.toDouble() / periodTotal * 100)
+                                .toStringAsFixed(0),
+                          ),
                           style: TextStyle(
-                              fontSize: 10,
-                              color: context.app.colors.textSecondary),
+                            fontSize: 10,
+                            color: context.app.colors.textSecondary,
+                          ),
                         ),
                     ],
                   ),
@@ -171,8 +188,9 @@ class CategoryDashboardCard extends ConsumerWidget {
                 value: _fraction,
                 minHeight: 8,
                 borderRadius: AppRadii.standard.brXs,
-                backgroundColor:
-                    Theme.of(context).colorScheme.surfaceContainerHighest,
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest,
                 color: context.app.colors.expense,
               ),
               if (spend.hasBudget) ...[
@@ -182,10 +200,12 @@ class CategoryDashboardCard extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.dashCatCardBudgetAmount(
-                          MoneyFormat.format(spend.budget)),
+                        MoneyFormat.format(spend.budget),
+                      ),
                       style: TextStyle(
-                          fontSize: 11,
-                          color: context.app.colors.textSecondary),
+                        fontSize: 11,
+                        color: context.app.colors.textSecondary,
+                      ),
                     ),
                     Text(
                       '${spend.percentUsed}%',
@@ -195,8 +215,8 @@ class CategoryDashboardCard extends ConsumerWidget {
                         color: spend.percentUsed >= 100
                             ? context.app.colors.expense
                             : spend.percentUsed >= 80
-                                ? context.app.colors.warning
-                                : context.app.colors.income,
+                            ? context.app.colors.warning
+                            : context.app.colors.income,
                       ),
                     ),
                   ],
@@ -206,13 +226,14 @@ class CategoryDashboardCard extends ConsumerWidget {
                   value: (spend.percentUsed / 100).clamp(0.0, 1.0),
                   minHeight: 5,
                   borderRadius: AppRadii.standard.brXs,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.surfaceContainerHighest,
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHighest,
                   color: spend.percentUsed >= 100
                       ? context.app.colors.expense
                       : spend.percentUsed >= 80
-                          ? context.app.colors.warning
-                          : context.app.colors.primary,
+                      ? context.app.colors.warning
+                      : context.app.colors.primary,
                 ),
               ],
             ],
@@ -234,13 +255,19 @@ class _ChildRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(child.category.name)),
-          Text(MoneyFormat.format(child.spent),
-              style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+            MoneyFormat.format(child.spent),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           if (child.budget > Decimal.zero) ...[
             const SizedBox(width: 8),
-            Text(' / ${MoneyFormat.format(child.budget)}',
-                style: TextStyle(
-                    fontSize: 12, color: context.app.colors.textSecondary)),
+            Text(
+              ' / ${MoneyFormat.format(child.budget)}',
+              style: TextStyle(
+                fontSize: 12,
+                color: context.app.colors.textSecondary,
+              ),
+            ),
           ],
         ],
       ),

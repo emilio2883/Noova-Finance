@@ -4031,6 +4031,24 @@ abstract class AppLocalizations {
   /// **'{amount} esta quincena'**
   String dashInsightTopSpendSub(String amount);
 
+  /// No description provided for @dashInsightCompareUpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos {pct}% sobre el periodo anterior'**
+  String dashInsightCompareUpTitle(String pct);
+
+  /// No description provided for @dashInsightCompareDownTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos {pct}% bajo el periodo anterior'**
+  String dashInsightCompareDownTitle(String pct);
+
+  /// No description provided for @dashInsightCompareSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{current} vs {previous}'**
+  String dashInsightCompareSub(String current, String previous);
+
   /// No description provided for @dashInsightOverTitle.
   ///
   /// In es, this message translates to:

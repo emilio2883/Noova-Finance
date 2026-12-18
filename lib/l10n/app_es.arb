@@ -1562,6 +1562,33 @@
       }
     }
   },
+  "dashInsightCompareUpTitle": "Gastos {pct}% sobre el periodo anterior",
+  "@dashInsightCompareUpTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightCompareDownTitle": "Gastos {pct}% bajo el periodo anterior",
+  "@dashInsightCompareDownTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightCompareSub": "{current} vs {previous}",
+  "@dashInsightCompareSub": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
   "dashInsightOverTitle": "{name} excedió el presupuesto",
   "@dashInsightOverTitle": {
     "placeholders": {

@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 
+import 'package:noova_finance/data/models/category.dart';
 import 'package:noova_finance/data/models/holding.dart';
 import 'package:noova_finance/data/models/investment_lot.dart';
+import 'package:noova_finance/data/models/transaction.dart';
 import 'package:noova_finance/data/services/holding_lots_service.dart';
 
 /// SC-001 / SC-002 / SC-003 — aggregate recalculation from lots (real Isar).
@@ -15,7 +17,7 @@ void main() {
   setUpAll(() async {
     await Isar.initializeIsarCore(download: true);
     isar = await Isar.open(
-      [HoldingSchema, InvestmentLotSchema],
+      [HoldingSchema, InvestmentLotSchema, CategorySchema, TransactionSchema],
       directory: Directory.systemTemp.path,
       name: 'test_lots_service_${DateTime.now().millisecondsSinceEpoch}',
     );
@@ -25,6 +27,8 @@ void main() {
     await isar.writeTxn(() async {
       await isar.holdings.clear();
       await isar.investmentLots.clear();
+      await isar.categorys.clear();
+      await isar.transactions.clear();
     });
     service = HoldingLotsService(isar);
   });
@@ -43,15 +47,18 @@ void main() {
     return h;
   }
 
-  InvestmentLot newLot(int holdingId, int qtyBps, int priceBps,
-          {int comm = 0}) =>
-      InvestmentLot(
-        holdingId: holdingId,
-        ticker: 'AAPL',
-        quantityBps: qtyBps,
-        pricePerShareBps: priceBps,
-        commissionBps: comm,
-      );
+  InvestmentLot newLot(
+    int holdingId,
+    int qtyBps,
+    int priceBps, {
+    int comm = 0,
+  }) => InvestmentLot(
+    holdingId: holdingId,
+    ticker: 'AAPL',
+    quantityBps: qtyBps,
+    pricePerShareBps: priceBps,
+    commissionBps: comm,
+  );
 
   test('addLot twice recalculates quantity / avg / invested', () async {
     final h = await seedMarketHolding();
@@ -64,15 +71,17 @@ void main() {
     expect(updated.investedBps, 24000000); // $2,400.00 exact
   });
 
-  test('addLot keeps remainingQtyBps == quantityBps and origin manual',
-      () async {
-    final h = await seedMarketHolding();
-    final lot = await service.addLot(newLot(h.id, 40000, 1000000));
-    expect(lot.remainingQtyBps, 40000);
-    expect(lot.origin, 'manual');
-    final reloaded = (await isar.investmentLots.get(lot.id))!;
-    expect(reloaded.remainingQtyBps, reloaded.quantityBps);
-  });
+  test(
+    'addLot keeps remainingQtyBps == quantityBps and origin manual',
+    () async {
+      final h = await seedMarketHolding();
+      final lot = await service.addLot(newLot(h.id, 40000, 1000000));
+      expect(lot.remainingQtyBps, 40000);
+      expect(lot.origin, 'manual');
+      final reloaded = (await isar.investmentLots.get(lot.id))!;
+      expect(reloaded.remainingQtyBps, reloaded.quantityBps);
+    },
+  );
 
   test('updateLot recalculates the aggregate', () async {
     final h = await seedMarketHolding();
@@ -103,17 +112,19 @@ void main() {
     expect(updated.investedBps, 15000000);
   });
 
-  test('deleting the last lot leaves the holding at 0 shares / 0 cost',
-      () async {
-    final h = await seedMarketHolding();
-    final l = await service.addLot(newLot(h.id, 100000, 1500000));
-    await service.deleteLot(l.id);
+  test(
+    'deleting the last lot leaves the holding at 0 shares / 0 cost',
+    () async {
+      final h = await seedMarketHolding();
+      final l = await service.addLot(newLot(h.id, 100000, 1500000));
+      await service.deleteLot(l.id);
 
-    final updated = (await isar.holdings.get(h.id))!;
-    expect(updated.quantityBps, 0);
-    expect(updated.avgCostBps, 0);
-    expect(updated.investedBps, 0);
-  });
+      final updated = (await isar.holdings.get(h.id))!;
+      expect(updated.quantityBps, 0);
+      expect(updated.avgCostBps, 0);
+      expect(updated.investedBps, 0);
+    },
+  );
 
   test('investedBps is the EXACT total cost (not qty*avg)', () async {
     final h = await seedMarketHolding();
@@ -125,8 +136,30 @@ void main() {
     // qty*avg would be 3,009,999 → prove we do NOT use it (no rounding drift).
     expect(updated.quantityBps * updated.avgCostBps ~/ 10000, 3009999);
     expect(
-        updated.investedBps !=
-            updated.quantityBps * updated.avgCostBps ~/ 10000,
-        isTrue);
+      updated.investedBps != updated.quantityBps * updated.avgCostBps ~/ 10000,
+      isTrue,
+    );
+  });
+
+  test('compra de lote crea una transferencia vinculada y se mantiene al editar/borrar', () async {
+    final h = await seedMarketHolding();
+    final lot = await service.addLot(newLot(h.id, 100000, 1500000));
+
+    var txns = await isar.transactions.where().findAll();
+    expect(txns.length, 1);
+    expect(txns.single.isTransfer, isTrue);
+    expect(txns.single.type, TransactionType.expense);
+    expect(txns.single.amountBps, 15000000); // 10 × $150
+    expect(txns.single.holdingId, h.id);
+    expect(txns.single.importHash, 'LOT|${lot.id}');
+
+    lot.quantityBps = 200000;
+    await service.updateLot(lot);
+    txns = await isar.transactions.where().findAll();
+    expect(txns.length, 1);
+    expect(txns.single.amountBps, 30000000); // 20 × $150
+
+    await service.deleteLot(lot.id);
+    expect(await isar.transactions.where().findAll(), isEmpty);
   });
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/money_format.dart';
@@ -66,20 +67,6 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
 
   (DateTime, DateTime) get _range => _rangeFor(_anchor);
 
-  (DateTime, DateTime) get _prevRange {
-    DateTime prev;
-    if (_view == 0) {
-      prev = _anchor.day <= 15
-          ? DateTime(_anchor.year, _anchor.month - 1, 16)
-          : DateTime(_anchor.year, _anchor.month, 1);
-    } else if (_view == 1) {
-      prev = DateTime(_anchor.year, _anchor.month - 1, 1);
-    } else {
-      prev = DateTime(_anchor.year - 1, 1, 1);
-    }
-    return _rangeFor(prev);
-  }
-
   String get _label {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
@@ -133,13 +120,20 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l10n.quincenalCategories,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      l10n.quincenalCategories,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     TextButton(
                       onPressed: () {
-                        setState(() => _mFilters =
-                            _mFilters.copyWith(categoryIds: selected));
+                        setState(
+                          () => _mFilters = _mFilters.copyWith(
+                            categoryIds: selected,
+                          ),
+                        );
                         Navigator.pop(ctx);
                       },
                       child: Text(l10n.commonApply),
@@ -184,55 +178,72 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
           : null,
     );
     if (picked != null) {
-      setState(() =>
-          _mFilters = _mFilters.copyWith(from: picked.start, to: picked.end));
+      setState(
+        () =>
+            _mFilters = _mFilters.copyWith(from: picked.start, to: picked.end),
+      );
     }
   }
 
   Future<void> _mfPickAmount() async {
     final l10n = AppLocalizations.of(context);
     final minCtrl = TextEditingController(
-        text: _mFilters.minBps == null
-            ? ''
-            : (_mFilters.minBps! / 10000).toString());
+      text: _mFilters.minBps == null
+          ? ''
+          : (_mFilters.minBps! / 10000).toString(),
+    );
     final maxCtrl = TextEditingController(
-        text: _mFilters.maxBps == null
-            ? ''
-            : (_mFilters.maxBps! / 10000).toString());
+      text: _mFilters.maxBps == null
+          ? ''
+          : (_mFilters.maxBps! / 10000).toString(),
+    );
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.quincenalAmountRange),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
               controller: minCtrl,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.quincenalMin)),
-          TextField(
+              decoration: InputDecoration(labelText: l10n.quincenalMin),
+            ),
+            TextField(
               controller: maxCtrl,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.quincenalMax)),
-        ]),
+              decoration: InputDecoration(labelText: l10n.quincenalMax),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
-              onPressed: () {
-                setState(() =>
-                    _mFilters = _mFilters.copyWith(minBps: null, maxBps: null));
-                Navigator.pop(ctx);
-              },
-              child: Text(l10n.commonRemove)),
+            onPressed: () {
+              setState(
+                () =>
+                    _mFilters = _mFilters.copyWith(minBps: null, maxBps: null),
+              );
+              Navigator.pop(ctx);
+            },
+            child: Text(l10n.commonRemove),
+          ),
           FilledButton(
-              onPressed: () {
-                int? toBps(String s) {
-                  final d = double.tryParse(s.replaceAll(',', '').trim());
-                  return d == null ? null : (d * 10000).round();
-                }
+            onPressed: () {
+              int? toBps(String s) {
+                final d = double.tryParse(s.replaceAll(',', '').trim());
+                return d == null ? null : (d * 10000).round();
+              }
 
-                setState(() => _mFilters = _mFilters.copyWith(
-                    minBps: toBps(minCtrl.text), maxBps: toBps(maxCtrl.text)));
-                Navigator.pop(ctx);
-              },
-              child: Text(l10n.commonApply)),
+              setState(
+                () => _mFilters = _mFilters.copyWith(
+                  minBps: toBps(minCtrl.text),
+                  maxBps: toBps(maxCtrl.text),
+                ),
+              );
+              Navigator.pop(ctx);
+            },
+            child: Text(l10n.commonApply),
+          ),
         ],
       ),
     );
@@ -246,21 +257,25 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
   /// Groups expense amounts by principal category (e.g. Impuestos) so the
   /// breakdown shows the category together with its subcategories.
   List<_GroupTotal> _groupExpenses(
-      Map<int, Decimal> byCat, Map<int, Category> cats) {
-    final principals = cats.values
-        .where((k) =>
-            k.isGroup &&
-            k.parentId == null &&
-            k.isActive &&
-            k.type == TransactionType.expense)
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    Map<int, Decimal> byCat,
+    Map<int, Category> cats,
+  ) {
+    final principals =
+        cats.values
+            .where(
+              (k) =>
+                  k.isGroup &&
+                  k.parentId == null &&
+                  k.isActive &&
+                  k.type == TransactionType.expense,
+            )
+            .toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
     final groups = <_GroupTotal>[];
     for (final p in principals) {
-      final children = cats.values
-          .where((k) => k.parentId == p.id && k.isActive)
-          .toList()
-        ..sort((a, b) => a.order.compareTo(b.order));
+      final children =
+          cats.values.where((k) => k.parentId == p.id && k.isActive).toList()
+            ..sort((a, b) => a.order.compareTo(b.order));
       var total = byCat[p.id] ?? Decimal.zero;
       final kids = <_ChildTotal>[];
       for (final ch in children) {
@@ -314,8 +329,9 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
           }
           if (snapshot.hasError) {
             return ErrorState(
-                message: l10n.quincenalLoadError,
-                onRetry: () => setState(() {}));
+              message: l10n.quincenalLoadError,
+              onRetry: () => setState(() {}),
+            );
           }
           final data = snapshot.data!;
           final range = _range;
@@ -325,22 +341,22 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
           final ingresos = SaldoCalculator.ingresos(data.txns, start, end);
           final gastos = SaldoCalculator.gastos(data.txns, start, end);
           final utilidad = ingresos - gastos;
-          final byCat =
-              SaldoCalculator.gastosPorCategoria(data.txns, start, end);
-          final ingByCat =
-              SaldoCalculator.ingresosPorCategoria(data.txns, start, end);
-          final prevRange = _prevRange;
-          final prevGastos =
-              SaldoCalculator.gastos(data.txns, prevRange.$1, prevRange.$2);
-          final prevByCat = SaldoCalculator.gastosPorCategoria(
-              data.txns, prevRange.$1, prevRange.$2);
-          final curGroups = _groupExpenses(byCat, data.categories);
-          final prevGroups = _groupExpenses(prevByCat, data.categories);
+          final byCat = SaldoCalculator.gastosPorCategoria(
+            data.txns,
+            start,
+            end,
+          );
+          final ingByCat = SaldoCalculator.ingresosPorCategoria(
+            data.txns,
+            start,
+            end,
+          );
 
-          final movs = data.txns
-              .where((t) => !t.date.isBefore(start) && !t.date.isAfter(end))
-              .toList()
-            ..sort((a, b) => b.date.compareTo(a.date));
+          final movs =
+              data.txns
+                  .where((t) => !t.date.isBefore(start) && !t.date.isAfter(end))
+                  .toList()
+                ..sort((a, b) => b.date.compareTo(a.date));
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -354,12 +370,17 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                         showSelectedIcon: false,
                         segments: [
                           ButtonSegment(
-                              value: 0,
-                              label: Text(l10n.quincenalViewQuincena)),
+                            value: 0,
+                            label: Text(l10n.quincenalViewQuincena),
+                          ),
                           ButtonSegment(
-                              value: 1, label: Text(l10n.quincenalViewMonth)),
+                            value: 1,
+                            label: Text(l10n.quincenalViewMonth),
+                          ),
                           ButtonSegment(
-                              value: 2, label: Text(l10n.quincenalViewYear)),
+                            value: 2,
+                            label: Text(l10n.quincenalViewYear),
+                          ),
                         ],
                         selected: {_view},
                         onSelectionChanged: (s) =>
@@ -370,17 +391,23 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           IconButton(
-                              onPressed: () => _shift(-1),
-                              icon: const Icon(Icons.chevron_left)),
+                            onPressed: () => _shift(-1),
+                            icon: const Icon(Icons.chevron_left),
+                          ),
                           Expanded(
-                            child: Text(_label,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600, fontSize: 15)),
+                            child: Text(
+                              _label,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
+                            ),
                           ),
                           IconButton(
-                              onPressed: () => _shift(1),
-                              icon: const Icon(Icons.chevron_right)),
+                            onPressed: () => _shift(1),
+                            icon: const Icon(Icons.chevron_right),
+                          ),
                         ],
                       ),
                     ],
@@ -395,41 +422,41 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _stat(l10n.utilidadIngresos, ingresos, 'base', c.income),
-                      _stat(l10n.utilidadGastos, gastos, _pct(gastos, ingresos),
-                          c.expense),
                       _stat(
-                          l10n.utilidadUtilidad,
-                          utilidad,
-                          _pct(utilidad, ingresos),
-                          utilidad >= Decimal.zero ? c.income : c.expense),
+                        l10n.utilidadGastos,
+                        gastos,
+                        _pct(gastos, ingresos),
+                        c.expense,
+                      ),
+                      _stat(
+                        l10n.utilidadUtilidad,
+                        utilidad,
+                        _pct(utilidad, ingresos),
+                        utilidad >= Decimal.zero ? c.income : c.expense,
+                      ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const SizedBox(height: 12),
-              _CompareCard(
-                  curGastos: gastos,
-                  prevGastos: prevGastos,
-                  curGroups: curGroups,
-                  prevGroups: prevGroups),
-              const SizedBox(height: 16),
               _sectionTitle(l10n.quincenalIncomeByCategory, c),
               const SizedBox(height: 8),
               _CategoryBreakdown(
-                  byCategory: ingByCat,
-                  categories: data.categories,
-                  pct: _pct,
-                  total: ingresos,
-                  color: c.income),
+                byCategory: ingByCat,
+                categories: data.categories,
+                pct: _pct,
+                total: ingresos,
+                color: c.income,
+              ),
               const SizedBox(height: 16),
               _sectionTitle(l10n.quincenalExpenseByCategory, c),
               const SizedBox(height: 8),
               _GroupedExpenses(
-                  groups: _groupExpenses(byCat, data.categories),
-                  pct: _pct,
-                  total: gastos,
-                  color: c.expense),
+                groups: _groupExpenses(byCat, data.categories),
+                pct: _pct,
+                total: gastos,
+                color: c.expense,
+              ),
               const SizedBox(height: 16),
               _MovementsSection(
                 movs: movs,
@@ -440,7 +467,8 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 onCategories: () => _mfPickCategories(data.categories),
                 onDates: _mfPickDates,
                 onRecurring: (v) => setState(
-                    () => _mFilters = _mFilters.copyWith(onlyRecurring: v)),
+                  () => _mFilters = _mFilters.copyWith(onlyRecurring: v),
+                ),
                 onAmount: _mfPickAmount,
                 onReset: () =>
                     setState(() => _mFilters = const SearchFilters()),
@@ -449,8 +477,8 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                   await Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) =>
-                            TransactionDetailScreen(transaction: t)),
+                      builder: (_) => TransactionDetailScreen(transaction: t),
+                    ),
                   );
                   setState(() {
                     _future = _load();
@@ -465,25 +493,37 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
     );
   }
 
-  Widget _sectionTitle(String text, dynamic c) => Text(text,
-      style:
-          TextStyle(color: c.textSecondary, fontSize: 12, letterSpacing: 1.5));
+  Widget _sectionTitle(String text, dynamic c) => Text(
+    text,
+    style: TextStyle(color: c.textSecondary, fontSize: 12, letterSpacing: 1.5),
+  );
 
   Widget _stat(String label, Decimal value, String pctText, Color color) {
     return Column(
       children: [
-        Text(label.toUpperCase(),
-            style: TextStyle(
-                color: context.app.colors.textSecondary, fontSize: 10)),
-        Text(MoneyFormat.format(value),
-            style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                fontFeatures: const [FontFeature.tabularFigures()])),
-        Text(pctText,
-            style: TextStyle(
-                color: context.app.colors.textSecondary, fontSize: 10)),
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            color: context.app.colors.textSecondary,
+            fontSize: 10,
+          ),
+        ),
+        Text(
+          MoneyFormat.format(value),
+          style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        Text(
+          pctText,
+          style: TextStyle(
+            color: context.app.colors.textSecondary,
+            fontSize: 10,
+          ),
+        ),
       ],
     );
   }
@@ -509,9 +549,11 @@ class _CategoryBreakdown extends StatelessWidget {
     if (byCategory.isEmpty) {
       final l10n = AppLocalizations.of(context);
       return Card(
-          child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Center(child: Text(l10n.quincenalNoDataInPeriod))));
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Center(child: Text(l10n.quincenalNoDataInPeriod)),
+        ),
+      );
     }
     final entries = byCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -531,25 +573,31 @@ class _CategoryBreakdown extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(categories[e.key]?.name ?? '...',
-                              style: const TextStyle(fontSize: 13)),
+                          child: Text(
+                            categories[e.key]?.name ?? '...',
+                            style: const TextStyle(fontSize: 13),
+                          ),
                         ),
                         Text(
-                            '${MoneyFormat.format(e.value)}  ·  ${pct(e.value, total)}',
-                            style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: [FontFeature.tabularFigures()])),
+                          '${MoneyFormat.format(e.value)}  ·  ${pct(e.value, total)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     AnimatedProgressBar(
-                      value:
-                          max == Decimal.zero ? 0 : (e.value / max).toDouble(),
+                      value: max == Decimal.zero
+                          ? 0
+                          : (e.value / max).toDouble(),
                       minHeight: 6,
                       borderRadius: AppRadii.standard.brXs,
-                      backgroundColor:
-                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
                       color: color,
                     ),
                   ],
@@ -595,9 +643,11 @@ class _GroupedExpenses extends StatelessWidget {
     if (groups.isEmpty) {
       final l10n = AppLocalizations.of(context);
       return Card(
-          child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Center(child: Text(l10n.quincenalNoDataInPeriod))));
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Center(child: Text(l10n.quincenalNoDataInPeriod)),
+        ),
+      );
     }
     final max = groups.first.total;
     return Card(
@@ -615,26 +665,34 @@ class _GroupedExpenses extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(g.parent.name,
-                              style: const TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w700)),
+                          child: Text(
+                            g.parent.name,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                         Text(
-                            '${MoneyFormat.format(g.total)}  ·  ${pct(g.total, total)}',
-                            style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: [FontFeature.tabularFigures()])),
+                          '${MoneyFormat.format(g.total)}  ·  ${pct(g.total, total)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     AnimatedProgressBar(
-                      value:
-                          max == Decimal.zero ? 0 : (g.total / max).toDouble(),
+                      value: max == Decimal.zero
+                          ? 0
+                          : (g.total / max).toDouble(),
                       minHeight: 6,
                       borderRadius: AppRadii.standard.brXs,
-                      backgroundColor:
-                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
                       color: color,
                     ),
                     for (final ch in g.children)
@@ -645,16 +703,18 @@ class _GroupedExpenses extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Expanded(
-                                child: Text('• ${ch.category.name}',
-                                    style: const TextStyle(fontSize: 12)),
+                                child: Text(
+                                  '• ${ch.category.name}',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ),
                               Text(
-                                  '${MoneyFormat.format(ch.amount)}  ·  ${pct(ch.amount, total)}',
-                                  style: const TextStyle(
-                                      fontSize: 11,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures()
-                                      ])),
+                                '${MoneyFormat.format(ch.amount)}  ·  ${pct(ch.amount, total)}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -670,16 +730,18 @@ class _GroupedExpenses extends StatelessWidget {
 
 String _mm(double v) => MoneyFormat.format(Decimal.parse(v.toStringAsFixed(2)));
 
+// ignore: unused_element
 class _CompareCard extends StatelessWidget {
   final Decimal curGastos;
   final Decimal prevGastos;
   final List<_GroupTotal> curGroups;
   final List<_GroupTotal> prevGroups;
-  const _CompareCard(
-      {required this.curGastos,
-      required this.prevGastos,
-      required this.curGroups,
-      required this.prevGroups});
+  const _CompareCard({
+    required this.curGastos,
+    required this.prevGastos,
+    required this.curGroups,
+    required this.prevGroups,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -691,8 +753,9 @@ class _CompareCard extends StatelessWidget {
       final pv = prevById[g.parent.id] ?? Decimal.zero;
       final d = g.total - pv;
       if (d > Decimal.zero) {
-        final pct =
-            pv == Decimal.zero ? 100.0 : d.toDouble() / pv.toDouble() * 100;
+        final pct = pv == Decimal.zero
+            ? 100.0
+            : d.toDouble() / pv.toDouble() * 100;
         incs.add((g.parent.name, d, pct));
       }
     }
@@ -700,8 +763,8 @@ class _CompareCard extends StatelessWidget {
     final overallPct = prevGastos == Decimal.zero
         ? (curGastos > Decimal.zero ? 100.0 : 0.0)
         : (curGastos.toDouble() - prevGastos.toDouble()) /
-            prevGastos.toDouble() *
-            100;
+              prevGastos.toDouble() *
+              100;
 
     return Card(
       child: Padding(
@@ -709,25 +772,34 @@ class _CompareCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.quincenalVsPrevious,
-                style: TextStyle(
-                    color: c.textSecondary, fontSize: 11, letterSpacing: 1.2)),
+            Text(
+              l10n.quincenalVsPrevious,
+              style: TextStyle(
+                color: c.textSecondary,
+                fontSize: 11,
+                letterSpacing: 1.2,
+              ),
+            ),
             SizedBox(height: context.app.spacing.xs),
             Text(
               l10n.quincenalExpensesCompare(
-                  _mm(curGastos.toDouble()),
-                  _mm(prevGastos.toDouble()),
-                  '${overallPct >= 0 ? '+' : ''}${overallPct.toStringAsFixed(0)}%'),
+                _mm(curGastos.toDouble()),
+                _mm(prevGastos.toDouble()),
+                '${overallPct >= 0 ? '+' : ''}${overallPct.toStringAsFixed(0)}%',
+              ),
               style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: [FontFeature.tabularFigures()]),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
             if (incs.isEmpty)
               Padding(
                 padding: EdgeInsets.only(top: context.app.spacing.xs),
-                child: Text(l10n.quincenalNoIncreases,
-                    style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                child: Text(
+                  l10n.quincenalNoIncreases,
+                  style: TextStyle(fontSize: 11, color: c.textSecondary),
+                ),
               )
             else ...[
               SizedBox(height: context.app.spacing.xs),
@@ -739,17 +811,17 @@ class _CompareCard extends StatelessWidget {
                       Icon(Icons.arrow_upward, size: 14, color: c.expense),
                       SizedBox(width: context.app.spacing.xs),
                       Expanded(
-                          child:
-                              Text(e.$1, style: const TextStyle(fontSize: 12))),
+                        child: Text(e.$1, style: const TextStyle(fontSize: 12)),
+                      ),
                       Text(
-                          '+${_mm(e.$2.toDouble())} (+${e.$3.toStringAsFixed(0)}%)',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: c.expense,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ])),
+                        '+${_mm(e.$2.toDouble())} (+${e.$3.toStringAsFixed(0)}%)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: c.expense,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -797,8 +869,16 @@ class _MovementsSection extends StatelessWidget {
       if (filters.onlyRecurring && !t.isRecurring) return false;
       if (filters.from != null && t.date.isBefore(filters.from!)) return false;
       if (filters.to != null &&
-          t.date.isAfter(DateTime(filters.to!.year, filters.to!.month,
-              filters.to!.day, 23, 59, 59))) {
+          t.date.isAfter(
+            DateTime(
+              filters.to!.year,
+              filters.to!.month,
+              filters.to!.day,
+              23,
+              59,
+              59,
+            ),
+          )) {
         return false;
       }
       if (filters.minBps != null && t.amountBps < filters.minBps!) return false;
@@ -837,62 +917,73 @@ class _MovementsSection extends StatelessWidget {
     final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
 
     Widget typeChip(String label, TransactionType? v) => ChoiceChip(
-          label: Text(label),
-          selected: filters.type == v,
-          onSelected: (_) => onType(v),
-        );
+      label: Text(label),
+      selected: filters.type == v,
+      onSelected: (_) => onType(v),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(height: context.app.spacing.sm),
-        Text(l10n.quincenalMovementsCount(filtered.length),
-            style: TextStyle(
-                color: c.textSecondary, fontSize: 12, letterSpacing: 1.5)),
+        Text(
+          l10n.quincenalMovementsCount(filtered.length),
+          style: TextStyle(
+            color: c.textSecondary,
+            fontSize: 12,
+            letterSpacing: 1.5,
+          ),
+        ),
         SizedBox(height: context.app.spacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Row(children: [
-            typeChip(l10n.commonAll, null),
-            SizedBox(width: context.app.spacing.xs),
-            typeChip(l10n.utilidadIngresos, TransactionType.income),
-            SizedBox(width: context.app.spacing.xs),
-            typeChip(l10n.utilidadGastos, TransactionType.expense),
-            SizedBox(width: context.app.spacing.sm),
-            ActionChip(
-              avatar: const Icon(Icons.category_outlined, size: 16),
-              label: Text(filters.categoryIds.isEmpty
-                  ? l10n.quincenalCategories
-                  : l10n.quincenalCategoriesCount(filters.categoryIds.length)),
-              onPressed: onCategories,
-            ),
-            SizedBox(width: context.app.spacing.xs),
-            ActionChip(
-              avatar: const Icon(Icons.date_range, size: 16),
-              label: Text(_dateLabel(l10n)),
-              onPressed: onDates,
-            ),
-            SizedBox(width: context.app.spacing.xs),
-            FilterChip(
-              label: Text(l10n.quincenalOnlyRecurring),
-              selected: filters.onlyRecurring,
-              onSelected: onRecurring,
-            ),
-            SizedBox(width: context.app.spacing.xs),
-            ActionChip(
-              avatar: const Icon(Icons.tune, size: 16),
-              label: Text(_amountLabel(l10n)),
-              onPressed: onAmount,
-            ),
-            if (!filters.isEmpty) ...[
+          child: Row(
+            children: [
+              typeChip(l10n.commonAll, null),
               SizedBox(width: context.app.spacing.xs),
-              TextButton.icon(
-                onPressed: onReset,
-                icon: const Icon(Icons.restart_alt, size: 16),
-                label: Text(l10n.commonClear),
+              typeChip(l10n.utilidadIngresos, TransactionType.income),
+              SizedBox(width: context.app.spacing.xs),
+              typeChip(l10n.utilidadGastos, TransactionType.expense),
+              SizedBox(width: context.app.spacing.sm),
+              ActionChip(
+                avatar: const Icon(Icons.category_outlined, size: 16),
+                label: Text(
+                  filters.categoryIds.isEmpty
+                      ? l10n.quincenalCategories
+                      : l10n.quincenalCategoriesCount(
+                          filters.categoryIds.length,
+                        ),
+                ),
+                onPressed: onCategories,
               ),
+              SizedBox(width: context.app.spacing.xs),
+              ActionChip(
+                avatar: const Icon(Icons.date_range, size: 16),
+                label: Text(_dateLabel(l10n)),
+                onPressed: onDates,
+              ),
+              SizedBox(width: context.app.spacing.xs),
+              FilterChip(
+                label: Text(l10n.quincenalOnlyRecurring),
+                selected: filters.onlyRecurring,
+                onSelected: onRecurring,
+              ),
+              SizedBox(width: context.app.spacing.xs),
+              ActionChip(
+                avatar: const Icon(Icons.tune, size: 16),
+                label: Text(_amountLabel(l10n)),
+                onPressed: onAmount,
+              ),
+              if (!filters.isEmpty) ...[
+                SizedBox(width: context.app.spacing.xs),
+                TextButton.icon(
+                  onPressed: onReset,
+                  icon: const Icon(Icons.restart_alt, size: 16),
+                  label: Text(l10n.commonClear),
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
         SizedBox(height: context.app.spacing.xs),
         if (filtered.isEmpty)
@@ -909,18 +1000,22 @@ class _MovementsSection extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${day.day}/${day.month}/${day.year}',
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: c.textSecondary)),
-                  Text(_dayNet(byDay[day]!, l10n),
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: c.textSecondary,
-                          fontFeatures: const [
-                            FontFeature.tabularFigures()
-                          ])),
+                  Text(
+                    '${day.day}/${day.month}/${day.year}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: c.textSecondary,
+                    ),
+                  ),
+                  Text(
+                    _dayNet(byDay[day]!, l10n),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: c.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -945,8 +1040,11 @@ class _MovementsSection extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      leading: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-          color: isIncome ? c.income : c.expense, size: 18),
+      leading: Icon(
+        isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+        color: isIncome ? c.income : c.expense,
+        size: 18,
+      ),
       title: Text(cat?.name ?? l10n.quincenalNoCategory),
       subtitle: (t.description ?? '').isEmpty
           ? null
@@ -954,9 +1052,10 @@ class _MovementsSection extends StatelessWidget {
       trailing: Text(
         '${isIncome ? '+' : '-'}${MoneyFormat.format(t.amount)}',
         style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: isIncome ? c.income : c.expense,
-            fontFeatures: const [FontFeature.tabularFigures()]),
+          fontWeight: FontWeight.bold,
+          color: isIncome ? c.income : c.expense,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
       onTap: () => onTap(t),
     );
@@ -969,8 +1068,12 @@ class _MovementsSection extends StatelessWidget {
 class _QuincenalSkeleton extends StatelessWidget {
   const _QuincenalSkeleton();
 
-  Widget _block(BuildContext context, double height,
-      {double? width, double radius = 12}) {
+  Widget _block(
+    BuildContext context,
+    double height, {
+    double? width,
+    double radius = 12,
+  }) {
     return Container(
       height: height,
       width: width,

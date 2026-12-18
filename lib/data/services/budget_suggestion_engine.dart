@@ -127,9 +127,13 @@ class BudgetSuggestionEngine {
     required List<Transaction> transactions,
     required int monthlyIncomeBps,
     DateTime? now,
+    DateTime? periodStart,
+    DateTime? periodEnd,
   }) {
     final today = now ?? DateTime.now();
-    final start = DateTime(today.year, today.month - 2, 1);
+    final start = periodStart ?? DateTime(today.year, today.month - 2, 1);
+    final end = periodEnd ?? today;
+    final divisor = periodStart != null ? 1 : 3;
     final cats = categories
         .where(
           (c) => c.type == TransactionType.expense && !c.isGroup && c.isActive,
@@ -144,10 +148,10 @@ class BudgetSuggestionEngine {
             t.isTransfer) {
           continue;
         }
-        if (t.date.isBefore(start) || t.date.isAfter(today)) continue;
+        if (t.date.isBefore(start) || t.date.isAfter(end)) continue;
         sum += t.amountBps;
       }
-      avgByCat[cat.id] = sum ~/ 3;
+      avgByCat[cat.id] = sum ~/ divisor;
     }
     final buckets = {for (final c in cats) c.id: classify(c)};
     final realistic = BudgetSuggestion(

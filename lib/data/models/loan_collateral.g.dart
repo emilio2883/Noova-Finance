@@ -7,7 +7,7 @@ part of 'loan_collateral.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetLoanCollateralCollection on Isar {
   IsarCollection<LoanCollateral> get loanCollaterals => this.collection();
@@ -22,11 +22,7 @@ const LoanCollateralSchema = CollectionSchema(
       name: r'abonoInicialBps',
       type: IsarType.long,
     ),
-    r'anio': PropertySchema(
-      id: 1,
-      name: r'anio',
-      type: IsarType.long,
-    ),
+    r'anio': PropertySchema(id: 1, name: r'anio', type: IsarType.long),
     r'avaluoBancoBps': PropertySchema(
       id: 2,
       name: r'avaluoBancoBps',
@@ -68,21 +64,9 @@ const LoanCollateralSchema = CollectionSchema(
       name: r'gastosCierreBps',
       type: IsarType.long,
     ),
-    r'loanId': PropertySchema(
-      id: 10,
-      name: r'loanId',
-      type: IsarType.long,
-    ),
-    r'marca': PropertySchema(
-      id: 11,
-      name: r'marca',
-      type: IsarType.string,
-    ),
-    r'modelo': PropertySchema(
-      id: 12,
-      name: r'modelo',
-      type: IsarType.string,
-    ),
+    r'loanId': PropertySchema(id: 10, name: r'loanId', type: IsarType.long),
+    r'marca': PropertySchema(id: 11, name: r'marca', type: IsarType.string),
+    r'modelo': PropertySchema(id: 12, name: r'modelo', type: IsarType.string),
     r'otrosGastosBps': PropertySchema(
       id: 13,
       name: r'otrosGastosBps',
@@ -104,17 +88,14 @@ const LoanCollateralSchema = CollectionSchema(
       name: r'valorMercadoActualBps',
       type: IsarType.long,
     ),
-    r'vin': PropertySchema(
-      id: 17,
-      name: r'vin',
-      type: IsarType.string,
-    ),
+    r'vin': PropertySchema(id: 17, name: r'vin', type: IsarType.string),
     r'voucherBps': PropertySchema(
       id: 18,
       name: r'voucherBps',
       type: IsarType.long,
-    )
+    ),
   },
+
   estimateSize: _loanCollateralEstimateSize,
   serialize: _loanCollateralSerialize,
   deserialize: _loanCollateralDeserialize,
@@ -131,16 +112,17 @@ const LoanCollateralSchema = CollectionSchema(
           name: r'loanId',
           type: IndexType.value,
           caseSensitive: false,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _loanCollateralGetId,
   getLinks: _loanCollateralGetLinks,
   attach: _loanCollateralAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _loanCollateralEstimateSize(
@@ -226,15 +208,19 @@ LoanCollateral _loanCollateralDeserialize(
     descuentoPromotorBps: reader.readLongOrNull(offsets[5]),
     direccion: reader.readStringOrNull(offsets[6]),
     fechaValoracion: reader.readDateTimeOrNull(offsets[7]),
-    fuenteValoracion: _LoanCollateralfuenteValoracionValueEnumMap[
-        reader.readStringOrNull(offsets[8])],
+    fuenteValoracion:
+        _LoanCollateralfuenteValoracionValueEnumMap[reader.readStringOrNull(
+          offsets[8],
+        )],
     gastosCierreBps: reader.readLongOrNull(offsets[9]),
     loanId: reader.readLongOrNull(offsets[10]) ?? 0,
     marca: reader.readStringOrNull(offsets[11]),
     modelo: reader.readStringOrNull(offsets[12]),
     otrosGastosBps: reader.readLongOrNull(offsets[13]),
-    tipoGarantia: _LoanCollateraltipoGarantiaValueEnumMap[
-            reader.readStringOrNull(offsets[14])] ??
+    tipoGarantia:
+        _LoanCollateraltipoGarantiaValueEnumMap[reader.readStringOrNull(
+          offsets[14],
+        )] ??
         CollateralType.otro,
     valorCompraBps: reader.readLongOrNull(offsets[15]) ?? 0,
     valorMercadoActualBps: reader.readLongOrNull(offsets[16]) ?? 0,
@@ -269,8 +255,9 @@ P _loanCollateralDeserializeProp<P>(
     case 7:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 8:
-      return (_LoanCollateralfuenteValoracionValueEnumMap[
-          reader.readStringOrNull(offset)]) as P;
+      return (_LoanCollateralfuenteValoracionValueEnumMap[reader
+              .readStringOrNull(offset)])
+          as P;
     case 9:
       return (reader.readLongOrNull(offset)) as P;
     case 10:
@@ -282,9 +269,11 @@ P _loanCollateralDeserializeProp<P>(
     case 13:
       return (reader.readLongOrNull(offset)) as P;
     case 14:
-      return (_LoanCollateraltipoGarantiaValueEnumMap[
-              reader.readStringOrNull(offset)] ??
-          CollateralType.otro) as P;
+      return (_LoanCollateraltipoGarantiaValueEnumMap[reader.readStringOrNull(
+                offset,
+              )] ??
+              CollateralType.otro)
+          as P;
     case 15:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 16:
@@ -332,7 +321,10 @@ List<IsarLinkBase<dynamic>> _loanCollateralGetLinks(LoanCollateral object) {
 }
 
 void _loanCollateralAttach(
-    IsarCollection<dynamic> col, Id id, LoanCollateral object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  LoanCollateral object,
+) {
   object.id = id;
 }
 
@@ -385,8 +377,10 @@ extension LoanCollateralByIndex on IsarCollection<LoanCollateral> {
     return putAllByIndex(r'loanId', objects);
   }
 
-  List<Id> putAllByLoanIdSync(List<LoanCollateral> objects,
-      {bool saveLinks = true}) {
+  List<Id> putAllByLoanIdSync(
+    List<LoanCollateral> objects, {
+    bool saveLinks = true,
+  }) {
     return putAllByIndexSync(r'loanId', objects, saveLinks: saveLinks);
   }
 }
@@ -411,17 +405,16 @@ extension LoanCollateralQueryWhereSort
 extension LoanCollateralQueryWhere
     on QueryBuilder<LoanCollateral, LoanCollateral, QWhereClause> {
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -444,8 +437,9 @@ extension LoanCollateralQueryWhere
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -454,8 +448,9 @@ extension LoanCollateralQueryWhere
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -470,87 +465,95 @@ extension LoanCollateralQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause> loanIdEqualTo(
-      int loanId) {
+    int loanId,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'loanId',
-        value: [loanId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'loanId', value: [loanId]),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause>
-      loanIdNotEqualTo(int loanId) {
+  loanIdNotEqualTo(int loanId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [],
-              upper: [loanId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [loanId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [],
+                upper: [loanId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [loanId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [loanId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'loanId',
-              lower: [],
-              upper: [loanId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [loanId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'loanId',
+                lower: [],
+                upper: [loanId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause>
-      loanIdGreaterThan(
-    int loanId, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int loanId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [loanId],
-        includeLower: include,
-        upper: [],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [loanId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterWhereClause>
-      loanIdLessThan(
-    int loanId, {
-    bool include = false,
-  }) {
+  loanIdLessThan(int loanId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [],
-        upper: [loanId],
-        includeUpper: include,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [],
+          upper: [loanId],
+          includeUpper: include,
+        ),
+      );
     });
   }
 
@@ -561,13 +564,15 @@ extension LoanCollateralQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'loanId',
-        lower: [lowerLoanId],
-        includeLower: includeLower,
-        upper: [upperLoanId],
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'loanId',
+          lower: [lowerLoanId],
+          includeLower: includeLower,
+          upper: [upperLoanId],
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -575,349 +580,348 @@ extension LoanCollateralQueryWhere
 extension LoanCollateralQueryFilter
     on QueryBuilder<LoanCollateral, LoanCollateral, QFilterCondition> {
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      abonoInicialBpsIsNull() {
+  abonoInicialBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'abonoInicialBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'abonoInicialBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      abonoInicialBpsIsNotNull() {
+  abonoInicialBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'abonoInicialBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'abonoInicialBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      abonoInicialBpsEqualTo(int? value) {
+  abonoInicialBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'abonoInicialBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'abonoInicialBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      abonoInicialBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  abonoInicialBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'abonoInicialBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'abonoInicialBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      abonoInicialBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  abonoInicialBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'abonoInicialBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'abonoInicialBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      abonoInicialBpsBetween(
+  abonoInicialBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'abonoInicialBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'abonoInicialBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      anioIsNull() {
+  anioIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'anio',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'anio'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      anioIsNotNull() {
+  anioIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'anio',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'anio'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      anioEqualTo(int? value) {
+  anioEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'anio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'anio', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      anioGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  anioGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'anio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'anio',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      anioLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  anioLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'anio',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'anio',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      anioBetween(
+  anioBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'anio',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'anio',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      avaluoBancoBpsIsNull() {
+  avaluoBancoBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'avaluoBancoBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'avaluoBancoBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      avaluoBancoBpsIsNotNull() {
+  avaluoBancoBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'avaluoBancoBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'avaluoBancoBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      avaluoBancoBpsEqualTo(int? value) {
+  avaluoBancoBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'avaluoBancoBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'avaluoBancoBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      avaluoBancoBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  avaluoBancoBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'avaluoBancoBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'avaluoBancoBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      avaluoBancoBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  avaluoBancoBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'avaluoBancoBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'avaluoBancoBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      avaluoBancoBpsBetween(
+  avaluoBancoBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'avaluoBancoBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'avaluoBancoBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      comisionBancariaBpsIsNull() {
+  comisionBancariaBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'comisionBancariaBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'comisionBancariaBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      comisionBancariaBpsIsNotNull() {
+  comisionBancariaBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'comisionBancariaBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'comisionBancariaBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      comisionBancariaBpsEqualTo(int? value) {
+  comisionBancariaBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'comisionBancariaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'comisionBancariaBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      comisionBancariaBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  comisionBancariaBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'comisionBancariaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'comisionBancariaBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      comisionBancariaBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  comisionBancariaBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'comisionBancariaBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'comisionBancariaBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      comisionBancariaBpsBetween(
+  comisionBancariaBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'comisionBancariaBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'comisionBancariaBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  descripcionEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'descripcion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'descripcion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionGreaterThan(
+  descripcionGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'descripcion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'descripcion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionLessThan(
+  descripcionLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'descripcion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'descripcion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionBetween(
+  descripcionBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -925,227 +929,234 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'descripcion',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'descripcion',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  descripcionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'descripcion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'descripcion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  descripcionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'descripcion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'descripcion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionContains(String value, {bool caseSensitive = true}) {
+  descripcionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'descripcion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'descripcion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionMatches(String pattern, {bool caseSensitive = true}) {
+  descripcionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'descripcion',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'descripcion',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionIsEmpty() {
+  descripcionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'descripcion',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'descripcion', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descripcionIsNotEmpty() {
+  descripcionIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'descripcion',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'descripcion', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descuentoPromotorBpsIsNull() {
+  descuentoPromotorBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'descuentoPromotorBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'descuentoPromotorBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descuentoPromotorBpsIsNotNull() {
+  descuentoPromotorBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'descuentoPromotorBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'descuentoPromotorBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descuentoPromotorBpsEqualTo(int? value) {
+  descuentoPromotorBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'descuentoPromotorBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'descuentoPromotorBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descuentoPromotorBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  descuentoPromotorBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'descuentoPromotorBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'descuentoPromotorBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descuentoPromotorBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  descuentoPromotorBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'descuentoPromotorBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'descuentoPromotorBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      descuentoPromotorBpsBetween(
+  descuentoPromotorBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'descuentoPromotorBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'descuentoPromotorBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionIsNull() {
+  direccionIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'direccion',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'direccion'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionIsNotNull() {
+  direccionIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'direccion',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'direccion'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  direccionEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'direccion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'direccion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'direccion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionLessThan(
+  direccionGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'direccion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'direccion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionBetween(
+  direccionLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'direccion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
+  direccionBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1153,227 +1164,231 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'direccion',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'direccion',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  direccionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'direccion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'direccion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  direccionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'direccion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'direccion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionContains(String value, {bool caseSensitive = true}) {
+  direccionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'direccion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'direccion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionMatches(String pattern, {bool caseSensitive = true}) {
+  direccionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'direccion',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'direccion',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionIsEmpty() {
+  direccionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'direccion',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'direccion', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      direccionIsNotEmpty() {
+  direccionIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'direccion',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'direccion', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fechaValoracionIsNull() {
+  fechaValoracionIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'fechaValoracion',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'fechaValoracion'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fechaValoracionIsNotNull() {
+  fechaValoracionIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'fechaValoracion',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'fechaValoracion'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fechaValoracionEqualTo(DateTime? value) {
+  fechaValoracionEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fechaValoracion',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fechaValoracion', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fechaValoracionGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  fechaValoracionGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fechaValoracion',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fechaValoracion',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fechaValoracionLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  fechaValoracionLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fechaValoracion',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fechaValoracion',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fechaValoracionBetween(
+  fechaValoracionBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fechaValoracion',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fechaValoracion',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionIsNull() {
+  fuenteValoracionIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'fuenteValoracion',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'fuenteValoracion'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionIsNotNull() {
+  fuenteValoracionIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'fuenteValoracion',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'fuenteValoracion'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionEqualTo(
-    ValuationSource? value, {
-    bool caseSensitive = true,
-  }) {
+  fuenteValoracionEqualTo(ValuationSource? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fuenteValoracion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'fuenteValoracion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionGreaterThan(
-    ValuationSource? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fuenteValoracion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionLessThan(
+  fuenteValoracionGreaterThan(
     ValuationSource? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fuenteValoracion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fuenteValoracion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionBetween(
+  fuenteValoracionLessThan(
+    ValuationSource? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fuenteValoracion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
+  fuenteValoracionBetween(
     ValuationSource? lower,
     ValuationSource? upper, {
     bool includeLower = true,
@@ -1381,196 +1396,195 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fuenteValoracion',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fuenteValoracion',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fuenteValoracionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'fuenteValoracion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'fuenteValoracion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  fuenteValoracionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'fuenteValoracion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'fuenteValoracion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionContains(String value, {bool caseSensitive = true}) {
+  fuenteValoracionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'fuenteValoracion',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'fuenteValoracion',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionMatches(String pattern, {bool caseSensitive = true}) {
+  fuenteValoracionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'fuenteValoracion',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'fuenteValoracion',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionIsEmpty() {
+  fuenteValoracionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fuenteValoracion',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fuenteValoracion', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      fuenteValoracionIsNotEmpty() {
+  fuenteValoracionIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'fuenteValoracion',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'fuenteValoracion', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      gastosCierreBpsIsNull() {
+  gastosCierreBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'gastosCierreBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'gastosCierreBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      gastosCierreBpsIsNotNull() {
+  gastosCierreBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'gastosCierreBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'gastosCierreBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      gastosCierreBpsEqualTo(int? value) {
+  gastosCierreBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'gastosCierreBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'gastosCierreBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      gastosCierreBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  gastosCierreBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'gastosCierreBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'gastosCierreBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      gastosCierreBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  gastosCierreBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'gastosCierreBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'gastosCierreBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      gastosCierreBpsBetween(
+  gastosCierreBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'gastosCierreBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'gastosCierreBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -1581,138 +1595,142 @@ extension LoanCollateralQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      loanIdEqualTo(int value) {
+  loanIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'loanId', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      loanIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  loanIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      loanIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  loanIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'loanId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'loanId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      loanIdBetween(
+  loanIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'loanId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'loanId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaIsNull() {
+  marcaIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'marca',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'marca'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaIsNotNull() {
+  marcaIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'marca',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'marca'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  marcaEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'marca',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'marca',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'marca',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaLessThan(
+  marcaGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'marca',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'marca',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaBetween(
+  marcaLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'marca',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
+  marcaBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1720,153 +1738,158 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'marca',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'marca',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  marcaStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'marca',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'marca',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  marcaEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'marca',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'marca',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaContains(String value, {bool caseSensitive = true}) {
+  marcaContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'marca',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'marca',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaMatches(String pattern, {bool caseSensitive = true}) {
+  marcaMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'marca',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'marca',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaIsEmpty() {
+  marcaIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'marca',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'marca', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      marcaIsNotEmpty() {
+  marcaIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'marca',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'marca', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloIsNull() {
+  modeloIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'modelo',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'modelo'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloIsNotNull() {
+  modeloIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'modelo',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'modelo'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  modeloEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'modelo',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'modelo',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'modelo',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloLessThan(
+  modeloGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'modelo',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'modelo',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloBetween(
+  modeloLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'modelo',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
+  modeloBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1874,209 +1897,213 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'modelo',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'modelo',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  modeloStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'modelo',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'modelo',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  modeloEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'modelo',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'modelo',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloContains(String value, {bool caseSensitive = true}) {
+  modeloContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'modelo',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'modelo',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloMatches(String pattern, {bool caseSensitive = true}) {
+  modeloMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'modelo',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'modelo',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloIsEmpty() {
+  modeloIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'modelo',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'modelo', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      modeloIsNotEmpty() {
+  modeloIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'modelo',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'modelo', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      otrosGastosBpsIsNull() {
+  otrosGastosBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'otrosGastosBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'otrosGastosBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      otrosGastosBpsIsNotNull() {
+  otrosGastosBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'otrosGastosBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'otrosGastosBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      otrosGastosBpsEqualTo(int? value) {
+  otrosGastosBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'otrosGastosBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'otrosGastosBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      otrosGastosBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  otrosGastosBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'otrosGastosBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'otrosGastosBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      otrosGastosBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  otrosGastosBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'otrosGastosBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'otrosGastosBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      otrosGastosBpsBetween(
+  otrosGastosBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'otrosGastosBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'otrosGastosBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaEqualTo(
-    CollateralType value, {
-    bool caseSensitive = true,
-  }) {
+  tipoGarantiaEqualTo(CollateralType value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'tipoGarantia',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'tipoGarantia',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaGreaterThan(
-    CollateralType value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'tipoGarantia',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaLessThan(
+  tipoGarantiaGreaterThan(
     CollateralType value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'tipoGarantia',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'tipoGarantia',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaBetween(
+  tipoGarantiaLessThan(
+    CollateralType value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'tipoGarantia',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
+  tipoGarantiaBetween(
     CollateralType lower,
     CollateralType upper, {
     bool includeLower = true,
@@ -2084,265 +2111,271 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'tipoGarantia',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'tipoGarantia',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  tipoGarantiaStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'tipoGarantia',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'tipoGarantia',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  tipoGarantiaEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'tipoGarantia',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'tipoGarantia',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaContains(String value, {bool caseSensitive = true}) {
+  tipoGarantiaContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'tipoGarantia',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'tipoGarantia',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaMatches(String pattern, {bool caseSensitive = true}) {
+  tipoGarantiaMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'tipoGarantia',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'tipoGarantia',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaIsEmpty() {
+  tipoGarantiaIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'tipoGarantia',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'tipoGarantia', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      tipoGarantiaIsNotEmpty() {
+  tipoGarantiaIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'tipoGarantia',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'tipoGarantia', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorCompraBpsEqualTo(int value) {
+  valorCompraBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'valorCompraBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'valorCompraBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorCompraBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  valorCompraBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'valorCompraBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'valorCompraBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorCompraBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  valorCompraBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'valorCompraBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'valorCompraBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorCompraBpsBetween(
+  valorCompraBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'valorCompraBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'valorCompraBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorMercadoActualBpsEqualTo(int value) {
+  valorMercadoActualBpsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'valorMercadoActualBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'valorMercadoActualBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorMercadoActualBpsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  valorMercadoActualBpsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'valorMercadoActualBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'valorMercadoActualBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorMercadoActualBpsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  valorMercadoActualBpsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'valorMercadoActualBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'valorMercadoActualBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      valorMercadoActualBpsBetween(
+  valorMercadoActualBpsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'valorMercadoActualBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'valorMercadoActualBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinIsNull() {
+  vinIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'vin',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'vin'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinIsNotNull() {
+  vinIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'vin',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'vin'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  vinEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'vin',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'vin',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'vin',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinLessThan(
+  vinGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'vin',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'vin',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinBetween(
+  vinLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'vin',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
+  vinBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2350,158 +2383,159 @@ extension LoanCollateralQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'vin',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'vin',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  vinStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'vin',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'vin',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  vinEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'vin',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'vin',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinContains(String value, {bool caseSensitive = true}) {
+  vinContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'vin',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'vin',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinMatches(String pattern, {bool caseSensitive = true}) {
+  vinMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'vin',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'vin',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinIsEmpty() {
+  vinIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'vin',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'vin', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      vinIsNotEmpty() {
+  vinIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'vin',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'vin', value: ''),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      voucherBpsIsNull() {
+  voucherBpsIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'voucherBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'voucherBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      voucherBpsIsNotNull() {
+  voucherBpsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'voucherBps',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'voucherBps'),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      voucherBpsEqualTo(int? value) {
+  voucherBpsEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'voucherBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'voucherBps', value: value),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      voucherBpsGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  voucherBpsGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'voucherBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'voucherBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      voucherBpsLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  voucherBpsLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'voucherBps',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'voucherBps',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterFilterCondition>
-      voucherBpsBetween(
+  voucherBpsBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'voucherBps',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'voucherBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -2515,14 +2549,14 @@ extension LoanCollateralQueryLinks
 extension LoanCollateralQuerySortBy
     on QueryBuilder<LoanCollateral, LoanCollateral, QSortBy> {
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByAbonoInicialBps() {
+  sortByAbonoInicialBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'abonoInicialBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByAbonoInicialBpsDesc() {
+  sortByAbonoInicialBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'abonoInicialBps', Sort.desc);
     });
@@ -2541,56 +2575,56 @@ extension LoanCollateralQuerySortBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByAvaluoBancoBps() {
+  sortByAvaluoBancoBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'avaluoBancoBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByAvaluoBancoBpsDesc() {
+  sortByAvaluoBancoBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'avaluoBancoBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByComisionBancariaBps() {
+  sortByComisionBancariaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBancariaBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByComisionBancariaBpsDesc() {
+  sortByComisionBancariaBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBancariaBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByDescripcion() {
+  sortByDescripcion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descripcion', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByDescripcionDesc() {
+  sortByDescripcionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descripcion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByDescuentoPromotorBps() {
+  sortByDescuentoPromotorBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descuentoPromotorBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByDescuentoPromotorBpsDesc() {
+  sortByDescuentoPromotorBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descuentoPromotorBps', Sort.desc);
     });
@@ -2603,49 +2637,49 @@ extension LoanCollateralQuerySortBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByDireccionDesc() {
+  sortByDireccionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'direccion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByFechaValoracion() {
+  sortByFechaValoracion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaValoracion', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByFechaValoracionDesc() {
+  sortByFechaValoracionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaValoracion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByFuenteValoracion() {
+  sortByFuenteValoracion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fuenteValoracion', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByFuenteValoracionDesc() {
+  sortByFuenteValoracionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fuenteValoracion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByGastosCierreBps() {
+  sortByGastosCierreBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'gastosCierreBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByGastosCierreBpsDesc() {
+  sortByGastosCierreBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'gastosCierreBps', Sort.desc);
     });
@@ -2658,7 +2692,7 @@ extension LoanCollateralQuerySortBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByLoanIdDesc() {
+  sortByLoanIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.desc);
     });
@@ -2683,63 +2717,63 @@ extension LoanCollateralQuerySortBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByModeloDesc() {
+  sortByModeloDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'modelo', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByOtrosGastosBps() {
+  sortByOtrosGastosBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'otrosGastosBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByOtrosGastosBpsDesc() {
+  sortByOtrosGastosBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'otrosGastosBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByTipoGarantia() {
+  sortByTipoGarantia() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tipoGarantia', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByTipoGarantiaDesc() {
+  sortByTipoGarantiaDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tipoGarantia', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByValorCompraBps() {
+  sortByValorCompraBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorCompraBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByValorCompraBpsDesc() {
+  sortByValorCompraBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorCompraBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByValorMercadoActualBps() {
+  sortByValorMercadoActualBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorMercadoActualBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByValorMercadoActualBpsDesc() {
+  sortByValorMercadoActualBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorMercadoActualBps', Sort.desc);
     });
@@ -2758,14 +2792,14 @@ extension LoanCollateralQuerySortBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByVoucherBps() {
+  sortByVoucherBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voucherBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      sortByVoucherBpsDesc() {
+  sortByVoucherBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voucherBps', Sort.desc);
     });
@@ -2775,14 +2809,14 @@ extension LoanCollateralQuerySortBy
 extension LoanCollateralQuerySortThenBy
     on QueryBuilder<LoanCollateral, LoanCollateral, QSortThenBy> {
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByAbonoInicialBps() {
+  thenByAbonoInicialBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'abonoInicialBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByAbonoInicialBpsDesc() {
+  thenByAbonoInicialBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'abonoInicialBps', Sort.desc);
     });
@@ -2801,56 +2835,56 @@ extension LoanCollateralQuerySortThenBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByAvaluoBancoBps() {
+  thenByAvaluoBancoBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'avaluoBancoBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByAvaluoBancoBpsDesc() {
+  thenByAvaluoBancoBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'avaluoBancoBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByComisionBancariaBps() {
+  thenByComisionBancariaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBancariaBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByComisionBancariaBpsDesc() {
+  thenByComisionBancariaBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'comisionBancariaBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByDescripcion() {
+  thenByDescripcion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descripcion', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByDescripcionDesc() {
+  thenByDescripcionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descripcion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByDescuentoPromotorBps() {
+  thenByDescuentoPromotorBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descuentoPromotorBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByDescuentoPromotorBpsDesc() {
+  thenByDescuentoPromotorBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'descuentoPromotorBps', Sort.desc);
     });
@@ -2863,49 +2897,49 @@ extension LoanCollateralQuerySortThenBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByDireccionDesc() {
+  thenByDireccionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'direccion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByFechaValoracion() {
+  thenByFechaValoracion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaValoracion', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByFechaValoracionDesc() {
+  thenByFechaValoracionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaValoracion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByFuenteValoracion() {
+  thenByFuenteValoracion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fuenteValoracion', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByFuenteValoracionDesc() {
+  thenByFuenteValoracionDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fuenteValoracion', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByGastosCierreBps() {
+  thenByGastosCierreBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'gastosCierreBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByGastosCierreBpsDesc() {
+  thenByGastosCierreBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'gastosCierreBps', Sort.desc);
     });
@@ -2930,7 +2964,7 @@ extension LoanCollateralQuerySortThenBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByLoanIdDesc() {
+  thenByLoanIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'loanId', Sort.desc);
     });
@@ -2955,63 +2989,63 @@ extension LoanCollateralQuerySortThenBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByModeloDesc() {
+  thenByModeloDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'modelo', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByOtrosGastosBps() {
+  thenByOtrosGastosBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'otrosGastosBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByOtrosGastosBpsDesc() {
+  thenByOtrosGastosBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'otrosGastosBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByTipoGarantia() {
+  thenByTipoGarantia() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tipoGarantia', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByTipoGarantiaDesc() {
+  thenByTipoGarantiaDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'tipoGarantia', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByValorCompraBps() {
+  thenByValorCompraBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorCompraBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByValorCompraBpsDesc() {
+  thenByValorCompraBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorCompraBps', Sort.desc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByValorMercadoActualBps() {
+  thenByValorMercadoActualBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorMercadoActualBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByValorMercadoActualBpsDesc() {
+  thenByValorMercadoActualBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'valorMercadoActualBps', Sort.desc);
     });
@@ -3030,14 +3064,14 @@ extension LoanCollateralQuerySortThenBy
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByVoucherBps() {
+  thenByVoucherBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voucherBps', Sort.asc);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QAfterSortBy>
-      thenByVoucherBpsDesc() {
+  thenByVoucherBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voucherBps', Sort.desc);
     });
@@ -3047,7 +3081,7 @@ extension LoanCollateralQuerySortThenBy
 extension LoanCollateralQueryWhereDistinct
     on QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> {
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByAbonoInicialBps() {
+  distinctByAbonoInicialBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'abonoInicialBps');
     });
@@ -3060,57 +3094,60 @@ extension LoanCollateralQueryWhereDistinct
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByAvaluoBancoBps() {
+  distinctByAvaluoBancoBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'avaluoBancoBps');
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByComisionBancariaBps() {
+  distinctByComisionBancariaBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'comisionBancariaBps');
     });
   }
 
-  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByDescripcion(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
+  distinctByDescripcion({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'descripcion', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByDescuentoPromotorBps() {
+  distinctByDescuentoPromotorBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'descuentoPromotorBps');
     });
   }
 
-  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByDireccion(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByDireccion({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'direccion', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByFechaValoracion() {
+  distinctByFechaValoracion() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaValoracion');
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByFuenteValoracion({bool caseSensitive = true}) {
+  distinctByFuenteValoracion({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'fuenteValoracion',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(
+        r'fuenteValoracion',
+        caseSensitive: caseSensitive,
+      );
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByGastosCierreBps() {
+  distinctByGastosCierreBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'gastosCierreBps');
     });
@@ -3122,57 +3159,60 @@ extension LoanCollateralQueryWhereDistinct
     });
   }
 
-  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByMarca(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByMarca({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'marca', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByModelo(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByModelo({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'modelo', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByOtrosGastosBps() {
+  distinctByOtrosGastosBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'otrosGastosBps');
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByTipoGarantia({bool caseSensitive = true}) {
+  distinctByTipoGarantia({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'tipoGarantia', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByValorCompraBps() {
+  distinctByValorCompraBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'valorCompraBps');
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByValorMercadoActualBps() {
+  distinctByValorMercadoActualBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'valorMercadoActualBps');
     });
   }
 
-  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByVin(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LoanCollateral, LoanCollateral, QDistinct> distinctByVin({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'vin', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<LoanCollateral, LoanCollateral, QDistinct>
-      distinctByVoucherBps() {
+  distinctByVoucherBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'voucherBps');
     });
@@ -3188,7 +3228,7 @@ extension LoanCollateralQueryProperty
   }
 
   QueryBuilder<LoanCollateral, int?, QQueryOperations>
-      abonoInicialBpsProperty() {
+  abonoInicialBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'abonoInicialBps');
     });
@@ -3201,14 +3241,14 @@ extension LoanCollateralQueryProperty
   }
 
   QueryBuilder<LoanCollateral, int?, QQueryOperations>
-      avaluoBancoBpsProperty() {
+  avaluoBancoBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'avaluoBancoBps');
     });
   }
 
   QueryBuilder<LoanCollateral, int?, QQueryOperations>
-      comisionBancariaBpsProperty() {
+  comisionBancariaBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'comisionBancariaBps');
     });
@@ -3221,7 +3261,7 @@ extension LoanCollateralQueryProperty
   }
 
   QueryBuilder<LoanCollateral, int?, QQueryOperations>
-      descuentoPromotorBpsProperty() {
+  descuentoPromotorBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'descuentoPromotorBps');
     });
@@ -3234,21 +3274,21 @@ extension LoanCollateralQueryProperty
   }
 
   QueryBuilder<LoanCollateral, DateTime?, QQueryOperations>
-      fechaValoracionProperty() {
+  fechaValoracionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaValoracion');
     });
   }
 
   QueryBuilder<LoanCollateral, ValuationSource?, QQueryOperations>
-      fuenteValoracionProperty() {
+  fuenteValoracionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fuenteValoracion');
     });
   }
 
   QueryBuilder<LoanCollateral, int?, QQueryOperations>
-      gastosCierreBpsProperty() {
+  gastosCierreBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'gastosCierreBps');
     });
@@ -3273,14 +3313,14 @@ extension LoanCollateralQueryProperty
   }
 
   QueryBuilder<LoanCollateral, int?, QQueryOperations>
-      otrosGastosBpsProperty() {
+  otrosGastosBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'otrosGastosBps');
     });
   }
 
   QueryBuilder<LoanCollateral, CollateralType, QQueryOperations>
-      tipoGarantiaProperty() {
+  tipoGarantiaProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'tipoGarantia');
     });
@@ -3293,7 +3333,7 @@ extension LoanCollateralQueryProperty
   }
 
   QueryBuilder<LoanCollateral, int, QQueryOperations>
-      valorMercadoActualBpsProperty() {
+  valorMercadoActualBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'valorMercadoActualBps');
     });

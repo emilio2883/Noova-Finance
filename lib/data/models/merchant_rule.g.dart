@@ -7,7 +7,7 @@ part of 'merchant_rule.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetMerchantRuleCollection on Isar {
   IsarCollection<MerchantRule> get merchantRules => this.collection();
@@ -22,17 +22,10 @@ const MerchantRuleSchema = CollectionSchema(
       name: r'categoryId',
       type: IsarType.long,
     ),
-    r'pattern': PropertySchema(
-      id: 1,
-      name: r'pattern',
-      type: IsarType.string,
-    ),
-    r'priority': PropertySchema(
-      id: 2,
-      name: r'priority',
-      type: IsarType.long,
-    )
+    r'pattern': PropertySchema(id: 1, name: r'pattern', type: IsarType.string),
+    r'priority': PropertySchema(id: 2, name: r'priority', type: IsarType.long),
   },
+
   estimateSize: _merchantRuleEstimateSize,
   serialize: _merchantRuleSerialize,
   deserialize: _merchantRuleDeserialize,
@@ -49,16 +42,17 @@ const MerchantRuleSchema = CollectionSchema(
           name: r'pattern',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _merchantRuleGetId,
   getLinks: _merchantRuleGetLinks,
   attach: _merchantRuleAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _merchantRuleEstimateSize(
@@ -124,7 +118,10 @@ List<IsarLinkBase<dynamic>> _merchantRuleGetLinks(MerchantRule object) {
 }
 
 void _merchantRuleAttach(
-    IsarCollection<dynamic> col, Id id, MerchantRule object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  MerchantRule object,
+) {
   object.id = id;
 }
 
@@ -141,15 +138,13 @@ extension MerchantRuleQueryWhere
     on QueryBuilder<MerchantRule, MerchantRule, QWhereClause> {
   QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -172,8 +167,9 @@ extension MerchantRuleQueryWhere
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -181,8 +177,10 @@ extension MerchantRuleQueryWhere
     });
   }
 
-  QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> idLessThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -197,56 +195,67 @@ extension MerchantRuleQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> patternEqualTo(
-      String pattern) {
+    String pattern,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'pattern',
-        value: [pattern],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'pattern', value: [pattern]),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterWhereClause> patternNotEqualTo(
-      String pattern) {
+    String pattern,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'pattern',
-              lower: [],
-              upper: [pattern],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'pattern',
-              lower: [pattern],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'pattern',
+                lower: [],
+                upper: [pattern],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'pattern',
+                lower: [pattern],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'pattern',
-              lower: [pattern],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'pattern',
-              lower: [],
-              upper: [pattern],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'pattern',
+                lower: [pattern],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'pattern',
+                lower: [],
+                upper: [pattern],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -255,68 +264,67 @@ extension MerchantRuleQueryWhere
 extension MerchantRuleQueryFilter
     on QueryBuilder<MerchantRule, MerchantRule, QFilterCondition> {
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      categoryIdEqualTo(int value) {
+  categoryIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'categoryId', value: value),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      categoryIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  categoryIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'categoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      categoryIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  categoryIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'categoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'categoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      categoryIdBetween(
+  categoryIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'categoryId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'categoryId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
@@ -325,11 +333,13 @@ extension MerchantRuleQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -338,11 +348,13 @@ extension MerchantRuleQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -353,64 +365,69 @@ extension MerchantRuleQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  patternEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'pattern',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'pattern',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'pattern',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternLessThan(
+  patternGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'pattern',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'pattern',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternBetween(
+  patternLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'pattern',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
+  patternBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -418,140 +435,141 @@ extension MerchantRuleQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'pattern',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'pattern',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  patternStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'pattern',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'pattern',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  patternEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'pattern',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'pattern',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternContains(String value, {bool caseSensitive = true}) {
+  patternContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'pattern',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'pattern',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternMatches(String pattern, {bool caseSensitive = true}) {
+  patternMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'pattern',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'pattern',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternIsEmpty() {
+  patternIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'pattern',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'pattern', value: ''),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      patternIsNotEmpty() {
+  patternIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'pattern',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'pattern', value: ''),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      priorityEqualTo(int value) {
+  priorityEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'priority',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'priority', value: value),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      priorityGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  priorityGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'priority',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'priority',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      priorityLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  priorityLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'priority',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'priority',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterFilterCondition>
-      priorityBetween(
+  priorityBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'priority',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'priority',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -571,7 +589,7 @@ extension MerchantRuleQuerySortBy
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterSortBy>
-      sortByCategoryIdDesc() {
+  sortByCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.desc);
     });
@@ -611,7 +629,7 @@ extension MerchantRuleQuerySortThenBy
   }
 
   QueryBuilder<MerchantRule, MerchantRule, QAfterSortBy>
-      thenByCategoryIdDesc() {
+  thenByCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.desc);
     });
@@ -662,8 +680,9 @@ extension MerchantRuleQueryWhereDistinct
     });
   }
 
-  QueryBuilder<MerchantRule, MerchantRule, QDistinct> distinctByPattern(
-      {bool caseSensitive = true}) {
+  QueryBuilder<MerchantRule, MerchantRule, QDistinct> distinctByPattern({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'pattern', caseSensitive: caseSensitive);
     });

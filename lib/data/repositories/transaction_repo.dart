@@ -1,5 +1,5 @@
 import 'package:decimal/decimal.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../models/search_filters.dart';
 import '../models/transaction.dart';

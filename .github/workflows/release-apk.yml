@@ -83,6 +83,37 @@ jobs:
           --build-number=${{ github.run_number }}
           --dart-define=FINNHUB_API_KEY=${{ secrets.FINNHUB_API_KEY }}
 
+      - name: Verify 16 KB ELF alignment
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, subprocess, sys
+          libs = glob.glob('build/app/outputs/flutter-apk/../../**/lib/arm64-v8a/*.so', recursive=True)
+          libs += glob.glob('build/app/outputs/flutter-apk/../../**/lib/x86_64/*.so', recursive=True)
+          # Fallback: inspect the APK itself (the only artifact that matters).
+          if not libs:
+              import zipfile, tempfile, os
+              apk = 'build/app/outputs/flutter-apk/app-release.apk'
+              tmp = tempfile.mkdtemp()
+              with zipfile.ZipFile(apk) as z:
+                  z.extractall(tmp)
+              libs = glob.glob(os.path.join(tmp, 'lib', 'arm64-v8a', '*.so'))
+              libs += glob.glob(os.path.join(tmp, 'lib', 'x86_64', '*.so'))
+          bad = []
+          for so in libs:
+              out = subprocess.check_output(['readelf', '-lW', so], text=True)
+              for line in out.splitlines():
+                  if line.strip().startswith('LOAD'):
+                      align = line.split()[-1]
+                      if int(align, 16) < 0x4000:
+                          bad.append((so, align))
+          if bad:
+              for so, align in bad:
+                  print(f'UNALIGNED {so}: {align}')
+              sys.exit('16 KB alignment gate failed')
+          print(f'16 KB alignment OK for {len(libs)} native libraries')
+          PY
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:

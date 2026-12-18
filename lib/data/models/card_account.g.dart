@@ -7,7 +7,7 @@ part of 'card_account.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetCardAccountCollection on Isar {
   IsarCollection<CardAccount> get cardAccounts => this.collection();
@@ -22,17 +22,10 @@ const CardAccountSchema = CollectionSchema(
       name: r'defaultCategoryId',
       type: IsarType.long,
     ),
-    r'last4': PropertySchema(
-      id: 1,
-      name: r'last4',
-      type: IsarType.string,
-    ),
-    r'nombre': PropertySchema(
-      id: 2,
-      name: r'nombre',
-      type: IsarType.string,
-    )
+    r'last4': PropertySchema(id: 1, name: r'last4', type: IsarType.string),
+    r'nombre': PropertySchema(id: 2, name: r'nombre', type: IsarType.string),
   },
+
   estimateSize: _cardAccountEstimateSize,
   serialize: _cardAccountSerialize,
   deserialize: _cardAccountDeserialize,
@@ -49,16 +42,17 @@ const CardAccountSchema = CollectionSchema(
           name: r'last4',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _cardAccountGetId,
   getLinks: _cardAccountGetLinks,
   attach: _cardAccountAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _cardAccountEstimateSize(
@@ -125,7 +119,10 @@ List<IsarLinkBase<dynamic>> _cardAccountGetLinks(CardAccount object) {
 }
 
 void _cardAccountAttach(
-    IsarCollection<dynamic> col, Id id, CardAccount object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  CardAccount object,
+) {
   object.id = id;
 }
 
@@ -142,15 +139,13 @@ extension CardAccountQueryWhere
     on QueryBuilder<CardAccount, CardAccount, QWhereClause> {
   QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -172,8 +167,10 @@ extension CardAccountQueryWhere
     });
   }
 
-  QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> idGreaterThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> idGreaterThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -181,8 +178,10 @@ extension CardAccountQueryWhere
     });
   }
 
-  QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> idLessThan(
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -197,56 +196,67 @@ extension CardAccountQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> last4EqualTo(
-      String last4) {
+    String last4,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'last4',
-        value: [last4],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'last4', value: [last4]),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterWhereClause> last4NotEqualTo(
-      String last4) {
+    String last4,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'last4',
-              lower: [],
-              upper: [last4],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'last4',
-              lower: [last4],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'last4',
+                lower: [],
+                upper: [last4],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'last4',
+                lower: [last4],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'last4',
-              lower: [last4],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'last4',
-              lower: [],
-              upper: [last4],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'last4',
+                lower: [last4],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'last4',
+                lower: [],
+                upper: [last4],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -255,86 +265,85 @@ extension CardAccountQueryWhere
 extension CardAccountQueryFilter
     on QueryBuilder<CardAccount, CardAccount, QFilterCondition> {
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      defaultCategoryIdIsNull() {
+  defaultCategoryIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'defaultCategoryId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'defaultCategoryId'),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      defaultCategoryIdIsNotNull() {
+  defaultCategoryIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'defaultCategoryId',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'defaultCategoryId'),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      defaultCategoryIdEqualTo(int? value) {
+  defaultCategoryIdEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'defaultCategoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'defaultCategoryId', value: value),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      defaultCategoryIdGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
+  defaultCategoryIdGreaterThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'defaultCategoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'defaultCategoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      defaultCategoryIdLessThan(
-    int? value, {
-    bool include = false,
-  }) {
+  defaultCategoryIdLessThan(int? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'defaultCategoryId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'defaultCategoryId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      defaultCategoryIdBetween(
+  defaultCategoryIdBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'defaultCategoryId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'defaultCategoryId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    Id value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
@@ -343,11 +352,13 @@ extension CardAccountQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -356,11 +367,13 @@ extension CardAccountQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -371,13 +384,15 @@ extension CardAccountQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
@@ -386,27 +401,31 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'last4',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'last4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      last4GreaterThan(
+  last4GreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'last4',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'last4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -416,12 +435,14 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'last4',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'last4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -433,14 +454,16 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'last4',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'last4',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -449,11 +472,13 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'last4',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'last4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -462,54 +487,60 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'last4',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'last4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition> last4Contains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'last4',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'last4',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition> last4Matches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'last4',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'last4',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition> last4IsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'last4',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'last4', value: ''),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      last4IsNotEmpty() {
+  last4IsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'last4',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'last4', value: ''),
+      );
     });
   }
 
@@ -518,27 +549,31 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'nombre',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      nombreGreaterThan(
+  nombreGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'nombre',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -548,12 +583,14 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'nombre',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -565,28 +602,29 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'nombre',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'nombre',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      nombreStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  nombreStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'nombre',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -595,55 +633,61 @@ extension CardAccountQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'nombre',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition> nombreContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'nombre',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition> nombreMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'nombre',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'nombre',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      nombreIsEmpty() {
+  nombreIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'nombre',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'nombre', value: ''),
+      );
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterFilterCondition>
-      nombreIsNotEmpty() {
+  nombreIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'nombre',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'nombre', value: ''),
+      );
     });
   }
 }
@@ -657,14 +701,14 @@ extension CardAccountQueryLinks
 extension CardAccountQuerySortBy
     on QueryBuilder<CardAccount, CardAccount, QSortBy> {
   QueryBuilder<CardAccount, CardAccount, QAfterSortBy>
-      sortByDefaultCategoryId() {
+  sortByDefaultCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultCategoryId', Sort.asc);
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterSortBy>
-      sortByDefaultCategoryIdDesc() {
+  sortByDefaultCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultCategoryId', Sort.desc);
     });
@@ -698,14 +742,14 @@ extension CardAccountQuerySortBy
 extension CardAccountQuerySortThenBy
     on QueryBuilder<CardAccount, CardAccount, QSortThenBy> {
   QueryBuilder<CardAccount, CardAccount, QAfterSortBy>
-      thenByDefaultCategoryId() {
+  thenByDefaultCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultCategoryId', Sort.asc);
     });
   }
 
   QueryBuilder<CardAccount, CardAccount, QAfterSortBy>
-      thenByDefaultCategoryIdDesc() {
+  thenByDefaultCategoryIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultCategoryId', Sort.desc);
     });
@@ -751,21 +795,23 @@ extension CardAccountQuerySortThenBy
 extension CardAccountQueryWhereDistinct
     on QueryBuilder<CardAccount, CardAccount, QDistinct> {
   QueryBuilder<CardAccount, CardAccount, QDistinct>
-      distinctByDefaultCategoryId() {
+  distinctByDefaultCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'defaultCategoryId');
     });
   }
 
-  QueryBuilder<CardAccount, CardAccount, QDistinct> distinctByLast4(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CardAccount, CardAccount, QDistinct> distinctByLast4({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'last4', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CardAccount, CardAccount, QDistinct> distinctByNombre(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CardAccount, CardAccount, QDistinct> distinctByNombre({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'nombre', caseSensitive: caseSensitive);
     });
@@ -781,7 +827,7 @@ extension CardAccountQueryProperty
   }
 
   QueryBuilder<CardAccount, int?, QQueryOperations>
-      defaultCategoryIdProperty() {
+  defaultCategoryIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'defaultCategoryId');
     });

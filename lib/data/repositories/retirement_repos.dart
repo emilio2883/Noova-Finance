@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../models/retirement_holding.dart';
 import '../models/retirement_product.dart';

@@ -2282,6 +2282,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String dashInsightCompareUpTitle(String pct) {
+    return 'Gastos $pct% sobre el periodo anterior';
+  }
+
+  @override
+  String dashInsightCompareDownTitle(String pct) {
+    return 'Gastos $pct% bajo el periodo anterior';
+  }
+
+  @override
+  String dashInsightCompareSub(String current, String previous) {
+    return '$current vs $previous';
+  }
+
+  @override
   String dashInsightOverTitle(String name) {
     return '$name excedió el presupuesto';
   }

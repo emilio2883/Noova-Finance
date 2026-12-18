@@ -17,8 +17,6 @@ import '../../core/utils/money_format.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../../shared/widgets/noova_fab.dart';
 import '../transaction/quick_add_modal.dart';
-import '../charts/comparatives_card.dart';
-import '../../shared/widgets/period_selector.dart';
 import 'providers/dashboard_provider.dart';
 import '../retirement/retirement_providers.dart';
 import '../capture/capture_providers.dart';
@@ -102,22 +100,6 @@ class DashboardScreen extends ConsumerWidget {
                   _UpcomingPaymentsCard(upcoming: d.upcoming7),
                   if (d.globalBudget > Decimal.zero) _GlobalBudgetCard(data: d),
                   const _GoalsSummary(),
-                  if (d.hasTransactions) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                      child: Text(
-                        l10n.dashSectionComparativas,
-                        style: context.app.typography.label.copyWith(
-                          color: context.app.colors.textSecondary,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                    ),
-                    ComparativesCard(
-                      result: d.comparatives,
-                      label: PeriodView.mes.label(l10n, DateTime.now()),
-                    ),
-                  ],
                 ],
               ),
             );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/decimal_utils.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/savings_contribution.dart';
@@ -23,18 +24,20 @@ import 'goals_providers.dart';
 class GoalsScreen extends ConsumerWidget {
   const GoalsScreen({super.key});
 
-  Future<SavingsGoal?> _dialog(BuildContext context,
-      {SavingsGoal? goal}) async {
+  Future<SavingsGoal?> _dialog(
+    BuildContext context, {
+    SavingsGoal? goal,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: goal?.name ?? '');
     final targetCtrl = TextEditingController(
-        text: goal != null
-            ? DecimalUtils.fromBps(goal.targetBps).toString()
-            : '');
+      text: goal != null ? DecimalUtils.fromBps(goal.targetBps).toString() : '',
+    );
     final monthsCtrl = TextEditingController(
-        text:
-            (goal?.periodMonths ?? 0) > 0 ? goal!.periodMonths.toString() : '');
-    var period = goal?.period ??
+      text: (goal?.periodMonths ?? 0) > 0 ? goal!.periodMonths.toString() : '',
+    );
+    var period =
+        goal?.period ??
         ((goal?.isRecurring ?? false) ? GoalPeriod.mes : GoalPeriod.manual);
     var deadline = goal?.deadline;
     final saved = await showDialog<bool>(
@@ -46,27 +49,36 @@ class GoalsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                  controller: nameCtrl,
-                  decoration: InputDecoration(labelText: l10n.goalsNameLabel)),
+                controller: nameCtrl,
+                decoration: InputDecoration(labelText: l10n.goalsNameLabel),
+              ),
               const SizedBox(height: 8),
               TextField(
-                  controller: targetCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      InputDecoration(labelText: l10n.goalsTargetAmountLabel)),
+                controller: targetCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.goalsTargetAmountLabel,
+                ),
+              ),
               const SizedBox(height: 8),
               TextField(
-                  controller: monthsCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      InputDecoration(labelText: l10n.goalsPeriodMonthsLabel)),
+                controller: monthsCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.goalsPeriodMonthsLabel,
+                ),
+              ),
               DatePickerField(
                 value: deadline ?? DateTime(DateTime.now().year + 1, 12, 31),
                 onChanged: (d) => setSt(() => deadline = d),
               ),
-              Text(l10n.goalsContributionPeriod,
-                  style: TextStyle(
-                      fontSize: 12, color: context.app.colors.textSecondary)),
+              Text(
+                l10n.goalsContributionPeriod,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.app.colors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
@@ -88,12 +100,13 @@ class GoalsScreen extends ConsumerWidget {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child:
-                    Text(goal == null ? l10n.commonCreate : l10n.commonSave)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(goal == null ? l10n.commonCreate : l10n.commonSave),
+            ),
           ],
         ),
       ),
@@ -125,7 +138,10 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   Future<void> _edit(
-      BuildContext context, WidgetRef ref, SavingsGoal goal) async {
+    BuildContext context,
+    WidgetRef ref,
+    SavingsGoal goal,
+  ) async {
     final updated = await _dialog(context, goal: goal);
     if (updated == null) return;
     final repo = await ref.read(savingsGoalRepoProvider.future);
@@ -142,7 +158,10 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   Future<void> _delete(
-      BuildContext context, WidgetRef ref, SavingsGoal goal) async {
+    BuildContext context,
+    WidgetRef ref,
+    SavingsGoal goal,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -151,13 +170,16 @@ class GoalsScreen extends ConsumerWidget {
         content: Text(l10n.goalsDeleteConfirm(goal.name)),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(
-                  backgroundColor: context.app.colors.expense),
-              child: Text(l10n.commonDelete)),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.app.colors.expense,
+            ),
+            child: Text(l10n.commonDelete),
+          ),
         ],
       ),
     );
@@ -169,7 +191,10 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   Future<void> _contribute(
-      BuildContext context, WidgetRef ref, SavingsGoal g) async {
+    BuildContext context,
+    WidgetRef ref,
+    SavingsGoal g,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController();
     final ok = await showDialog<bool>(
@@ -177,17 +202,21 @@ class GoalsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: Text(l10n.goalsContributeTo(g.name)),
         content: TextField(
-            controller: ctrl,
-            keyboardType: TextInputType.number,
-            decoration:
-                InputDecoration(labelText: l10n.goalsContributeAmountLabel)),
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: l10n.goalsContributeAmountLabel,
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.goalsContribute)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.goalsContribute),
+          ),
         ],
       ),
     );
@@ -216,16 +245,19 @@ class GoalsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                  controller: amountCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      InputDecoration(labelText: l10n.goalsUseAmountLabel)),
+                controller: amountCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.goalsUseAmountLabel,
+                ),
+              ),
               const SizedBox(height: 8),
               DropdownButtonFormField<int>(
                 value: catId,
                 isExpanded: true,
-                decoration:
-                    InputDecoration(labelText: l10n.goalsExpenseCategoryLabel),
+                decoration: InputDecoration(
+                  labelText: l10n.goalsExpenseCategoryLabel,
+                ),
                 items: [
                   for (final cat in leaves)
                     DropdownMenuItem(value: cat.id, child: Text(cat.name)),
@@ -236,11 +268,13 @@ class GoalsScreen extends ConsumerWidget {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.goalsRegisterExpense)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.goalsRegisterExpense),
+            ),
           ],
         ),
       ),
@@ -249,13 +283,15 @@ class GoalsScreen extends ConsumerWidget {
     final amount = DecimalUtils.tryParse(amountCtrl.text);
     if (amount == null || amount <= Decimal.zero) return;
     final txnRepo = await ref.read(transactionRepoProvider.future);
-    await txnRepo.insert(Transaction(
-      date: DateTime.now(),
-      amountBps: DecimalUtils.toBps(amount),
-      type: TransactionType.expense,
-      categoryId: catId!,
-      description: l10n.goalsUseDescription(g.name),
-    ));
+    await txnRepo.insert(
+      Transaction(
+        date: DateTime.now(),
+        amountBps: DecimalUtils.toBps(amount),
+        type: TransactionType.expense,
+        categoryId: catId!,
+        description: l10n.goalsUseDescription(g.name),
+      ),
+    );
     final repo = await ref.read(savingsGoalRepoProvider.future);
     g.savedBps -= DecimalUtils.toBps(amount);
     if (g.savedBps < 0) g.savedBps = 0;
@@ -265,13 +301,17 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   Future<void> _showContributions(
-      BuildContext context, WidgetRef ref, SavingsGoal g) async {
+    BuildContext context,
+    WidgetRef ref,
+    SavingsGoal g,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final repo = await ref.read(savingsGoalRepoProvider.future);
     if (!context.mounted) return;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -288,30 +328,42 @@ class GoalsScreen extends ConsumerWidget {
               controller: controller,
               padding: const EdgeInsets.all(20),
               children: [
-                Text(l10n.goalsContributionsTo(g.name),
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(
+                  l10n.goalsContributionsTo(g.name),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 if (list.isEmpty)
                   Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Center(child: Text(l10n.goalsNoContributions)))
+                    padding: const EdgeInsets.all(24),
+                    child: Center(child: Text(l10n.goalsNoContributions)),
+                  )
                 else
                   for (final c in list)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.savings_outlined,
-                          color: context.app.colors.income),
+                      leading: Icon(
+                        Icons.savings_outlined,
+                        color: context.app.colors.income,
+                      ),
                       title: Text(
-                          MoneyFormat.format(DecimalUtils.fromBps(c.amountBps)),
-                          style: const TextStyle(
-                              fontFeatures: [FontFeature.tabularFigures()])),
-                      subtitle:
-                          Text('${c.date.day}/${c.date.month}/${c.date.year}'),
+                        MoneyFormat.format(DecimalUtils.fromBps(c.amountBps)),
+                        style: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${c.date.day}/${c.date.month}/${c.date.year}',
+                      ),
                       trailing: IconButton(
                         tooltip: l10n.goalsDeleteContributionTooltip,
-                        icon: Icon(Icons.delete_outline,
-                            color: context.app.colors.expense),
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: context.app.colors.expense,
+                        ),
                         onPressed: () async {
                           await repo.deleteContribution(g.id, c);
                           ref.invalidate(savingsGoalsProvider);
@@ -343,8 +395,9 @@ class GoalsScreen extends ConsumerWidget {
       body: async.when(
         loading: () => const ListSkeleton(),
         error: (e, _) => ErrorState(
-            message: l10n.goalsLoadError,
-            onRetry: () => ref.invalidate(savingsGoalsProvider)),
+          message: l10n.goalsLoadError,
+          onRetry: () => ref.invalidate(savingsGoalsProvider),
+        ),
         data: (goals) {
           final active = goals
               .where((g) => !(g.targetBps > 0 && g.savedBps >= g.targetBps))
@@ -361,17 +414,16 @@ class GoalsScreen extends ConsumerWidget {
               ? 0.0
               : (sumSavedBps / sumTargetBps).clamp(0.0, 1.0).toDouble();
           Widget card(SavingsGoal g) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _GoalCard(
-                  goal: g,
-                  onContribute: () => _contribute(context, ref, g),
-                  onShowContributions: () =>
-                      _showContributions(context, ref, g),
-                  onEdit: () => _edit(context, ref, g),
-                  onDelete: () => _delete(context, ref, g),
-                  onUse: () => _use(context, ref, g),
-                ),
-              );
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _GoalCard(
+              goal: g,
+              onContribute: () => _contribute(context, ref, g),
+              onShowContributions: () => _showContributions(context, ref, g),
+              onEdit: () => _edit(context, ref, g),
+              onDelete: () => _delete(context, ref, g),
+              onUse: () => _use(context, ref, g),
+            ),
+          );
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
@@ -384,30 +436,34 @@ class GoalsScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(l10n.goalsSummaryTitle,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600)),
                           Text(
-                              l10n.goalsGlobalPercent((pctTotal * 100).round()),
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: context.app.colors.income)),
+                            l10n.goalsSummaryTitle,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            l10n.goalsGlobalPercent((pctTotal * 100).round()),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: context.app.colors.income,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Text(
-                          l10n.goalsSavedOf(
-                              MoneyFormat.format(
-                                  DecimalUtils.fromBps(sumSavedBps)),
-                              MoneyFormat.format(
-                                  DecimalUtils.fromBps(sumTargetBps))),
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: context.app.colors.textSecondary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ])),
+                        l10n.goalsSavedOf(
+                          MoneyFormat.format(DecimalUtils.fromBps(sumSavedBps)),
+                          MoneyFormat.format(
+                            DecimalUtils.fromBps(sumTargetBps),
+                          ),
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.app.colors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       AnimatedProgressBar(
                         value: pctTotal,
@@ -417,11 +473,12 @@ class GoalsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                          l10n.goalsCountSummary(
-                              goals.length, completed.length),
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: context.app.colors.textSecondary)),
+                        l10n.goalsCountSummary(goals.length, completed.length),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: context.app.colors.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -434,21 +491,27 @@ class GoalsScreen extends ConsumerWidget {
                   message: l10n.goalsEmptyMessage,
                 ),
               if (goals.isNotEmpty && active.isNotEmpty) ...[
-                Text(l10n.goalsInProgressSection,
-                    style: TextStyle(
-                        color: context.app.colors.textSecondary,
-                        fontSize: 12,
-                        letterSpacing: 1.2)),
+                Text(
+                  l10n.goalsInProgressSection,
+                  style: TextStyle(
+                    color: context.app.colors.textSecondary,
+                    fontSize: 12,
+                    letterSpacing: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 for (final g in active) card(g),
               ],
               if (goals.isNotEmpty && completed.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(l10n.goalsCompletedSection(completed.length),
-                    style: TextStyle(
-                        color: context.app.colors.textSecondary,
-                        fontSize: 12,
-                        letterSpacing: 1.2)),
+                Text(
+                  l10n.goalsCompletedSection(completed.length),
+                  style: TextStyle(
+                    color: context.app.colors.textSecondary,
+                    fontSize: 12,
+                    letterSpacing: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 for (final g in completed) card(g),
               ],
@@ -495,17 +558,27 @@ class _GoalCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(done ? Icons.check_circle : Icons.savings_outlined,
-                    color: done ? c.income : c.primary),
+                Icon(
+                  done ? Icons.check_circle : Icons.savings_outlined,
+                  color: done ? c.income : c.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(goal.name,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    goal.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-                Text('${(pct * 100).round()}%',
-                    style: TextStyle(
-                        color: c.textSecondary, fontWeight: FontWeight.bold)),
+                Text(
+                  '${(pct * 100).round()}%',
+                  style: TextStyle(
+                    color: c.textSecondary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 PopupMenuButton<String>(
                   onSelected: (v) {
                     if (v == 'usar') onUse();
@@ -514,88 +587,112 @@ class _GoalCard extends StatelessWidget {
                   },
                   itemBuilder: (_) => [
                     PopupMenuItem(
-                        value: 'usar', child: Text(l10n.goalsUseSavings)),
+                      value: 'usar',
+                      child: Text(l10n.goalsUseSavings),
+                    ),
                     PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
                     PopupMenuItem(
-                        value: 'delete', child: Text(l10n.commonDelete)),
+                      value: 'delete',
+                      child: Text(l10n.commonDelete),
+                    ),
                   ],
                 ),
               ],
             ),
             const SizedBox(height: 8),
             AnimatedProgressBar(
-                value: pct,
-                minHeight: 8,
-                borderRadius: AppRadii.standard.brXs,
-                color: done ? c.income : c.primary),
+              value: pct,
+              minHeight: 8,
+              borderRadius: AppRadii.standard.brXs,
+              color: done ? c.income : c.primary,
+            ),
             const SizedBox(height: 8),
             Text(
-                l10n.dashGoalsOf(
-                    MoneyFormat.format(saved), MoneyFormat.format(target)),
-                style: TextStyle(
-                    fontSize: 12,
-                    color: c.textSecondary,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
+              l10n.dashGoalsOf(
+                MoneyFormat.format(saved),
+                MoneyFormat.format(target),
+              ),
+              style: TextStyle(
+                fontSize: 12,
+                color: c.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
             if (goal.periodMonths > 0)
               Text(
-                  l10n.goalsMonthlyPlan(
-                      goal.isRecurring
-                          ? l10n.goalsModeAuto
-                          : l10n.goalsModeManual,
-                      MoneyFormat.format(DecimalUtils.fromBps(
-                          goal.targetBps ~/ goal.periodMonths)),
-                      goal.periodMonths),
-                  style: TextStyle(
-                      fontSize: 11,
-                      color: c.textSecondary,
-                      fontFeatures: const [FontFeature.tabularFigures()])),
+                l10n.goalsMonthlyPlan(
+                  goal.isRecurring ? l10n.goalsModeAuto : l10n.goalsModeManual,
+                  MoneyFormat.format(
+                    DecimalUtils.fromBps(goal.targetBps ~/ goal.periodMonths),
+                  ),
+                  goal.periodMonths,
+                ),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: c.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             if (!done)
-              Builder(builder: (_) {
-                final remaining = target - saved;
-                int monthsLeft = 0;
-                if (goal.deadline != null) {
-                  monthsLeft =
-                      (goal.deadline!.year - DateTime.now().year) * 12 +
-                          (goal.deadline!.month - DateTime.now().month);
-                  if (monthsLeft < 0) monthsLeft = 0;
-                } else if (goal.periodMonths > 0) {
-                  monthsLeft = goal.periodMonths;
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (remaining > Decimal.zero && monthsLeft > 0)
-                      Text(
-                        l10n.goalsNeededPerPeriod(MoneyFormat.format(
-                            Decimal.parse(
+              Builder(
+                builder: (_) {
+                  final remaining = target - saved;
+                  int monthsLeft = 0;
+                  if (goal.deadline != null) {
+                    monthsLeft =
+                        (goal.deadline!.year - DateTime.now().year) * 12 +
+                        (goal.deadline!.month - DateTime.now().month);
+                    if (monthsLeft < 0) monthsLeft = 0;
+                  } else if (goal.periodMonths > 0) {
+                    monthsLeft = goal.periodMonths;
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (remaining > Decimal.zero && monthsLeft > 0)
+                        Text(
+                          l10n.goalsNeededPerPeriod(
+                            MoneyFormat.format(
+                              Decimal.parse(
                                 (remaining.toDouble() / (monthsLeft * 2))
-                                    .toStringAsFixed(2)))),
-                        style: TextStyle(
+                                    .toStringAsFixed(2),
+                              ),
+                            ),
+                          ),
+                          style: TextStyle(
                             fontSize: 11,
                             color: c.primary,
-                            fontFeatures: const [FontFeature.tabularFigures()]),
-                      ),
-                    if (goal.deadline != null)
-                      Text(
-                        l10n.goalsTargetDate(
-                            '${goal.deadline!.day}/${goal.deadline!.month}/${goal.deadline!.year}'),
-                        style: TextStyle(fontSize: 11, color: c.textSecondary),
-                      ),
-                  ],
-                );
-              }),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      if (goal.deadline != null)
+                        Text(
+                          l10n.goalsTargetDate(
+                            '${goal.deadline!.day}/${goal.deadline!.month}/${goal.deadline!.year}',
+                          ),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: c.textSecondary,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 TextButton.icon(
-                    onPressed: onShowContributions,
-                    icon: const Icon(Icons.receipt_long, size: 16),
-                    label: Text(l10n.goalsContributions)),
+                  onPressed: onShowContributions,
+                  icon: const Icon(Icons.receipt_long, size: 16),
+                  label: Text(l10n.goalsContributions),
+                ),
                 TextButton.icon(
-                    onPressed: onContribute,
-                    icon: const Icon(Icons.add, size: 16),
-                    label: Text(l10n.goalsContribute)),
+                  onPressed: onContribute,
+                  icon: const Icon(Icons.add, size: 16),
+                  label: Text(l10n.goalsContribute),
+                ),
               ],
             ),
           ],

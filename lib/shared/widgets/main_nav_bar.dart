@@ -34,98 +34,105 @@ class MainNavBar extends ConsumerWidget {
         ),
         child: SafeArea(
           top: false,
+          minimum: EdgeInsets.only(
+            bottom: MediaQuery.viewPaddingOf(context).bottom,
+          ),
           child: SizedBox(
             height: 72,
             child: Row(
-            children: [
-              Expanded(
-                child: _NavItem(
-                  icon: Icons.receipt_long_outlined,
-                  activeIcon: Icons.receipt_long,
-                  label: l10n.navConsumo,
-                  selected: location.startsWith('/quincenal'),
-                  onTap: () => context.go('/quincenal'),
-                ),
-              ),
-              Expanded(
-                child: _NavItem(
-                  icon: Icons.school_outlined,
-                  activeIcon: Icons.school,
-                  label: l10n.navNivel101,
-                  selected: _inHub(location, _basicRoutes),
-                  onTap: () => _openHub(
-                    context,
-                    title: l10n.navNivel101,
-                    items: [
-                      _HubItem(
-                        Icons.pie_chart_outline,
-                        l10n.navPresupuestos,
-                        '/budgets',
-                      ),
-                      _HubItem(Icons.savings_outlined, l10n.navMetas, '/goals'),
-                      _HubItem(
-                        Icons.subscriptions_outlined,
-                        tr(context, 'Suscripciones', 'Subscriptions'),
-                        '/subscriptions',
-                      ),
-                    ],
+              children: [
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.receipt_long_outlined,
+                    activeIcon: Icons.receipt_long,
+                    label: l10n.navConsumo,
+                    selected: location.startsWith('/quincenal'),
+                    onTap: () => context.go('/quincenal'),
                   ),
                 ),
-              ),
-              _CenterHome(
-                selected: location.startsWith('/dashboard'),
-                onTap: () => context.go('/dashboard'),
-                onLongPress: voiceEnabled
-                    ? () => startVoiceEntry(context, ref)
-                    : null,
-              ),
-              Expanded(
-                child: _NavItem(
-                  icon: Icons.diamond_outlined,
-                  activeIcon: Icons.diamond,
-                  label: l10n.navNivelPro,
-                  selected: _inHub(location, _proRoutes),
-                  onTap: () => _openHub(
-                    context,
-                    title: l10n.navNivelPro,
-                    items: [
-                      _HubItem(
-                        Icons.account_balance_outlined,
-                        tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
-                        '/loans',
-                      ),
-                      _HubItem(
-                        Icons.beach_access_outlined,
-                        tr(context, 'Mi Retiro', 'My Retirement'),
-                        '/retirement',
-                      ),
-                      _HubItem(
-                        Icons.trending_up,
-                        tr(
-                          context,
-                          'Inversiones y Portafolio',
-                          'Investments & Portfolio',
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.school_outlined,
+                    activeIcon: Icons.school,
+                    label: l10n.navNivel101,
+                    selected: _inHub(location, _basicRoutes),
+                    onTap: () => _openHub(
+                      context,
+                      title: l10n.navNivel101,
+                      items: [
+                        _HubItem(
+                          Icons.pie_chart_outline,
+                          l10n.navPresupuestos,
+                          '/budgets',
                         ),
-                        '/investments',
-                      ),
-                    ],
+                        _HubItem(
+                          Icons.savings_outlined,
+                          l10n.navMetas,
+                          '/goals',
+                        ),
+                        _HubItem(
+                          Icons.subscriptions_outlined,
+                          tr(context, 'Suscripciones', 'Subscriptions'),
+                          '/subscriptions',
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: _NavItem(
-                  icon: Icons.settings_outlined,
-                  activeIcon: Icons.settings,
-                  label: l10n.navAjustes,
-                  selected: location.startsWith('/settings'),
-                  badge: pendingCaptures,
-                  onTap: () => context.go('/settings'),
+                _CenterHome(
+                  selected: location.startsWith('/dashboard'),
+                  onTap: () => context.go('/dashboard'),
+                  onLongPress: voiceEnabled
+                      ? () => startVoiceEntry(context, ref)
+                      : null,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.diamond_outlined,
+                    activeIcon: Icons.diamond,
+                    label: l10n.navNivelPro,
+                    selected: _inHub(location, _proRoutes),
+                    onTap: () => _openHub(
+                      context,
+                      title: l10n.navNivelPro,
+                      items: [
+                        _HubItem(
+                          Icons.account_balance_outlined,
+                          tr(context, 'Préstamos y Deudas', 'Loans & Debts'),
+                          '/loans',
+                        ),
+                        _HubItem(
+                          Icons.beach_access_outlined,
+                          tr(context, 'Mi Retiro', 'My Retirement'),
+                          '/retirement',
+                        ),
+                        _HubItem(
+                          Icons.trending_up,
+                          tr(
+                            context,
+                            'Inversiones y Portafolio',
+                            'Investments & Portfolio',
+                          ),
+                          '/investments',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.settings_outlined,
+                    activeIcon: Icons.settings,
+                    label: l10n.navAjustes,
+                    selected: location.startsWith('/settings'),
+                    badge: pendingCaptures,
+                    onTap: () => context.go('/settings'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

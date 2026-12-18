@@ -14,6 +14,7 @@ import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/main_nav_bar.dart';
+import '../../shared/widgets/date_picker_field.dart';
 import 'widgets/investments_settings_section.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/category.dart';
@@ -609,6 +610,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final amtCtrl = TextEditingController();
     final tkrCtrl = TextEditingController();
     var recurrent = false;
+    var fecha = DateTime.now();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -632,6 +634,11 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   labelText: l10n.commonAmount,
                   prefixText: r'$ ',
                 ),
+              ),
+              DatePickerField(
+                value: fecha,
+                lastDate: DateTime.now(),
+                onChanged: (d) => setSt(() => fecha = d),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -664,20 +671,20 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (recurrent) {
       final svc = ref.read(transactionServiceProvider);
       await svc.insert(
-        date: DateTime.now(),
+        date: fecha,
         amount: amt,
         type: TransactionType.income,
         categoryId: catId,
         description: desc,
         isRecurring: true,
         frequency: RecurringFrequency.monthly,
-        activationDay: DateTime.now().day,
+        activationDay: fecha.day,
       );
     } else {
       final txnRepo = await ref.read(transactionRepoProvider.future);
       await txnRepo.insert(
         Transaction(
-          date: DateTime.now(),
+          date: fecha,
           amountBps: amt.shift(4).toBigInt().toInt(),
           type: TransactionType.income,
           categoryId: catId,
@@ -705,6 +712,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     int? hid = holdings.first.id;
     final qtyCtrl = TextEditingController();
     final priceCtrl = TextEditingController();
+    var fecha = DateTime.now();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -722,7 +730,8 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                     DropdownMenuItem(
                       value: h.id,
                       child: Text(
-                        '${h.ticker} (${(h.quantityBps / 10000).toStringAsFixed(2)})',
+                        '${h.ticker.trim().isEmpty ? (h.name.trim().isEmpty ? l10n.invFieldAsset : h.name) : '${h.ticker} · ${h.name}'}'
+                        '${h.quantityBps > 0 ? ' (${(h.quantityBps / 10000).toStringAsFixed(2)})' : ''}',
                       ),
                     ),
                 ],
@@ -744,6 +753,11 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   labelText: l10n.invFieldSalePrice,
                   prefixText: r'$ ',
                 ),
+              ),
+              DatePickerField(
+                value: fecha,
+                lastDate: DateTime.now(),
+                onChanged: (d) => setSt(() => fecha = d),
               ),
             ],
           ),
@@ -783,7 +797,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (costSold > 0) {
       await txnRepo.insert(
         Transaction(
-          date: DateTime.now(),
+          date: fecha,
           amountBps: costSold,
           type: TransactionType.income,
           categoryId: invCat,
@@ -800,7 +814,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       );
       await txnRepo.insert(
         Transaction(
-          date: DateTime.now(),
+          date: fecha,
           amountBps: gain,
           type: TransactionType.income,
           categoryId: gc,
@@ -815,7 +829,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       );
       await txnRepo.insert(
         Transaction(
-          date: DateTime.now(),
+          date: fecha,
           amountBps: -gain,
           type: TransactionType.expense,
           categoryId: lc,

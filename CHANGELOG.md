@@ -6,6 +6,9 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [No publicar / Unreleased]
 
+### Inversiones
+- **Histórico de valor fuera de Inversiones y formularios unificados (spec `030-investment-cards`).** Se elimina la tarjeta de histórico de la pantalla de Inversiones y se migran los registros de dividendo y venta al patrón de hoja inferior del resto de formularios del módulo, con validación previa al guardado.
+
 ### Repositorio
 - **Higiene y convenciones (spec `029-repo-hygiene`).** Se elimina `libisar.dll` del control de versiones, se documenta el flujo de ramas/commits/PR/release en `CONTRIBUTING.md`, se alinea `docs/WORKFLOW.md` y se actualiza la versión a `2.1.0` para cortar la serie errónea `v1.1.92`/`v1.1.93` posterior a `v2.0.9`.
 

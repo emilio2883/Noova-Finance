@@ -6,6 +6,9 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [No publicar / Unreleased]
 
+### Repositorio
+- **Higiene y convenciones (spec `029-repo-hygiene`).** Se elimina `libisar.dll` del control de versiones, se documenta el flujo de ramas/commits/PR/release en `CONTRIBUTING.md`, se alinea `docs/WORKFLOW.md` y se actualiza la versión a `2.1.0` para cortar la serie errónea `v1.1.92`/`v1.1.93` posterior a `v2.0.9`.
+
 ### Seguridad
 - **Activación biométrica como conveniencia sobre el PIN (spec `012-biometric-activation`, ADR-012).**
   Habilita **activar/desactivar biometría** desde *Ajustes → General → Seguridad* y **desbloquear con

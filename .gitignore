@@ -47,6 +47,11 @@ app.*.map.json
 # Isar test binary (downloaded on demand by initializeIsarCore)
 isar.dll
 isar-*.dll
+libisar.dll
+*.dll.bak
+
+# Local Kotlin/Gradle caches
+.kotlin/
 
 # --- Noova: higiene (no versionar datos temporales ni ruido local) ---
 *.xlsx

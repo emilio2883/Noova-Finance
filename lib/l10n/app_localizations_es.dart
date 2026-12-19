@@ -451,7 +451,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAboutVersion =>
-      'Versión 1.1 · 100% offline, datos locales';
+      'Versión 2.1.0 · 100% offline, datos locales';
 
   @override
   String get settingsAboutBody =>

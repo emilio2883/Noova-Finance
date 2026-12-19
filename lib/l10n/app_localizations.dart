@@ -896,7 +896,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutVersion.
   ///
   /// In es, this message translates to:
-  /// **'Versión 1.1 · 100% offline, datos locales'**
+  /// **'Versión 2.1.0 · 100% offline, datos locales'**
   String get settingsAboutVersion;
 
   /// No description provided for @settingsAboutBody.

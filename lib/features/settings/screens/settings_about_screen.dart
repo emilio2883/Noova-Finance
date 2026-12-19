@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../../shared/widgets/main_nav_bar.dart';
 import '../widgets/settings_tiles.dart';
 
@@ -27,10 +28,8 @@ class SettingsAboutScreen extends ConsumerWidget {
               onTap: () => showAboutDialog(
                 context: context,
                 applicationName: 'Noova Finance',
-                applicationVersion: '1.1',
-                children: [
-                  Text(l10n.settingsAboutBody),
-                ],
+                applicationVersion: '2.1.0',
+                children: [Text(l10n.settingsAboutBody)],
               ),
             ),
             SettingsItemTile(

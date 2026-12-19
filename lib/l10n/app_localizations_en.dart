@@ -449,7 +449,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAboutItemTitle => 'About Noova Finance';
 
   @override
-  String get settingsAboutVersion => 'Version 1.1 · 100% offline, local data';
+  String get settingsAboutVersion => 'Version 2.1.0 · 100% offline, local data';
 
   @override
   String get settingsAboutBody =>

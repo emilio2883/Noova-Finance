@@ -73,6 +73,16 @@ jobs:
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Validate release version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version: //p' pubspec.yaml | cut -d+ -f1)
+          if [ "$version" != "${{ steps.ver.outputs.version }}" ]; then
+            echo "ERROR: pubspec.yaml version ($version) != release version (${{ steps.ver.outputs.version }})"
+            exit 1
+          fi
+          echo "Version OK: $version"
+
       - name: Install dependencies
         run: flutter pub get
 

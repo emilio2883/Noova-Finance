@@ -14,7 +14,12 @@ import 'noova_logo.dart';
 /// widget itself renders a zero-size box and manages the overlay entry.
 class NoovaFab extends ConsumerStatefulWidget {
   final VoidCallback onTap;
-  const NoovaFab({super.key, required this.onTap});
+
+  /// When false the floating button is hidden entirely. Use it on read-only
+  /// screens (e.g. charts) where a quick-add button would only cover content.
+  final bool visible;
+
+  const NoovaFab({super.key, required this.onTap, this.visible = true});
 
   @override
   ConsumerState<NoovaFab> createState() => _NoovaFabState();
@@ -55,6 +60,14 @@ class _NoovaFabState extends ConsumerState<NoovaFab> {
     });
   }
 
+  @override
+  void didUpdateWidget(NoovaFab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.visible != widget.visible) {
+      _entry?.markNeedsBuild();
+    }
+  }
+
   Future<void> _loadFrac() async {
     final repo = await ref.read(settingsRepoProvider.future);
     final s = await repo.get();
@@ -82,6 +95,9 @@ class _NoovaFabState extends ConsumerState<NoovaFab> {
   Widget _buildOverlay(BuildContext context) {
     // A modal bottom sheet keeps the dashboard route behind it. Hide the
     // floating FAB while that route is not current so it cannot cover forms.
+    if (!widget.visible) {
+      return const SizedBox.shrink();
+    }
     if (_route != null && !_route!.isCurrent) {
       return const SizedBox.shrink();
     }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../shared/widgets/noova_logo.dart';
 import '../../core/app_flags.dart';
 import '../../core/app_locale.dart';
@@ -47,8 +48,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     settings.onboardingDone = true;
     final v = _nameCtrl.text.trim();
     settings.userName = v.isEmpty ? null : v;
-    settings.avatarPath =
-        (_avatarPath == null || _avatarPath!.isEmpty) ? null : _avatarPath;
+    settings.avatarPath = (_avatarPath == null || _avatarPath!.isEmpty)
+        ? null
+        : _avatarPath;
     await repo.update(settings);
     AppFlags.onboardingDone = true;
 
@@ -69,17 +71,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
           title: Text(l10n.onboardReadyTitle),
           content: Text(l10n.onboardReadyBody),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.onboardManualStart)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.onboardManualStart),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.onboardLoadSample)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.onboardLoadSample),
+            ),
           ],
         ),
       );
@@ -120,8 +126,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _go(int page) {
-    _controller.animateToPage(page,
-        duration: AppMotion.medium, curve: Curves.easeOutCubic);
+    _controller.animateToPage(
+      page,
+      duration: AppMotion.medium,
+      curve: Curves.easeOutCubic,
+    );
   }
 
   Widget _buildLocaleToggle(BuildContext context, AppTheme app) {
@@ -148,52 +157,65 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             PageView(
               controller: _controller,
               children: [
-            _page(app, 0,
-                leading: const NoovaLogoImage(height: 44),
-                icon: Icons.account_balance_wallet_outlined,
-                title: AppLocalizations.of(context).onboardWelcomeTitle,
-                body: AppLocalizations.of(context).onboardWelcomeBody,
-                action: FilledButton(
+                _page(
+                  app,
+                  0,
+                  leading: const NoovaLogoImage(height: 44),
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: AppLocalizations.of(context).onboardWelcomeTitle,
+                  body: AppLocalizations.of(context).onboardWelcomeBody,
+                  action: FilledButton(
                     onPressed: () => _go(1),
-                    child: Text(AppLocalizations.of(context).onboardStart))),
-            _featuresPage(app),
-            _page(app, 2,
-                icon: Icons.rocket_launch_outlined,
-                title: AppLocalizations.of(context).onboardHowToStartTitle,
-                body: AppLocalizations.of(context).onboardHowToStartBody,
-                action: Column(children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        setState(() => _wantsImport = true);
-                        _go(3);
-                      },
-                      icon: const Icon(Icons.upload_file),
-                      label:
-                          Text(AppLocalizations.of(context).onboardImportExcel),
-                    ),
+                    child: Text(AppLocalizations.of(context).onboardStart),
                   ),
-                  SizedBox(height: app.spacing.sm),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        setState(() => _wantsImport = false);
-                        _go(3);
-                      },
-                      icon: const Icon(Icons.edit_note),
-                      label: Text(
-                          AppLocalizations.of(context).onboardStartFromScratch),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: app.colors.onHero,
-                        side: BorderSide(
-                            color: app.colors.onHero.withValues(alpha: 0.6)),
+                ),
+                _featuresPage(app),
+                _page(
+                  app,
+                  2,
+                  icon: Icons.rocket_launch_outlined,
+                  title: AppLocalizations.of(context).onboardHowToStartTitle,
+                  body: AppLocalizations.of(context).onboardHowToStartBody,
+                  action: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            setState(() => _wantsImport = true);
+                            _go(3);
+                          },
+                          icon: const Icon(Icons.upload_file),
+                          label: Text(
+                            AppLocalizations.of(context).onboardImportExcel,
+                          ),
+                        ),
                       ),
-                    ),
+                      SizedBox(height: app.spacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            setState(() => _wantsImport = false);
+                            _go(3);
+                          },
+                          icon: const Icon(Icons.edit_note),
+                          label: Text(
+                            AppLocalizations.of(context)
+                                .onboardStartFromScratch,
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: app.colors.onHero,
+                            side: BorderSide(
+                              color: app.colors.onHero.withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ])),
-            _profilePage(app),
+                ),
+                _profilePage(app),
               ],
             ),
             Positioned(
@@ -228,21 +250,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         children: [
           SizedBox(height: app.spacing.lg),
           Center(
-              child: leading ?? Icon(icon, size: 72, color: app.colors.onHero)),
+            child: leading ?? Icon(icon, size: 72, color: app.colors.onHero),
+          ),
           SizedBox(height: app.spacing.lg),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: app.colors.onHero)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: app.colors.onHero,
+            ),
+          ),
           SizedBox(height: app.spacing.md),
-          Text(body,
-              textAlign: TextAlign.center,
-              softWrap: true,
-              style: TextStyle(
-                  fontSize: 14,
-                  color: app.colors.onHero.withValues(alpha: 0.85))),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            softWrap: true,
+            style: TextStyle(
+              fontSize: 14,
+              color: app.colors.onHero.withValues(alpha: 0.85),
+            ),
+          ),
           SizedBox(height: app.spacing.lg),
           action,
           SizedBox(height: app.spacing.md),
@@ -254,7 +283,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _profilePage(AppTheme app) {
     final l10n = AppLocalizations.of(context);
-    final hasPhoto = _avatarPath != null &&
+    final hasPhoto =
+        _avatarPath != null &&
         _avatarPath!.isNotEmpty &&
         File(_avatarPath!).existsSync();
     return SingleChildScrollView(
@@ -268,37 +298,48 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Icon(Icons.person_outline,
-                size: 72, color: app.colors.onHero),
+            child: Icon(
+              Icons.person_outline,
+              size: 72,
+              color: app.colors.onHero,
+            ),
           ),
           SizedBox(height: app.spacing.lg),
-          Text(l10n.onboardProfileTitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: app.colors.onHero)),
+          Text(
+            l10n.onboardProfileTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: app.colors.onHero,
+            ),
+          ),
           SizedBox(height: app.spacing.md),
-          Text(l10n.onboardProfileBody,
-              textAlign: TextAlign.center,
-              softWrap: true,
-              style: TextStyle(
-                  fontSize: 14,
-                  color: app.colors.onHero.withValues(alpha: 0.85))),
+          Text(
+            l10n.onboardProfileBody,
+            textAlign: TextAlign.center,
+            softWrap: true,
+            style: TextStyle(
+              fontSize: 14,
+              color: app.colors.onHero.withValues(alpha: 0.85),
+            ),
+          ),
           SizedBox(height: app.spacing.lg),
           Center(
             child: GestureDetector(
               onTap: () async {
-                final res =
-                    await FilePicker.platform.pickFiles(type: FileType.image);
+                final res = await FilePicker.platform.pickFiles(
+                  type: FileType.image,
+                );
                 final p = res?.files.single.path;
                 if (p != null) setState(() => _avatarPath = p);
               },
               child: CircleAvatar(
                 radius: 32,
                 backgroundColor: app.colors.onHero.withValues(alpha: 0.15),
-                backgroundImage:
-                    hasPhoto ? FileImage(File(_avatarPath!)) : null,
+                backgroundImage: hasPhoto
+                    ? FileImage(File(_avatarPath!))
+                    : null,
                 child: hasPhoto
                     ? null
                     : Icon(Icons.add_a_photo, color: app.colors.onHero),
@@ -311,8 +352,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             style: TextStyle(color: app.colors.onHero),
             decoration: InputDecoration(
               labelText: l10n.onboardNameLabel,
-              labelStyle:
-                  TextStyle(color: app.colors.onHero.withValues(alpha: 0.8)),
+              labelStyle: TextStyle(
+                color: app.colors.onHero.withValues(alpha: 0.8),
+              ),
               filled: true,
               fillColor: app.colors.onHero.withValues(alpha: 0.08),
               border: OutlineInputBorder(borderRadius: app.radii.brMd),
@@ -320,17 +362,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           SizedBox(height: app.spacing.sm),
           FilledButton(
-              onPressed: () {
-                _finish();
-              },
-              child: Text(l10n.onboardContinue)),
+            onPressed: () {
+              _finish();
+            },
+            child: Text(l10n.onboardContinue),
+          ),
           TextButton(
             onPressed: () {
               _finish();
             },
-            child: Text(l10n.onboardSkip,
-                style:
-                    TextStyle(color: app.colors.onHero.withValues(alpha: 0.8))),
+            child: Text(
+              l10n.onboardSkip,
+              style: TextStyle(color: app.colors.onHero.withValues(alpha: 0.8)),
+            ),
           ),
           SizedBox(height: app.spacing.md),
           _dots(app, 3),
@@ -348,62 +392,82 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       (
         Icons.flash_on,
         _tr('Registro rápido', 'Quick entry'),
-        _tr('Anota gastos e ingresos en segundos.',
-            'Log expenses and income in seconds.')
+        _tr(
+          'Anota gastos e ingresos en segundos.',
+          'Log expenses and income in seconds.',
+        ),
       ),
       (
         Icons.pie_chart_outline,
         _tr('Presupuestos', 'Budgets'),
-        _tr('Límites por categoría con alertas.',
-            'Category limits with alerts.')
+        _tr(
+          'Límites por categoría con alertas.',
+          'Category limits with alerts.',
+        ),
       ),
       (
         Icons.savings_outlined,
         _tr('Metas de ahorro', 'Savings goals'),
-        _tr('Aparta dinero y sigue tu progreso.',
-            'Set money aside and track your progress.')
+        _tr(
+          'Aparta dinero y sigue tu progreso.',
+          'Set money aside and track your progress.',
+        ),
       ),
       (
         Icons.autorenew,
         _tr('Suscripciones', 'Subscriptions'),
-        _tr('Controla cobros recurrentes y su costo anual.',
-            'Track recurring charges and their annual cost.')
+        _tr(
+          'Controla cobros recurrentes y su costo anual.',
+          'Track recurring charges and their annual cost.',
+        ),
       ),
       (
         Icons.trending_up,
         _tr('Inversiones', 'Investments'),
-        _tr('Portafolio, fondos (nav) y patrimonio neto.',
-            'Portfolio, funds (NAV), and net worth.')
+        _tr(
+          'Portafolio, fondos (nav) y patrimonio neto.',
+          'Portfolio, funds (NAV), and net worth.',
+        ),
       ),
       (
         Icons.account_balance_outlined,
         _tr('Préstamos', 'Loans'),
-        _tr('Deudas, amortización y estrategias.',
-            'Debts, amortization, and strategies.')
+        _tr(
+          'Deudas, amortización y estrategias.',
+          'Debts, amortization, and strategies.',
+        ),
       ),
       (
         Icons.beach_access_outlined,
         _tr('Mi Retiro', 'My Retirement'),
-        _tr('Simula y compara productos privados de retiro.',
-            'Simulate and compare private retirement products.')
+        _tr(
+          'Simula y compara productos privados de retiro.',
+          'Simulate and compare private retirement products.',
+        ),
       ),
       (
         Icons.bar_chart,
         _tr('Análisis', 'Analytics'),
-        _tr('Gráficas y comparativos por periodo.',
-            'Charts and period comparisons.')
+        _tr(
+          'Gráficas y comparativos por periodo.',
+          'Charts and period comparisons.',
+        ),
       ),
       (
         Icons.mic_none,
         _tr('Registro por voz', 'Voice entry'),
-        _tr('Dicta tus movimientos, 100% local.',
-            'Dictate transactions, 100% local.')
+        _tr(
+          'Dicta tus movimientos, 100% local.',
+          'Dictate transactions, 100% local.',
+        ),
       ),
       (
         Icons.backup_outlined,
         _tr('Respaldo', 'Backup'),
-        _tr('Exporta e importa todos tus datos.',
-            'Export and import all your data.')
+        _tr(
+          'Exporta e importa todos tus datos.',
+          'Export and import all your data.',
+        ),
       ),
     ];
     final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -415,18 +479,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(height: app.spacing.md),
-          Text(l10n.onboardFeaturesTitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: app.colors.onHero)),
+          Text(
+            l10n.onboardFeaturesTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: app.colors.onHero,
+            ),
+          ),
           SizedBox(height: app.spacing.sm),
-          Text(l10n.onboardFeaturesSubtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 13,
-                  color: app.colors.onHero.withValues(alpha: 0.85))),
+          Text(
+            l10n.onboardFeaturesSubtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: app.colors.onHero.withValues(alpha: 0.85),
+            ),
+          ),
           SizedBox(height: app.spacing.md),
           Expanded(
             child: GridView.count(
@@ -443,25 +513,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       color: app.colors.onHero.withValues(alpha: 0.08),
                       borderRadius: app.radii.brMd,
                       border: Border.all(
-                          color: app.colors.onHero.withValues(alpha: 0.12)),
+                        color: app.colors.onHero.withValues(alpha: 0.12),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(f.$1, color: app.colors.onHero, size: 20),
                         const SizedBox(height: 4),
-                        Text(f.$2,
-                            style: TextStyle(
-                                color: app.colors.onHero,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 11)),
+                        Text(
+                          f.$2,
+                          style: TextStyle(
+                            color: app.colors.onHero,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 11,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Expanded(
-                          child: Text(f.$3,
-                              style: TextStyle(
-                                  color:
-                                      app.colors.onHero.withValues(alpha: 0.75),
-                                  fontSize: 11)),
+                          child: Text(
+                            f.$3,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: app.colors.onHero.withValues(alpha: 0.75),
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -471,7 +549,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           SizedBox(height: app.spacing.sm),
           FilledButton(
-              onPressed: () => _go(2), child: Text(l10n.onboardContinue)),
+            onPressed: () => _go(2),
+            child: Text(l10n.onboardContinue),
+          ),
           SizedBox(height: app.spacing.md),
           _dots(app, 1),
         ],
@@ -480,20 +560,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _dots(AppTheme app, int index) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < _totalSteps; i++)
-            Container(
-              width: 8,
-              height: 8,
-              margin: EdgeInsets.symmetric(horizontal: app.spacing.xs),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i == index
-                    ? app.colors.onHero
-                    : app.colors.onHero.withValues(alpha: 0.3),
-              ),
-            ),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      for (var i = 0; i < _totalSteps; i++)
+        Container(
+          width: 8,
+          height: 8,
+          margin: EdgeInsets.symmetric(horizontal: app.spacing.xs),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: i == index
+                ? app.colors.onHero
+                : app.colors.onHero.withValues(alpha: 0.3),
+          ),
+        ),
+    ],
+  );
 }

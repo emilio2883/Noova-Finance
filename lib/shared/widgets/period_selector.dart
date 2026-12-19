@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/date_utils.dart';
 
 /// Period granularity used across Análisis/Consumo.
@@ -19,7 +20,7 @@ extension PeriodRangeX on PeriodView {
       case PeriodView.mes:
         return (
           QuincenaUtils.monthStart(anchor),
-          QuincenaUtils.monthEnd(anchor)
+          QuincenaUtils.monthEnd(anchor),
         );
       case PeriodView.anio:
         return (QuincenaUtils.yearStart(anchor), QuincenaUtils.yearEnd(anchor));
@@ -111,9 +112,18 @@ class PeriodSelector extends StatelessWidget {
           children: [
             SegmentedButton<PeriodView>(
               showSelectedIcon: false,
+              // At large text scales (e.g. 200%) three equal segments are too
+              // narrow for labels like "Biweek"/"Quincena", which would wrap
+              // mid-word. Let the label shrink to fit instead.
               segments: [
                 for (final v in PeriodView.values)
-                  ButtonSegment(value: v, label: Text(v.textLabel(l10n))),
+                  ButtonSegment(
+                    value: v,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(v.textLabel(l10n), maxLines: 1),
+                    ),
+                  ),
               ],
               selected: {view},
               onSelectionChanged: (s) => onViewChanged(s.first),
@@ -133,9 +143,7 @@ class PeriodSelector extends StatelessWidget {
                     child: Text(
                       view.label(l10n, anchor),
                       textAlign: TextAlign.center,
-                      style: theme(context)
-                          .textTheme
-                          .titleMedium
+                      style: theme(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),

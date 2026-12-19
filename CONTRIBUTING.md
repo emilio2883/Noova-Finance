@@ -1,6 +1,6 @@
 # Contributing — Noova Finance
 
-Guía corta y obligatoria para cualquier sesión, persona o agente que trabaje en este repositorio. Si algo contradice `AGENTS.md`, `AGENTS.md` manda.
+Guía corta y obligatoria para cualquier sesión, persona o agente que trabaje en este repositorio. Si algo contradice `AGENTS.md`, `AGENTS.md` manda. **Nota operativa:** la referencia histórica de `AGENTS.md` a ramas `001-...` se implementa como `feat/001-...`; esta guía es la convención vigente para ramas nuevas.
 
 ## 1. Antes de tocar código
 

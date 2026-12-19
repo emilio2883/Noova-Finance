@@ -133,7 +133,7 @@
   "appErrorGeneric": "Error: {e}",
   "settingsAboutTitle": "About",
   "settingsAboutItemTitle": "About Noova Finance",
-  "settingsAboutVersion": "Version 1.1 · 100% offline, local data",
+  "settingsAboutVersion": "Version 2.1.0 · 100% offline, local data",
   "settingsAboutBody": "100% offline personal finance. Your data never leaves the device.",
   "settingsPrivacyTitle": "Privacy policy",
   "settingsPrivacySub": "How we handle your data",

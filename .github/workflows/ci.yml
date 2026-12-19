@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -29,6 +31,14 @@ jobs:
           cache: true
       - name: Dependencies
         run: flutter pub get
+      - name: Format changed Dart files
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" -- '*.dart')
+          if [ -n "$files" ]; then
+            dart format --output=none --set-exit-if-changed $files
+          fi
       - name: Analyze (gate)
         run: flutter analyze
       - name: Tests (gate)

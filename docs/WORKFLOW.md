@@ -4,10 +4,10 @@ Modelo: **trunk-based** con ramas cortas + **release por tag** + **canales beta/
 
 ## Ramas
 - `main` = tronco protegido, **siempre desplegable**. Todo entra por **PR** (sin push directo).
-- `feature/<tema>` = rama corta desde `main`; se borra al mergear.
-- `fix/<tema>` = correcciones; `chore/<tema>` = infra/config.
-- `hotfix/<tema>` = urgente de producción (sale del tag, vuelve a `main`, nuevo patch).
+- `feat/<nnn>-<slug>` = feature con spec `NNN`; `fix/<slug>` = corrección; `chore/<slug>` = infra/config; `docs/<slug>` = documentación.
+- `hotfix/<slug>` = urgente de producción (sale del tag, vuelve a `main`, nuevo patch).
 - `release/x.y` = solo si hay que congelar un release grande.
+- Las ramas se borran al mergear; no dejar ramas merged acumuladas.
 
 ## Integración Continua (CI)
 Cada PR y push a `main` ejecuta: `flutter analyze` + **`flutter test`** + Security Audit.
@@ -32,4 +32,4 @@ Cada PR y push a `main` ejecuta: `flutter analyze` + **`flutter test`** + Securi
 - Si no está en un test y no corre en CI, no está protegido.
 
 ## Versionado
-`pubspec.yaml` versión solo informativa; el tag define el release. `--build-number` = run number.
+`pubspec.yaml` y el tag deben coincidir (`version: 2.1.0+110` ↔ `v2.1.0`); el tag define el release y `--build-number` = run number. No usar una serie `v1.1.x` después de `v2.x`.

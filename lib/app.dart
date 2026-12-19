@@ -5,6 +5,7 @@ import 'core/app_flags.dart';
 import 'core/app_lifecycle.dart';
 import 'core/app_locale.dart';
 import 'core/locale_provider.dart';
+import 'core/localizations/noova_localizations.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'core/theme_provider.dart';
@@ -123,7 +124,7 @@ class _NoovaAppState extends ConsumerState<NoovaApp>
       themeMode: mode,
       locale: locale,
       supportedLocales: supportedAppLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: noovaLocalizationsDelegates,
       routerConfig: _router,
     );
   }

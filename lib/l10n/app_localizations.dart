@@ -2183,6 +2183,42 @@ abstract class AppLocalizations {
   /// **'Crea una regla a partir de este movimiento'**
   String get txnMakeRecurringSub;
 
+  /// No description provided for @txnSalaryDeductionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Deducciones de ley'**
+  String get txnSalaryDeductionsTitle;
+
+  /// No description provided for @txnSalaryDeductionsSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajusta ISR, Seguro Social y Seguro Educativo de este salario.'**
+  String get txnSalaryDeductionsSub;
+
+  /// No description provided for @txnSalaryIsr.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR'**
+  String get txnSalaryIsr;
+
+  /// No description provided for @txnSalarySocialSecurity.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguro Social'**
+  String get txnSalarySocialSecurity;
+
+  /// No description provided for @txnSalaryEducation.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguro Educativo'**
+  String get txnSalaryEducation;
+
+  /// No description provided for @txnSalaryNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Neto estimado: {amount}'**
+  String txnSalaryNet(Object amount);
+
   /// No description provided for @txnRecurringCreated.
   ///
   /// In es, this message translates to:
@@ -3508,6 +3544,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'MOVIMIENTOS ({count})'**
   String quincenalMovementsCount(int count);
+
+  /// No description provided for @quincenalSelectHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén presionado un movimiento para seleccionar varios.'**
+  String get quincenalSelectHint;
+
+  /// No description provided for @quincenalSelectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} seleccionados'**
+  String quincenalSelectedCount(Object count);
+
+  /// No description provided for @quincenalDeleteSelectedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar movimientos'**
+  String get quincenalDeleteSelectedTitle;
+
+  /// No description provided for @quincenalDeleteSelectedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar {count} movimientos? Esta acción no se puede deshacer.'**
+  String quincenalDeleteSelectedBody(Object count);
 
   /// No description provided for @quincenalOnlyRecurring.
   ///

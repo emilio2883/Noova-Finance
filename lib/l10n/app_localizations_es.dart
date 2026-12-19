@@ -1199,6 +1199,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea una regla a partir de este movimiento';
 
   @override
+  String get txnSalaryDeductionsTitle => 'Deducciones de ley';
+
+  @override
+  String get txnSalaryDeductionsSub =>
+      'Ajusta ISR, Seguro Social y Seguro Educativo de este salario.';
+
+  @override
+  String get txnSalaryIsr => 'ISR';
+
+  @override
+  String get txnSalarySocialSecurity => 'Seguro Social';
+
+  @override
+  String get txnSalaryEducation => 'Seguro Educativo';
+
+  @override
+  String txnSalaryNet(Object amount) {
+    return 'Neto estimado: $amount';
+  }
+
+  @override
   String get txnRecurringCreated => 'Recurrente creado y vinculado';
 
   @override
@@ -1961,6 +1982,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String quincenalMovementsCount(int count) {
     return 'MOVIMIENTOS ($count)';
+  }
+
+  @override
+  String get quincenalSelectHint =>
+      'Mantén presionado un movimiento para seleccionar varios.';
+
+  @override
+  String quincenalSelectedCount(Object count) {
+    return '$count seleccionados';
+  }
+
+  @override
+  String get quincenalDeleteSelectedTitle => 'Eliminar movimientos';
+
+  @override
+  String quincenalDeleteSelectedBody(Object count) {
+    return '¿Eliminar $count movimientos? Esta acción no se puede deshacer.';
   }
 
   @override

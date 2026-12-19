@@ -21,6 +21,10 @@ class TransactionRepository {
   Future<void> delete(int id) =>
       _isar.writeTxn(() => _isar.transactions.delete(id));
 
+  Future<void> deleteMany(Iterable<int> ids) => _isar.writeTxn(
+    () => _isar.transactions.deleteAll(ids.toList(growable: false)),
+  );
+
   /// Delete only this occurrence; recurring rules keep generating (spec edge case).
   Future<void> deleteOccurrence(Transaction t) =>
       _isar.writeTxn(() => _isar.transactions.delete(t.id));
@@ -54,13 +58,12 @@ class TransactionRepository {
     int categoryId,
     DateTime start,
     DateTime end,
-  ) =>
-      _isar.transactions
-          .filter()
-          .categoryIdEqualTo(categoryId)
-          .and()
-          .dateBetween(start, end)
-          .findAll();
+  ) => _isar.transactions
+      .filter()
+      .categoryIdEqualTo(categoryId)
+      .and()
+      .dateBetween(start, end)
+      .findAll();
 
   /// Total expenses for a category in a period (positive Decimal).
   Future<Decimal> totalByCategoryAndRange(
@@ -92,8 +95,9 @@ class TransactionRepository {
       results = results.where((t) => t.type == f.type).toList();
     }
     if (f.categoryIds.isNotEmpty) {
-      results =
-          results.where((t) => f.categoryIds.contains(t.categoryId)).toList();
+      results = results
+          .where((t) => f.categoryIds.contains(t.categoryId))
+          .toList();
     }
     if (f.onlyRecurring) {
       results = results.where((t) => t.isRecurring).toList();

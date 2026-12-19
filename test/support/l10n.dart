@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
+import 'package:noova_finance/core/localizations/noova_localizations.dart';
 
 /// Wraps [child] in a MaterialApp that carries the app's real localization
 /// delegates and supported locales. Defaults to Spanish so assertions about
@@ -13,7 +14,7 @@ Widget wrapL10n(
   return MaterialApp(
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: noovaLocalizationsDelegates,
     theme: theme,
     home: child,
   );

@@ -6,6 +6,9 @@ y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [No publicar / Unreleased]
 
+### Consumo
+- **Ajustes manuales más rápidos (spec `031-consumo-adjustments`).** El calendario en español muestra `M` para miércoles; Movimientos permite mantener presionado para seleccionar varios registros y borrarlos en lote; el detalle de un salario importado permite editar ISR, Seguro Social y Seguro Educativo, reconciliando sus egresos asociados.
+
 ### Inversiones
 - **Histórico de valor fuera de Inversiones y formularios unificados (spec `030-investment-cards`).** Se elimina la tarjeta de histórico de la pantalla de Inversiones y se migran los registros de dividendo y venta al patrón de hoja inferior del resto de formularios del módulo, con validación previa al guardado.
 

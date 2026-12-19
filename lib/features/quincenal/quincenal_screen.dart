@@ -21,6 +21,7 @@ import '../../shared/widgets/animated_progress_bar.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import '../../theme/app_radii.dart';
 import '../transaction/quick_add_modal.dart';
+import '../transaction/providers/transaction_provider.dart';
 import '../transaction/transaction_detail_screen.dart';
 
 class _Data {
@@ -54,6 +55,15 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
     final txns = await txnRepo.getAll();
     final cats = await catRepo.getAll();
     return _Data(txns, {for (final c in cats) c.id: c});
+  }
+
+  Future<void> _deleteTransactions(Set<int> ids) async {
+    await ref.read(transactionServiceProvider).deleteMany(ids);
+    if (mounted) {
+      setState(() {
+        _future = _load();
+      });
+    }
   }
 
   (DateTime, DateTime) _rangeFor(DateTime a) {
@@ -474,6 +484,7 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
                 onReset: () =>
                     setState(() => _mFilters = const SearchFilters()),
                 onAdd: _openAdd,
+                onDelete: _deleteTransactions,
                 onTap: (t) async {
                   await Navigator.push(
                     context,
@@ -834,7 +845,7 @@ class _CompareCard extends StatelessWidget {
   }
 }
 
-class _MovementsSection extends StatelessWidget {
+class _MovementsSection extends StatefulWidget {
   final List<Transaction> movs;
   final Map<int, Category> categories;
   final SearchFilters filters;
@@ -846,6 +857,7 @@ class _MovementsSection extends StatelessWidget {
   final VoidCallback onReset;
   final VoidCallback onAdd;
   final Future<void> Function(Transaction) onTap;
+  final Future<void> Function(Set<int>) onDelete;
   const _MovementsSection({
     required this.movs,
     required this.categories,
@@ -858,7 +870,78 @@ class _MovementsSection extends StatelessWidget {
     required this.onReset,
     required this.onAdd,
     required this.onTap,
+    required this.onDelete,
   });
+
+  @override
+  State<_MovementsSection> createState() => _MovementsSectionState();
+}
+
+class _MovementsSectionState extends State<_MovementsSection> {
+  final Set<int> _selected = <int>{};
+  bool _selecting = false;
+
+  List<Transaction> get movs => widget.movs;
+  Map<int, Category> get categories => widget.categories;
+  SearchFilters get filters => widget.filters;
+  ValueChanged<TransactionType?> get onType => widget.onType;
+  VoidCallback get onCategories => widget.onCategories;
+  VoidCallback get onDates => widget.onDates;
+  ValueChanged<bool> get onRecurring => widget.onRecurring;
+  VoidCallback get onAmount => widget.onAmount;
+  VoidCallback get onReset => widget.onReset;
+  VoidCallback get onAdd => widget.onAdd;
+  Future<void> Function(Transaction) get onTap => widget.onTap;
+
+  void _enterSelection(Transaction t) {
+    setState(() {
+      _selecting = true;
+      _selected
+        ..clear()
+        ..add(t.id);
+    });
+  }
+
+  void _toggle(Transaction t) {
+    setState(() {
+      if (!_selected.add(t.id)) _selected.remove(t.id);
+    });
+  }
+
+  void _exitSelection() {
+    setState(() {
+      _selected.clear();
+      _selecting = false;
+    });
+  }
+
+  Future<void> _confirmDelete() async {
+    final l10n = AppLocalizations.of(context);
+    final count = _selected.length;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.quincenalDeleteSelectedTitle),
+        content: Text(l10n.quincenalDeleteSelectedBody(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.app.colors.expense,
+            ),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await widget.onDelete(Set<int>.of(_selected));
+    if (mounted) _exitSelection();
+  }
 
   List<Transaction> _apply() {
     return movs.where((t) {
@@ -935,6 +1018,43 @@ class _MovementsSection extends StatelessWidget {
             letterSpacing: 1.5,
           ),
         ),
+        if (_selecting)
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: c.primary.withValues(alpha: 0.12),
+              borderRadius: AppRadii.standard.brMd,
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: _exitSelection,
+                  icon: const Icon(Icons.close),
+                  tooltip: l10n.commonCancel,
+                ),
+                Expanded(
+                  child: Text(
+                    l10n.quincenalSelectedCount(_selected.length),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _selected.isEmpty ? null : _confirmDelete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l10n.commonDelete),
+                ),
+              ],
+            ),
+          )
+        else if (filtered.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              l10n.quincenalSelectHint,
+              style: TextStyle(fontSize: 11, color: c.textSecondary),
+            ),
+          ),
         SizedBox(height: context.app.spacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1038,14 +1158,23 @@ class _MovementsSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cat = categories[t.categoryId];
     final isIncome = t.type == TransactionType.income;
+    final selected = _selecting && _selected.contains(t.id);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      leading: Icon(
-        isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-        color: isIncome ? c.income : c.expense,
-        size: 18,
-      ),
+      selected: selected,
+      selectedTileColor: c.primary.withValues(alpha: 0.12),
+      leading: _selecting
+          ? Icon(
+              selected ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: selected ? c.primary : c.textSecondary,
+              size: 20,
+            )
+          : Icon(
+              isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+              color: isIncome ? c.income : c.expense,
+              size: 18,
+            ),
       title: Text(cat?.name ?? l10n.quincenalNoCategory),
       subtitle: (t.description ?? '').isEmpty
           ? null
@@ -1058,7 +1187,8 @@ class _MovementsSection extends StatelessWidget {
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
-      onTap: () => onTap(t),
+      onLongPress: () => _enterSelection(t),
+      onTap: _selecting ? () => _toggle(t) : () => onTap(t),
     );
   }
 }

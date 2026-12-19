@@ -1193,6 +1193,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txnMakeRecurringSub => 'Create a rule from this movement';
 
   @override
+  String get txnSalaryDeductionsTitle => 'Legal deductions';
+
+  @override
+  String get txnSalaryDeductionsSub =>
+      'Adjust ISR, Social Security and Education Insurance for this salary.';
+
+  @override
+  String get txnSalaryIsr => 'ISR';
+
+  @override
+  String get txnSalarySocialSecurity => 'Social Security';
+
+  @override
+  String get txnSalaryEducation => 'Education Insurance';
+
+  @override
+  String txnSalaryNet(Object amount) {
+    return 'Estimated net: $amount';
+  }
+
+  @override
   String get txnRecurringCreated => 'Recurring rule created and linked';
 
   @override
@@ -1954,6 +1975,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String quincenalMovementsCount(int count) {
     return 'MOVEMENTS ($count)';
+  }
+
+  @override
+  String get quincenalSelectHint => 'Long-press a movement to select several.';
+
+  @override
+  String quincenalSelectedCount(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String get quincenalDeleteSelectedTitle => 'Delete movements';
+
+  @override
+  String quincenalDeleteSelectedBody(Object count) {
+    return 'Delete $count movements? This action cannot be undone.';
   }
 
   @override

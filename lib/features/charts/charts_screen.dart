@@ -18,6 +18,7 @@ import '../../data/providers.dart';
 import '../../data/services/saldo_calculator.dart';
 import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
+import '../../shared/widgets/noova_fab.dart';
 import '../../shared/widgets/period_selector.dart';
 
 class _Data {
@@ -93,6 +94,9 @@ class _ChartsScreenState extends ConsumerState<ChartsScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.chartTitle)),
+      // Read-only analytics screen: hide the global quick-add FAB so it does
+      // not float over the category legend / chart.
+      floatingActionButton: NoovaFab(onTap: () {}, visible: false),
       body: RepaintBoundary(
         key: _boundaryKey,
         child: ColoredBox(

@@ -14,7 +14,6 @@ import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/main_nav_bar.dart';
-import '../../shared/widgets/date_picker_field.dart';
 import 'widgets/investments_settings_section.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/category.dart';
@@ -23,7 +22,7 @@ import '../dashboard/providers/dashboard_provider.dart';
 import '../transaction/providers/transaction_provider.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../l10n/app_localizations.dart';
-import 'portfolio_history.dart';
+import 'investment_action_sheets.dart';
 import 'investment_editor_sheet.dart';
 import 'investment_actions.dart';
 import 'investment_lots_section.dart';
@@ -406,8 +405,6 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const _HistoryCard(),
-              const SizedBox(height: 12),
               Text(
                 l.invPositionsHeader(p.valuations.length),
                 style: TextStyle(
@@ -606,85 +603,35 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   }
 
   Future<void> _registerDividend() async {
-    final l10n = AppLocalizations.of(context);
-    final amtCtrl = TextEditingController();
-    final tkrCtrl = TextEditingController();
-    var recurrent = false;
-    var fecha = DateTime.now();
-    final ok = await showDialog<bool>(
+    final data = await showModalBottomSheet<DividendFormData>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
-          title: Text(l10n.invRegisterDividend),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: tkrCtrl,
-                decoration: InputDecoration(
-                  labelText: l10n.invFieldTickerOptional,
-                ),
-              ),
-              TextField(
-                controller: amtCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.commonAmount,
-                  prefixText: r'$ ',
-                ),
-              ),
-              DatePickerField(
-                value: fecha,
-                lastDate: DateTime.now(),
-                onChanged: (d) => setSt(() => fecha = d),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.invDividendRecurringTitle),
-                subtitle: Text(l10n.invDividendRecurringSub),
-                value: recurrent,
-                onChanged: (v) => setSt(() => recurrent = v),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonSave),
-            ),
-          ],
-        ),
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const DividendSheet(),
     );
-    if (ok != true) return;
-    final amt = DecimalUtils.tryParse(amtCtrl.text);
+    if (data == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final amt = DecimalUtils.tryParse(data.amount);
     if (amt == null || amt <= Decimal.zero) return;
     final catId = await _ensureCategory('Dividendos', TransactionType.income);
-    final t = tkrCtrl.text.trim();
-    final desc = t.isEmpty ? 'Dividendo' : 'Dividendo $t';
-    if (recurrent) {
+    final desc = data.ticker.isEmpty ? 'Dividendo' : 'Dividendo ${data.ticker}';
+    if (data.recurring) {
       final svc = ref.read(transactionServiceProvider);
       await svc.insert(
-        date: fecha,
+        date: data.date,
         amount: amt,
         type: TransactionType.income,
         categoryId: catId,
         description: desc,
         isRecurring: true,
         frequency: RecurringFrequency.monthly,
-        activationDay: fecha.day,
+        activationDay: data.date.day,
       );
     } else {
       final txnRepo = await ref.read(transactionRepoProvider.future);
       await txnRepo.insert(
         Transaction(
-          date: fecha,
+          date: data.date,
           amountBps: amt.shift(4).toBigInt().toInt(),
           type: TransactionType.income,
           categoryId: catId,
@@ -697,7 +644,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            recurrent ? l10n.invDividendSavedRecurring : l10n.invDividendSaved,
+            data.recurring
+                ? l10n.invDividendSavedRecurring
+                : l10n.invDividendSaved,
           ),
         ),
       );
@@ -706,78 +655,18 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
 
   Future<void> _registerSale() async {
     final holdings = await ref.read(holdingsProvider.future);
-    if (holdings.isEmpty) return;
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    int? hid = holdings.first.id;
-    final qtyCtrl = TextEditingController();
-    final priceCtrl = TextEditingController();
-    var fecha = DateTime.now();
-    final ok = await showDialog<bool>(
+    if (holdings.isEmpty || !mounted) return;
+    final data = await showModalBottomSheet<SaleFormData>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
-          title: Text(l10n.invRegisterSale),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<int>(
-                value: hid,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.invFieldAsset),
-                items: [
-                  for (final h in holdings)
-                    DropdownMenuItem(
-                      value: h.id,
-                      child: Text(
-                        '${h.ticker.trim().isEmpty ? (h.name.trim().isEmpty ? l10n.invFieldAsset : h.name) : '${h.ticker} · ${h.name}'}'
-                        '${h.quantityBps > 0 ? ' (${(h.quantityBps / 10000).toStringAsFixed(2)})' : ''}',
-                      ),
-                    ),
-                ],
-                onChanged: (v) => setSt(() => hid = v),
-              ),
-              TextField(
-                controller: qtyCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(labelText: l10n.invFieldQtyToSell),
-              ),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.invFieldSalePrice,
-                  prefixText: r'$ ',
-                ),
-              ),
-              DatePickerField(
-                value: fecha,
-                lastDate: DateTime.now(),
-                onChanged: (d) => setSt(() => fecha = d),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.invSell),
-            ),
-          ],
-        ),
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => SaleSheet(holdings: holdings),
     );
-    if (ok != true || hid == null) return;
-    final h = holdings.firstWhere((x) => x.id == hid);
-    final qty = DecimalUtils.tryParse(qtyCtrl.text);
-    final price = DecimalUtils.tryParse(priceCtrl.text);
+    if (data == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final h = holdings.firstWhere((x) => x.id == data.holdingId);
+    final qty = DecimalUtils.tryParse(data.quantity);
+    final price = DecimalUtils.tryParse(data.price);
     if (qty == null || price == null || qty <= Decimal.zero) return;
     final qtyBps = qty.shift(4).toBigInt().toInt();
     final priceBps = price.shift(4).toBigInt().toInt();
@@ -797,7 +686,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (costSold > 0) {
       await txnRepo.insert(
         Transaction(
-          date: fecha,
+          date: data.date,
           amountBps: costSold,
           type: TransactionType.income,
           categoryId: invCat,
@@ -814,7 +703,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       );
       await txnRepo.insert(
         Transaction(
-          date: fecha,
+          date: data.date,
           amountBps: gain,
           type: TransactionType.income,
           categoryId: gc,
@@ -829,7 +718,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       );
       await txnRepo.insert(
         Transaction(
-          date: fecha,
+          date: data.date,
           amountBps: -gain,
           type: TransactionType.expense,
           categoryId: lc,
@@ -933,125 +822,6 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _HistoryCard extends ConsumerStatefulWidget {
-  const _HistoryCard();
-  @override
-  ConsumerState<_HistoryCard> createState() => _HistoryCardState();
-}
-
-class _HistoryCardState extends ConsumerState<_HistoryCard> {
-  static const _options = [('1M', 30), ('3M', 90), ('1A', 365), ('all', 0)];
-  int _days = 90;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final app = context.app;
-    final hist =
-        ref.watch(priceHistoryProvider).asData?.value ??
-        const <PriceSnapshot>[];
-    final holdings =
-        ref.watch(holdingsProvider).asData?.value ?? const <Holding>[];
-    var pts = buildPortfolioHistory(holdings, hist);
-    if (_days > 0) {
-      final cutoff = DateTime.now().subtract(Duration(days: _days));
-      pts = pts.where((p) => p.date.isAfter(cutoff)).toList();
-    }
-    final ret = historyReturnPct(pts);
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(app.spacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l.invHistoryTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  '${ret >= 0 ? '+' : ''}${ret.toStringAsFixed(1)}%',
-                  style: TextStyle(
-                    color: ret >= 0 ? app.colors.income : app.colors.expense,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final o in _options)
-                  ChoiceChip(
-                    label: Text(o.$1 == 'all' ? l.invPeriodAll : o.$1),
-                    selected: _days == o.$2,
-                    onSelected: (_) => setState(() => _days = o.$2),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            if (pts.length < 2)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  l.invHistoryEmpty,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: app.colors.textSecondary,
-                  ),
-                ),
-              )
-            else
-              SizedBox(
-                height: 120,
-                child: LineChart(
-                  LineChartData(
-                    minY:
-                        pts
-                            .map((p) => p.valueBps)
-                            .reduce((a, b) => a < b ? a : b)
-                            .toDouble() *
-                        0.98,
-                    maxY:
-                        (pts
-                                .map((p) => p.valueBps)
-                                .reduce((a, b) => a > b ? a : b)
-                                .toDouble() *
-                            1.02) +
-                        1,
-                    titlesData: const FlTitlesData(show: false),
-                    gridData: const FlGridData(show: false),
-                    borderData: FlBorderData(show: false),
-                    lineTouchData: const LineTouchData(enabled: false),
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: [
-                          for (var i = 0; i < pts.length; i++)
-                            FlSpot(i.toDouble(), pts[i].valueBps.toDouble()),
-                        ],
-                        isCurved: true,
-                        barWidth: 2,
-                        color: app.colors.primary,
-                        dotData: const FlDotData(show: false),
-                        belowBarData: BarAreaData(
-                          show: true,
-                          color: app.colors.primary.withValues(alpha: 0.15),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

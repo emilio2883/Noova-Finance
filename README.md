@@ -4,8 +4,8 @@ Aplicación Flutter **offline-first** de finanzas personales para Panamá. Todos
 
 ## Estado
 
-- **Release pública:** `v2.1.1` (GitHub Releases + Obtainium).
-- **Versión de desarrollo:** `2.1.1+111`; próximo release: `v2.1.2` si hay cambios.
+- **Release pública:** `v2.1.2` (GitHub Releases + Obtainium).
+- **Versión de desarrollo:** `2.1.2+112`; próximo release: `v2.1.3` si hay cambios.
 - **Flutter:** 3.50.3 · **Dart:** 3.14.3 · **Android minSdk:** 23.
 
 ## Stack

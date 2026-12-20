@@ -6,4 +6,4 @@
 4. [x] Columna en Plan y XLSX.
 5. [x] Quitar pestaña Valor.
 6. [x] Tests + analyze + format.
-7. [ ] PR + CI + release.
+7. [x] PR + CI + release.

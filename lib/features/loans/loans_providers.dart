@@ -24,14 +24,16 @@ final loanRepoProvider = FutureProvider<LoanRepository>((ref) async {
   return LoanRepository(isar);
 });
 
-final conditionSegmentRepoProvider =
-    FutureProvider<ConditionSegmentRepository>((ref) async {
-  final isar = await ref.watch(isarProvider.future);
-  return ConditionSegmentRepository(isar);
-});
+final conditionSegmentRepoProvider = FutureProvider<ConditionSegmentRepository>(
+  (ref) async {
+    final isar = await ref.watch(isarProvider.future);
+    return ConditionSegmentRepository(isar);
+  },
+);
 
-final loanPaymentRepoProvider =
-    FutureProvider<LoanPaymentRepository>((ref) async {
+final loanPaymentRepoProvider = FutureProvider<LoanPaymentRepository>((
+  ref,
+) async {
   final isar = await ref.watch(isarProvider.future);
   return LoanPaymentRepository(isar);
 });
@@ -41,14 +43,16 @@ final strategyRepoProvider = FutureProvider<StrategyRepository>((ref) async {
   return StrategyRepository(isar);
 });
 
-final loanCollateralRepoProvider =
-    FutureProvider<LoanCollateralRepository>((ref) async {
+final loanCollateralRepoProvider = FutureProvider<LoanCollateralRepository>((
+  ref,
+) async {
   final isar = await ref.watch(isarProvider.future);
   return LoanCollateralRepository(isar);
 });
 
-final loanValuationRepoProvider =
-    FutureProvider<LoanValuationRepository>((ref) async {
+final loanValuationRepoProvider = FutureProvider<LoanValuationRepository>((
+  ref,
+) async {
   final isar = await ref.watch(isarProvider.future);
   return LoanValuationRepository(isar);
 });
@@ -104,13 +108,38 @@ class LoanListEntry {
     // elapsed), so a loan started years ago shows its CURRENT balance, not the
     // initial principal.
     final capitalPagado = plan.capitalPagado;
-    final saldoActual = loan.modoInicio == LoanStartMode.saldoActual
-        ? DecimalUtils.fromBps(loan.saldoActualBps ?? loan.principalBps)
-        : plan.saldoHoy;
+    // Pure capital abonos already in effect as of today (dated on/before
+    // today). These must reduce the displayed current balance and progress.
+    final now = DateTime.now();
+    final abonosHoy = pagos
+        .where(
+          (p) =>
+              p.cuotaBps == 0 && p.abonoCapitalBps > 0 && !p.fecha.isAfter(now),
+        )
+        .fold(
+          Decimal.zero,
+          (a, p) => a + DecimalUtils.fromBps(p.abonoCapitalBps),
+        );
+    // "Saldo actual" loans store an authoritative balance snapshot; reduce it
+    // by the abonos already made so the card reflects them. Originación loans
+    // use the as-of-today plan balance (which already includes the abonos).
+    final Decimal saldoActual;
+    if (loan.modoInicio == LoanStartMode.saldoActual) {
+      final raw =
+          DecimalUtils.fromBps(loan.saldoActualBps ?? loan.principalBps) -
+          abonosHoy;
+      saldoActual = raw < Decimal.zero ? Decimal.zero : raw;
+    } else {
+      saldoActual = plan.saldoHoy;
+    }
     var pct = Decimal.zero;
     if (saldoInicial > Decimal.zero) {
-      pct = (capitalPagado.toRational() / saldoInicial.toRational())
-          .toDecimal(scaleOnInfinitePrecision: 6);
+      final pagado = saldoInicial - saldoActual;
+      if (pagado > Decimal.zero) {
+        pct = (pagado.toRational() / saldoInicial.toRational()).toDecimal(
+          scaleOnInfinitePrecision: 6,
+        );
+      }
       if (pct < Decimal.zero) pct = Decimal.zero;
       if (pct > Decimal.one) pct = Decimal.one;
     }
@@ -145,11 +174,13 @@ final loansListProvider = FutureProvider<List<LoanListEntry>>((ref) async {
   }
 
   return loans
-      .map((l) => LoanListEntry.from(
-            l,
-            condsByLoan[l.id] ?? const [],
-            pagosByLoan[l.id] ?? const [],
-          ))
+      .map(
+        (l) => LoanListEntry.from(
+          l,
+          condsByLoan[l.id] ?? const [],
+          pagosByLoan[l.id] ?? const [],
+        ),
+      )
       .toList();
 });
 
@@ -176,7 +207,8 @@ final loansEquityProvider = FutureProvider<Decimal>((ref) async {
     if (e.loan.estado == EstadoPrestamo.activo) {
       final col = byLoan[e.loan.id];
       if (col != null) {
-        total += DecimalUtils.fromBps(col.valorMercadoActualBps) - e.saldoActual;
+        total +=
+            DecimalUtils.fromBps(col.valorMercadoActualBps) - e.saldoActual;
       }
     }
   }
@@ -204,8 +236,10 @@ class LoanDetail {
   });
 }
 
-final loanDetailProvider =
-    FutureProvider.autoDispose.family<LoanDetail?, int>((ref, id) async {
+final loanDetailProvider = FutureProvider.autoDispose.family<LoanDetail?, int>((
+  ref,
+  id,
+) async {
   final loanRepo = await ref.watch(loanRepoProvider.future);
   final loan = await loanRepo.getById(id);
   if (loan == null) return null;

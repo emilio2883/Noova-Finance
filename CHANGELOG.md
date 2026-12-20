@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.8] - 2026-12-20
+
+### Préstamos
+- **Fix: el abono hecho hoy ya baja el saldo actual y el % pagado.** Un abono con fecha de hoy (o entre cuotas) se proyectaba en la *próxima* cuota (futura), por lo que la tarjeta y el "saldo hoy" del detalle no lo reflejaban hasta esa cuota. Ahora el saldo a hoy y el progreso restan los abonos ya efectivos (fecha ≤ hoy) aunque la cuota siguiente sea futura. Las cuotas anteriores siguen intactas y el plan se recalcula igual.
+
 ## [2.1.7] - 2026-12-19
 
 ### Préstamos

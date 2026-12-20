@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.9] - 2026-12-20
+
+### Capturas / Notificaciones
+- **Fix: ya no reaparece una captura aprobada al llegar una notificación nueva.** Google Wallet re-publica/actualiza la notificación anterior; el listener nativo la reencolaba (su id usaba el minuto y la cola se vaciaba al drenar) y, como la captura aprobada se borraba, el deduplicado no la reconocía → volvía a la bandeja. Ahora el listener mantiene un *set de vistos* persistente por `notification.key + contenido` (no se vacía al drenar), y el `drain` de Dart además ignora notificaciones ya aprobadas (transacción con ese `importHash`). Las descartadas quedan como tombstone para deduplicar. Solo deberían aparecer capturas nuevas.
+
 ## [2.1.8] - 2026-12-20
 
 ### Préstamos

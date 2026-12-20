@@ -22,7 +22,7 @@ import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'loans_providers.dart';
 import 'widgets/loan_widgets.dart';
-import 'widgets/loan_capital_payment_sheet.dart';
+import 'widgets/loan_capital_payments_sheet.dart';
 
 /// Loans list. Pure view over precomputed [LoanListEntry] summaries.
 class LoansListView extends StatelessWidget {
@@ -389,40 +389,27 @@ class LoansScreen extends ConsumerWidget {
         onNew: () => context.push('/loans/new'),
         onOpen: (id) => context.push('/loans/$id'),
         onDelete: (id) => _deleteLoan(context, ref, id),
-        onCapitalPayment: (loan) => _addCapitalPayment(context, ref, loan),
+        onCapitalPayment: (loan) => _manageCapitalPayments(context, ref, loan),
       ),
     );
   }
 
-  Future<void> _addCapitalPayment(
+  Future<void> _manageCapitalPayments(
     BuildContext context,
     WidgetRef ref,
     Loan loan,
   ) async {
-    final payment = await showModalBottomSheet<LoanPayment>(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => LoanCapitalPaymentSheet(loan: loan),
+      builder: (_) => LoanCapitalPaymentsSheet(loan: loan),
     );
-    if (payment == null) return;
-    final repo = await ref.read(loanPaymentRepoProvider.future);
-    await repo.upsert(payment);
-    final settingsRepo = await ref.read(settingsRepoProvider.future);
-    final settings = await settingsRepo.get();
-    if (settings.loanPaymentsToConsumo ?? false) {
-      final isar = await ref.read(isarProvider.future);
-      await LoanPaymentMirror.sync(isar, payment);
-      ref.invalidate(dashboardProvider);
-    }
+    // The sheet persists changes itself; refresh the summary providers so the
+    // card and debt totals reflect the abonos once it closes.
     ref.invalidate(loansListProvider);
     ref.invalidate(loansDebtProvider);
     ref.invalidate(loanDetailProvider(loan.id));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).loansCapitalSaved)),
-      );
-    }
   }
 
   Future<void> _deleteLoan(BuildContext context, WidgetRef ref, int id) async {

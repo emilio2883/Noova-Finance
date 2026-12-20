@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.5] - 2026-12-19
+
+### Préstamos
+- **Editar y borrar abonos a capital (spec `033-capital-payment-edit-delete`).** El menú `Pago a capital` de cada préstamo ahora abre una hoja para **gestionar** los abonos a capital: verlos, **agregar**, **editar** (monto y fecha) y **eliminar**. El plan, el resumen, las estrategias y el export XLSX se recalculan al instante.
+
 ## [2.1.4] - 2026-12-19
 
 ### Préstamos

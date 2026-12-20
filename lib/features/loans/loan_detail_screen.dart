@@ -71,11 +71,8 @@ class _LoanDetailViewState extends State<LoanDetailView> {
     _strategies = widget.detail.strategies;
   }
 
-  LoanPlan get _plan => LoanCalculator.build(
-        widget.detail.loan,
-        _conds,
-        pagos: _pagos,
-      );
+  LoanPlan get _plan =>
+      LoanCalculator.build(widget.detail.loan, _conds, pagos: _pagos);
 
   Future<void> _saveConditions(List<ConditionSegment> conds) async {
     await widget.onSaveConditions?.call(conds);
@@ -83,7 +80,8 @@ class _LoanDetailViewState extends State<LoanDetailView> {
     setState(() => _conds = conds);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text(AppLocalizations.of(context).loansCondicionApplied)),
+        content: Text(AppLocalizations.of(context).loansCondicionApplied),
+      ),
     );
   }
 
@@ -109,16 +107,15 @@ class _LoanDetailViewState extends State<LoanDetailView> {
     await widget.onDeleteStrategy?.call(s);
     if (!mounted) return;
     setState(
-        () => _strategies = _strategies.where((e) => e.id != s.id).toList());
+      () => _strategies = _strategies.where((e) => e.id != s.id).toList(),
+    );
   }
 
   Future<void> _updateStrategy(Strategy s) async {
     await widget.onUpdateStrategy?.call(s);
     if (!mounted) return;
     setState(() {
-      _strategies = [
-        for (final e in _strategies) e.id == s.id ? s : e,
-      ];
+      _strategies = [for (final e in _strategies) e.id == s.id ? s : e];
     });
   }
 
@@ -128,7 +125,8 @@ class _LoanDetailViewState extends State<LoanDetailView> {
     final c = context.app.colors;
     final loan = widget.detail.loan;
     final plan = _plan;
-    final hasCollateral = loan.tipo == LoanType.hipotecarioVivienda ||
+    final hasCollateral =
+        loan.tipo == LoanType.hipotecarioVivienda ||
         loan.tipo == LoanType.hipotecarioInversion ||
         loan.tipo == LoanType.autoNuevo ||
         loan.tipo == LoanType.autoUsado;
@@ -137,7 +135,6 @@ class _LoanDetailViewState extends State<LoanDetailView> {
       Tab(text: l10n.loansTabPlan),
       Tab(text: l10n.loansTabCondiciones),
       Tab(text: l10n.loansTabEstrategias),
-      if (hasCollateral) const Tab(text: 'Valor'),
       if (hasCollateral) const Tab(text: 'Venta'),
       const Tab(text: 'Aprender'),
     ];
@@ -193,13 +190,6 @@ class _LoanDetailViewState extends State<LoanDetailView> {
               onDeleteStrategy: _deleteStrategy,
             ),
             if (hasCollateral)
-              LoanEquityTab(
-                loan: loan,
-                collateral: widget.detail.collateral,
-                valuations: widget.detail.valuations,
-                saldoActualBps: currentBalanceBps,
-              ),
-            if (hasCollateral)
               LoanSaleTab(
                 saldoActualBps: currentBalanceBps,
                 valorCompraBps: widget.detail.collateral?.valorCompraBps ?? 0,
@@ -224,10 +214,7 @@ class LoanDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(loanDetailProvider(id));
     return async.when(
-      loading: () => Scaffold(
-        appBar: AppBar(),
-        body: const LoadingState(),
-      ),
+      loading: () => Scaffold(appBar: AppBar(), body: const LoadingState()),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
         body: ErrorState(
@@ -298,14 +285,25 @@ class LoanDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _createRecurring(
-      BuildContext context, WidgetRef ref, LoanDetail detail) async {
+    BuildContext context,
+    WidgetRef ref,
+    LoanDetail detail,
+  ) async {
     final catRepo = await ref.read(categoryRepoProvider.future);
     final cats = await catRepo.getLeaves(TransactionType.expense);
     if (cats.isEmpty) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(tr(context, 'Crea primero una categoría de gasto.',
-                'Create an expense category first.'))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(
+                context,
+                'Crea primero una categoría de gasto.',
+                'Create an expense category first.',
+              ),
+            ),
+          ),
+        );
       }
       return;
     }
@@ -317,26 +315,30 @@ class LoanDetailScreen extends ConsumerWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setD) => AlertDialog(
           title: Text(
-              tr(context, 'Crear pago recurrente', 'Create recurring payment')),
+            tr(context, 'Crear pago recurrente', 'Create recurring payment'),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                  tr(
-                      context,
-                      'Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}',
-                      'Payment: ${MoneyFormat.format(amount)} · day ${detail.loan.diaPago}'),
-                  style: const TextStyle(fontSize: 12)),
+                tr(
+                  context,
+                  'Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}',
+                  'Payment: ${MoneyFormat.format(amount)} · day ${detail.loan.diaPago}',
+                ),
+                style: const TextStyle(fontSize: 12),
+              ),
               const SizedBox(height: 10),
               DropdownButtonFormField<Category>(
                 value: selected,
                 isExpanded: true,
                 decoration: InputDecoration(
-                    labelText: tr(context, 'Categoría', 'Category'),
-                    isDense: true),
+                  labelText: tr(context, 'Categoría', 'Category'),
+                  isDense: true,
+                ),
                 items: [
                   for (final c in cats)
-                    DropdownMenuItem(value: c, child: Text(c.name))
+                    DropdownMenuItem(value: c, child: Text(c.name)),
                 ],
                 onChanged: (v) => setD(() => selected = v ?? selected),
               ),
@@ -344,37 +346,50 @@ class LoanDetailScreen extends ConsumerWidget {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(tr(context, 'Cancelar', 'Cancel'))),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(tr(context, 'Cancelar', 'Cancel')),
+            ),
             FilledButton(
-                key: const ValueKey('loanRecurringSave'),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr(context, 'Crear', 'Create'))),
+              key: const ValueKey('loanRecurringSave'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(tr(context, 'Crear', 'Create')),
+            ),
           ],
         ),
       ),
     );
     if (ok != true) return;
     final now = DateTime.now();
-    final start =
-        DateTime(now.year, now.month + 1, detail.loan.diaPago.clamp(1, 28));
+    final start = DateTime(
+      now.year,
+      now.month + 1,
+      detail.loan.diaPago.clamp(1, 28),
+    );
     final repo = await ref.read(recurringRepoProvider.future);
-    await repo.insert(RecurringRule(
-      categoryId: selected.id,
-      amountBps: DecimalUtils.toBps(amount),
-      frequency: RecurringFrequency.monthly,
-      type: TransactionType.expense,
-      activationDay: detail.loan.diaPago.clamp(1, 28),
-      startDate: start,
-      label: 'Cuota ${detail.loan.nombre}',
-      loanId: detail.loan.id,
-    ));
+    await repo.insert(
+      RecurringRule(
+        categoryId: selected.id,
+        amountBps: DecimalUtils.toBps(amount),
+        frequency: RecurringFrequency.monthly,
+        type: TransactionType.expense,
+        activationDay: detail.loan.diaPago.clamp(1, 28),
+        startDate: start,
+        label: 'Cuota ${detail.loan.nombre}',
+        loanId: detail.loan.id,
+      ),
+    );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tr(
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(
             context,
             'Pago recurrente creado. Se registrará como LoanPayment al confirmar.',
-            'Recurring payment created. It will be recorded as LoanPayment upon confirmation.'))));
+            'Recurring payment created. It will be recorded as LoanPayment upon confirmation.',
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _export(
@@ -396,6 +411,7 @@ class LoanDetailScreen extends ConsumerWidget {
       l10n.loansColCapital,
       l10n.loansColTotalPagado,
       l10n.loansColSaldo,
+      l10n.loansColAbonoCapital,
     ];
     try {
       final exporter = ref.read(loanExcelExporterProvider);

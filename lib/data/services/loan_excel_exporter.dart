@@ -17,8 +17,8 @@ class LoanExcelExporter {
   const LoanExcelExporter();
 
   /// Column headers, in order: #, Fecha, Días, Tasa, Interés, Seg+Com, FECI,
-  /// Capital, Total Pagado, Saldo.
-  static const int columnCount = 10;
+  /// Capital, Total Pagado, Saldo, Abono a capital.
+  static const int columnCount = 11;
 
   /// Builds the workbook bytes for one loan [plan] with the given localized
   /// [headers] (must have [columnCount] entries).
@@ -60,6 +60,7 @@ class LoanExcelExporter {
       sheet.getRangeByIndex(row, 8).setNumber(_num(r.capital));
       sheet.getRangeByIndex(row, 9).setNumber(_num(r.totalPagado));
       sheet.getRangeByIndex(row, 10).setNumber(_num(r.saldo));
+      sheet.getRangeByIndex(row, 11).setNumber(_num(r.abonoCapital));
       row++;
     }
 
@@ -72,6 +73,7 @@ class LoanExcelExporter {
     sheet.getRangeByIndex(row, 7).setNumber(_num(plan.feciTotal));
     sheet.getRangeByIndex(row, 8).setNumber(_num(plan.capitalTotal));
     sheet.getRangeByIndex(row, 9).setNumber(_num(plan.totalPagadoAcum));
+    sheet.getRangeByIndex(row, 11).setNumber(_num(plan.abonoCapitalTotal));
 
     final bytes = workbook.saveAsStream();
     workbook.dispose();
@@ -85,8 +87,12 @@ class LoanExcelExporter {
     required List<String> headers,
     String title = '',
   }) async {
-    final bytes =
-        buildWorkbookBytes(loan, plan, headers: headers, title: title);
+    final bytes = buildWorkbookBytes(
+      loan,
+      plan,
+      headers: headers,
+      title: title,
+    );
     final dir = await getApplicationDocumentsDirectory();
     final safeName = loan.nombre.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
     final stamp = DateTime.now();

@@ -17,8 +17,12 @@ class LoanPaymentMirror {
 
   static Future<void> sync(Isar isar, LoanPayment p) async {
     final amountBps = p.cuotaBps > 0
-        ? p.cuotaBps
-        : p.interesRealBps + p.feciBps + p.seguroBps + p.comisionBps;
+        ? p.cuotaBps + p.abonoCapitalBps
+        : p.interesRealBps +
+              p.feciBps +
+              p.seguroBps +
+              p.comisionBps +
+              p.abonoCapitalBps;
     if (amountBps <= 0) return;
 
     final cats = await isar.categorys.where().findAll();
@@ -51,9 +55,12 @@ class LoanPaymentMirror {
     final description =
         'Pago préstamo${loan?.nombre != null && loan!.nombre.isNotEmpty ? ': ${loan.nombre}' : ''}';
     final hash = '$hashPrefix${p.id}';
-    final existing =
-        await isar.transactions.filter().importHashEqualTo(hash).findFirst();
-    final t = existing ??
+    final existing = await isar.transactions
+        .filter()
+        .importHashEqualTo(hash)
+        .findFirst();
+    final t =
+        existing ??
         Transaction(
           date: p.fecha,
           amountBps: amountBps,

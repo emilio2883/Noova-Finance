@@ -30,40 +30,55 @@ class LoanResumenTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         if (plan.negAmort)
-          _WarningBanner(
-            text: l10n.loansNegAmortWarning,
-            color: c.danger,
-          ),
+          _WarningBanner(text: l10n.loansNegAmortWarning, color: c.danger),
         if (plan.alcanzadoLimite1500)
-          _WarningBanner(
-            text: l10n.loansLimitWarning,
-            color: c.warning,
-          ),
+          _WarningBanner(text: l10n.loansLimitWarning, color: c.warning),
         if (plan.saldoAlPlazo != null && plan.saldoAlPlazo! > Decimal.zero)
           _WarningBanner(
             text: tr(
-                context,
-                'Al plazo (${loanDate(loan.fechaCulminacion!)}) queda un saldo de '
-                    '${loanMoney(plan.saldoAlPlazo!)}: la cuota no amortiza todo el '
-                    'préstamo. Sube la cuota, baja la tasa o amplía la fecha.',
-                'At maturity (${loanDate(loan.fechaCulminacion!)}) a balance of '
-                    '${loanMoney(plan.saldoAlPlazo!)} remains: the payment does not '
-                    'amortize the whole loan. Raise the payment, lower the rate or '
-                    'extend the date.'),
+              context,
+              'Al plazo (${loanDate(loan.fechaCulminacion!)}) queda un saldo de '
+                  '${loanMoney(plan.saldoAlPlazo!)}: la cuota no amortiza todo el '
+                  'préstamo. Sube la cuota, baja la tasa o amplía la fecha.',
+              'At maturity (${loanDate(loan.fechaCulminacion!)}) a balance of '
+                  '${loanMoney(plan.saldoAlPlazo!)} remains: the payment does not '
+                  'amortize the whole loan. Raise the payment, lower the rate or '
+                  'extend the date.',
+            ),
             color: c.danger,
           ),
         Wrap(
           spacing: 10,
           runSpacing: 10,
           children: [
-            _kpi(context, l10n.loansKpiCuota, loanMoney(plan.cuotaVigente),
-                c.primary, 160),
-            _kpi(context, l10n.loansKpiSaldoActual, loanMoney(plan.saldoHoy),
-                c.textPrimary, 160),
-            _kpi(context, l10n.loansKpiInteresTotal,
-                loanMoney(plan.interesTotal), c.danger, 160),
-            _kpi(context, l10n.loansKpiTotalPagado,
-                loanMoney(plan.totalPagadoAcum), c.success, 160),
+            _kpi(
+              context,
+              l10n.loansKpiCuota,
+              loanMoney(plan.cuotaVigente),
+              c.primary,
+              160,
+            ),
+            _kpi(
+              context,
+              l10n.loansKpiSaldoActual,
+              loanMoney(plan.saldoHoy),
+              c.textPrimary,
+              160,
+            ),
+            _kpi(
+              context,
+              l10n.loansKpiInteresTotal,
+              loanMoney(plan.interesTotal),
+              c.danger,
+              160,
+            ),
+            _kpi(
+              context,
+              l10n.loansKpiTotalPagado,
+              loanMoney(plan.totalPagadoAcum),
+              c.success,
+              160,
+            ),
           ],
         ),
         const SizedBox(height: 14),
@@ -76,10 +91,7 @@ class LoanResumenTab extends StatelessWidget {
         ),
         LoanSectionCard(
           title: l10n.loansSaldoChartTitle,
-          child: SizedBox(
-            height: 180,
-            child: _SaldoChart(rows: plan.rows),
-          ),
+          child: SizedBox(height: 180, child: _SaldoChart(rows: plan.rows)),
         ),
         LoanSectionCard(
           child: Column(
@@ -101,32 +113,64 @@ class LoanResumenTab extends StatelessWidget {
               ),
               if (loan.saldoBancoBps != null) ...[
                 const SizedBox(height: 8),
-                _infoRow(context, tr(context, 'Saldo según banco', 'Bank balance'),
-                    loanMoney(DecimalUtils.fromBps(loan.saldoBancoBps!))),
+                _infoRow(
+                  context,
+                  tr(context, 'Saldo según banco', 'Bank balance'),
+                  loanMoney(DecimalUtils.fromBps(loan.saldoBancoBps!)),
+                ),
                 const SizedBox(height: 8),
                 _infoRow(
-                    context,
-                    tr(context, 'Diferencia vs banco', 'Difference vs bank'),
-                    loanMoney(plan.saldoHoy -
-                        DecimalUtils.fromBps(loan.saldoBancoBps!))),
+                  context,
+                  tr(context, 'Diferencia vs banco', 'Difference vs bank'),
+                  loanMoney(
+                    plan.saldoHoy - DecimalUtils.fromBps(loan.saldoBancoBps!),
+                  ),
+                ),
               ],
               if (loan.fechaCulminacion != null) ...[
                 const SizedBox(height: 8),
-                _infoRow(context, tr(context, 'Fecha de culminación', 'End date'),
-                    loanDate(loan.fechaCulminacion!)),
+                _infoRow(
+                  context,
+                  tr(context, 'Fecha de culminación', 'End date'),
+                  loanDate(loan.fechaCulminacion!),
+                ),
               ],
               const SizedBox(height: 8),
-              _infoRow(context, tr(context, 'Interés pagado a la fecha', 'Interest paid to date'),
-                  loanMoney(plan.interesPagado)),
+              _infoRow(
+                context,
+                tr(
+                  context,
+                  'Interés pagado a la fecha',
+                  'Interest paid to date',
+                ),
+                loanMoney(plan.interesPagado),
+              ),
               const SizedBox(height: 8),
-              _infoRow(context, tr(context, 'Capital pagado a la fecha', 'Principal paid to date'),
-                  loanMoney(plan.capitalPagado)),
+              _infoRow(
+                context,
+                tr(
+                  context,
+                  'Capital pagado a la fecha',
+                  'Principal paid to date',
+                ),
+                loanMoney(plan.capitalPagado),
+              ),
               const SizedBox(height: 8),
-              _infoRow(context, tr(context, 'Total pagado a la fecha', 'Total paid to date'),
-                  loanMoney(plan.totalPagadoHoy)),
+              _infoRow(
+                context,
+                tr(context, 'Total pagado a la fecha', 'Total paid to date'),
+                loanMoney(plan.totalPagadoHoy),
+              ),
               const SizedBox(height: 8),
-              _infoRow(context, tr(context, 'Interés total proyectado', 'Total projected interest'),
-                  loanMoney(plan.interesTotal)),
+              _infoRow(
+                context,
+                tr(
+                  context,
+                  'Interés total proyectado',
+                  'Total projected interest',
+                ),
+                loanMoney(plan.interesTotal),
+              ),
             ],
           ),
         ),
@@ -134,8 +178,13 @@ class LoanResumenTab extends StatelessWidget {
     );
   }
 
-  Widget _kpi(BuildContext context, String label, String value, Color color,
-      double width) {
+  Widget _kpi(
+    BuildContext context,
+    String label,
+    String value,
+    Color color,
+    double width,
+  ) {
     return SizedBox(
       width: width,
       child: LoanKpiCard(label: label, value: value, color: color),
@@ -153,9 +202,10 @@ class LoanResumenTab extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: c.textPrimary),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: c.textPrimary,
+            ),
           ),
         ),
       ],
@@ -250,10 +300,20 @@ class _SplitBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _legend(context, c.danger, l10n.loansSplitInteres, interPct,
-                loanMoney(interes)),
-            _legend(context, c.success, l10n.loansSplitCapital, capPct,
-                loanMoney(capital)),
+            _legend(
+              context,
+              c.danger,
+              l10n.loansSplitInteres,
+              interPct,
+              loanMoney(interes),
+            ),
+            _legend(
+              context,
+              c.success,
+              l10n.loansSplitCapital,
+              capPct,
+              loanMoney(capital),
+            ),
           ],
         ),
       ],
@@ -261,7 +321,12 @@ class _SplitBar extends StatelessWidget {
   }
 
   Widget _legend(
-      BuildContext context, Color color, String label, int pct, String amount) {
+    BuildContext context,
+    Color color,
+    String label,
+    int pct,
+    String amount,
+  ) {
     final c = context.app.colors;
     return Row(
       children: [
@@ -299,7 +364,8 @@ class _SaldoChart extends StatelessWidget {
     }
     if (spots.isEmpty || spots.last.x != (rows.length - 1).toDouble()) {
       spots.add(
-          FlSpot((rows.length - 1).toDouble(), rows.last.saldo.toDouble()));
+        FlSpot((rows.length - 1).toDouble(), rows.last.saldo.toDouble()),
+      );
     }
 
     return LineChart(
@@ -307,18 +373,19 @@ class _SaldoChart extends StatelessWidget {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (v) => FlLine(
-            color: c.divider,
-            strokeWidth: 1,
-          ),
+          getDrawingHorizontalLine: (v) =>
+              FlLine(color: c.divider, strokeWidth: 1),
         ),
         titlesData: FlTitlesData(
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          bottomTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          bottomTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,

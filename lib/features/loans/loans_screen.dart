@@ -22,6 +22,7 @@ import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/main_nav_bar.dart';
 import 'loans_providers.dart';
 import 'widgets/loan_widgets.dart';
+import 'widgets/loan_capital_payment_sheet.dart';
 
 /// Loans list. Pure view over precomputed [LoanListEntry] summaries.
 class LoansListView extends StatelessWidget {
@@ -30,6 +31,7 @@ class LoansListView extends StatelessWidget {
   final VoidCallback onNew;
   final ValueChanged<int> onOpen;
   final ValueChanged<int>? onDelete;
+  final ValueChanged<Loan>? onCapitalPayment;
 
   const LoansListView({
     super.key,
@@ -38,6 +40,7 @@ class LoansListView extends StatelessWidget {
     required this.onNew,
     required this.onOpen,
     this.onDelete,
+    this.onCapitalPayment,
   });
 
   @override
@@ -74,6 +77,9 @@ class LoansListView extends StatelessWidget {
                 entry: e,
                 onTap: () => onOpen(e.loan.id),
                 onDelete: onDelete == null ? null : () => onDelete!(e.loan.id),
+                onCapitalPayment: onCapitalPayment == null
+                    ? null
+                    : () => onCapitalPayment!(e.loan),
               ),
           ],
         ],
@@ -185,8 +191,14 @@ class _LoanCard extends StatelessWidget {
   final LoanListEntry entry;
   final VoidCallback onTap;
   final VoidCallback? onDelete;
+  final VoidCallback? onCapitalPayment;
 
-  const _LoanCard({required this.entry, required this.onTap, this.onDelete});
+  const _LoanCard({
+    required this.entry,
+    required this.onTap,
+    this.onDelete,
+    this.onCapitalPayment,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -231,6 +243,8 @@ class _LoanCard extends StatelessWidget {
                     onSelected: (v) {
                       if (v == 'edit') {
                         context.push('/loans/${loan.id}/edit');
+                      } else if (v == 'capital') {
+                        onCapitalPayment?.call();
                       } else if (v == 'delete') {
                         onDelete?.call();
                       }
@@ -243,6 +257,15 @@ class _LoanCard extends StatelessWidget {
                           title: Text(
                             tr(context, 'Editar préstamo', 'Edit loan'),
                           ),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'capital',
+                        child: ListTile(
+                          leading: const Icon(Icons.savings_outlined),
+                          title: Text(l10n.loansCapitalPayment),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -366,8 +389,40 @@ class LoansScreen extends ConsumerWidget {
         onNew: () => context.push('/loans/new'),
         onOpen: (id) => context.push('/loans/$id'),
         onDelete: (id) => _deleteLoan(context, ref, id),
+        onCapitalPayment: (loan) => _addCapitalPayment(context, ref, loan),
       ),
     );
+  }
+
+  Future<void> _addCapitalPayment(
+    BuildContext context,
+    WidgetRef ref,
+    Loan loan,
+  ) async {
+    final payment = await showModalBottomSheet<LoanPayment>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => LoanCapitalPaymentSheet(loan: loan),
+    );
+    if (payment == null) return;
+    final repo = await ref.read(loanPaymentRepoProvider.future);
+    await repo.upsert(payment);
+    final settingsRepo = await ref.read(settingsRepoProvider.future);
+    final settings = await settingsRepo.get();
+    if (settings.loanPaymentsToConsumo ?? false) {
+      final isar = await ref.read(isarProvider.future);
+      await LoanPaymentMirror.sync(isar, payment);
+      ref.invalidate(dashboardProvider);
+    }
+    ref.invalidate(loansListProvider);
+    ref.invalidate(loansDebtProvider);
+    ref.invalidate(loanDetailProvider(loan.id));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).loansCapitalSaved)),
+      );
+    }
   }
 
   Future<void> _deleteLoan(BuildContext context, WidgetRef ref, int id) async {

@@ -89,4 +89,37 @@ void main() {
     expect(withAbono.saldoActual < base.saldoActual, isTrue);
     expect(withAbono.pctPagadoInt > base.pctPagadoInt, isTrue);
   });
+
+  test(
+    'originación: un abono de HOY (entre cuotas) ya reduce el saldo actual',
+    () {
+      final loan =
+          Loan(
+              nombre: 'O',
+              principalBps: bps('200000.00'),
+              diaPago: 1,
+              baseAnual: 360,
+              convencion: Convencion.conv30360,
+              modo: ModoPrestamo.calc,
+            )
+            ..id = 1
+            ..fechaEmision = DateTime(2022, 12, 1);
+      final base = LoanListEntry.from(loan, conds, const []);
+      // Dated "today" (mid-month, before the next cuota): the schedule folds it
+      // into the next (future) cuota, but the CURRENT balance must drop now.
+      final abono = LoanPayment(
+        loanId: 1,
+        fecha: DateTime.now(),
+        zAbonoCapitalBps: bps('20000.00'),
+      );
+      final withAbono = LoanListEntry.from(loan, conds, [abono]);
+      final drop = base.saldoActual - withAbono.saldoActual;
+      expect(
+        drop >= dec('19999.00'),
+        isTrue,
+        reason: 'saldo actual debe bajar ~el abono; cayó $drop',
+      );
+      expect(withAbono.pctPagadoInt > base.pctPagadoInt, isTrue);
+    },
+  );
 }

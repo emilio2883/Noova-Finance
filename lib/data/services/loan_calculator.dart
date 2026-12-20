@@ -426,7 +426,18 @@ class LoanCalculator {
       }
     }
 
-    return _toPlan(loan, conds, rows, liquidado, negAmort, reached1500);
+    final abonosHoy = capitalAbonos
+        .where((p) => !p.fecha.isAfter(DateTime.now()))
+        .fold(Decimal.zero, (a, p) => a + _fromBps(p.abonoCapitalBps));
+    return _toPlan(
+      loan,
+      conds,
+      rows,
+      liquidado,
+      negAmort,
+      reached1500,
+      abonosHoy,
+    );
   }
 
   /// Smallest monthly extra that makes the projected portion pay off on or
@@ -519,6 +530,7 @@ class LoanCalculator {
     bool liquidado,
     bool negAmort,
     bool reached1500,
+    Decimal abonosHoy,
   ) {
     var interesTotal = Decimal.zero;
     var capitalTotal = Decimal.zero;
@@ -545,13 +557,25 @@ class LoanCalculator {
     var capitalPagado = Decimal.zero;
     var totalPagadoHoy = Decimal.zero;
     var saldoHoy = saldoInicial;
+    var abonoEnFilasHoy = Decimal.zero;
     for (final r in rows) {
       if (!r.fecha.isAfter(today)) {
         interesPagado += r.interes;
         capitalPagado += r.capital;
         totalPagadoHoy += r.totalPagado;
+        abonoEnFilasHoy += r.abonoCapital;
         saldoHoy = r.saldo;
       }
+    }
+    // Abonos already made (dated on/before today) that the schedule folded
+    // into a FUTURE cuota row must still reduce the current balance and
+    // progress today (e.g. an abono made mid-month before the next cuota).
+    final abonosPendientes = abonosHoy - abonoEnFilasHoy;
+    if (abonosPendientes > Decimal.zero) {
+      saldoHoy -= abonosPendientes;
+      if (saldoHoy < Decimal.zero) saldoHoy = Decimal.zero;
+      capitalPagado += abonosPendientes;
+      totalPagadoHoy += abonosPendientes;
     }
 
     final fechaLiquidacion = liquidado && rows.isNotEmpty

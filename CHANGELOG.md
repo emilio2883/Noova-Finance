@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.7] - 2026-12-19
+
+### Préstamos
+- **Fix: la tarjeta del préstamo refleja el abono.** En préstamos con inicio en "saldo actual", la tarjeta mostraba un saldo congelado (el valor guardado) y no descontaba los abonos a capital, aunque el detalle sí. Ahora el **valor actual** y la **barra de % pagado** descuentan los abonos ya efectivos (con fecha hasta hoy), quedando consistentes con el detalle y la deuda consolidada. Un abono con fecha futura no altera el saldo actual hasta su fecha.
+
 ## [2.1.6] - 2026-12-19
 
 ### Préstamos

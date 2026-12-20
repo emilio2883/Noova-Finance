@@ -22,8 +22,10 @@ class CategoryRepository {
             .and()
             .isGroupEqualTo(true)
             .findFirst();
-        existing ??=
-            await _isar.categorys.filter().nameEqualTo(d.name).findFirst();
+        existing ??= await _isar.categorys
+            .filter()
+            .nameEqualTo(d.name)
+            .findFirst();
         final cat = existing ?? Category(name: d.name, type: d.type);
         cat
           ..name = d.name
@@ -48,8 +50,10 @@ class CategoryRepository {
               .importKeyEqualTo(d.importKey!)
               .findFirst();
         }
-        existing ??=
-            await _isar.categorys.filter().nameEqualTo(d.name).findFirst();
+        existing ??= await _isar.categorys
+            .filter()
+            .nameEqualTo(d.name)
+            .findFirst();
         final cat = existing ?? Category(name: d.name, type: d.type);
         cat
           ..name = d.name
@@ -97,74 +101,74 @@ class CategoryRepository {
             (
               name: 'Income',
               type: TransactionType.income,
-              children: ['Salary', 'Other income']
+              children: ['Salary', 'Other income'],
             ),
             (
               name: 'Food',
               type: TransactionType.expense,
-              children: ['Groceries', 'Dining']
+              children: ['Groceries', 'Dining'],
             ),
             (
               name: 'Transport',
               type: TransactionType.expense,
-              children: ['Fuel', 'Public transport']
+              children: ['Fuel', 'Public transport'],
             ),
             (
               name: 'Home',
               type: TransactionType.expense,
-              children: ['Rent', 'Utilities']
+              children: ['Rent', 'Utilities'],
             ),
             (
               name: 'Health',
               type: TransactionType.expense,
-              children: ['Pharmacy', 'Doctor']
+              children: ['Pharmacy', 'Doctor'],
             ),
             (
               name: 'Leisure',
               type: TransactionType.expense,
-              children: ['Entertainment', 'Travel']
+              children: ['Entertainment', 'Travel'],
             ),
             (
               name: 'Other',
               type: TransactionType.expense,
-              children: ['General expenses']
+              children: ['General expenses'],
             ),
           ]
         : <({String name, TransactionType type, List<String> children})>[
             (
               name: 'Ingresos',
               type: TransactionType.income,
-              children: ['Salario', 'Otros ingresos']
+              children: ['Salario', 'Otros ingresos'],
             ),
             (
               name: 'Alimentos',
               type: TransactionType.expense,
-              children: ['Supermercado', 'Restaurante']
+              children: ['Supermercado', 'Restaurante'],
             ),
             (
               name: 'Transporte',
               type: TransactionType.expense,
-              children: ['Gasolina', 'Transporte público']
+              children: ['Gasolina', 'Transporte público'],
             ),
             (
               name: 'Hogar',
               type: TransactionType.expense,
-              children: ['Alquiler', 'Servicios']
+              children: ['Alquiler', 'Servicios'],
             ),
             (
               name: 'Salud',
               type: TransactionType.expense,
-              children: ['Farmacia', 'Médico']
+              children: ['Farmacia', 'Médico'],
             ),
             (
               name: 'Ocio',
               type: TransactionType.expense,
-              children: ['Entretenimiento', 'Viajes']
+              children: ['Entretenimiento', 'Viajes'],
             ),
             (
               name: 'Otros',
               type: TransactionType.expense,
-              children: ['Gastos generales']
+              children: ['Gastos generales'],
             ),
           ];
     await _isar.writeTxn(() async {
@@ -214,9 +218,25 @@ class CategoryRepository {
   Future<List<Category>> getAll() =>
       _isar.categorys.where().sortByOrder().findAll();
 
+  /// Favorites first, then alphabetical (accent/case-insensitive) so pickers
+  /// are easy to scan; `order` only breaks ties with identical names.
+  static String _foldName(String s) {
+    const from = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+    const to = 'aaaaaeeeeiiiiooooouuuunc';
+    final lower = s.toLowerCase();
+    final buf = StringBuffer();
+    for (final ch in lower.split('')) {
+      final i = from.indexOf(ch);
+      buf.write(i >= 0 ? to[i] : ch);
+    }
+    return buf.toString();
+  }
+
   void _sortFavFirst(List<Category> list) {
     list.sort((a, b) {
       if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
+      final c = _foldName(a.name).compareTo(_foldName(b.name));
+      if (c != 0) return c;
       return a.order.compareTo(b.order);
     });
   }
@@ -286,8 +306,11 @@ class CategoryRepository {
   /// re-parenting it. Also migrates ALL transactions of the affected
   /// categories to the new type — so the change applies to every period
   /// (quincenas, meses y años).
-  Future<void> changeType(Category c, TransactionType newType,
-      {int? parentId}) async {
+  Future<void> changeType(
+    Category c,
+    TransactionType newType, {
+    int? parentId,
+  }) async {
     final ids = await getSelfAndDescendantIds(c.id);
     await _isar.writeTxn(() async {
       final cats = <Category>[];
@@ -301,8 +324,9 @@ class CategoryRepository {
       await _isar.categorys.putAll(cats);
 
       final allTxns = await _isar.transactions.where().findAll();
-      final affected =
-          allTxns.where((t) => ids.contains(t.categoryId)).toList();
+      final affected = allTxns
+          .where((t) => ids.contains(t.categoryId))
+          .toList();
       for (final t in affected) {
         t.type = newType;
       }

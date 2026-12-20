@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.10] - 2026-12-20
+
+### Categorías
+- **Selector de categoría con buscador (spec 034).** Al registrar un gasto la categoría se elige en una hoja con **búsqueda** instantánea (insensible a mayúsculas/acentos, busca también por el grupo), **favoritas primero y luego alfabético**, mostrando "Grupo › Subcategoría", **Recientes** y una **estrella** para marcar/desmarcar favoritas. Pensado para muchas categorías: encontrar y elegir es mucho más rápido.
+
 ## [2.1.9] - 2026-12-20
 
 ### Capturas / Notificaciones

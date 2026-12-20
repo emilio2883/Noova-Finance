@@ -264,34 +264,87 @@ void main() {
 
   // -------- Abono extraordinario a capital --------
   group('Abono a capital', () {
-    test('reduce el saldo y se expone en la fila y el total', () {
+    test(
+      'sin cuotas reales: el abono se aplica en su fecha, no como 1er pago',
+      () {
+        final loan = Loan(
+          principalBps: bps('10000.00'),
+          diaPago: 1,
+          baseAnual: 360,
+          convencion: Convencion.conv30360,
+          modo: ModoPrestamo.real,
+        )..fechaEmision = DateTime(2024, 1, 1);
+        final conds = [
+          ConditionSegment(
+            loanId: 1,
+            fechaInicio: DateTime(2024, 1, 1),
+            tasaBps: 0,
+            cuotaBps: bps('1000.00'),
+            seguroBps: 0,
+          ),
+        ];
+        final payment = LoanPayment(
+          loanId: 1,
+          fecha: DateTime(2024, 2, 1),
+          zAbonoCapitalBps: bps('2000.00'),
+        );
+        final plan = LoanCalculator.build(loan, conds, pagos: [payment]);
+        // The abono is folded into the projected Feb row (issue Jan 1 → first
+        // cuota Feb 1): normal cuota capital (1000) + abono (2000).
+        expect(plan.rows.first.real, isFalse);
+        expect(plan.rows.first.abonoCapital, d('2000.00'));
+        expect(plan.rows.first.capital, d('3000.00'));
+        expect(plan.rows.first.saldo, d('7000.00'));
+        expect(plan.abonoCapitalTotal, d('2000.00'));
+      },
+    );
+
+    test('abono en marzo conserva las cuotas de enero y febrero', () {
       final loan = Loan(
-        principalBps: bps('10000.00'),
+        principalBps: bps('200000.00'),
         diaPago: 1,
         baseAnual: 360,
         convencion: Convencion.conv30360,
-        modo: ModoPrestamo.real,
-      )..fechaEmision = DateTime(2024, 1, 1);
+        modo: ModoPrestamo.calc,
+      )..fechaEmision = DateTime(2022, 12, 1);
       final conds = [
         ConditionSegment(
           loanId: 1,
-          fechaInicio: DateTime(2024, 1, 1),
-          tasaBps: 0,
-          cuotaBps: bps('1000.00'),
-          seguroBps: 0,
+          fechaInicio: DateTime(2022, 12, 1),
+          tasaBps: 750,
+          cuotaBps: bps('1631.19'),
+          seguroBps: bps('20.00'),
         ),
       ];
-      final payment = LoanPayment(
+      final baseline = LoanCalculator.build(loan, conds);
+      final abono = LoanPayment(
         loanId: 1,
-        fecha: DateTime(2024, 2, 1),
-        zAbonoCapitalBps: bps('2000.00'),
+        fecha: DateTime(2023, 3, 1),
+        zAbonoCapitalBps: bps('20000.00'),
       );
-      final plan = LoanCalculator.build(loan, conds, pagos: [payment]);
-      expect(plan.rows.first.real, isTrue);
-      expect(plan.rows.first.abonoCapital, d('2000.00'));
-      expect(plan.rows.first.capital, d('2000.00'));
-      expect(plan.rows.first.saldo, d('8000.00'));
-      expect(plan.abonoCapitalTotal, d('2000.00'));
+      final withAbono = LoanCalculator.build(loan, conds, pagos: [abono]);
+
+      // January (row 0) and February (row 1) are identical to no-abono plan.
+      expect(baseline.rows[0].fecha, DateTime(2023, 1, 1));
+      expect(baseline.rows[1].fecha, DateTime(2023, 2, 1));
+      expect(withAbono.rows[0].interes, baseline.rows[0].interes);
+      expect(withAbono.rows[0].capital, baseline.rows[0].capital);
+      expect(withAbono.rows[0].saldo, baseline.rows[0].saldo);
+      expect(withAbono.rows[1].interes, baseline.rows[1].interes);
+      expect(withAbono.rows[1].capital, baseline.rows[1].capital);
+      expect(withAbono.rows[1].saldo, baseline.rows[1].saldo);
+      // January/February carry no abono.
+      expect(withAbono.rows[0].abonoCapital, Decimal.zero);
+      expect(withAbono.rows[1].abonoCapital, Decimal.zero);
+
+      // March (row 2) applies the abono, lowers the balance and, from there,
+      // the loan pays off sooner (fewer rows / less total interest).
+      expect(withAbono.rows[2].fecha, DateTime(2023, 3, 1));
+      expect(withAbono.rows[2].abonoCapital, d('20000.00'));
+      expect(withAbono.rows[2].saldo < baseline.rows[2].saldo, isTrue);
+      expect(withAbono.rows.length < baseline.rows.length, isTrue);
+      expect(withAbono.interesTotal < baseline.interesTotal, isTrue);
+      expect(withAbono.abonoCapitalTotal, d('20000.00'));
     });
   });
 

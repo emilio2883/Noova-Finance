@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.6] - 2026-12-19
+
+### Préstamos
+- **Fix: el abono a capital respeta su fecha.** Antes, un abono con fecha posterior se tomaba como el primer pago y eliminaba las cuotas anteriores (p. ej. un abono en marzo borraba enero y febrero). Ahora el cronograma se proyecta normal y el abono se aplica **en su fecha**: las cuotas previas se mantienen intactas, el saldo baja en el mes del abono y de ahí en adelante se recalculan interés y cuotas.
+
 ## [2.1.5] - 2026-12-19
 
 ### Préstamos

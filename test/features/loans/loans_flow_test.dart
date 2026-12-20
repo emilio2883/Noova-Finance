@@ -343,6 +343,7 @@ void main() {
         'Capital',
         'Total Pagado',
         'Saldo',
+        'Abono a capital',
       ];
       final bytes = const LoanExcelExporter().buildWorkbookBytes(
         loan,

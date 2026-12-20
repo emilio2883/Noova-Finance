@@ -52,6 +52,11 @@ const LoanPaymentSchema = CollectionSchema(
       name: r'seguroBps',
       type: IsarType.long,
     ),
+    r'zAbonoCapitalBps': PropertySchema(
+      id: 10,
+      name: r'zAbonoCapitalBps',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _loanPaymentEstimateSize,
@@ -128,6 +133,7 @@ void _loanPaymentSerialize(
   writer.writeString(offsets[7], object.origen.name);
   writer.writeLong(offsets[8], object.recurringRuleId);
   writer.writeLong(offsets[9], object.seguroBps);
+  writer.writeLong(offsets[10], object.zAbonoCapitalBps);
 }
 
 LoanPayment _loanPaymentDeserialize(
@@ -149,6 +155,7 @@ LoanPayment _loanPaymentDeserialize(
         OrigenPago.manual,
     recurringRuleId: reader.readLongOrNull(offsets[8]),
     seguroBps: reader.readLongOrNull(offsets[9]) ?? 0,
+    zAbonoCapitalBps: reader.readLongOrNull(offsets[10]) ?? 0,
   );
   object.id = id;
   return object;
@@ -182,6 +189,8 @@ P _loanPaymentDeserializeProp<P>(
     case 8:
       return (reader.readLongOrNull(offset)) as P;
     case 9:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 10:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1315,6 +1324,61 @@ extension LoanPaymentQueryFilter
       );
     });
   }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterFilterCondition>
+  zAbonoCapitalBpsEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'zAbonoCapitalBps', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterFilterCondition>
+  zAbonoCapitalBpsGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'zAbonoCapitalBps',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterFilterCondition>
+  zAbonoCapitalBpsLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'zAbonoCapitalBps',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterFilterCondition>
+  zAbonoCapitalBpsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'zAbonoCapitalBps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension LoanPaymentQueryObject
@@ -1444,6 +1508,20 @@ extension LoanPaymentQuerySortBy
   QueryBuilder<LoanPayment, LoanPayment, QAfterSortBy> sortBySeguroBpsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seguroBps', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterSortBy>
+  sortByZAbonoCapitalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAbonoCapitalBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterSortBy>
+  sortByZAbonoCapitalBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAbonoCapitalBps', Sort.desc);
     });
   }
 }
@@ -1583,6 +1661,20 @@ extension LoanPaymentQuerySortThenBy
       return query.addSortBy(r'seguroBps', Sort.desc);
     });
   }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterSortBy>
+  thenByZAbonoCapitalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAbonoCapitalBps', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QAfterSortBy>
+  thenByZAbonoCapitalBpsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'zAbonoCapitalBps', Sort.desc);
+    });
+  }
 }
 
 extension LoanPaymentQueryWhereDistinct
@@ -1649,6 +1741,13 @@ extension LoanPaymentQueryWhereDistinct
   QueryBuilder<LoanPayment, LoanPayment, QDistinct> distinctBySeguroBps() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'seguroBps');
+    });
+  }
+
+  QueryBuilder<LoanPayment, LoanPayment, QDistinct>
+  distinctByZAbonoCapitalBps() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'zAbonoCapitalBps');
     });
   }
 }
@@ -1718,6 +1817,12 @@ extension LoanPaymentQueryProperty
   QueryBuilder<LoanPayment, int, QQueryOperations> seguroBpsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'seguroBps');
+    });
+  }
+
+  QueryBuilder<LoanPayment, int, QQueryOperations> zAbonoCapitalBpsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'zAbonoCapitalBps');
     });
   }
 }

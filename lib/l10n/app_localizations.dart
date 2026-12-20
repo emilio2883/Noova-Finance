@@ -4733,6 +4733,48 @@ abstract class AppLocalizations {
   /// **'Saldo'**
   String get loansColSaldo;
 
+  /// No description provided for @loansColAbonoCapital.
+  ///
+  /// In es, this message translates to:
+  /// **'Abono a capital'**
+  String get loansColAbonoCapital;
+
+  /// No description provided for @loansCapitalPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a capital'**
+  String get loansCapitalPayment;
+
+  /// No description provided for @loansCapitalPaymentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a capital'**
+  String get loansCapitalPaymentTitle;
+
+  /// No description provided for @loansCapitalPaymentSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Abono extraordinario directo al capital del préstamo.'**
+  String get loansCapitalPaymentSub;
+
+  /// No description provided for @loansCapitalAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto del abono'**
+  String get loansCapitalAmount;
+
+  /// No description provided for @loansCapitalDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del abono'**
+  String get loansCapitalDate;
+
+  /// No description provided for @loansCapitalSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a capital registrado'**
+  String get loansCapitalSaved;
+
   /// No description provided for @loansExport.
   ///
   /// In es, this message translates to:

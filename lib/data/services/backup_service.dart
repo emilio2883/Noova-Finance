@@ -111,7 +111,7 @@ class BackupService {
             'recurringRuleId': t.recurringRuleId,
             'importHash': t.importHash,
             'createdAt': _d(t.createdAt),
-          }
+          },
       ],
       'categories': [
         for (final c in cats)
@@ -126,7 +126,7 @@ class BackupService {
             'importKey': c.importKey,
             'parentId': c.parentId,
             'isGroup': c.isGroup,
-          }
+          },
       ],
       'budgets': [
         for (final b in budgets)
@@ -138,7 +138,7 @@ class BackupService {
             'period': b.period.name,
             'isActive': b.isActive,
             'createdAt': _d(b.createdAt),
-          }
+          },
       ],
       'recurringRules': [
         for (final r in rules)
@@ -156,7 +156,7 @@ class BackupService {
             'label': r.label,
             'isSubscription': r.isSubscription,
             'reminderDaysBefore': r.reminderDaysBefore,
-          }
+          },
       ],
       'savingsGoals': [
         for (final g in goals)
@@ -174,7 +174,7 @@ class BackupService {
             'period': g.period.name,
             'lastAutoMonth': g.lastAutoMonth,
             'createdAt': _d(g.createdAt),
-          }
+          },
       ],
       'savingsContributions': [
         for (final c in contribs)
@@ -184,7 +184,7 @@ class BackupService {
             'amountBps': c.amountBps,
             'date': _d(c.date),
             'createdAt': _d(c.createdAt),
-          }
+          },
       ],
       'holdings': [
         for (final h in holdings)
@@ -204,7 +204,7 @@ class BackupService {
             'manualValueBps': h.manualValueBps,
             'manualUpdatedAt': _d(h.manualUpdatedAt),
             'investedBps': h.investedBps,
-          }
+          },
       ],
       'holdingContributions': [
         for (final c in holdingContribs)
@@ -215,7 +215,7 @@ class BackupService {
             'amountBps': c.amountBps,
             'unitsBps': c.unitsBps,
             'navBps': c.navBps,
-          }
+          },
       ],
       'priceSnapshots': [
         for (final p in snapshots)
@@ -226,7 +226,7 @@ class BackupService {
             'changePctBps': p.changePctBps,
             'currency': p.currency,
             'asOf': _d(p.asOf),
-          }
+          },
       ],
       'investmentLots': [
         for (final l in lots)
@@ -242,7 +242,7 @@ class BackupService {
             'origin': l.origin,
             'createdAt': _d(l.createdAt),
             'remainingQtyBps': l.remainingQtyBps,
-          }
+          },
       ],
       'importRecords': [
         for (final r in imports)
@@ -252,7 +252,7 @@ class BackupService {
             'importedAt': _d(r.importedAt),
             'imported': r.imported,
             'skipped': r.skipped,
-          }
+          },
       ],
       'loans': [
         for (final l in loanList)
@@ -276,7 +276,7 @@ class BackupService {
             'estado': l.estado.name,
             'notas': l.notas,
             'createdAt': _d(l.createdAt),
-          }
+          },
       ],
       'conditionSegments': [
         for (final s in segments)
@@ -290,7 +290,7 @@ class BackupService {
             'seguroBps': s.seguroBps,
             'comisionBps': s.comisionBps,
             'feciBps': s.feciBps,
-          }
+          },
       ],
       'loanPayments': [
         for (final p in payments)
@@ -303,10 +303,11 @@ class BackupService {
             'feciBps': p.feciBps,
             'seguroBps': p.seguroBps,
             'comisionBps': p.comisionBps,
+            'abonoCapitalBps': p.abonoCapitalBps,
             'origen': p.origen.name,
             'recurringRuleId': p.recurringRuleId,
             'importHash': p.importHash,
-          }
+          },
       ],
       'strategies': [
         for (final s in strategies)
@@ -318,7 +319,7 @@ class BackupService {
             'paramsJson': s.paramsJson,
             'impactoResumen': s.impactoResumen,
             'createdAt': _d(s.createdAt),
-          }
+          },
       ],
       'retirementProfiles': [
         for (final p in retProfiles)
@@ -339,7 +340,7 @@ class BackupService {
             'isActive': p.isActive,
             'createdAt': _d(p.createdAt),
             'updatedAt': _d(p.updatedAt),
-          }
+          },
       ],
       'retirementProducts': [
         for (final p in retProducts)
@@ -363,7 +364,7 @@ class BackupService {
             'fuenteUrl': p.fuenteUrl,
             'actualizadoEl': _d(p.actualizadoEl),
             'activo': p.activo,
-          }
+          },
       ],
       'retirementScenarios': [
         for (final s in retScenarios)
@@ -380,7 +381,7 @@ class BackupService {
             'replacementBps': s.replacementBps,
             'readiness': s.readiness,
             'createdAt': _d(s.createdAt),
-          }
+          },
       ],
       'retirementHoldings': [
         for (final h in retHoldings)
@@ -393,7 +394,7 @@ class BackupService {
             'fechaInicio': _d(h.fechaInicio),
             'aporteRecurrenteBps': h.aporteRecurrenteBps,
             'notas': h.notas,
-          }
+          },
       ],
       'settings': settings == null
           ? null
@@ -556,14 +557,14 @@ class BackupService {
           taxDocumentType: m['taxDocumentType'] as String?,
           recurringRuleId: m['recurringRuleId'] as int?,
           importHash: m['importHash'] as String?,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final cats = <Category>[
       for (final m in (data['categories'] as List? ?? []))
         (Category(
             name: m['name'] as String,
-            type: _type(m['type'] as String? ?? 'expense'))
+            type: _type(m['type'] as String? ?? 'expense'),
+          )
           ..id = m['id'] as int
           ..isVariable = m['isVariable'] as bool? ?? false
           ..isRecurring = m['isRecurring'] as bool? ?? false
@@ -571,7 +572,7 @@ class BackupService {
           ..order = m['order'] as int? ?? 0
           ..importKey = m['importKey'] as String?
           ..parentId = m['parentId'] as int?
-          ..isGroup = m['isGroup'] as bool? ?? false)
+          ..isGroup = m['isGroup'] as bool? ?? false),
     ];
     final budgets = <Budget>[
       for (final m in (data['budgets'] as List? ?? []))
@@ -581,8 +582,7 @@ class BackupService {
           alertThreshold: m['alertThreshold'] as int? ?? 80,
           period: _budgetPeriod(m['period'] as String?),
           isActive: m['isActive'] as bool? ?? true,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final rules = <RecurringRule>[
       for (final m in (data['recurringRules'] as List? ?? []))
@@ -599,8 +599,7 @@ class BackupService {
           label: m['label'] as String?,
           isSubscription: m['isSubscription'] as bool? ?? false,
           reminderDaysBefore: m['reminderDaysBefore'] as int? ?? 0,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final goals = <SavingsGoal>[
       for (final m in (data['savingsGoals'] as List? ?? []))
@@ -616,8 +615,7 @@ class BackupService {
           isRecurring: m['isRecurring'] as bool? ?? false,
           period: _goalPeriod(m['period'] as String?),
           lastAutoMonth: m['lastAutoMonth'] as int? ?? 0,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final contribs = <SavingsContribution>[
       for (final m in (data['savingsContributions'] as List? ?? []))
@@ -625,66 +623,65 @@ class BackupService {
           goalId: m['goalId'] as int,
           amountBps: m['amountBps'] as int,
           date: _pd(m['date']) ?? DateTime.now(),
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final holdings = <Holding>[
       for (final m in (data['holdings'] as List? ?? []))
         (Holding(
-          ticker: m['ticker'] as String? ?? '',
-          name: m['name'] as String? ?? '',
-          assetClass: m['assetClass'] as String? ?? 'Acciones',
-          quantityBps: m['quantityBps'] as int? ?? 0,
-          avgCostBps: m['avgCostBps'] as int? ?? 0,
-          currency: m['currency'] as String? ?? 'USD',
-          broker: m['broker'] as String?,
-          valuationMode: m['valuationMode'] as String? ?? 'market',
-          navBps: m['navBps'] as int? ?? 0,
-          navUpdatedAt: _pd(m['navUpdatedAt']),
-          manualValueBps: m['manualValueBps'] as int? ?? 0,
-          manualUpdatedAt: _pd(m['manualUpdatedAt']),
-          investedBps: m['investedBps'] as int? ?? 0,
-        ))
+            ticker: m['ticker'] as String? ?? '',
+            name: m['name'] as String? ?? '',
+            assetClass: m['assetClass'] as String? ?? 'Acciones',
+            quantityBps: m['quantityBps'] as int? ?? 0,
+            avgCostBps: m['avgCostBps'] as int? ?? 0,
+            currency: m['currency'] as String? ?? 'USD',
+            broker: m['broker'] as String?,
+            valuationMode: m['valuationMode'] as String? ?? 'market',
+            navBps: m['navBps'] as int? ?? 0,
+            navUpdatedAt: _pd(m['navUpdatedAt']),
+            manualValueBps: m['manualValueBps'] as int? ?? 0,
+            manualUpdatedAt: _pd(m['manualUpdatedAt']),
+            investedBps: m['investedBps'] as int? ?? 0,
+          ))
           ..id = m['id'] as int
-          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now(),
     ];
     final holdingContribs = <HoldingContribution>[
       for (final m in (data['holdingContributions'] as List? ?? []))
         (HoldingContribution(
-          holdingId: m['holdingId'] as int? ?? 0,
-          amountBps: m['amountBps'] as int? ?? 0,
-          unitsBps: m['unitsBps'] as int? ?? 0,
-          navBps: m['navBps'] as int? ?? 0,
-        ))
+            holdingId: m['holdingId'] as int? ?? 0,
+            amountBps: m['amountBps'] as int? ?? 0,
+            unitsBps: m['unitsBps'] as int? ?? 0,
+            navBps: m['navBps'] as int? ?? 0,
+          ))
           ..id = m['id'] as int
-          ..date = _pd(m['date']) ?? DateTime.now()
+          ..date = _pd(m['date']) ?? DateTime.now(),
     ];
     final lots = <InvestmentLot>[
       for (final m in (data['investmentLots'] as List? ?? []))
         (InvestmentLot(
-          holdingId: m['holdingId'] as int? ?? 0,
-          ticker: m['ticker'] as String? ?? '',
-          quantityBps: m['quantityBps'] as int? ?? 0,
-          pricePerShareBps: m['pricePerShareBps'] as int? ?? 0,
-          commissionBps: m['commissionBps'] as int? ?? 0,
-          currency: m['currency'] as String? ?? 'USD',
-          origin: m['origin'] as String? ?? 'manual',
-          remainingQtyBps: m['remainingQtyBps'] as int? ?? 0,
-        ))
+            holdingId: m['holdingId'] as int? ?? 0,
+            ticker: m['ticker'] as String? ?? '',
+            quantityBps: m['quantityBps'] as int? ?? 0,
+            pricePerShareBps: m['pricePerShareBps'] as int? ?? 0,
+            commissionBps: m['commissionBps'] as int? ?? 0,
+            currency: m['currency'] as String? ?? 'USD',
+            origin: m['origin'] as String? ?? 'manual',
+            remainingQtyBps: m['remainingQtyBps'] as int? ?? 0,
+          ))
           ..id = m['id'] as int
           ..purchaseDate = _pd(m['purchaseDate']) ?? DateTime.now()
-          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now(),
     ];
     final snapshots = <PriceSnapshot>[
       for (final m in (data['priceSnapshots'] as List? ?? []))
         (PriceSnapshot(
-          ticker: m['ticker'] as String? ?? '',
-          priceBps: m['priceBps'] as int? ?? 0,
-          changePctBps: m['changePctBps'] as int? ?? 0,
-          currency: m['currency'] as String? ?? 'USD',
-        ))
+            ticker: m['ticker'] as String? ?? '',
+            priceBps: m['priceBps'] as int? ?? 0,
+            changePctBps: m['changePctBps'] as int? ?? 0,
+            currency: m['currency'] as String? ?? 'USD',
+          ))
           ..id = m['id'] as int
-          ..asOf = _pd(m['asOf']) ?? DateTime.now()
+          ..asOf = _pd(m['asOf']) ?? DateTime.now(),
     ];
     final imports = <ImportRecord>[
       for (final m in (data['importRecords'] as List? ?? []))
@@ -693,32 +690,31 @@ class BackupService {
           importedAt: _pd(m['importedAt']) ?? DateTime.now(),
           imported: m['imported'] as int? ?? 0,
           skipped: m['skipped'] as int? ?? 0,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final loans = <Loan>[
       for (final m in (data['loans'] as List? ?? []))
         (Loan(
-          nombre: m['nombre'] as String? ?? '',
-          banco: m['banco'] as String?,
-          principalBps: m['principalBps'] as int? ?? 0,
-          diaPago: m['diaPago'] as int? ?? 1,
-          baseAnual: m['baseAnual'] as int? ?? 360,
-          convencion: _convencion(m['convencion'] as String?),
-          modo: _modo(m['modo'] as String?),
-          saldoInicialBps: m['saldoInicialBps'] as int?,
-          ajusteInicialBps: m['ajusteInicialBps'] as int? ?? 0,
-          feciBps: m['feciBps'] as int? ?? 0,
-          moneda: m['moneda'] as String? ?? 'USD',
-          estado: _estadoPrestamo(m['estado'] as String?),
-          notas: m['notas'] as String?,
-        ))
+            nombre: m['nombre'] as String? ?? '',
+            banco: m['banco'] as String?,
+            principalBps: m['principalBps'] as int? ?? 0,
+            diaPago: m['diaPago'] as int? ?? 1,
+            baseAnual: m['baseAnual'] as int? ?? 360,
+            convencion: _convencion(m['convencion'] as String?),
+            modo: _modo(m['modo'] as String?),
+            saldoInicialBps: m['saldoInicialBps'] as int?,
+            ajusteInicialBps: m['ajusteInicialBps'] as int? ?? 0,
+            feciBps: m['feciBps'] as int? ?? 0,
+            moneda: m['moneda'] as String? ?? 'USD',
+            estado: _estadoPrestamo(m['estado'] as String?),
+            notas: m['notas'] as String?,
+          ))
           ..id = m['id'] as int
           ..fechaEmision = _pd(m['fechaEmision']) ?? DateTime.now()
           ..fechaCulminacion = _pd(m['fechaCulminacion'])
           ..saldoBancoBps = m['saldoBancoBps'] as int?
           ..saldoBancoFecha = _pd(m['saldoBancoFecha'])
-          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now(),
     ];
     final segments = <ConditionSegment>[
       for (final m in (data['conditionSegments'] as List? ?? []))
@@ -731,8 +727,7 @@ class BackupService {
           seguroBps: m['seguroBps'] as int? ?? 0,
           comisionBps: m['comisionBps'] as int? ?? 0,
           feciBps: m['feciBps'] as int? ?? 0,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final payments = <LoanPayment>[
       for (final m in (data['loanPayments'] as List? ?? []))
@@ -744,68 +739,68 @@ class BackupService {
           feciBps: m['feciBps'] as int? ?? 0,
           seguroBps: m['seguroBps'] as int? ?? 0,
           comisionBps: m['comisionBps'] as int? ?? 0,
+          zAbonoCapitalBps: m['abonoCapitalBps'] as int? ?? 0,
           origen: _origenPago(m['origen'] as String?),
           recurringRuleId: m['recurringRuleId'] as int?,
           importHash: m['importHash'] as String?,
-        ))
-          ..id = m['id'] as int
+        ))..id = m['id'] as int,
     ];
     final strategies = <Strategy>[
       for (final m in (data['strategies'] as List? ?? []))
         (Strategy(
-          loanId: m['loanId'] as int? ?? 0,
-          nombre: m['nombre'] as String? ?? '',
-          tipo: _tipoEstrategia(m['tipo'] as String?),
-          paramsJson: m['paramsJson'] as String? ?? '{}',
-          impactoResumen: m['impactoResumen'] as String?,
-        ))
+            loanId: m['loanId'] as int? ?? 0,
+            nombre: m['nombre'] as String? ?? '',
+            tipo: _tipoEstrategia(m['tipo'] as String?),
+            paramsJson: m['paramsJson'] as String? ?? '{}',
+            impactoResumen: m['impactoResumen'] as String?,
+          ))
           ..id = m['id'] as int
-          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now(),
     ];
     final retProfiles = <RetirementProfile>[
       for (final m in (data['retirementProfiles'] as List? ?? []))
         (RetirementProfile(
-          nombre: m['nombre'] as String?,
-          edadActual: m['edadActual'] as int? ?? 35,
-          edadRetiro: m['edadRetiro'] as int? ?? 65,
-          ingresoMensualBps: m['ingresoMensualBps'] as int? ?? 0,
-          ahorroActualBps: m['ahorroActualBps'] as int? ?? 0,
-          aporteMensualBps: m['aporteMensualBps'] as int? ?? 0,
-          rendimientoBps: m['rendimientoBps'] as int? ?? 650,
-          comisionBps: m['comisionBps'] as int? ?? 100,
-          inflacionBps: m['inflacionBps'] as int? ?? 250,
-          ingresoDeseadoBps: m['ingresoDeseadoBps'] as int? ?? 0,
-          tasaRetiroBps: m['tasaRetiroBps'] as int? ?? 400,
-          esperanzaVida: m['esperanzaVida'] as int?,
-          isActive: m['isActive'] as bool? ?? true,
-        ))
+            nombre: m['nombre'] as String?,
+            edadActual: m['edadActual'] as int? ?? 35,
+            edadRetiro: m['edadRetiro'] as int? ?? 65,
+            ingresoMensualBps: m['ingresoMensualBps'] as int? ?? 0,
+            ahorroActualBps: m['ahorroActualBps'] as int? ?? 0,
+            aporteMensualBps: m['aporteMensualBps'] as int? ?? 0,
+            rendimientoBps: m['rendimientoBps'] as int? ?? 650,
+            comisionBps: m['comisionBps'] as int? ?? 100,
+            inflacionBps: m['inflacionBps'] as int? ?? 250,
+            ingresoDeseadoBps: m['ingresoDeseadoBps'] as int? ?? 0,
+            tasaRetiroBps: m['tasaRetiroBps'] as int? ?? 400,
+            esperanzaVida: m['esperanzaVida'] as int?,
+            isActive: m['isActive'] as bool? ?? true,
+          ))
           ..id = m['id'] as int
           ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
-          ..updatedAt = _pd(m['updatedAt']) ?? DateTime.now()
+          ..updatedAt = _pd(m['updatedAt']) ?? DateTime.now(),
     ];
     final retProducts = <RetirementProduct>[
       for (final m in (data['retirementProducts'] as List? ?? []))
         (RetirementProduct(
-          nombre: m['nombre'] as String? ?? '',
-          tipo: _retProductType(m['tipo'] as String?),
-          proveedores: m['proveedores'] as String? ?? '',
-          retornoMinBps: m['retornoMinBps'] as int? ?? 0,
-          retornoMaxBps: m['retornoMaxBps'] as int? ?? 0,
-          retornoTexto: m['retornoTexto'] as String? ?? '',
-          comisionTexto: m['comisionTexto'] as String? ?? '',
-          comisionBps: m['comisionBps'] as int?,
-          riesgo: m['riesgo'] as int? ?? 3,
-          liquidez: _retLiquidity(m['liquidez'] as String?),
-          beneficioFiscal: m['beneficioFiscal'] as bool? ?? false,
-          beneficioFiscalTexto: m['beneficioFiscalTexto'] as String? ?? '',
-          minimoTexto: m['minimoTexto'] as String? ?? '',
-          supervisor: m['supervisor'] as String? ?? '',
-          nota: m['nota'] as String? ?? '',
-          fuenteUrl: m['fuenteUrl'] as String?,
-          activo: m['activo'] as bool? ?? true,
-        ))
+            nombre: m['nombre'] as String? ?? '',
+            tipo: _retProductType(m['tipo'] as String?),
+            proveedores: m['proveedores'] as String? ?? '',
+            retornoMinBps: m['retornoMinBps'] as int? ?? 0,
+            retornoMaxBps: m['retornoMaxBps'] as int? ?? 0,
+            retornoTexto: m['retornoTexto'] as String? ?? '',
+            comisionTexto: m['comisionTexto'] as String? ?? '',
+            comisionBps: m['comisionBps'] as int?,
+            riesgo: m['riesgo'] as int? ?? 3,
+            liquidez: _retLiquidity(m['liquidez'] as String?),
+            beneficioFiscal: m['beneficioFiscal'] as bool? ?? false,
+            beneficioFiscalTexto: m['beneficioFiscalTexto'] as String? ?? '',
+            minimoTexto: m['minimoTexto'] as String? ?? '',
+            supervisor: m['supervisor'] as String? ?? '',
+            nota: m['nota'] as String? ?? '',
+            fuenteUrl: m['fuenteUrl'] as String?,
+            activo: m['activo'] as bool? ?? true,
+          ))
           ..id = m['id'] as int
-          ..actualizadoEl = _pd(m['actualizadoEl']) ?? DateTime.now()
+          ..actualizadoEl = _pd(m['actualizadoEl']) ?? DateTime.now(),
     ];
     final retScenarios = <RetirementScenario>[
       for (final m in (data['retirementScenarios'] as List? ?? []))
@@ -819,9 +814,10 @@ class BackupService {
             aporteRequeridoBps: m['aporteRequeridoBps'] as int? ?? 0,
             ingresoEstimadoBps: m['ingresoEstimadoBps'] as int? ?? 0,
             replacementBps: m['replacementBps'] as int? ?? 0,
-            readiness: m['readiness'] as int? ?? 0))
+            readiness: m['readiness'] as int? ?? 0,
+          ))
           ..id = m['id'] as int
-          ..createdAt = _pd(m['createdAt']) ?? DateTime.now()
+          ..createdAt = _pd(m['createdAt']) ?? DateTime.now(),
     ];
     final retHoldings = <RetirementHolding>[
       for (final m in (data['retirementHoldings'] as List? ?? []))
@@ -831,9 +827,10 @@ class BackupService {
             investmentHoldingId: m['investmentHoldingId'] as int?,
             saldoBps: m['saldoBps'] as int? ?? 0,
             aporteRecurrenteBps: m['aporteRecurrenteBps'] as int?,
-            notas: m['notas'] as String?))
+            notas: m['notas'] as String?,
+          ))
           ..id = m['id'] as int
-          ..fechaInicio = _pd(m['fechaInicio']) ?? DateTime.now()
+          ..fechaInicio = _pd(m['fechaInicio']) ?? DateTime.now(),
     ];
 
     await _isar.writeTxn(() async {

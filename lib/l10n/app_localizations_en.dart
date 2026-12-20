@@ -2667,6 +2667,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loansColSaldo => 'Balance';
 
   @override
+  String get loansColAbonoCapital => 'Capital payment';
+
+  @override
+  String get loansCapitalPayment => 'Capital payment';
+
+  @override
+  String get loansCapitalPaymentTitle => 'Capital payment';
+
+  @override
+  String get loansCapitalPaymentSub =>
+      'Extraordinary payment applied directly to loan principal.';
+
+  @override
+  String get loansCapitalAmount => 'Payment amount';
+
+  @override
+  String get loansCapitalDate => 'Payment date';
+
+  @override
+  String get loansCapitalSaved => 'Capital payment recorded';
+
+  @override
   String get loansExport => 'Export';
 
   @override

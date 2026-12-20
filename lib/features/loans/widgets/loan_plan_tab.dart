@@ -100,9 +100,8 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
       await widget.onPersistPayment!(payment);
     }
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loansInteresUpdated)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.loansInteresUpdated)));
     }
   }
 
@@ -115,19 +114,29 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(tr(context, 'Editar cuota (total pagado)', 'Edit payment (total paid)')),
+        title: Text(
+          tr(
+            context,
+            'Editar cuota (total pagado)',
+            'Edit payment (total paid)',
+          ),
+        ),
         content: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: tr(context, 'Cuota total', 'Total payment')),
+          decoration: InputDecoration(
+            labelText: tr(context, 'Cuota total', 'Total payment'),
+          ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonSave)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonSave),
+          ),
         ],
       ),
     );
@@ -136,10 +145,17 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     if (parsed == null) return;
     payment.cuotaBps = DecimalUtils.toBps(parsed);
     setState(_recompute);
-    if (widget.onPersistPayment != null) await widget.onPersistPayment!(payment);
+    if (widget.onPersistPayment != null) {
+      await widget.onPersistPayment!(payment);
+    }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr(context, 'Cuota actualizada ✓', 'Payment updated ✓'))));
+        SnackBar(
+          content: Text(
+            tr(context, 'Cuota actualizada ✓', 'Payment updated ✓'),
+          ),
+        ),
+      );
     }
   }
 
@@ -178,35 +194,61 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
                 TextField(
                   key: const ValueKey('payCuotaField'),
                   controller: cuota,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: tr(context, 'Cuota total', 'Total payment')),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Cuota total', 'Total payment'),
+                  ),
                 ),
                 TextField(
                   key: const ValueKey('payInteresField'),
                   controller: interes,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: tr(context, 'Interés real', 'Real interest')),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Interés real', 'Real interest'),
+                  ),
                 ),
                 TextField(
                   controller: seguro,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: tr(context, 'Seguro (opcional)', 'Insurance (optional)')),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      context,
+                      'Seguro (opcional)',
+                      'Insurance (optional)',
+                    ),
+                  ),
                 ),
                 TextField(
                   controller: comision,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
-                      labelText: tr(context, 'Comisión (opcional)', 'Fee (optional)')),
+                    labelText: tr(
+                      context,
+                      'Comisión (opcional)',
+                      'Fee (optional)',
+                    ),
+                  ),
                 ),
                 TextField(
                   controller: feci,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: tr(context, 'FECI (opcional)', 'FECI (optional)')),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      context,
+                      'FECI (opcional)',
+                      'FECI (optional)',
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -214,12 +256,14 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              key: const ValueKey('paySaveButton'),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonSave)),
+            key: const ValueKey('paySaveButton'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonSave),
+          ),
         ],
       ),
     );
@@ -228,6 +272,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
       final d = DecimalUtils.tryParse(t.text);
       return d == null ? 0 : DecimalUtils.toBps(d);
     }
+
     final payment = LoanPayment(
       loanId: widget.loan.id,
       fecha: fecha,
@@ -239,10 +284,17 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     );
     _pagos = [..._pagos, payment]..sort((a, b) => a.fecha.compareTo(b.fecha));
     setState(_recompute);
-    if (widget.onPersistPayment != null) await widget.onPersistPayment!(payment);
+    if (widget.onPersistPayment != null) {
+      await widget.onPersistPayment!(payment);
+    }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr(context, 'Pago real agregado ✓', 'Real payment added ✓'))));
+        SnackBar(
+          content: Text(
+            tr(context, 'Pago real agregado ✓', 'Real payment added ✓'),
+          ),
+        ),
+      );
     }
   }
 
@@ -287,17 +339,17 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
             ],
           ),
         ),
-        if (_plan.saldoAlPlazo != null &&
-            _plan.saldoAlPlazo! > Decimal.zero)
+        if (_plan.saldoAlPlazo != null && _plan.saldoAlPlazo! > Decimal.zero)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
               tr(
-                  context,
-                  'Al plazo quedan ${loanMoney(_plan.saldoAlPlazo!)} sin amortizar: '
-                      'la cuota no alcanza a pagar todo el préstamo.',
-                  'At maturity ${loanMoney(_plan.saldoAlPlazo!)} remains unpaid: '
-                      'the payment does not cover the whole loan.'),
+                context,
+                'Al plazo quedan ${loanMoney(_plan.saldoAlPlazo!)} sin amortizar: '
+                    'la cuota no alcanza a pagar todo el préstamo.',
+                'At maturity ${loanMoney(_plan.saldoAlPlazo!)} remains unpaid: '
+                    'the payment does not cover the whole loan.',
+              ),
               style: TextStyle(fontSize: 11, color: c.danger),
             ),
           ),
@@ -324,7 +376,18 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     );
   }
 
-  static const _w = [40.0, 90.0, 50.0, 70.0, 90.0, 80.0, 70.0, 100.0, 110.0, 100.0];
+  static const _w = [
+    40.0,
+    90.0,
+    50.0,
+    70.0,
+    90.0,
+    80.0,
+    70.0,
+    100.0,
+    110.0,
+    100.0,
+  ];
 
   Widget _headerRow(BuildContext context, AppLocalizations l10n) {
     final c = context.app.colors;
@@ -351,11 +414,14 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(labels[i],
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: c.textSecondary)),
+                child: Text(
+                  labels[i],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: c.textSecondary,
+                  ),
+                ),
               ),
             ),
         ],
@@ -364,16 +430,16 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
   }
 
   Widget _cell(int i, Widget child) => SizedBox(
-        width: _w[i],
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: child,
-          ),
-        ),
-      );
+    width: _w[i],
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: child,
+      ),
+    ),
+  );
 
   List<Widget> _buildRowWidgets(BuildContext context, bool editable) {
     final c = context.app.colors;
@@ -389,8 +455,10 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
         _cell(0, Text('${i + 1}')),
         _cell(1, Text(loanDate(r.fecha))),
         _cell(2, Text('${r.dias}')),
-        _cell(3,
-            Text('${(r.tasa * Decimal.fromInt(100)).toStringAsFixed(2)}%')),
+        _cell(
+          3,
+          Text('${(r.tasa * Decimal.fromInt(100)).toStringAsFixed(2)}%'),
+        ),
         _cell(
           4,
           InkWell(
@@ -399,12 +467,14 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(loanMoney(r.interes),
-                    key: ValueKey('planInteres_$i'),
-                    style: TextStyle(
-                        color: canEdit ? c.primary : null,
-                        decoration:
-                            canEdit ? TextDecoration.underline : null)),
+                Text(
+                  loanMoney(r.interes),
+                  key: ValueKey('planInteres_$i'),
+                  style: TextStyle(
+                    color: canEdit ? c.primary : null,
+                    decoration: canEdit ? TextDecoration.underline : null,
+                  ),
+                ),
                 if (canEdit) ...[
                   const SizedBox(width: 4),
                   Icon(Icons.edit, size: 12, color: c.primary),
@@ -413,8 +483,13 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
             ),
           ),
         ),
-        _cell(5, Text(loanMoney(r.seguro + r.comision),
-            key: ValueKey('planSegCom_$i'))),
+        _cell(
+          5,
+          Text(
+            loanMoney(r.seguro + r.comision),
+            key: ValueKey('planSegCom_$i'),
+          ),
+        ),
         _cell(6, Text(loanMoney(r.feci), key: ValueKey('planFeci_$i'))),
         _cell(7, Text(loanMoney(r.capital), key: ValueKey('planCapital_$i'))),
         _cell(
@@ -426,8 +501,10 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(loanMoney(r.totalPagado),
-                          key: ValueKey('planTotal_$i')),
+                      Text(
+                        loanMoney(r.totalPagado),
+                        key: ValueKey('planTotal_$i'),
+                      ),
                       const SizedBox(width: 4),
                       Icon(Icons.edit, size: 12, color: c.primary),
                     ],
@@ -437,12 +514,15 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
         ),
         _cell(9, Text(loanMoney(r.saldo), key: ValueKey('planSaldo_$i'))),
       ];
-      out.add(Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-        decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.border))),
-        child: Row(children: cells),
-      ));
+      out.add(
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.border)),
+          ),
+          child: Row(children: cells),
+        ),
+      );
     }
     return out;
   }

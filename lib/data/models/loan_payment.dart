@@ -47,6 +47,19 @@ class LoanPayment {
   @Index()
   String? importHash;
 
+  /// Extraordinary principal payment, in ten-thousandths. When `> 0` the
+  /// payment reduces principal directly and is shown in the plan's
+  /// "Abono a capital" column. A capital-only payment has `cuotaBps == 0`.
+  ///
+  /// The `z` prefix keeps Isar's generated property id after the existing
+  /// fields; the getter keeps the public API readable.
+  int zAbonoCapitalBps;
+
+  @Ignore()
+  int get abonoCapitalBps => zAbonoCapitalBps;
+
+  set abonoCapitalBps(int value) => zAbonoCapitalBps = value;
+
   LoanPayment({
     this.loanId = 0,
     required this.fecha,
@@ -55,6 +68,7 @@ class LoanPayment {
     this.feciBps = 0,
     this.seguroBps = 0,
     this.comisionBps = 0,
+    this.zAbonoCapitalBps = 0,
     this.origen = OrigenPago.manual,
     this.recurringRuleId,
     this.importHash,

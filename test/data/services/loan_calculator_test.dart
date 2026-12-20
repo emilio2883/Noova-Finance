@@ -81,8 +81,11 @@ void main() {
 
   group('Prueba 1 — modo real cuadra con el banco al centavo (fixture)', () {
     test('pago 1/2/3 capital y saldo coinciden al centavo', () {
-      final plan =
-          LoanCalculator.build(fixtureLoan, fixtureConds, pagos: fixturePagos);
+      final plan = LoanCalculator.build(
+        fixtureLoan,
+        fixtureConds,
+        pagos: fixturePagos,
+      );
       expect(plan.rows.length, greaterThanOrEqualTo(26));
       expect(plan.rows[0].capital, d('130.73'));
       expect(plan.rows[0].saldo, d('345019.27'));
@@ -93,41 +96,57 @@ void main() {
     });
 
     test(
-        'saldo tras 26 pagos reales = 340447.79 (tol <= 0.01, objetivo 0.0000)',
-        () {
-      final plan =
-          LoanCalculator.build(fixtureLoan, fixtureConds, pagos: fixturePagos);
-      final diff = (plan.rows[25].saldo - d('340447.79')).abs();
-      expect(diff <= d('0.01'), isTrue, reason: 'diff=$diff');
-      expect(diff, d('0.00')); // objetivo 0.0000
-    });
-
-    test('primeras 26 filas son reales; Σinterés=45728.79 y Σcapital=4702.21',
-        () {
-      final plan =
-          LoanCalculator.build(fixtureLoan, fixtureConds, pagos: fixturePagos);
-      final realRows = plan.rows.where((r) => r.real).take(26).toList();
-      expect(realRows.length, 26);
-      final sumInt = realRows.fold(Decimal.zero, (a, r) => a + r.interes);
-      final sumCap = realRows.fold(Decimal.zero, (a, r) => a + r.capital);
-      expect((sumInt - d('45728.79')).abs() <= d('0.01'), isTrue);
-      expect((sumCap - d('4702.21')).abs() <= d('0.01'), isTrue);
-    });
+      'saldo tras 26 pagos reales = 340447.79 (tol <= 0.01, objetivo 0.0000)',
+      () {
+        final plan = LoanCalculator.build(
+          fixtureLoan,
+          fixtureConds,
+          pagos: fixturePagos,
+        );
+        final diff = (plan.rows[25].saldo - d('340447.79')).abs();
+        expect(diff <= d('0.01'), isTrue, reason: 'diff=$diff');
+        expect(diff, d('0.00')); // objetivo 0.0000
+      },
+    );
 
     test(
-        'ajusteInicial solo en el pago 1 real (totalPagado fila = cuota-ajuste)',
-        () {
-      final plan =
-          LoanCalculator.build(fixtureLoan, fixtureConds, pagos: fixturePagos);
-      // p1: 1721.14 + 0 + 24.17 + 8.56 + 130.73 = 1884.60 = 1903.55 - 18.95
-      expect(plan.rows[0].totalPagado, d('1884.60'));
-      // p2: 1581.30 + 24.17 + 8.56 + 289.52 = 1903.55 (sin ajuste)
-      expect(plan.rows[1].totalPagado, d('1903.55'));
-    });
+      'primeras 26 filas son reales; Σinterés=45728.79 y Σcapital=4702.21',
+      () {
+        final plan = LoanCalculator.build(
+          fixtureLoan,
+          fixtureConds,
+          pagos: fixturePagos,
+        );
+        final realRows = plan.rows.where((r) => r.real).take(26).toList();
+        expect(realRows.length, 26);
+        final sumInt = realRows.fold(Decimal.zero, (a, r) => a + r.interes);
+        final sumCap = realRows.fold(Decimal.zero, (a, r) => a + r.capital);
+        expect((sumInt - d('45728.79')).abs() <= d('0.01'), isTrue);
+        expect((sumCap - d('4702.21')).abs() <= d('0.01'), isTrue);
+      },
+    );
+
+    test(
+      'ajusteInicial solo en el pago 1 real (totalPagado fila = cuota-ajuste)',
+      () {
+        final plan = LoanCalculator.build(
+          fixtureLoan,
+          fixtureConds,
+          pagos: fixturePagos,
+        );
+        // p1: 1721.14 + 0 + 24.17 + 8.56 + 130.73 = 1884.60 = 1903.55 - 18.95
+        expect(plan.rows[0].totalPagado, d('1884.60'));
+        // p2: 1581.30 + 24.17 + 8.56 + 289.52 = 1903.55 (sin ajuste)
+        expect(plan.rows[1].totalPagado, d('1903.55'));
+      },
+    );
 
     test('resolución de tramo por fecha: pago 9 (5.5%) vs pago 10 (6.25%)', () {
-      final plan =
-          LoanCalculator.build(fixtureLoan, fixtureConds, pagos: fixturePagos);
+      final plan = LoanCalculator.build(
+        fixtureLoan,
+        fixtureConds,
+        pagos: fixturePagos,
+      );
       expect(plan.rows[8].tasa, d('0.055')); // 2023-09-01 → tramo 1
       expect(plan.rows[9].tasa, d('0.0625')); // 2023-10-01 → tramo 2
     });
@@ -163,14 +182,18 @@ void main() {
     });
 
     test(
-        'interés total ≈ 186683.89 (y dentro de la tolerancia ≤1.00 de la spec)',
-        () {
-      final plan = LoanCalculator.build(calcLoan, calcConds);
-      expect((plan.interesTotal - d('186683.89')).abs() <= d('0.05'), isTrue,
-          reason: 'interesTotal=${plan.interesTotal}');
-      // SC-002: tolerancia de interés ≤ 1.00 (respeta el objetivo de 186,684.74)
-      expect((plan.interesTotal - d('186684.74')).abs() <= d('1.00'), isTrue);
-    });
+      'interés total ≈ 186683.89 (y dentro de la tolerancia ≤1.00 de la spec)',
+      () {
+        final plan = LoanCalculator.build(calcLoan, calcConds);
+        expect(
+          (plan.interesTotal - d('186683.89')).abs() <= d('0.05'),
+          isTrue,
+          reason: 'interesTotal=${plan.interesTotal}',
+        );
+        // SC-002: tolerancia de interés ≤ 1.00 (respeta el objetivo de 186,684.74)
+        expect((plan.interesTotal - d('186684.74')).abs() <= d('1.00'), isTrue);
+      },
+    );
 
     test('pago 1 = 1250.00 interés + 361.19 capital + 20.00 cargos', () {
       final plan = LoanCalculator.build(calcLoan, calcConds);
@@ -236,6 +259,39 @@ void main() {
       expect(r0.dias, 31); // 2023-01-01 → 2023-02-01
       // 120000 * 0.12 * 31 / 360 = 1240.00
       expect(r0.interes, d('1240.00'));
+    });
+  });
+
+  // -------- Abono extraordinario a capital --------
+  group('Abono a capital', () {
+    test('reduce el saldo y se expone en la fila y el total', () {
+      final loan = Loan(
+        principalBps: bps('10000.00'),
+        diaPago: 1,
+        baseAnual: 360,
+        convencion: Convencion.conv30360,
+        modo: ModoPrestamo.real,
+      )..fechaEmision = DateTime(2024, 1, 1);
+      final conds = [
+        ConditionSegment(
+          loanId: 1,
+          fechaInicio: DateTime(2024, 1, 1),
+          tasaBps: 0,
+          cuotaBps: bps('1000.00'),
+          seguroBps: 0,
+        ),
+      ];
+      final payment = LoanPayment(
+        loanId: 1,
+        fecha: DateTime(2024, 2, 1),
+        zAbonoCapitalBps: bps('2000.00'),
+      );
+      final plan = LoanCalculator.build(loan, conds, pagos: [payment]);
+      expect(plan.rows.first.real, isTrue);
+      expect(plan.rows.first.abonoCapital, d('2000.00'));
+      expect(plan.rows.first.capital, d('2000.00'));
+      expect(plan.rows.first.saldo, d('8000.00'));
+      expect(plan.abonoCapitalTotal, d('2000.00'));
     });
   });
 

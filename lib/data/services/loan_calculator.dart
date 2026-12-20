@@ -23,6 +23,9 @@ class AmortRow {
   final Decimal capital;
   final Decimal totalPagado;
   final Decimal saldo;
+
+  /// Extraordinary principal applied in this row.
+  final Decimal abonoCapital;
   final bool real;
 
   const AmortRow({
@@ -37,6 +40,7 @@ class AmortRow {
     required this.totalPagado,
     required this.saldo,
     required this.real,
+    required this.abonoCapital,
   });
 
   @override
@@ -53,6 +57,7 @@ class LoanPlan {
   final Decimal feciTotal;
   final Decimal seguroTotal;
   final Decimal comisionTotal;
+  final Decimal abonoCapitalTotal;
 
   /// KPI "Total Pagado" del Resumen = acumulado Σ filas (D1).
   final Decimal totalPagadoAcum;
@@ -88,6 +93,7 @@ class LoanPlan {
     required this.feciTotal,
     required this.seguroTotal,
     required this.comisionTotal,
+    required this.abonoCapitalTotal,
     required this.totalPagadoAcum,
     required this.saldoActual,
     required this.saldoHoy,
@@ -130,15 +136,16 @@ class LoanCalculator {
   /// Starting balance used by the calculator. In `saldoActual` mode it is the
   /// cut-off balance; otherwise `saldoInicialBps ?? principalBps`.
   static Decimal startingBalance(Loan loan) => _fromBps(
-      loan.modoInicio == LoanStartMode.saldoActual
-          ? (loan.saldoActualBps ?? loan.principalBps)
-          : (loan.saldoInicialBps ?? loan.principalBps));
+    loan.modoInicio == LoanStartMode.saldoActual
+        ? (loan.saldoActualBps ?? loan.principalBps)
+        : (loan.saldoInicialBps ?? loan.principalBps),
+  );
 
   /// Anchor date: cut-off date for existing loans, issue date otherwise.
   static DateTime startingDate(Loan loan) =>
       loan.modoInicio == LoanStartMode.saldoActual
-          ? (loan.fechaCorte ?? loan.fechaEmision)
-          : loan.fechaEmision;
+      ? (loan.fechaCorte ?? loan.fechaEmision)
+      : loan.fechaEmision;
 
   static LoanPlan build(
     Loan loan,
@@ -176,8 +183,12 @@ class LoanCalculator {
         case TipoEstrategia.metaFecha:
           final meta = DateTime.tryParse('${p['fecha']}');
           if (meta != null) {
-            monthlyExtra +=
-                requiredMonthlyExtra(loan, conds, meta, pagos: pagos);
+            monthlyExtra += requiredMonthlyExtra(
+              loan,
+              conds,
+              meta,
+              pagos: pagos,
+            );
           }
           break;
         case TipoEstrategia.refinanciar:
@@ -213,26 +224,51 @@ class LoanCalculator {
       final tasa = _fromBps(seg?.tasaBps ?? 0);
       final dias = is30360 ? 30 : fecha.difference(prevDate).inDays;
       final cuota = _fromBps(pago.cuotaBps);
-      final interes = pago.interesRealBps > 0
+      final abonoRaw = _fromBps(pago.abonoCapitalBps);
+      final isCapitalOnly = pago.cuotaBps == 0 && abonoRaw > Decimal.zero;
+      final interes = isCapitalOnly
+          ? Decimal.zero
+          : pago.interesRealBps > 0
           ? _fromBps(pago.interesRealBps)
           : _interest(saldo, tasa, dias, is30360, base);
-      final feci = pago.feciBps != 0
+      final feci = isCapitalOnly
+          ? Decimal.zero
+          : pago.feciBps != 0
           ? _fromBps(pago.feciBps)
           : _feci(saldo, seg?.feciBps ?? 0, dias, is30360, base);
-      final seguro = _fromBps(pago.seguroBps);
-      final comision = _fromBps(pago.comisionBps);
+      final seguro = isCapitalOnly ? Decimal.zero : _fromBps(pago.seguroBps);
+      final comision = isCapitalOnly
+          ? Decimal.zero
+          : _fromBps(pago.comisionBps);
       final ajuste = (i == 0 && loan.ajusteInicialBps > 0)
           ? _fromBps(loan.ajusteInicialBps)
           : Decimal.zero;
 
-      var capital =
-          _round2(cuota - interes - feci - seguro - comision - ajuste);
+      var capital = isCapitalOnly
+          ? abonoRaw
+          : _round2(
+              cuota - interes - feci - seguro - comision - ajuste + abonoRaw,
+            );
+      var appliedAbono = abonoRaw;
 
       if (capital <= Decimal.zero && saldo > Decimal.zero) {
         negAmort = true;
         saldo = _round2(saldo - capital);
-        rows.add(_row(fecha, dias, tasa, interes, feci, seguro, comision,
-            capital, saldo, true));
+        rows.add(
+          _row(
+            fecha,
+            dias,
+            tasa,
+            interes,
+            feci,
+            seguro,
+            comision,
+            capital,
+            saldo,
+            true,
+            abonoCapital: appliedAbono,
+          ),
+        );
         prevDate = fecha;
         break;
       }
@@ -243,8 +279,22 @@ class LoanCalculator {
       } else {
         saldo = _round2(saldo - capital);
       }
-      rows.add(_row(fecha, dias, tasa, interes, feci, seguro, comision, capital,
-          saldo, true));
+      if (capital < appliedAbono) appliedAbono = capital;
+      rows.add(
+        _row(
+          fecha,
+          dias,
+          tasa,
+          interes,
+          feci,
+          seguro,
+          comision,
+          capital,
+          saldo,
+          true,
+          abonoCapital: appliedAbono,
+        ),
+      );
       prevDate = fecha;
       if (saldo == Decimal.zero) {
         liquidado = true;
@@ -298,8 +348,20 @@ class LoanCalculator {
         if (capital <= Decimal.zero && saldo > Decimal.zero) {
           negAmort = true;
           saldo = _round2(saldo - capital);
-          rows.add(_row(fecha, dias, tasa, interes, feci, seguro, comision,
-              capital, saldo, false));
+          rows.add(
+            _row(
+              fecha,
+              dias,
+              tasa,
+              interes,
+              feci,
+              seguro,
+              comision,
+              capital,
+              saldo,
+              false,
+            ),
+          );
           prevDate = fecha;
           break;
         }
@@ -310,8 +372,20 @@ class LoanCalculator {
         } else {
           saldo = _round2(saldo - capital);
         }
-        rows.add(_row(fecha, dias, tasa, interes, feci, seguro, comision,
-            capital, saldo, false));
+        rows.add(
+          _row(
+            fecha,
+            dias,
+            tasa,
+            interes,
+            feci,
+            seguro,
+            comision,
+            capital,
+            saldo,
+            false,
+          ),
+        );
         prevDate = fecha;
         if (saldo == Decimal.zero) {
           liquidado = true;
@@ -352,7 +426,8 @@ class LoanCalculator {
     for (var i = 0; i < 60; i++) {
       final mid = _div(lo + hi, Decimal.fromInt(2));
       final plan = build(loan, conds, pagos: pagos, extraMensual: mid);
-      final ok = plan.fechaLiquidacion != null &&
+      final ok =
+          plan.fechaLiquidacion != null &&
           !plan.fechaLiquidacion!.isAfter(meta);
       if (ok) {
         hi = mid;
@@ -385,8 +460,9 @@ class LoanCalculator {
     Decimal comision,
     Decimal capital,
     Decimal saldo,
-    bool real,
-  ) {
+    bool real, {
+    Decimal? abonoCapital,
+  }) {
     final totalPagado = _round2(interes + feci + seguro + comision + capital);
     return AmortRow(
       fecha: fecha,
@@ -400,6 +476,7 @@ class LoanCalculator {
       totalPagado: totalPagado,
       saldo: saldo,
       real: real,
+      abonoCapital: abonoCapital ?? Decimal.zero,
     );
   }
 
@@ -416,6 +493,7 @@ class LoanCalculator {
     var feciTotal = Decimal.zero;
     var seguroTotal = Decimal.zero;
     var comisionTotal = Decimal.zero;
+    var abonoCapitalTotal = Decimal.zero;
     var totalPagadoAcum = Decimal.zero;
     for (final r in rows) {
       interesTotal += r.interes;
@@ -423,6 +501,7 @@ class LoanCalculator {
       feciTotal += r.feci;
       seguroTotal += r.seguro;
       comisionTotal += r.comision;
+      abonoCapitalTotal += r.abonoCapital;
       totalPagadoAcum += r.totalPagado;
     }
     final saldoInicial = startingBalance(loan);
@@ -443,11 +522,11 @@ class LoanCalculator {
       }
     }
 
-    final fechaLiquidacion =
-        liquidado && rows.isNotEmpty ? rows.last.fecha : null;
-    final saldoAlPlazo = (!liquidado &&
-            loan.fechaCulminacion != null &&
-            rows.isNotEmpty)
+    final fechaLiquidacion = liquidado && rows.isNotEmpty
+        ? rows.last.fecha
+        : null;
+    final saldoAlPlazo =
+        (!liquidado && loan.fechaCulminacion != null && rows.isNotEmpty)
         ? rows.last.saldo
         : null;
     return LoanPlan(
@@ -457,6 +536,7 @@ class LoanCalculator {
       feciTotal: feciTotal,
       seguroTotal: seguroTotal,
       comisionTotal: comisionTotal,
+      abonoCapitalTotal: abonoCapitalTotal,
       totalPagadoAcum: totalPagadoAcum,
       saldoActual: saldoActual,
       saldoHoy: saldoHoy,
@@ -486,7 +566,9 @@ class LoanCalculator {
   /// `fechaInicio <= d` (ties → most recent). If `d` precedes all segments,
   /// the earliest segment is used (robustness).
   static ConditionSegment? _segmentAt(
-      List<ConditionSegment> conds, DateTime d) {
+    List<ConditionSegment> conds,
+    DateTime d,
+  ) {
     if (conds.isEmpty) return null;
     ConditionSegment? best;
     for (final c in conds) {
@@ -528,7 +610,8 @@ class LoanCalculator {
       return _round2(_div(saldo * tasa, Decimal.fromInt(12)));
     }
     return _round2(
-        _div(saldo * tasa * Decimal.fromInt(dias), Decimal.fromInt(base)));
+      _div(saldo * tasa * Decimal.fromInt(dias), Decimal.fromInt(base)),
+    );
   }
 
   static Decimal _feci(
@@ -542,7 +625,8 @@ class LoanCalculator {
     final days = is30360 ? 30 : dias;
     final rate = _fromBps(feciBps);
     return _round2(
-        _div(saldo * rate * Decimal.fromInt(days), Decimal.fromInt(base)));
+      _div(saldo * rate * Decimal.fromInt(days), Decimal.fromInt(base)),
+    );
   }
 
   static Decimal _fromBps(int? bps) => DecimalUtils.fromBps(bps ?? 0);

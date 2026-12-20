@@ -211,14 +211,29 @@ class LoanCalculator {
     var negAmort = false;
     var reached1500 = false;
 
-    // --- Real payments (bank reconciliation) ---
+    // --- Payments: separate pure capital abonos from real bank payments ---
     final sortedPagos = [...pagos]..sort((a, b) => a.fecha.compareTo(b.fecha));
-    for (var i = 0; i < sortedPagos.length; i++) {
+    bool isPureAbono(LoanPayment p) => p.cuotaBps == 0 && p.abonoCapitalBps > 0;
+    final realPayments = sortedPagos.where((p) => !isPureAbono(p)).toList();
+    final capitalAbonos = sortedPagos.where(isPureAbono).toList();
+    // When a loan has no real bank payments, a capital abono must NOT act as
+    // the first "real" row: doing so would drop the projected installments
+    // dated before it (e.g. an abono in March swallowed January/February).
+    // Instead we project the normal schedule and apply each abono at its own
+    // date, as an extra capital reduction that only affects later periods.
+    final applyAbonosInProjection =
+        realPayments.isEmpty && capitalAbonos.isNotEmpty;
+
+    // --- Real payments (bank reconciliation) ---
+    final realLoop = applyAbonosInProjection
+        ? const <LoanPayment>[]
+        : sortedPagos;
+    for (var i = 0; i < realLoop.length; i++) {
       if (rows.length >= _maxPeriods) {
         reached1500 = true;
         break;
       }
-      final pago = sortedPagos[i];
+      final pago = realLoop[i];
       final fecha = pago.fecha;
       final seg = _segmentAt(conds, fecha);
       final tasa = _fromBps(seg?.tasaBps ?? 0);
@@ -306,6 +321,7 @@ class LoanCalculator {
     if (!liquidado && !negAmort && saldo > Decimal.zero) {
       var oneTimeApplied = oneTimeDate == null;
       var firstProjected = true;
+      var abonoIdx = 0;
       while (saldo > Decimal.zero) {
         if (rows.length >= _maxPeriods) {
           reached1500 = true;
@@ -342,8 +358,22 @@ class LoanCalculator {
           oneTimeApplied = true;
         }
 
+        // Apply any capital abonos whose date has been reached. The period's
+        // interest above is computed on the pre-abono balance, so earlier
+        // installments stay untouched and only interest from here on drops.
+        var appliedAbono = Decimal.zero;
+        if (applyAbonosInProjection) {
+          while (abonoIdx < capitalAbonos.length &&
+              !fecha.isBefore(capitalAbonos[abonoIdx].fecha)) {
+            appliedAbono += _fromBps(capitalAbonos[abonoIdx].abonoCapitalBps);
+            abonoIdx++;
+          }
+        }
+
         var capital =
-            _round2(cuota - interes - feci - seguro - comision) + extra;
+            _round2(cuota - interes - feci - seguro - comision) +
+            extra +
+            appliedAbono;
 
         if (capital <= Decimal.zero && saldo > Decimal.zero) {
           negAmort = true;
@@ -360,6 +390,7 @@ class LoanCalculator {
               capital,
               saldo,
               false,
+              abonoCapital: appliedAbono,
             ),
           );
           prevDate = fecha;
@@ -384,6 +415,7 @@ class LoanCalculator {
             capital,
             saldo,
             false,
+            abonoCapital: appliedAbono,
           ),
         );
         prevDate = fecha;

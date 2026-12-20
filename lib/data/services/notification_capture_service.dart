@@ -22,8 +22,13 @@ class WalletParsed {
   final String? last4;
   final String currency;
   final double confidence;
-  const WalletParsed(this.amountBps, this.merchant, this.last4, this.currency,
-      this.confidence);
+  const WalletParsed(
+    this.amountBps,
+    this.merchant,
+    this.last4,
+    this.currency,
+    this.confidence,
+  );
 }
 
 class NotificationCaptureService {
@@ -65,15 +70,15 @@ class NotificationCaptureService {
     final amountBps = _parseMoneyBps(all);
     String? merchant;
     final m = RegExp(
-            r'(?:at|en)\s+([^·\n]+?)(?:\s+with\b|\s*[·\n]|$)',
-            caseSensitive: false)
-        .firstMatch(all);
+      r'(?:at|en)\s+([^·\n]+?)(?:\s+with\b|\s*[·\n]|$)',
+      caseSensitive: false,
+    ).firstMatch(all);
     if (m != null) merchant = m.group(1)?.trim();
     String? last4;
     final l = RegExp(
-            r'(?:••|\.\.|ending in|terminad[ao] en)\s*(\d{4})',
-            caseSensitive: false)
-        .firstMatch(all);
+      r'(?:••|\.\.|ending in|terminad[ao] en)\s*(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(all);
     if (l != null) last4 = l.group(1);
     final currency = all.toUpperCase().contains('PAB') ? 'PAB' : 'USD';
     var conf = 0.0;
@@ -100,7 +105,9 @@ class NotificationCaptureService {
       }
     } else if (lastComma >= 0) {
       final digitsAfter = raw.length - lastComma - 1;
-      normalized = digitsAfter == 3 ? raw.replaceAll(',', '') : raw.replaceAll(',', '.');
+      normalized = digitsAfter == 3
+          ? raw.replaceAll(',', '')
+          : raw.replaceAll(',', '.');
     } else {
       normalized = raw;
     }
@@ -116,9 +123,15 @@ class NotificationCaptureService {
     String? cardLast4,
     required DateTime capturedAt,
   }) {
-    final minute = DateTime(capturedAt.year, capturedAt.month, capturedAt.day,
-        capturedAt.hour, capturedAt.minute);
-    final key = '$packageName|${normalizeMerchant(merchant ?? '')}|${amountBps ?? 0}'
+    final minute = DateTime(
+      capturedAt.year,
+      capturedAt.month,
+      capturedAt.day,
+      capturedAt.hour,
+      capturedAt.minute,
+    );
+    final key =
+        '$packageName|${normalizeMerchant(merchant ?? '')}|${amountBps ?? 0}'
         '|${minute.toIso8601String()}|${cardLast4 ?? ''}';
     return sha256.convert(utf8.encode(key)).toString();
   }
@@ -134,11 +147,13 @@ class NotificationCaptureService {
       final catName = (e['category'] as String).toLowerCase();
       final id = byName[catName];
       if (id == null) continue;
-      await _rules.insert(MerchantRule(
-        pattern: e['pattern'] as String,
-        categoryId: id,
-        priority: e['priority'] as int,
-      ));
+      await _rules.insert(
+        MerchantRule(
+          pattern: e['pattern'] as String,
+          categoryId: id,
+          priority: e['priority'] as int,
+        ),
+      );
     }
   }
 
@@ -169,13 +184,19 @@ class NotificationCaptureService {
         cardLast4: parsed.last4,
         capturedAt: at,
       );
+      // Skip notifications already turned into a transaction (approved). The
+      // capture row is deleted on approve, so without this check a re-posted /
+      // re-drained notification would be re-imported as pending.
+      if (await _txns.existsByImportHash(hash)) continue;
       final all = await _pending.getAll();
-      final dup = all.any((p) =>
-          p.dedupeHash == hash ||
-          (p.amountBps == parsed.amountBps &&
-              p.merchant == parsed.merchant &&
-              p.cardLast4 == parsed.last4 &&
-              p.capturedAt.difference(at).inSeconds.abs() <= 90));
+      final dup = all.any(
+        (p) =>
+            p.dedupeHash == hash ||
+            (p.amountBps == parsed.amountBps &&
+                p.merchant == parsed.merchant &&
+                p.cardLast4 == parsed.last4 &&
+                p.capturedAt.difference(at).inSeconds.abs() <= 90),
+      );
       if (dup) continue;
       final cat = await _categorizer.categorize(parsed.merchant);
       final pending = PendingCapture(
@@ -226,5 +247,11 @@ class NotificationCaptureService {
     return true;
   }
 
-  Future<void> discard(PendingCapture c) => _pending.delete(c.id);
+  Future<void> discard(PendingCapture c) async {
+    // Keep the row as a tombstone (status=discarded) instead of deleting it, so
+    // the drain() dedup still recognises a re-posted notification and does not
+    // re-add a discarded capture.
+    c.status = CaptureStatus.discarded;
+    await _pending.update(c);
+  }
 }

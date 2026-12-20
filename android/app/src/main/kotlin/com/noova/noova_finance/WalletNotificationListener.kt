@@ -10,12 +10,20 @@ import org.json.JSONObject
  * Captures Google Wallet payment notifications into a small persistent local
  * queue (SharedPreferences JSON). Only this package is read; everything stays
  * on device. Dart drains the queue via MethodChannel "noova/wallet_capture".
+ *
+ * Dedup uses a PERSISTENT "seen" set keyed by the notification key + title +
+ * text. The seen set is NOT cleared when the queue is drained, so a notification
+ * that Wallet re-posts/updates (same key/content) after an earlier drain is not
+ * queued again — otherwise an already-approved capture would reappear each time
+ * a new payment notification arrives.
  */
 class WalletNotificationListener : NotificationListenerService() {
     companion object {
         const val PREFS = "wallet_capture"
         const val KEY_EVENTS = "events"
+        const val KEY_SEEN = "seen_ids"
         const val WALLET_PKG = "com.google.android.apps.walletnfcrel"
+        const val MAX_SEEN = 600
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -30,24 +38,36 @@ class WalletNotificationListener : NotificationListenerService() {
         if (title.isBlank() && text.isBlank()) return
 
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+
+        // Stable dedup id: the notification key survives in-place updates, and
+        // title+text distinguish a re-used key that carries new content (a new
+        // payment) from an update of the same notification.
+        val dedupId = notification.key + "|" + title + "|" + text
+        val seen = try {
+            JSONArray(prefs.getString(KEY_SEEN, "[]"))
+        } catch (e: Exception) {
+            JSONArray()
+        }
+        for (i in 0 until seen.length()) {
+            if (seen.optString(i) == dedupId) return // already handled earlier
+        }
+        seen.put(dedupId)
+        while (seen.length() > MAX_SEEN) seen.remove(0)
+        prefs.edit().putString(KEY_SEEN, seen.toString()).apply()
+
+        // Append to the deliverable queue (cleared on drain).
         val arr = try {
             JSONArray(prefs.getString(KEY_EVENTS, "[]"))
         } catch (e: Exception) {
             JSONArray()
         }
-        val minute = notification.postTime / 60000
-        val id = (title + "|" + text + "|" + minute).hashCode().toString()
-        for (i in 0 until arr.length()) {
-            if (arr.optJSONObject(i)?.optString("id") == id) return
-        }
         val obj = JSONObject()
-        obj.put("id", id)
+        obj.put("id", dedupId.hashCode().toString())
         obj.put("title", title)
         obj.put("text", text)
         obj.put("timestamp", notification.postTime)
         arr.put(obj)
         while (arr.length() > 200) {
-            // Keep the most recent 200 events.
             arr.remove(0)
         }
         prefs.edit().putString(KEY_EVENTS, arr.toString()).apply()

@@ -4,7 +4,7 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
-## [No publicar / Unreleased]
+## [2.1.4] - 2026-12-19
 
 ### Préstamos
 - **Pago a capital desde la tarjeta (spec `032-loan-capital-payments`).** Se agrega `Pago a capital` al menú de cada préstamo con monto y fecha; el abono reduce el saldo, impacta Resumen/Plan/Estrategias y aparece en la nueva columna **Abono a capital** del plan y del XLSX. Se retira la pestaña `Valor` del detalle.

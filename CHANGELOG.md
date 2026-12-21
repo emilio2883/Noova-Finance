@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.13] - 2026-12-20
+
+### Capturas (Google Wallet)
+- La aprobación de una captura de Google Wallet ahora usa el **mismo selector de categorías** que el registro manual: hoja con **búsqueda** instantánea, **favoritas primero + alfabético**, **"Grupo › Subcategoría"**, **Recientes** y **estrella** para marcar favoritas. (Antes era un dropdown plano.)
+
 ## [2.1.12] - 2026-12-20
 
 ### Registro por voz

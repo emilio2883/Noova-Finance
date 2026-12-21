@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../../core/utils/decimal_utils.dart';
 import '../../../data/models/category.dart';
 import '../../../data/models/pending_capture.dart';
+import '../../../data/models/transaction.dart';
+import '../../../shared/widgets/category_selector.dart';
 import '../../../core/utils/i18n_lite.dart';
 
-typedef ApproveCapture = Future<void> Function(PendingCapture item,
-    {required int amountBps, required int categoryId, String? description});
+typedef ApproveCapture = Future<void> Function(
+  PendingCapture item, {
+  required int amountBps,
+  required int categoryId,
+  String? description,
+});
 
 class PendingCaptureTile extends StatefulWidget {
   final PendingCapture item;
@@ -37,9 +44,10 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
   void initState() {
     super.initState();
     _amount = TextEditingController(
-        text: widget.item.amountBps == null
-            ? ''
-            : DecimalUtils.fromBps(widget.item.amountBps!).toStringAsFixed(2));
+      text: widget.item.amountBps == null
+          ? ''
+          : DecimalUtils.fromBps(widget.item.amountBps!).toStringAsFixed(2),
+    );
     _desc = TextEditingController(text: widget.item.merchant ?? '');
     _categoryId = widget.item.suggestedCategoryId;
   }
@@ -54,7 +62,8 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
-    final lowConfidence = widget.item.confidence < 0.4 || widget.item.amountBps == null;
+    final lowConfidence =
+        widget.item.confidence < 0.4 || widget.item.amountBps == null;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -62,64 +71,80 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(Icons.account_balance_wallet_outlined,
-                  size: 18, color: c.primary),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  widget.item.cardLast4 == null
-                      ? 'Google Wallet'
-                      : 'Google Wallet · ••${widget.item.cardLast4}',
-                  style: TextStyle(fontSize: 12, color: c.textSecondary),
+            Row(
+              children: [
+                Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 18,
+                  color: c.primary,
                 ),
-              ),
-              if (lowConfidence)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    widget.item.cardLast4 == null
+                        ? 'Google Wallet'
+                        : 'Google Wallet · ••${widget.item.cardLast4}',
+                    style: TextStyle(fontSize: 12, color: c.textSecondary),
+                  ),
+                ),
+                if (lowConfidence)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
                       color: c.warning.withValues(alpha: 0.2),
-                      borderRadius: context.app.radii.brXs),
-                  child: const Text('Revisar',
-                      style: TextStyle(fontSize: 10, color: Colors.black)),
-                ),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  key: ValueKey('captureDesc_${widget.item.id}'),
-                  controller: _desc,
-                  decoration: InputDecoration(
-                      labelText: tr(context, 'Comercio / descripción', 'Merchant / description'), isDense: true),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 110,
-                child: TextField(
-                  key: ValueKey('captureAmount_${widget.item.id}'),
-                  controller: _amount,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration:
-                      InputDecoration(labelText: tr(context, 'Monto', 'Amount'), isDense: true),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<int>(
-              key: ValueKey('captureCategory_${widget.item.id}'),
-              value: _categoryId,
-              isExpanded: true,
-              decoration: InputDecoration(
-                  labelText: tr(context, 'Categoría', 'Category'), isDense: true),
-              hint: Text(tr(context, 'Por categorizar', 'Uncategorized')),
-              items: [
-                for (final cat in widget.categories)
-                  DropdownMenuItem(value: cat.id, child: Text(cat.name)),
+                      borderRadius: context.app.radii.brXs,
+                    ),
+                    child: const Text(
+                      'Revisar',
+                      style: TextStyle(fontSize: 10, color: Colors.black),
+                    ),
+                  ),
               ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    key: ValueKey('captureDesc_${widget.item.id}'),
+                    controller: _desc,
+                    decoration: InputDecoration(
+                      labelText: tr(
+                        context,
+                        'Comercio / descripción',
+                        'Merchant / description',
+                      ),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 110,
+                  child: TextField(
+                    key: ValueKey('captureAmount_${widget.item.id}'),
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Monto', 'Amount'),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            CategorySelector(
+              key: ValueKey('captureCategory_${widget.item.id}'),
+              type: TransactionType.expense,
+              selectedId: _categoryId,
+              autoSelectFirst: false,
               onChanged: (v) => setState(() => _categoryId = v),
             ),
             const SizedBox(height: 4),
@@ -129,39 +154,53 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
               style: TextStyle(fontSize: 11, color: c.textSecondary),
             ),
             const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _busy ? null : () => widget.onDiscard(widget.item),
-                  child: const Text('Descartar'),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () => widget.onDiscard(widget.item),
+                    child: const Text('Descartar'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  key: ValueKey('captureApprove_${widget.item.id}'),
-                  onPressed: _busy
-                      ? null
-                      : () async {
-                          final amt =
-                              DecimalUtils.tryParse(_amount.text.trim());
-                          if (amt == null || _categoryId == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    key: ValueKey('captureApprove_${widget.item.id}'),
+                    onPressed: _busy
+                        ? null
+                        : () async {
+                            final amt = DecimalUtils.tryParse(
+                              _amount.text.trim(),
+                            );
+                            if (amt == null || _categoryId == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                    content: Text(
-                                        tr(context, 'Completa monto y categoría para aprobar', 'Complete amount and category to approve'))));
-                            return;
-                          }
-                          setState(() => _busy = true);
-                          await widget.onApprove(widget.item,
+                                  content: Text(
+                                    tr(
+                                      context,
+                                      'Completa monto y categoría para aprobar',
+                                      'Complete amount and category to approve',
+                                    ),
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+                            setState(() => _busy = true);
+                            await widget.onApprove(
+                              widget.item,
                               amountBps: DecimalUtils.toBps(amt),
                               categoryId: _categoryId!,
-                              description: _desc.text);
-                        },
-                  child: const Text('Aprobar'),
+                              description: _desc.text,
+                            );
+                          },
+                    child: const Text('Aprobar'),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ],
         ),
       ),

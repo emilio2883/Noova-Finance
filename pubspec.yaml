@@ -2,7 +2,7 @@ name: noova_finance
 description: "Noova Finance — Personal finance app. Offline-first, dark mode, USD/PAB."
 publish_to: 'none'
 
-version: 2.1.11+121
+version: 2.1.12+122
 
 environment:
   sdk: ^3.14.0

@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.12] - 2026-12-20
+
+### Registro por voz
+- **Ahora entiende montos con decimales.** Antes se quedaba con el entero (ej. "20 con 50" → 20). Detecta: separadores `20,50` / `20.50`, el conector hablado *"20 con 50"* y *"20 dólares con 50 centavos"*, coma decimal de un dígito (*"20,5"*) sin confundir miles (*"1,250"*), y montos en palabras (*"veinte con cincuenta"*).
+
 ## [2.1.11] - 2026-12-20
 
 ### Préstamos

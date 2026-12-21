@@ -1,3 +1,5 @@
+import 'package:decimal/decimal.dart';
+
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
@@ -81,25 +83,253 @@ DateTime _parseDate(String n) {
   return today;
 }
 
-int? _parseAmountBps(String n) {
-  final matches = RegExp(r'\d[\d.,]*').allMatches(n);
-  for (final m in matches) {
-    var raw = m.group(0)!;
-    if (raw.contains(',') && raw.contains('.')) {
-      raw = raw.replaceAll(',', '');
-    } else if (raw.contains(',')) {
-      final parts = raw.split(',');
-      if (parts.length == 2 && parts[1].length == 2) {
-        raw = '${parts[0]}.${parts[1]}';
-      } else {
-        raw = raw.replaceAll(',', '');
-      }
+int? _toBps(Decimal d) => d.shift(4).toBigInt().toInt();
+final Decimal _zero = Decimal.zero;
+
+/// Normalizes a numeric token, choosing the decimal vs thousands separator.
+/// "1.250,75"→"1250.75", "1,250.75"→"1250.75", "20,50"→"20.50",
+/// "20,5"→"20.5", "1,250"→"1250".
+String? _normalizeNumToken(String raw) {
+  if (raw.contains(',') && raw.contains('.')) {
+    if (raw.lastIndexOf(',') > raw.lastIndexOf('.')) {
+      return raw.replaceAll('.', '').replaceAll(',', '.'); // 1.250,75
     }
-    final d = DecimalUtils.tryParse(raw);
-    if (d != null && d > DecimalUtils.tryParse('0')!) {
-      return d.shift(4).toBigInt().toInt();
+    return raw.replaceAll(',', ''); // 1,250.75
+  }
+  if (raw.contains(',')) {
+    final parts = raw.split(',');
+    if (parts.length == 2 && parts[1].isNotEmpty && parts[1].length <= 2) {
+      return '${parts[0]}.${parts[1]}'; // decimal comma (1–2 digits)
+    }
+    return raw.replaceAll(',', ''); // thousands (e.g. 1,250)
+  }
+  return raw; // only dot or plain digits
+}
+
+Decimal? _tryAmount(String token) {
+  final norm = _normalizeNumToken(token);
+  if (norm == null) return null;
+  final d = DecimalUtils.tryParse(norm);
+  return (d != null && d > _zero) ? d : null;
+}
+
+// --- Spoken Spanish number words (0..999,999, plus "mil"/"millon") ---
+const _u = {
+  'cero': 0,
+  'un': 1,
+  'uno': 1,
+  'una': 1,
+  'dos': 2,
+  'tres': 3,
+  'cuatro': 4,
+  'cinco': 5,
+  'seis': 6,
+  'siete': 7,
+  'ocho': 8,
+  'nueve': 9,
+  'diez': 10,
+  'once': 11,
+  'doce': 12,
+  'trece': 13,
+  'catorce': 14,
+  'quince': 15,
+  'dieciseis': 16,
+  'diecisiete': 17,
+  'dieciocho': 18,
+  'diecinueve': 19,
+  'veinte': 20,
+  'veintiuno': 21,
+  'veintiun': 21,
+  'veintiuna': 21,
+  'veintidos': 22,
+  'veintitres': 23,
+  'veinticuatro': 24,
+  'veinticinco': 25,
+  'veintiseis': 26,
+  'veintisiete': 27,
+  'veintiocho': 28,
+  'veintinueve': 29,
+  'treinta': 30,
+  'cuarenta': 40,
+  'cincuenta': 50,
+  'sesenta': 60,
+  'setenta': 70,
+  'ochenta': 80,
+  'noventa': 90,
+};
+const _h = {
+  'cien': 100,
+  'ciento': 100,
+  'doscientos': 200,
+  'doscientas': 200,
+  'trescientos': 300,
+  'trescientas': 300,
+  'cuatrocientos': 400,
+  'cuatrocientas': 400,
+  'quinientos': 500,
+  'quinientas': 500,
+  'seiscientos': 600,
+  'seiscientas': 600,
+  'setecientos': 700,
+  'setecientas': 700,
+  'ochocientos': 800,
+  'ochocientas': 800,
+  'novecientos': 900,
+  'novecientas': 900,
+};
+const _numFillers = {
+  'dolares',
+  'dolar',
+  'pesos',
+  'peso',
+  'balboas',
+  'balboa',
+  'usd',
+  'centavos',
+  'centavo',
+  'centimos',
+  'centimo',
+  'cents',
+  'y',
+  'de',
+  'son',
+};
+
+/// Parses a phrase made only of number words + fillers into an int, or null if
+/// it contains any non-numeric word. Additive model ("cuarenta y cinco"→45,
+/// "mil doscientos"→1200).
+int? _wordsToNumber(String phrase) {
+  final toks = phrase
+      .split(' ')
+      .where((w) => w.isNotEmpty && !_numFillers.contains(w))
+      .toList();
+  if (toks.isEmpty) return null;
+  var total = 0;
+  var current = 0;
+  var any = false;
+  for (final w in toks) {
+    if (w == 'mil') {
+      current = current == 0 ? 1 : current;
+      total += current * 1000;
+      current = 0;
+      any = true;
+    } else if (w == 'millon' || w == 'millones') {
+      current = current == 0 ? 1 : current;
+      total += current * 1000000;
+      current = 0;
+      any = true;
+    } else if (_u.containsKey(w)) {
+      current += _u[w]!;
+      any = true;
+    } else if (_h.containsKey(w)) {
+      current += _h[w]!;
+      any = true;
+    } else {
+      return null; // unknown word → not a pure number phrase
     }
   }
+  return any ? total + current : null;
+}
+
+Decimal? _parseWordsAmount(String n) {
+  final toks = n.split(' ').where((w) => w.isNotEmpty).toList();
+  bool isNumWord(String w) =>
+      _u.containsKey(w) ||
+      _h.containsKey(w) ||
+      w == 'mil' ||
+      w == 'millon' ||
+      w == 'millones';
+  final runs = <List<int>>[]; // [start, end) token index ranges of number runs
+  var i = 0;
+  while (i < toks.length) {
+    if (isNumWord(toks[i])) {
+      var j = i;
+      while (j < toks.length) {
+        final w = toks[j];
+        final isConnY =
+            w == 'y' &&
+            j > i &&
+            j + 1 < toks.length &&
+            _u.containsKey(toks[j - 1]) &&
+            _u[toks[j - 1]]! >= 30 &&
+            _u[toks[j - 1]]! % 10 == 0 &&
+            _u.containsKey(toks[j + 1]);
+        if (isNumWord(w) || isConnY) {
+          j++;
+        } else {
+          break;
+        }
+      }
+      runs.add([i, j]);
+      i = j;
+    } else {
+      i++;
+    }
+  }
+  if (runs.length < 2) return null;
+  // Decimal only when a spoken connector joins two number runs:
+  // "veinte con cincuenta" / "mil doscientos con cincuenta".
+  for (var k = 0; k < runs.length - 1; k++) {
+    final between = toks.sublist(runs[k][1], runs[k + 1][0]);
+    if (between.length == 1 &&
+        (between[0] == 'con' ||
+            between[0] == 'coma' ||
+            between[0] == 'punto')) {
+      final a = _wordsToNumber(toks.sublist(runs[k][0], runs[k][1]).join(' '));
+      final b = _wordsToNumber(
+        toks.sublist(runs[k + 1][0], runs[k + 1][1]).join(' '),
+      );
+      if (a != null && b != null && a > 0) {
+        return DecimalUtils.tryParse('$a.${b.toString().padLeft(2, '0')}');
+      }
+    }
+  }
+  return null;
+}
+
+int? _parseAmountBps(String n) {
+  // 1) Spoken decimal with a connector: "20 con 50", "20 punto 50",
+  //    "20 coma 50", "20 y 50 centavos", "20 dólares con 50".
+  final withConn = [
+    RegExp(
+      r'(\d[\d.,]*)\s*(?:dolares?|pesos?|balboas?|usd)?\s*(?:con|punto\s*coma|punto|coma)\s*(\d{1,2})\b',
+    ),
+    RegExp(
+      r'(\d[\d.,]*)\s*(?:dolares?|pesos?|balboas?)?\s*y\s*(\d{1,2})\s*(?:centavos?|centimos?|cents?)\b',
+    ),
+  ];
+  for (final re in withConn) {
+    final m = re.firstMatch(n);
+    if (m != null) {
+      final whole = _tryAmount(m.group(1)!);
+      if (whole != null) {
+        final cents = m.group(2)!.padLeft(2, '0');
+        final d = DecimalUtils.tryParse('${whole.toString()}.$cents');
+        if (d != null && d > _zero) return _toBps(d);
+      }
+    }
+  }
+  // 2) "<int> <cents> centavos" (space separated).
+  final cm = RegExp(
+    r'(\d[\d.,]*)\s+(\d{1,2})\s*(?:centavos?|centimos?|cents?)\b',
+  ).firstMatch(n);
+  if (cm != null) {
+    final whole = _tryAmount(cm.group(1)!);
+    if (whole != null) {
+      final d = DecimalUtils.tryParse(
+        '${whole.toString()}.${cm.group(2)!.padLeft(2, '0')}',
+      );
+      if (d != null && d > _zero) return _toBps(d);
+    }
+  }
+  // 3) Plain numeric tokens (first positive).
+  for (final m in RegExp(r'\d[\d.,]*').allMatches(n)) {
+    final d = _tryAmount(m.group(0)!);
+    if (d != null) return _toBps(d);
+  }
+  // 4) Spoken number words ("veinte con cincuenta", "doscientos").
+  final words = _parseWordsAmount(n);
+  if (words != null && words > _zero) return _toBps(words);
   return null;
 }
 
@@ -110,11 +340,11 @@ int? _matchCategory(String n, List<Category> cats) {
     (['gasolina', 'combustible'], ['gasolina', 'combustible']),
     (
       ['restaurante', 'cafe', 'comida', 'almuerzo', 'cena'],
-      ['restaurante', 'cafe']
+      ['restaurante', 'cafe'],
     ),
     (
       ['farmacia', 'medico', 'doctor', 'salud'],
-      ['medico', 'farmacia', 'salud', 'medic']
+      ['medico', 'farmacia', 'salud', 'medic'],
     ),
     (['salario', 'sueldo', 'nomina'], ['salario', 'sueldo', 'nomina']),
     (['freelance', 'freelancer'], ['otros ingresos', 'freelance']),
@@ -174,10 +404,12 @@ String? _description(String n) {
   };
   final words = n
       .split(' ')
-      .where((w) =>
-          w.isNotEmpty &&
-          !stop.contains(w) &&
-          !RegExp(r'^[\d.,]+$').hasMatch(w))
+      .where(
+        (w) =>
+            w.isNotEmpty &&
+            !stop.contains(w) &&
+            !RegExp(r'^[\d.,]+$').hasMatch(w),
+      )
       .toList();
   if (words.isEmpty) return null;
   return words.join(' ');
@@ -206,7 +438,7 @@ enum VoiceIntent {
   subcategory,
   budget,
   goal,
-  subscription
+  subscription,
 }
 
 class VoiceCommand {
@@ -271,10 +503,12 @@ const _intentStop = {
 String? _extractName(String n) {
   final words = n
       .split(' ')
-      .where((w) =>
-          w.isNotEmpty &&
-          !_intentStop.contains(w) &&
-          !RegExp(r'^[\d.,]+$').hasMatch(w))
+      .where(
+        (w) =>
+            w.isNotEmpty &&
+            !_intentStop.contains(w) &&
+            !RegExp(r'^[\d.,]+$').hasMatch(w),
+      )
       .toList();
   if (words.isEmpty) return null;
   final joined = words.join(' ').trim();

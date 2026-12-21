@@ -95,4 +95,38 @@ void main() {
     expect(cmd.amountBps, 150000);
     expect(cmd.name, contains('netflix'));
   });
+
+  test('decimal hablado "20 con 50"', () {
+    final d = parseVoice('gasté 20 con 50 en supermercado', cats())!;
+    expect(d.amountBps, 205000);
+    expect(d.categoryId, 1);
+  });
+
+  test('decimal con moneda "20 dólares con 50 centavos"', () {
+    final d = parseVoice('gasté 20 dólares con 50 centavos', cats())!;
+    expect(d.amountBps, 205000);
+  });
+
+  test('decimal con coma de un dígito "20,5"', () {
+    final d = parseVoice('pagué 20,5 de gasolina', cats())!;
+    expect(d.amountBps, 205000);
+    expect(d.categoryId, 2);
+  });
+
+  test('decimal "3 con 75"', () {
+    final d = parseVoice('compré café por 3 con 75', cats())!;
+    expect(d.amountBps, 37500);
+    expect(d.categoryId, 3);
+  });
+
+  test('miles con coma "1,250" no se confunde con decimal', () {
+    final d = parseVoice('pagué 1,250 de renta', cats())!;
+    expect(d.amountBps, 12500000);
+  });
+
+  test('decimal en palabras "veinte con cincuenta"', () {
+    final d = parseVoice('gasté veinte con cincuenta en restaurante', cats())!;
+    expect(d.amountBps, 205000);
+    expect(d.categoryId, 3);
+  });
 }

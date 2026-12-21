@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.14] - 2026-12-20
+
+### Arranque / marca
+- **Splash de marca con intro animado "circular reveal" (spec 039).** Al abrir, la app se revela desde el centro sobre fondo navy con el logo Nova (handoff sin flash desde el splash nativo). Respeta *"reducir movimiento"* (sin animación cuando está activo) y corre mientras la app arranca, sin añadir carga artificial.
+
 ## [2.1.13] - 2026-12-20
 
 ### Capturas (Google Wallet)

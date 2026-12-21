@@ -55,11 +55,9 @@ Future<void> main() async {
 
   await NotificationService.init();
 
-  runApp(
-    const ProviderScope(
-      child: NoovaApp(),
-    ),
-  );
+  AppFlags.showSplash = true; // branded launch intro (spec 039)
+
+  runApp(const ProviderScope(child: NoovaApp()));
 
   // Background, best-effort: never blocks the first frame.
   unawaited(_postStartup(isar));
@@ -110,8 +108,9 @@ Future<void> _scheduleReminders(Isar isar) async {
     final rules = await recRepo.getActive();
     final now = DateTime.now();
     final sys = WidgetsBinding.instance.platformDispatcher.locale;
-    final l10n =
-        lookupAppLocalizations(Locale(sys.languageCode == 'en' ? 'en' : 'es'));
+    final l10n = lookupAppLocalizations(
+      Locale(sys.languageCode == 'en' ? 'en' : 'es'),
+    );
     for (final r in rules) {
       final when = _nextBillDate(r, now);
       if (when == null) continue;
@@ -138,8 +137,11 @@ Future<void> _scheduleReminders(Isar isar) async {
 
 DateTime? _nextBillDate(RecurringRule r, DateTime now) {
   var y = now.year, m = now.month;
-  final startDay =
-      DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
+  final startDay = DateTime(
+    r.startDate.year,
+    r.startDate.month,
+    r.startDate.day,
+  );
   for (var i = 0; i < 3; i++) {
     final last = DateTime(y, m + 1, 0).day;
     final day = r.activationDay > last ? last : r.activationDay;

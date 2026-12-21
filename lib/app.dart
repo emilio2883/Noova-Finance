@@ -9,6 +9,7 @@ import 'core/localizations/noova_localizations.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'core/theme_provider.dart';
+import 'shared/ui/splash_gate.dart';
 import 'features/transaction/providers/draft_provider.dart';
 import 'features/capture/capture_providers.dart';
 import 'features/settings/settings_providers.dart';
@@ -126,6 +127,8 @@ class _NoovaAppState extends ConsumerState<NoovaApp>
       supportedLocales: supportedAppLocales,
       localizationsDelegates: noovaLocalizationsDelegates,
       routerConfig: _router,
+      builder: (context, child) =>
+          SplashGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

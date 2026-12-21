@@ -17,4 +17,9 @@ class AppFlags {
 
   /// Mi Retiro feature flag (show on Home + allow /retirement).
   static bool retirementEnabled = false;
+
+  /// Branded launch intro (spec 039). Off by default so widget tests (which
+  /// build NoovaApp directly) skip the animation; main() enables it for the
+  /// real app.
+  static bool showSplash = false;
 }

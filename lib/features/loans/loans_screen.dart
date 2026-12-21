@@ -8,6 +8,7 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../core/utils/i18n_lite.dart';
+import '../../core/utils/decimal_utils.dart';
 import '../../data/providers.dart';
 import '../../data/models/loan.dart';
 import '../../data/models/condition_segment.dart';
@@ -88,29 +89,65 @@ class LoansListView extends StatelessWidget {
   }
 }
 
-class _LoanBreakdownCard extends ConsumerWidget {
+Widget _kpiRow(BuildContext context, String label, String value) => Padding(
+  padding: const EdgeInsets.only(top: 2),
+  child: Row(
+    children: [
+      Expanded(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      Text(
+        value,
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+      ),
+    ],
+  ),
+);
+
+class _LoanBreakdownCard extends StatelessWidget {
   final List<LoanListEntry> entries;
   const _LoanBreakdownCard({required this.entries});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final app = context.app;
+    final active = entries
+        .where((e) => e.loan.estado == EstadoPrestamo.activo)
+        .toList();
     final byType = <LoanType, Decimal>{};
-    for (final e in entries) {
-      if (e.loan.estado == EstadoPrestamo.activo) {
-        byType[e.loan.tipo] =
-            (byType[e.loan.tipo] ?? Decimal.zero) + e.saldoActual;
-      }
+    for (final e in active) {
+      byType[e.loan.tipo] =
+          (byType[e.loan.tipo] ?? Decimal.zero) + e.saldoActual;
     }
-    final equity = ref
-        .watch(loansEquityProvider)
-        .maybeWhen(data: (v) => v, orElse: () => Decimal.zero);
     final sorted = byType.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final total = entries.fold<Decimal>(
+    final total = active.fold<Decimal>(
       Decimal.zero,
-      (a, e) => e.loan.estado == EstadoPrestamo.activo ? a + e.saldoActual : a,
+      (a, e) => a + e.saldoActual,
     );
+    final cuotaTotal = active.fold<Decimal>(
+      Decimal.zero,
+      (a, e) => a + DecimalUtils.fromBps(e.loan.cuotaActualBps),
+    );
+    final saldoInicialTotal = active.fold<Decimal>(
+      Decimal.zero,
+      (a, e) => a + e.saldoInicial,
+    );
+    final capitalPagadoTotal = active.fold<Decimal>(
+      Decimal.zero,
+      (a, e) => a + e.capitalPagado,
+    );
+    final pctGlobal = saldoInicialTotal > Decimal.zero
+        ? (capitalPagadoTotal.toRational() / saldoInicialTotal.toRational())
+              .toDecimal(scaleOnInfinitePrecision: 6)
+        : Decimal.zero;
+    final pctTxt = '${(pctGlobal * Decimal.fromInt(100)).toStringAsFixed(1)}%';
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: Padding(
@@ -160,26 +197,18 @@ class _LoanBreakdownCard extends ConsumerWidget {
                   ],
                 ),
               ),
-            if (equity != Decimal.zero) ...[
-              const Divider(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      tr(context, 'Equity de garantías', 'Collateral equity'),
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                  Text(
-                    loanMoney(equity),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            const Divider(height: 14),
+            _kpiRow(
+              context,
+              tr(context, 'Cuota mensual total', 'Total monthly payment'),
+              loanMoney(cuotaTotal),
+            ),
+            _kpiRow(context, tr(context, 'Pagado', 'Paid'), pctTxt),
+            _kpiRow(
+              context,
+              tr(context, 'Préstamos activos', 'Active loans'),
+              '${active.length}',
+            ),
           ],
         ),
       ),

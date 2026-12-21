@@ -4,6 +4,12 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.11] - 2026-12-20
+
+### Préstamos
+- **Alta simplificada a una sola pantalla (spec 035).** Se muestra solo lo esencial (tipo, nombre, banco, modo, montos, tasa, cuota); *base anual, convención, FECI, seguro y comisión* pasan a **"Opciones avanzadas"** colapsadas. Fechas con **selector de fecha**, botón **"Calcular cuota"** (anualidad estándar) y **garantía opcional** (solo se guarda si se ingresa un valor, manteniendo el análisis de Venta).
+- **Tarjeta global de préstamos:** se quitó *"Equity de garantías"*; ahora muestra **Cuota mensual total**, **% pagado** y **#préstamos activos** (datos derivados de los préstamos, sin depender de garantía).
+
 ## [2.1.10] - 2026-12-20
 
 ### Categorías

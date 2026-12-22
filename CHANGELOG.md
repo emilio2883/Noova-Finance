@@ -4,6 +4,15 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.17] - 2026-12-20
+
+### Onboarding (spec 041)
+- **Saltar** discreto (arriba a la izquierda) para entrar rápido sin fricción.
+- **Tarjetas de funciones interactivas** (se tocan para expandir su descripción) y recortadas a **6 beneficios clave** (menos "texto innecesario").
+- **Puntos animados** (el activo se alarga) y **animación de entrada** (fade + slide) por paso.
+- **Confirmación visual inmediata** al elegir *Importar* o *Empezar de cero* (check + haptic).
+- Micro-haptic al continuar/finalizar.
+
 ## [2.1.16] - 2026-12-20
 
 ### Diseño — detalles "premium" (spec 040)

@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.18] - 2026-12-20
+
+### Registro de gasto — temblor al escribir descripción (spec 042)
+- **Fix: la pantalla ya no "tiembla" al escribir/borrar en la descripción.** El selector de categoría recalculaba su carga en *cada* rebuild; al tipear la descripción (que hacía `setState` por carácter) el selector mostraba su barra de carga por un frame y volvía → parpadeo/reflow. Ahora el selector **cachea** su carga (stateful) y la descripción ya **no** reconstruye por tecla. Aplica a *todas* las pantallas con selector de categoría (registrar gasto, editar movimiento, capturas de Wallet, recurrente).
+
 ## [2.1.17] - 2026-12-20
 
 ### Onboarding (spec 041)

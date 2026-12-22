@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,8 +19,9 @@ import '../dashboard/providers/dashboard_provider.dart';
 import '../loans/loans_providers.dart';
 import '../../data/services/sample_data_service.dart';
 
-/// First-run guided onboarding (5 pages). Swipe or use the buttons to move
-/// forward; swipe back to return. No arrow or progress bar (cleaner look).
+/// First-run guided onboarding (4 pages). Swipe or use the buttons to move
+/// forward; swipe back to return. Animated progress dots, entrance fades and
+/// immediate selection feedback (spec 041). A discreet "Saltar" is available.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -30,9 +32,12 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const _totalSteps = 4;
   final PageController _controller = PageController();
+  int _index = 0;
   bool _wantsImport = false;
+  String? _picked; // 'import' | 'manual' → immediate visual confirmation
   final TextEditingController _nameCtrl = TextEditingController();
   String? _avatarPath;
+  int? _expandedFeature;
 
   @override
   void dispose() {
@@ -41,7 +46,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool offerSample = true}) async {
     final english = Localizations.localeOf(context).languageCode == 'en';
     final repo = await ref.read(settingsRepoProvider.future);
     final settings = await repo.get();
@@ -65,7 +70,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
 
     // Offer sample data once, so a new user can explore the full value.
-    if (mounted && !_wantsImport) {
+    if (mounted && offerSample && !_wantsImport) {
       final l10n = AppLocalizations.of(context);
       final loadSample = await showDialog<bool>(
         context: context,
@@ -125,12 +130,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     context.go(_wantsImport ? '/import' : '/dashboard');
   }
 
+  void _skip() {
+    HapticFeedback.selectionClick();
+    _finish(offerSample: false);
+  }
+
   void _go(int page) {
     _controller.animateToPage(
       page,
       duration: AppMotion.medium,
       curve: Curves.easeOutCubic,
     );
+  }
+
+  void _choose(bool import) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _wantsImport = import;
+      _picked = import ? 'import' : 'manual';
+    });
+    // Brief beat so the check/selection is perceived, then advance.
+    Future.delayed(const Duration(milliseconds: 220), () {
+      if (mounted) _go(3);
+    });
   }
 
   Widget _buildLocaleToggle(BuildContext context, AppTheme app) {
@@ -149,6 +171,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: app.colors.hero,
       body: SafeArea(
@@ -156,72 +179,61 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             PageView(
               controller: _controller,
+              onPageChanged: (i) => setState(() => _index = i),
               children: [
-                _page(
-                  app,
-                  0,
-                  leading: const NoovaLogoImage(height: 44),
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: AppLocalizations.of(context).onboardWelcomeTitle,
-                  body: AppLocalizations.of(context).onboardWelcomeBody,
-                  action: FilledButton(
-                    onPressed: () => _go(1),
-                    child: Text(AppLocalizations.of(context).onboardStart),
+                _FadeSlideIn(
+                  child: _page(
+                    app,
+                    leading: const NoovaLogoImage(height: 44),
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: l10n.onboardWelcomeTitle,
+                    body: l10n.onboardWelcomeBody,
+                    action: FilledButton(
+                      onPressed: () => _go(1),
+                      child: Text(l10n.onboardStart),
+                    ),
                   ),
                 ),
-                _featuresPage(app),
-                _page(
-                  app,
-                  2,
-                  icon: Icons.rocket_launch_outlined,
-                  title: AppLocalizations.of(context).onboardHowToStartTitle,
-                  body: AppLocalizations.of(context).onboardHowToStartBody,
-                  action: Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () {
-                            setState(() => _wantsImport = true);
-                            _go(3);
-                          },
-                          icon: const Icon(Icons.upload_file),
-                          label: Text(
-                            AppLocalizations.of(context).onboardImportExcel,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: app.spacing.sm),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: () {
-                            setState(() => _wantsImport = false);
-                            _go(3);
-                          },
-                          icon: const Icon(Icons.edit_note),
-                          label: Text(
-                            AppLocalizations.of(context)
-                                .onboardStartFromScratch,
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: app.colors.onHero,
-                            side: BorderSide(
-                              color: app.colors.onHero.withValues(alpha: 0.6),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                _FadeSlideIn(child: _featuresPage(app)),
+                _FadeSlideIn(
+                  child: _page(
+                    app,
+                    icon: Icons.rocket_launch_outlined,
+                    title: l10n.onboardHowToStartTitle,
+                    body: l10n.onboardHowToStartBody,
+                    action: _choiceColumn(app),
                   ),
                 ),
-                _profilePage(app),
+                _FadeSlideIn(child: _profilePage(app)),
               ],
             ),
+            // Discreet skip (top-left) to enter the app fast.
             Positioned(
-              top: 8,
-              right: 12,
+              top: 4,
+              left: 8,
+              child: TextButton(
+                key: const ValueKey('onboardSkipTop'),
+                style: TextButton.styleFrom(
+                  foregroundColor: app.colors.onHero.withValues(alpha: 0.85),
+                ),
+                onPressed: _skip,
+                child: Text(
+                  _tr('Saltar', 'Skip'),
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 4,
+              right: 8,
               child: _buildLocaleToggle(context, app),
+            ),
+            // Animated progress dots (overlay, so they animate across pages).
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 8,
+              child: Center(child: _dots(app)),
             ),
           ],
         ),
@@ -229,9 +241,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  EdgeInsets _pagePadding(AppTheme app) => EdgeInsets.fromLTRB(
+    app.spacing.lg,
+    app.spacing.lg,
+    app.spacing.lg,
+    app.spacing.lg + 28 + MediaQuery.viewInsetsOf(context).bottom,
+  );
+
   Widget _page(
-    AppTheme app,
-    int index, {
+    AppTheme app, {
     required IconData icon,
     required String title,
     required String body,
@@ -239,12 +257,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     Widget? leading,
   }) {
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        app.spacing.lg,
-        app.spacing.lg,
-        app.spacing.lg,
-        app.spacing.lg + MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: _pagePadding(app),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -274,10 +287,42 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           SizedBox(height: app.spacing.lg),
           action,
-          SizedBox(height: app.spacing.md),
-          _dots(app, index),
         ],
       ),
+    );
+  }
+
+  Widget _choiceColumn(AppTheme app) {
+    final l10n = AppLocalizations.of(context);
+    final importSel = _picked == 'import';
+    final manualSel = _picked == 'manual';
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const ValueKey('onboardChooseImport'),
+            onPressed: () => _choose(true),
+            icon: Icon(importSel ? Icons.check_circle : Icons.upload_file),
+            label: Text(l10n.onboardImportExcel),
+          ),
+        ),
+        SizedBox(height: app.spacing.sm),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            key: const ValueKey('onboardChooseManual'),
+            onPressed: () => _choose(false),
+            icon: Icon(manualSel ? Icons.check_circle : Icons.edit_note),
+            label: Text(l10n.onboardStartFromScratch),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: manualSel ? app.colors.hero : app.colors.onHero,
+              backgroundColor: manualSel ? app.colors.onHero : null,
+              side: BorderSide(color: app.colors.onHero.withValues(alpha: 0.6)),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -288,12 +333,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _avatarPath!.isNotEmpty &&
         File(_avatarPath!).existsSync();
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        app.spacing.lg,
-        app.spacing.lg,
-        app.spacing.lg,
-        app.spacing.lg + MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: _pagePadding(app),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -363,6 +403,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(height: app.spacing.sm),
           FilledButton(
             onPressed: () {
+              HapticFeedback.selectionClick();
               _finish();
             },
             child: Text(l10n.onboardContinue),
@@ -376,8 +417,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               style: TextStyle(color: app.colors.onHero.withValues(alpha: 0.8)),
             ),
           ),
-          SizedBox(height: app.spacing.md),
-          _dots(app, 3),
         ],
       ),
     );
@@ -386,6 +425,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _tr(String es, String en) =>
       Localizations.localeOf(context).languageCode == 'en' ? en : es;
 
+  /// Feature highlights — 6 key benefits as interactive (tap-to-expand) cards.
   Widget _featuresPage(AppTheme app) {
     final l10n = AppLocalizations.of(context);
     final features = [
@@ -414,22 +454,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
       (
-        Icons.autorenew,
-        _tr('Suscripciones', 'Subscriptions'),
-        _tr(
-          'Controla cobros recurrentes y su costo anual.',
-          'Track recurring charges and their annual cost.',
-        ),
-      ),
-      (
-        Icons.trending_up,
-        _tr('Inversiones', 'Investments'),
-        _tr(
-          'Portafolio, fondos (nav) y patrimonio neto.',
-          'Portfolio, funds (NAV), and net worth.',
-        ),
-      ),
-      (
         Icons.account_balance_outlined,
         _tr('Préstamos', 'Loans'),
         _tr(
@@ -438,43 +462,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
       (
-        Icons.beach_access_outlined,
-        _tr('Mi Retiro', 'My Retirement'),
+        Icons.trending_up,
+        _tr('Inversiones', 'Investments'),
         _tr(
-          'Simula y compara productos privados de retiro.',
-          'Simulate and compare private retirement products.',
-        ),
-      ),
-      (
-        Icons.bar_chart,
-        _tr('Análisis', 'Analytics'),
-        _tr(
-          'Gráficas y comparativos por periodo.',
-          'Charts and period comparisons.',
+          'Portafolio, fondos y patrimonio neto.',
+          'Portfolio, funds, and net worth.',
         ),
       ),
       (
         Icons.mic_none,
         _tr('Registro por voz', 'Voice entry'),
-        _tr(
-          'Dicta tus movimientos, 100% local.',
-          'Dictate transactions, 100% local.',
-        ),
-      ),
-      (
-        Icons.backup_outlined,
-        _tr('Respaldo', 'Backup'),
-        _tr(
-          'Exporta e importa todos tus datos.',
-          'Export and import all your data.',
-        ),
+        _tr('Dicta tus movimientos, 100% local.', 'Dictate moves, 100% local.'),
       ),
     ];
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    final cols = scale > 1.5 ? 1 : (scale > 1.2 ? 2 : 3);
-    final ratio = cols == 1 ? 3.2 : (cols == 2 ? 1.4 : 0.82);
     return Padding(
-      padding: EdgeInsets.all(app.spacing.lg),
+      padding: EdgeInsets.fromLTRB(
+        app.spacing.lg,
+        app.spacing.lg,
+        app.spacing.lg,
+        app.spacing.lg + 28,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -499,81 +506,146 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           SizedBox(height: app.spacing.md),
           Expanded(
-            child: GridView.count(
-              padding: const EdgeInsets.only(bottom: 16),
-              crossAxisCount: cols,
-              childAspectRatio: ratio,
-              mainAxisSpacing: app.spacing.xs,
-              crossAxisSpacing: app.spacing.xs,
-              children: [
-                for (final f in features)
-                  Container(
-                    padding: EdgeInsets.all(app.spacing.sm),
+            child: ListView.separated(
+              padding: const EdgeInsets.only(bottom: 8),
+              itemCount: features.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (_, i) {
+                final f = features[i];
+                final open = _expandedFeature == i;
+                return InkWell(
+                  borderRadius: app.radii.brMd,
+                  onTap: () =>
+                      setState(() => _expandedFeature = open ? null : i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: app.colors.onHero.withValues(alpha: 0.08),
+                      color: app.colors.onHero.withValues(
+                        alpha: open ? 0.14 : 0.08,
+                      ),
                       borderRadius: app.radii.brMd,
                       border: Border.all(
-                        color: app.colors.onHero.withValues(alpha: 0.12),
+                        color: app.colors.onHero.withValues(
+                          alpha: open ? 0.30 : 0.12,
+                        ),
                       ),
                     ),
-                    child: Column(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(f.$1, color: app.colors.onHero, size: 20),
-                        const SizedBox(height: 4),
-                        Text(
-                          f.$2,
-                          style: TextStyle(
-                            color: app.colors.onHero,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
+                        Icon(f.$1, color: app.colors.onHero, size: 24),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            f.$3,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: app.colors.onHero.withValues(alpha: 0.75),
-                              fontSize: 11,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                f.$2,
+                                style: TextStyle(
+                                  color: app.colors.onHero,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 200),
+                                alignment: Alignment.topLeft,
+                                child: Text(
+                                  f.$3,
+                                  maxLines: open ? null : 1,
+                                  overflow: open
+                                      ? TextOverflow.visible
+                                      : TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: app.colors.onHero.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-              ],
+                );
+              },
             ),
           ),
           SizedBox(height: app.spacing.sm),
           FilledButton(
+            key: const ValueKey('onboardFeaturesContinue'),
             onPressed: () => _go(2),
             child: Text(l10n.onboardContinue),
           ),
-          SizedBox(height: app.spacing.md),
-          _dots(app, 1),
         ],
       ),
     );
   }
 
-  Widget _dots(AppTheme app, int index) => Row(
+  Widget _dots(AppTheme app) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       for (var i = 0; i < _totalSteps; i++)
-        Container(
-          width: 8,
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
           height: 8,
-          margin: EdgeInsets.symmetric(horizontal: app.spacing.xs),
+          width: i == _index ? 20 : 8,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: i == index
+            color: i == _index
                 ? app.colors.onHero
                 : app.colors.onHero.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(4),
           ),
         ),
     ],
   );
+}
+
+/// Fade + subtle slide-in when a page first appears (spec 041).
+class _FadeSlideIn extends StatefulWidget {
+  final Widget child;
+  const _FadeSlideIn({required this.child});
+
+  @override
+  State<_FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<_FadeSlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+  )..forward();
+  late final Animation<double> _a = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOut,
+  );
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _a,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(_a),
+        child: widget.child,
+      ),
+    );
+  }
 }

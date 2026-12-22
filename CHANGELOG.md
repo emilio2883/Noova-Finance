@@ -4,6 +4,11 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.15] - 2026-12-20
+
+### Arranque / marca
+- Splash "circular reveal": animación un poco más lenta (~0.9 s) para que se aprecie mejor. El efecto aplica igual en apertura normal y en el primer arranque con onboarding (es a nivel raíz de la app, sobre todas las rutas).
+
 ## [2.1.14] - 2026-12-20
 
 ### Arranque / marca

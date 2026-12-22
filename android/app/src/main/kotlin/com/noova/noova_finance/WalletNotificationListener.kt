@@ -39,19 +39,22 @@ class WalletNotificationListener : NotificationListenerService() {
 
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
 
-        // Stable dedup id: the notification key survives in-place updates, and
-        // title+text distinguish a re-used key that carries new content (a new
-        // payment) from an update of the same notification.
-        val dedupId = notification.key + "|" + title + "|" + text
+        // Dedup id: notification key + title + text. Wallet re-posts the same
+        // payment when another arrives; the key can change but the title+text
+        // stay the same, so we ALSO dedup on a content-only key (spec 043).
+        val contentId = title.trim() + "|" + text.trim()
+        val dedupId = notification.key + "|" + contentId
         val seen = try {
             JSONArray(prefs.getString(KEY_SEEN, "[]"))
         } catch (e: Exception) {
             JSONArray()
         }
         for (i in 0 until seen.length()) {
-            if (seen.optString(i) == dedupId) return // already handled earlier
+            val s = seen.optString(i)
+            if (s == dedupId || s == contentId) return // already handled earlier
         }
         seen.put(dedupId)
+        seen.put(contentId)
         while (seen.length() > MAX_SEEN) seen.remove(0)
         prefs.edit().putString(KEY_SEEN, seen.toString()).apply()
 

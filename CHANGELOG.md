@@ -4,6 +4,12 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.19] - 2026-12-20
+
+### Google Wallet — duplicados y nombre del comercio (spec 043)
+- **Fix raíz de la captura que reaparecía:** el dedup usaba un hash con el *minuto* de la notificación; Wallet re-publica el mismo pago con otro `postTime` (y a veces sin la línea de tarjeta), así que el hash cambiaba y la captura ya aprobada volvía. Ahora se deduplica por **contenido estable** (monto + comercio), sin minuto ni tarjeta, contra pendientes y transacciones aprobadas. El listener nativo también deduplica por contenido (título+texto).
+- **Nombre del comercio:** el parser extrae el comercio en más formatos reales ("at/en/to/para <comercio>", título = nombre de tienda, recorta "· ••1234"/"with Visa"), para que la captura llegue con el nombre pre-cargado además del monto.
+
 ## [2.1.18] - 2026-12-20
 
 ### Registro de gasto — temblor al escribir descripción (spec 042)

@@ -68,12 +68,7 @@ class NotificationCaptureService {
   static WalletParsed parseWalletNotification(String title, String text) {
     final all = '$title\n$text';
     final amountBps = _parseMoneyBps(all);
-    String? merchant;
-    final m = RegExp(
-      r'(?:at|en)\s+([^·\n]+?)(?:\s+with\b|\s*[·\n]|$)',
-      caseSensitive: false,
-    ).firstMatch(all);
-    if (m != null) merchant = m.group(1)?.trim();
+    final merchant = _parseMerchant(title, text);
     String? last4;
     final l = RegExp(
       r'(?:••|\.\.|ending in|terminad[ao] en)\s*(\d{4})',
@@ -86,6 +81,60 @@ class NotificationCaptureService {
     if (merchant != null && merchant.isNotEmpty) conf += 0.3;
     if (last4 != null) conf += 0.1;
     return WalletParsed(amountBps, merchant, last4, currency, conf);
+  }
+
+  /// Extracts the merchant name from a Wallet notification across common
+  /// formats: "… at Starbucks", "… en Starbucks", "… to Starbucks",
+  /// "… para Starbucks", and "Starbucks · ••1234". Strips trailing card/amount
+  /// noise so the capture arrives pre-filled with the store name (spec 043).
+  static String? _parseMerchant(String title, String text) {
+    // Work on the richest line; Wallet usually puts the merchant in EXTRA_TEXT.
+    final sources = <String>[text, title];
+    for (final raw in sources) {
+      var s = raw.replaceAll('\n', ' ').trim();
+      if (s.isEmpty) continue;
+      // Cut off card tail ("· ••1234", "with Visa ••4321", "Tarjeta ••1234").
+      s = s.split('·').first.trim();
+      s = s.replaceAll(
+        RegExp(
+          r'\s+(?:with|con)\s+(?:visa|mastercard|amex|tarjeta|card|d[ée]bito|cr[ée]dito).*$',
+          caseSensitive: false,
+        ),
+        '',
+      );
+      s = s.replaceAll(RegExp(r'\s*[•.]{2,}\s*\d{4}.*$'), '').trim();
+      // A line that is only a card label ("Visa •• 1234") is not a merchant.
+      if (RegExp(
+        r'^(?:visa|mastercard|amex|tarjeta|card|d[ée]bito|cr[ée]dito)\b',
+        caseSensitive: false,
+      ).hasMatch(s)) {
+        continue;
+      }
+
+      // "… at|en|to|para <merchant>"
+      final m = RegExp(
+        r'\b(?:at|en|to|para)\s+(.+)$',
+        caseSensitive: false,
+      ).firstMatch(s);
+      String? cand = m?.group(1)?.trim();
+      // Fallback: a line that is just the merchant (no amount/verb), e.g. the
+      // notification title when it is the store name.
+      if ((cand == null || cand.isEmpty) &&
+          !RegExp(r'\d').hasMatch(s) &&
+          !RegExp(
+            r'\b(?:paid|pago|payment|aprobad|approved|compra|purchase|realizad)\b',
+            caseSensitive: false,
+          ).hasMatch(s)) {
+        cand = s;
+      }
+      if (cand == null) continue;
+      cand = cand
+          .replaceAll(RegExp(r'[.,;:]+$'), '')
+          .replaceAll(RegExp(r'\s{2,}'), ' ')
+          .trim();
+      if (cand.isNotEmpty && cand.length <= 60) return cand;
+    }
+    return null;
   }
 
   static int? _parseMoneyBps(String s) {
@@ -136,6 +185,22 @@ class NotificationCaptureService {
     return sha256.convert(utf8.encode(key)).toString();
   }
 
+  /// Stable content hash used as the transaction's `importHash` and for
+  /// cross-drain dedup. It EXCLUDES the notification timestamp/minute AND the
+  /// card last4, because Google Wallet re-posts the same payment with a new
+  /// postTime and sometimes omits the card line — a key that changed would make
+  /// the already-approved capture reappear (spec 043).
+  static String walletContentHash({
+    required String packageName,
+    String? merchant,
+    int? amountBps,
+    String? cardLast4,
+  }) {
+    final key =
+        '$packageName|${normalizeMerchant(merchant ?? '')}|${amountBps ?? 0}';
+    return sha256.convert(utf8.encode(key)).toString();
+  }
+
   Future<void> _seedRulesIfEmpty() async {
     if (await _rules.count() > 0) return;
     final cats = await _cats.getAll();
@@ -167,6 +232,15 @@ class NotificationCaptureService {
     }
     if (events.isEmpty) return 0;
     await _seedRulesIfEmpty();
+    // Snapshot of already-approved transactions (importHash) and pending
+    // captures, so a re-posted notification is recognised by CONTENT — not by
+    // its (unstable) timestamp (spec 043).
+    final approvedHashes = <String>{};
+    for (final t in await _txns.getAll()) {
+      final h = t.importHash;
+      if (h != null && h.isNotEmpty) approvedHashes.add(h);
+    }
+    final existing = await _pending.getAll();
     var added = 0;
     for (final raw in events) {
       if (raw is! Map) continue;
@@ -177,25 +251,24 @@ class NotificationCaptureService {
           ? DateTime.fromMillisecondsSinceEpoch(ts)
           : DateTime.now();
       final parsed = parseWalletNotification(title, text);
-      final hash = walletDedupeHash(
+      final contentHash = walletContentHash(
         packageName: 'com.google.android.apps.walletnfcrel',
         merchant: parsed.merchant,
         amountBps: parsed.amountBps,
         cardLast4: parsed.last4,
-        capturedAt: at,
       );
-      // Skip notifications already turned into a transaction (approved). The
-      // capture row is deleted on approve, so without this check a re-posted /
-      // re-drained notification would be re-imported as pending.
-      if (await _txns.existsByImportHash(hash)) continue;
-      final all = await _pending.getAll();
-      final dup = all.any(
+      // Already approved (transaction exists) → never re-add.
+      if (approvedHashes.contains(contentHash)) continue;
+      // Same content still pending, or approved/discarded recently → skip.
+      // Match on amount + card within a short window even if the merchant text
+      // differs (Wallet rewordings), so a re-post never resurfaces (spec 043).
+      final dup = existing.any(
         (p) =>
-            p.dedupeHash == hash ||
-            (p.amountBps == parsed.amountBps &&
-                p.merchant == parsed.merchant &&
+            p.dedupeHash == contentHash ||
+            (p.amountBps != null &&
+                p.amountBps == parsed.amountBps &&
                 p.cardLast4 == parsed.last4 &&
-                p.capturedAt.difference(at).inSeconds.abs() <= 90),
+                p.capturedAt.difference(at).inMinutes.abs() <= 10),
       );
       if (dup) continue;
       final cat = await _categorizer.categorize(parsed.merchant);
@@ -208,7 +281,7 @@ class NotificationCaptureService {
         currency: parsed.currency,
         cardLast4: parsed.last4,
         confidence: parsed.confidence,
-        dedupeHash: hash,
+        dedupeHash: contentHash,
         suggestedCategoryId: cat.categoryId,
         matchedRuleId: cat.ruleId,
         note: parsed.amountBps == null || parsed.merchant == null
@@ -216,6 +289,7 @@ class NotificationCaptureService {
             : null,
       )..capturedAt = at;
       await _pending.insert(pending);
+      existing.add(pending);
       added++;
     }
     return added;
@@ -229,7 +303,17 @@ class NotificationCaptureService {
     DateTime? date,
   }) async {
     if (amountBps <= 0) return false;
-    if (await _txns.existsByImportHash(c.dedupeHash)) {
+    // Stable content hash (independent of the notification timestamp) so the
+    // transaction is recognised on any future re-post of the same payment.
+    final contentHash = walletContentHash(
+      packageName: c.packageName.isEmpty
+          ? 'com.google.android.apps.walletnfcrel'
+          : c.packageName,
+      merchant: c.merchant,
+      amountBps: c.amountBps,
+      cardLast4: c.cardLast4,
+    );
+    if (await _txns.existsByImportHash(contentHash)) {
       await _pending.delete(c.id);
       return false;
     }
@@ -241,7 +325,7 @@ class NotificationCaptureService {
       description: (description == null || description.trim().isEmpty)
           ? (c.merchant ?? 'Compra Google Wallet')
           : description.trim(),
-      importHash: c.dedupeHash,
+      importHash: contentHash,
     );
     await _pending.delete(c.id);
     return true;

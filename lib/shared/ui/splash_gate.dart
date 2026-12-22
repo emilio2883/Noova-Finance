@@ -40,7 +40,7 @@ class _SplashGateState extends State<SplashGate>
     _c =
         AnimationController(
             vsync: this,
-            duration: Duration(milliseconds: reduceMotion ? 1 : 700),
+            duration: Duration(milliseconds: reduceMotion ? 1 : 900),
           )
           ..addStatusListener((s) {
             if (s == AnimationStatus.completed && mounted) {

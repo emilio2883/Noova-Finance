@@ -40,9 +40,9 @@ void main() {
       directory: Directory.systemTemp.path,
       name: 'test_capture_flow_${DateTime.now().microsecondsSinceEpoch}',
     );
-    container = ProviderContainer(overrides: [
-      isarProvider.overrideWith((ref) async => isar),
-    ]);
+    container = ProviderContainer(
+      overrides: [isarProvider.overrideWith((ref) async => isar)],
+    );
   });
 
   tearDown(() async {
@@ -52,43 +52,62 @@ void main() {
     await isar.close(deleteFromDisk: true);
   });
 
-  test('approve creates one transaction and removes pending; idempotent',
-      () async {
-    final pendingRepo = PendingCaptureRepository(isar);
-    final ruleRepo = MerchantRuleRepository(isar);
-    final catRepo = CategoryRepository(isar);
-    final txnRepo = TransactionRepository(isar);
-    final svc = NotificationCaptureService(
-      pendingRepo,
-      ruleRepo,
-      catRepo,
-      txnRepo,
-      container.read(transactionServiceProvider),
-      MerchantCategorizer(ruleRepo, txnRepo),
-    );
-    final pending = PendingCapture(
-      merchant: 'Starbucks',
-      amountBps: 123400,
-      dedupeHash: 'hash_123',
-      confidence: 1,
-    );
-    pending.capturedAt = DateTime(2026, 1, 2, 10, 0);
-    await pendingRepo.insert(pending);
-    final first = await svc.approve(pending,
-        amountBps: 123400, categoryId: 5, description: 'Starbucks');
-    expect(first, isTrue);
-    final txns = await txnRepo.getAll();
-    expect(txns.length, 1);
-    expect(txns.first.amountBps, 123400);
-    expect(txns.first.type, TransactionType.expense);
-    expect(txns.first.categoryId, 5);
-    expect(txns.first.importHash, 'hash_123');
-    expect(await pendingRepo.countPending(), 0);
+  test(
+    'approve creates one transaction and removes pending; idempotent',
+    () async {
+      final pendingRepo = PendingCaptureRepository(isar);
+      final ruleRepo = MerchantRuleRepository(isar);
+      final catRepo = CategoryRepository(isar);
+      final txnRepo = TransactionRepository(isar);
+      final svc = NotificationCaptureService(
+        pendingRepo,
+        ruleRepo,
+        catRepo,
+        txnRepo,
+        container.read(transactionServiceProvider),
+        MerchantCategorizer(ruleRepo, txnRepo),
+      );
+      final pending = PendingCapture(
+        merchant: 'Starbucks',
+        amountBps: 123400,
+        dedupeHash: 'hash_123',
+        confidence: 1,
+      );
+      pending.capturedAt = DateTime(2026, 1, 2, 10, 0);
+      await pendingRepo.insert(pending);
+      final first = await svc.approve(
+        pending,
+        amountBps: 123400,
+        categoryId: 5,
+        description: 'Starbucks',
+      );
+      expect(first, isTrue);
+      final txns = await txnRepo.getAll();
+      expect(txns.length, 1);
+      expect(txns.first.amountBps, 123400);
+      expect(txns.first.type, TransactionType.expense);
+      expect(txns.first.categoryId, 5);
+      // importHash is the stable CONTENT hash (not the row's dedupeHash).
+      expect(
+        txns.first.importHash,
+        NotificationCaptureService.walletContentHash(
+          packageName: 'com.google.android.apps.walletnfcrel',
+          merchant: 'Starbucks',
+          amountBps: 123400,
+          cardLast4: null,
+        ),
+      );
+      expect(await pendingRepo.countPending(), 0);
 
-    // Second time should not duplicate.
-    final second = await svc.approve(pending,
-        amountBps: 123400, categoryId: 5, description: 'Starbucks');
-    expect(second, isFalse);
-    expect((await txnRepo.getAll()).length, 1);
-  });
+      // Second time should not duplicate.
+      final second = await svc.approve(
+        pending,
+        amountBps: 123400,
+        categoryId: 5,
+        description: 'Starbucks',
+      );
+      expect(second, isFalse);
+      expect((await txnRepo.getAll()).length, 1);
+    },
+  );
 }

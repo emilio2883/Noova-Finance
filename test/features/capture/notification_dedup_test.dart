@@ -109,8 +109,13 @@ void main() {
     expect(ok, isTrue);
     expect(await pendingRepo.countPending(), 0);
 
-    // 3) Wallet re-posts A when B arrives → re-drain must NOT re-add A.
-    events = [eventA];
+    // 3) Wallet re-posts A when B arrives — with a DIFFERENT postTime (real
+    //    behavior). Re-drain must still NOT re-add A (content-based dedup).
+    final eventA2 = walletEvent(
+      'You paid \$5.00 at Starbucks',
+      DateTime(2026, 1, 2, 10, 7),
+    );
+    events = [eventA2];
     expect(await svc.drain(), 0);
     expect(await pendingRepo.countPending(), 0);
 
@@ -150,6 +155,46 @@ void main() {
 
     // Re-drain the same event: tombstone keeps it out of the inbox.
     events = [eventA];
+    expect(await svc.drain(), 0);
+    expect(await pendingRepo.countPending(), 0);
+  });
+
+  test('re-post con distinto timestamp y distinto texto NO reaparece', () async {
+    final pendingRepo = PendingCaptureRepository(isar);
+    final ruleRepo = MerchantRuleRepository(isar);
+    final catRepo = CategoryRepository(isar);
+    final txnRepo = TransactionRepository(isar);
+    final svc = NotificationCaptureService(
+      pendingRepo,
+      ruleRepo,
+      catRepo,
+      txnRepo,
+      container.read(transactionServiceProvider),
+      MerchantCategorizer(ruleRepo, txnRepo),
+    );
+
+    // A) Payment approved.
+    events = [
+      {
+        'title': 'You paid \$5.00 at Starbucks',
+        'text': 'Visa •• 1234',
+        'timestamp': DateTime(2026, 1, 4, 10, 0).millisecondsSinceEpoch,
+      },
+    ];
+    expect(await svc.drain(), 1);
+    final p = await pendingRepo.getPending();
+    await svc.approve(p.first, amountBps: p.first.amountBps!, categoryId: 1);
+    expect(await pendingRepo.countPending(), 0);
+
+    // B) Wallet re-posts A with a NEW timestamp and a different TITLE, but the
+    //    same payment text (merchant + amount) → must NOT reappear.
+    events = [
+      {
+        'title': 'Payment approved',
+        'text': 'You paid \$5.00 at Starbucks',
+        'timestamp': DateTime(2026, 1, 4, 10, 9).millisecondsSinceEpoch,
+      },
+    ];
     expect(await svc.drain(), 0);
     expect(await pendingRepo.countPending(), 0);
   });

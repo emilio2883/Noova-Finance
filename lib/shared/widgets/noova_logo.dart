@@ -31,12 +31,15 @@ class NoovaMark extends StatelessWidget {
             : BorderRadius.all(Radius.circular(size * 0.28)),
       ),
       child: Center(
-        child: Text(letter,
-            style: TextStyle(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-                fontSize: size * 0.52,
-                height: 1)),
+        child: Text(
+          letter,
+          style: TextStyle(
+            color: foreground,
+            fontWeight: FontWeight.w800,
+            fontSize: size * 0.52,
+            height: 1,
+          ),
+        ),
       ),
     );
   }
@@ -55,14 +58,25 @@ class NoovaLogoImage extends StatelessWidget {
       height: height,
       fit: BoxFit.contain,
       alignment: Alignment.centerLeft,
-      errorBuilder: (_, __, ___) =>
-          Row(mainAxisSize: MainAxisSize.min, children: [
-        NoovaMark(size: 24, background: c.primary, foreground: c.textOnPrimary),
-        const SizedBox(width: 8),
-        Text('Noova',
+      errorBuilder: (_, __, ___) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NoovaMark(
+            size: 24,
+            background: c.primary,
+            foreground: c.textOnPrimary,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Noova',
             style: TextStyle(
-                color: c.onHero, fontWeight: FontWeight.w700, fontSize: 18)),
-      ]),
+              color: c.onHero,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -82,7 +96,11 @@ class NoovaMarkImage extends StatelessWidget {
         color: c.hero,
         shape: BoxShape.circle,
         boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 3)),
+          BoxShadow(
+            color: Color(0x330B2C45),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
         ],
       ),
       child: Padding(
@@ -91,11 +109,14 @@ class NoovaMarkImage extends StatelessWidget {
           'assets/brand/noova_mark.png',
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => Center(
-            child: Text('N',
-                style: TextStyle(
-                    color: c.onHero,
-                    fontWeight: FontWeight.w800,
-                    fontSize: size * 0.5)),
+            child: Text(
+              'N',
+              style: TextStyle(
+                color: c.onHero,
+                fontWeight: FontWeight.w800,
+                fontSize: size * 0.5,
+              ),
+            ),
           ),
         ),
       ),

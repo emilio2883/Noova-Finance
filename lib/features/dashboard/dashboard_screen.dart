@@ -82,6 +82,7 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   SaldoCard(
                     disponibleFormatted: MoneyFormat.format(d.disponible),
+                    disponibleValue: d.disponible,
                     saldoFormatted: MoneyFormat.format(d.saldo),
                     pendingFormatted: MoneyFormat.format(d.pendingQuincena),
                     deltaFormatted: MoneyFormat.format(d.saldoDelta.abs()),

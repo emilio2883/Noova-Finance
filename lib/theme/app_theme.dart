@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_radii.dart';
+import 'app_shadows.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
@@ -29,9 +30,7 @@ class AppTheme extends ThemeExtension<AppTheme> {
     spacing: AppSpacing.standard,
     radii: AppRadii.standard,
     typography: AppTypography.base,
-    cardShadow: const [
-      BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2)),
-    ],
+    cardShadow: AppShadows.card,
   );
 
   /// Light token set.
@@ -40,9 +39,7 @@ class AppTheme extends ThemeExtension<AppTheme> {
     spacing: AppSpacing.standard,
     radii: AppRadii.standard,
     typography: AppTypography.base,
-    cardShadow: const [
-      BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2)),
-    ],
+    cardShadow: AppShadows.card,
   );
 
   @override

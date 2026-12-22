@@ -4,6 +4,15 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.16] - 2026-12-20
+
+### Diseño — detalles "premium" (spec 040)
+- **Sombras**: unificadas a las tintadas navy (`AppShadows`); se quitaron las sombras de negro puro.
+- **Radios anidados**: helper `inner = outer − padding` y aplicado (esquinas concéntricas en cajas dentro de cards).
+- **Color**: reemplazados los grises/azul/negro puros que quedaban por tokens de marca.
+- **Íconos**: quitados glifos sueltos "✓" de mensajes (set único de íconos).
+- **Números**: montos grandes con **centavos más pequeños** (widget `MoneyText`) en el saldo del inicio.
+
 ## [2.1.15] - 2026-12-20
 
 ### Arranque / marca

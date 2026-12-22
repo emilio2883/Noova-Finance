@@ -1,8 +1,11 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_radii.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
+import '../../../shared/ui/money_text.dart';
 
 /// Hero card: "Disponible para gastar" (saldo − compromisos pendientes),
 /// with saldo total and delta vs previous quincena below.
@@ -13,6 +16,10 @@ class SaldoCard extends StatelessWidget {
   final String deltaFormatted;
   final bool deltaPositive;
 
+  /// Optional exact value for the hero amount, so the cents can render smaller
+  /// (spec 040). Falls back to [disponibleFormatted] when null.
+  final Decimal? disponibleValue;
+
   const SaldoCard({
     super.key,
     required this.disponibleFormatted,
@@ -20,6 +27,7 @@ class SaldoCard extends StatelessWidget {
     required this.pendingFormatted,
     required this.deltaFormatted,
     required this.deltaPositive,
+    this.disponibleValue,
   });
 
   @override
@@ -66,11 +74,18 @@ class SaldoCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              disponibleFormatted,
-              maxLines: 1,
-              style: t.moneyHero.copyWith(color: c.onHero, fontSize: 40),
-            ),
+            child: disponibleValue != null
+                ? MoneyText(
+                    value: disponibleValue!,
+                    size: 40,
+                    color: c.onHero,
+                    weight: FontWeight.w700,
+                  )
+                : Text(
+                    disponibleFormatted,
+                    maxLines: 1,
+                    style: t.moneyHero.copyWith(color: c.onHero, fontSize: 40),
+                  ),
           ),
           const SizedBox(height: 6),
           Wrap(

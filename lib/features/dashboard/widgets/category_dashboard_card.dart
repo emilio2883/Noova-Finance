@@ -107,7 +107,7 @@ class CategoryDashboardCard extends ConsumerWidget {
                     label: Text(l10n.dashCatCardAddExpense),
                     style: FilledButton.styleFrom(
                       backgroundColor: context.app.colors.income,
-                      foregroundColor: Colors.black,
+                      foregroundColor: const Color(0xFF071C2C),
                     ),
                   ),
                 ),
@@ -122,7 +122,7 @@ class CategoryDashboardCard extends ConsumerWidget {
                     label: Text(l10n.dashCatCardBudget),
                     style: FilledButton.styleFrom(
                       backgroundColor: context.app.colors.primary,
-                      foregroundColor: Colors.black,
+                      foregroundColor: const Color(0xFF071C2C),
                     ),
                   ),
                 ),

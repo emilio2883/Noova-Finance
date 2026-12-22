@@ -99,7 +99,7 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
                     ),
                     child: const Text(
                       'Revisar',
-                      style: TextStyle(fontSize: 10, color: Colors.black),
+                      style: TextStyle(fontSize: 10, color: Color(0xFF071C2C)),
                     ),
                   ),
               ],

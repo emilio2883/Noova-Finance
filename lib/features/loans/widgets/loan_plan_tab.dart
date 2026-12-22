@@ -151,9 +151,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            tr(context, 'Cuota actualizada ✓', 'Payment updated ✓'),
-          ),
+          content: Text(tr(context, 'Cuota actualizada', 'Payment updated')),
         ),
       );
     }
@@ -291,7 +289,7 @@ class _LoanPlanTabState extends State<LoanPlanTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            tr(context, 'Pago real agregado ✓', 'Real payment added ✓'),
+            tr(context, 'Pago real agregado', 'Real payment added'),
           ),
         ),
       );

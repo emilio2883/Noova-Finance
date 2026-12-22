@@ -838,14 +838,14 @@ class _AssetAvatar extends StatelessWidget {
         ? '?'
         : (src.length >= 2 ? src.substring(0, 2) : src.substring(0, 1))
               .toUpperCase();
-    final palette = [
-      Colors.teal,
-      Colors.indigo,
-      Colors.orange,
-      Colors.purple,
-      Colors.blueGrey,
-      Colors.green,
-      Colors.brown,
+    final palette = const [
+      Color(0xFF2E6F7E),
+      Color(0xFF3A5A78),
+      Color(0xFF7A5C3E),
+      Color(0xFF5B4B7A),
+      Color(0xFF4A6070),
+      Color(0xFF3E6B57),
+      Color(0xFF6E5A33),
     ];
     final color = palette[name.hashCode.abs() % palette.length];
     return CircleAvatar(
@@ -854,7 +854,7 @@ class _AssetAvatar extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xFFF2F6FA),
           fontWeight: FontWeight.bold,
           fontSize: 12,
         ),

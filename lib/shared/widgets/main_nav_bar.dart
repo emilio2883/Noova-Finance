@@ -191,7 +191,7 @@ class _NavItem extends StatelessWidget {
                         '$badge',
                         style: const TextStyle(
                           fontSize: 9,
-                          color: Colors.white,
+                          color: Color(0xFFF2F6FA),
                           fontWeight: FontWeight.bold,
                         ),
                       ),

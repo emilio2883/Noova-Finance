@@ -24,6 +24,19 @@ class MoneyFormat {
     return core.negative ? '-\$$formatted' : '\$$formatted';
   }
 
+  /// Split into grouped-integer text, exact 2-digit cents and sign, for rich
+  /// display where the cents render smaller (spec 040). Double-free.
+  static ({String whole, String cents, bool negative}) richParts(
+    Decimal value,
+  ) {
+    final core = _splitExact(value);
+    return (
+      whole: _groupThousands(core.intDigits),
+      cents: core.frac,
+      negative: core.negative,
+    );
+  }
+
   /// Locale-aware, double-free money formatter (separators/symbol by locale).
   static MoneyLocale forLocale(Locale locale) => MoneyLocale._(locale);
 

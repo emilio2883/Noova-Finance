@@ -17,6 +17,7 @@ import '../../shared/widgets/amount_input.dart';
 import '../../shared/widgets/category_selector.dart';
 import '../../shared/widgets/date_picker_field.dart';
 import '../../theme/app_radii.dart';
+
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
@@ -82,8 +83,9 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
     _draft = ref.read(activeDraftCountProvider.notifier);
     // A pre-filled modal (e.g. from voice or a category shortcut) counts as a
     // dirty draft as soon as it is shown.
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _syncDraftRegistration());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _syncDraftRegistration(),
+    );
   }
 
   @override
@@ -155,18 +157,25 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
   }
 
   Future<int> _ensureDeductionCategory(
-      CategoryRepository repo, String name, String importKey, int? parentId,
-      {int order = 0, bool isGroup = false}) async {
+    CategoryRepository repo,
+    String name,
+    String importKey,
+    int? parentId, {
+    int order = 0,
+    bool isGroup = false,
+  }) async {
     final existing = await repo.getByImportKey(importKey);
     if (existing != null) return existing.id;
-    return repo.insert(Category(
-      name: name,
-      type: TransactionType.expense,
-      importKey: importKey,
-      parentId: parentId,
-      isGroup: isGroup,
-      order: order,
-    ));
+    return repo.insert(
+      Category(
+        name: name,
+        type: TransactionType.expense,
+        importKey: importKey,
+        parentId: parentId,
+        isGroup: isGroup,
+        order: order,
+      ),
+    );
   }
 
   Future<void> _save({bool keepOpen = true}) async {
@@ -191,20 +200,28 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
         'Seguro Educativo': _eduCtrl,
         'Seguro Social': _cssCtrl,
       };
-      final hasAny = ded.values.any((t) => (DecimalUtils.tryParse(t.text) ??
-              Decimal.zero) >
-          Decimal.zero);
+      final hasAny = ded.values.any(
+        (t) => (DecimalUtils.tryParse(t.text) ?? Decimal.zero) > Decimal.zero,
+      );
       if (hasAny) {
         final groupId = await _ensureDeductionCategory(
-            catRepo, 'Impuestos y Deducciones', 'ded_group_pa', null,
-            isGroup: true);
+          catRepo,
+          'Impuestos y Deducciones',
+          'ded_group_pa',
+          null,
+          isGroup: true,
+        );
         var order = 0;
         for (final e in ded.entries) {
           final amt = DecimalUtils.tryParse(e.value.text) ?? Decimal.zero;
           if (amt <= Decimal.zero) continue;
           final cid = await _ensureDeductionCategory(
-              catRepo, e.key, 'ded_${e.key.toLowerCase().replaceAll(' ', '_')}',
-              groupId, order: order++);
+            catRepo,
+            e.key,
+            'ded_${e.key.toLowerCase().replaceAll(' ', '_')}',
+            groupId,
+            order: order++,
+          );
           await service.insert(
             date: _date,
             amount: amt,
@@ -267,11 +284,11 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
   }
 
   Widget _dedField(String label, TextEditingController ctrl) => TextField(
-        controller: ctrl,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: label, isDense: true),
-        onChanged: (_) => setState(() {}),
-      );
+    controller: ctrl,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(labelText: label, isDense: true),
+    onChanged: (_) => setState(() {}),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -293,145 +310,174 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-              if (widget.bannerText != null && widget.bannerText!.isNotEmpty)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: context.app.colors.primary.withValues(alpha: 0.12),
-                    borderRadius: AppRadii.standard.brMd,
-                  ),
-                  child: Text(l10n.quickAddBanner(widget.bannerText!),
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: context.app.colors.textSecondary)),
-                ),
-              // Income/Expense toggle
-              SegmentedButton<TransactionType>(
-                segments: [
-                  ButtonSegment(
-                    value: TransactionType.expense,
-                    label: Text(l10n.quickAddExpense),
-                    icon: const Icon(Icons.remove_circle_outline),
-                  ),
-                  ButtonSegment(
-                    value: TransactionType.income,
-                    label: Text(l10n.quickAddIncome),
-                    icon: const Icon(Icons.add_circle_outline),
-                  ),
-                ],
-                selected: {_type},
-                onSelectionChanged: (s) => setState(() => _type = s.first),
-              ),
-              const SizedBox(height: 16),
-
-              // Amount
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: AppRadii.standard.brMd,
-                ),
-                child: AmountInput(
-                  key: ValueKey(_formKey),
-                  initialValue: _initialAmount,
-                  onChanged: (v) {
-                    setState(() => _amountText = v);
-                    _syncDraftRegistration();
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Category
-              CategorySelector(
-                type: _type,
-                selectedId: _categoryId,
-                autoSelectFirst: _autoSelectFirst,
-                onChanged: (id) {
-                  setState(() => _categoryId = id);
-                  _syncDraftRegistration();
-                },
-              ),
-              const SizedBox(height: 16),
-
-              // Description (searchable)
-              Semantics(
-                label: l10n.quickAddDescLabel,
-                textField: true,
-                child: TextField(
-                  controller: _descCtrl,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) {
-                    setState(() {});
-                    _syncDraftRegistration();
-                  },
-                  decoration: InputDecoration(
-                    labelText: l10n.quickAddDescLabel,
-                    hintText: l10n.quickAddDescHint,
-                    prefixIcon: const Icon(Icons.notes),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Date
-              DatePickerField(
-                value: _date,
-                onChanged: (d) => setState(() => _date = d),
-              ),
-              if (_type == TransactionType.income) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
-                        .withValues(alpha: 0.5),
-                    borderRadius: AppRadii.standard.brMd,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_tr(context, 'Deducciones de ley (opcional)',
-                          'Legal deductions (optional)'),
-                          style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
-                      Row(children: [
-                        Expanded(child: _dedField('ISR', _isrCtrl)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                            child: _dedField(
-                                _tr(context, 'Seg. Educativo', 'Educ. Ins.'),
-                                _eduCtrl)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                            child: _dedField(
-                                _tr(context, 'Seg. Social', 'Soc. Sec.'),
-                                _cssCtrl)),
-                      ]),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${_tr(context, 'Neto estimado', 'Estimated net')}: '
-                        '${_netPreview()}',
-                        style: TextStyle(
+                    if (widget.bannerText != null &&
+                        widget.bannerText!.isNotEmpty)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: context.app.colors.primary.withValues(
+                            alpha: 0.12,
+                          ),
+                          borderRadius: AppRadii.standard.brMd,
+                        ),
+                        child: Text(
+                          l10n.quickAddBanner(widget.bannerText!),
+                          style: TextStyle(
                             fontSize: 12,
-                            color: context.app.colors.textSecondary),
+                            color: context.app.colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    // Income/Expense toggle
+                    SegmentedButton<TransactionType>(
+                      segments: [
+                        ButtonSegment(
+                          value: TransactionType.expense,
+                          label: Text(l10n.quickAddExpense),
+                          icon: const Icon(Icons.remove_circle_outline),
+                        ),
+                        ButtonSegment(
+                          value: TransactionType.income,
+                          label: Text(l10n.quickAddIncome),
+                          icon: const Icon(Icons.add_circle_outline),
+                        ),
+                      ],
+                      selected: {_type},
+                      onSelectionChanged: (s) =>
+                          setState(() => _type = s.first),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Amount
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
+                        borderRadius: AppRadii.standard.brMd,
+                      ),
+                      child: AmountInput(
+                        key: ValueKey(_formKey),
+                        initialValue: _initialAmount,
+                        onChanged: (v) {
+                          setState(() => _amountText = v);
+                          _syncDraftRegistration();
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Category
+                    CategorySelector(
+                      type: _type,
+                      selectedId: _categoryId,
+                      autoSelectFirst: _autoSelectFirst,
+                      onChanged: (id) {
+                        setState(() => _categoryId = id);
+                        _syncDraftRegistration();
+                      },
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Description (searchable)
+                    Semantics(
+                      label: l10n.quickAddDescLabel,
+                      textField: true,
+                      child: TextField(
+                        controller: _descCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        onChanged: (_) {
+                          setState(() {});
+                          _syncDraftRegistration();
+                        },
+                        decoration: InputDecoration(
+                          labelText: l10n.quickAddDescLabel,
+                          hintText: l10n.quickAddDescHint,
+                          prefixIcon: const Icon(Icons.notes),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Date
+                    DatePickerField(
+                      value: _date,
+                      onChanged: (d) => setState(() => _date = d),
+                    ),
+                    if (_type == TransactionType.income) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
+                              .withValues(alpha: 0.5),
+                          borderRadius: AppRadii.standard.brMd,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _tr(
+                                context,
+                                'Deducciones de ley (opcional)',
+                                'Legal deductions (optional)',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(child: _dedField('ISR', _isrCtrl)),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _dedField(
+                                    _tr(
+                                      context,
+                                      'Seg. Educativo',
+                                      'Educ. Ins.',
+                                    ),
+                                    _eduCtrl,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _dedField(
+                                    _tr(context, 'Seg. Social', 'Soc. Sec.'),
+                                    _cssCtrl,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${_tr(context, 'Neto estimado', 'Estimated net')}: '
+                              '${_netPreview()}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.app.colors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
-                  ),
-                ),
-              ],
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                secondary:
-                    Icon(Icons.autorenew, color: context.app.colors.primary),
-                title: Text(l10n.quickAddRecurring),
-                subtitle: Text(l10n.quickAddRecurringSub),
-                value: _recurring,
-                onChanged: (v) => setState(() => _recurring = v),
-              ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(
+                        Icons.autorenew,
+                        color: context.app.colors.primary,
+                      ),
+                      title: Text(l10n.quickAddRecurring),
+                      subtitle: Text(l10n.quickAddRecurringSub),
+                      value: _recurring,
+                      onChanged: (v) => setState(() => _recurring = v),
+                    ),
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -452,53 +498,61 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                   if (!_isValid)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    _tr(
-                      context,
-                      'Para guardar: monto mayor a 0 y una categoría.',
-                      'To save: an amount greater than 0 and a category.',
-                    ),
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: context.app.colors.textSecondary),
-                  ),
-                ),
-
-              // Guardar y seguir (principal) · Cerrar (secundario)
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const ValueKey('quickAddSave'),
-                      onPressed: _isValid ? () => _save() : null,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: isExpense
-                            ? context.app.colors.expense
-                            : context.app.colors.income,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Text(
+                        _tr(
+                          context,
+                          'Para guardar: monto mayor a 0 y una categoría.',
+                          'To save: an amount greater than 0 and a category.',
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.app.colors.textSecondary,
+                        ),
                       ),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.quickAddSave,
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
+
+                  // Guardar y seguir (principal) · Cerrar (secundario)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const ValueKey('quickAddSave'),
+                          onPressed: _isValid ? () => _save() : null,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: isExpense
+                                ? context.app.colors.expense
+                                : context.app.colors.income,
+                            foregroundColor: const Color(0xFF071C2C),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text(
+                            l10n.quickAddSave,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        key: const ValueKey('quickAddClose'),
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(l10n.commonClose),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    key: const ValueKey('quickAddClose'),
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(l10n.commonClose),
-                  ),
-                ],
-              ),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(l10n.quickAddSaveAndAnotherSub,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: context.app.colors.textSecondary)),
+                    child: Text(
+                      l10n.quickAddSaveAndAnotherSub,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: context.app.colors.textSecondary,
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -89,7 +89,7 @@ class NoovaTheme {
       cardTheme: CardThemeData(
         color: c.card,
         elevation: b == Brightness.dark ? 2 : 1,
-        shadowColor: Colors.black26,
+        shadowColor: const Color(0x330B2C45),
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         shape: RoundedRectangleBorder(

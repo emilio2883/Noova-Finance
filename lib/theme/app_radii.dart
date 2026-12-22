@@ -27,4 +27,14 @@ class AppRadii {
   BorderRadius get brLg => BorderRadius.circular(lg);
   BorderRadius get brXl => BorderRadius.circular(xl);
   BorderRadius get brPill => BorderRadius.circular(pill);
+
+  /// Inner radius for a nested box inside a rounded parent with [padding]
+  /// (outer − padding, floored at 0) so corners stay concentric (spec 040).
+  double inner(double outer, double padding) {
+    final v = outer - padding;
+    return v < 0 ? 0 : v;
+  }
+
+  BorderRadius innerBr(double outer, double padding) =>
+      BorderRadius.circular(inner(outer, padding));
 }

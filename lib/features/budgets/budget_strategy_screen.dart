@@ -387,9 +387,7 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            _t('Meta de Ahorro creada ✓', 'Savings goal created ✓'),
-          ),
+          content: Text(_t('Meta de Ahorro creada', 'Savings goal created')),
         ),
       );
     }
@@ -451,7 +449,7 @@ class _BudgetStrategyScreenState extends ConsumerState<BudgetStrategyScreen> {
     ref.invalidate(dashboardProvider);
     if (!mounted) return;
     messenger.showSnackBar(
-      SnackBar(content: Text(_t('Estrategia guardada ✓', 'Strategy saved ✓'))),
+      SnackBar(content: Text(_t('Estrategia guardada', 'Strategy saved'))),
     );
     Navigator.pop(context);
   }

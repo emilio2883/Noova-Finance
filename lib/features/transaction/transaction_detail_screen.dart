@@ -393,7 +393,7 @@ class _TransactionDetailScreenState
               backgroundColor: isExpense
                   ? context.app.colors.expense
                   : context.app.colors.income,
-              foregroundColor: Colors.black,
+              foregroundColor: const Color(0xFF071C2C),
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             child: Text(

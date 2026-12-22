@@ -387,10 +387,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal>
                       child: TextField(
                         controller: _descCtrl,
                         textCapitalization: TextCapitalization.sentences,
-                        onChanged: (_) {
-                          setState(() {});
-                          _syncDraftRegistration();
-                        },
+                        onChanged: (_) => _syncDraftRegistration(),
                         decoration: InputDecoration(
                           labelText: l10n.quickAddDescLabel,
                           hintText: l10n.quickAddDescHint,

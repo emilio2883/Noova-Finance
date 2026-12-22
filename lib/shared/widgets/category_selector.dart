@@ -7,6 +7,7 @@ import '../../core/utils/i18n_lite.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/category_repo.dart';
 
 /// Accent/case-insensitive fold for searching and sorting category names.
 String _fold(String s) {
@@ -37,7 +38,11 @@ class _CatData {
 /// pinned first, then alphabetical; each row shows its parent group
 /// ("Grupo › Sub") and a "Recents" shortcut plus a star to toggle favorite.
 /// `getActive(type)` already returns favorites-first-then-alphabetical.
-class CategorySelector extends ConsumerWidget {
+///
+/// The loaded data is **cached** (stateful) so frequent parent rebuilds — e.g.
+/// typing in a sibling description/amount field — do NOT re-query the DB or
+/// flash the loading bar on every keystroke (spec 042, fixes screen "shake").
+class CategorySelector extends ConsumerStatefulWidget {
   final TransactionType type;
   final int? selectedId;
 
@@ -56,9 +61,16 @@ class CategorySelector extends ConsumerWidget {
     required this.onChanged,
   });
 
-  Future<_CatData> _load(WidgetRef ref) async {
-    final repo = await ref.read(categoryRepoProvider.future);
-    final leaves = await repo.getActive(type);
+  @override
+  ConsumerState<CategorySelector> createState() => _CategorySelectorState();
+}
+
+class _CategorySelectorState extends ConsumerState<CategorySelector> {
+  Future<_CatData>? _future;
+  CategoryRepository? _repo;
+
+  Future<_CatData> _load(CategoryRepository repo) async {
+    final leaves = await repo.getActive(widget.type);
     final parentName = <int, String>{};
     try {
       final all = await repo.getAll();
@@ -71,7 +83,7 @@ class CategorySelector extends ConsumerWidget {
     return _CatData(leaves, parentName);
   }
 
-  Future<void> _createCategory(BuildContext context, WidgetRef ref) async {
+  Future<void> _createCategory(BuildContext context) async {
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
@@ -98,9 +110,9 @@ class CategorySelector extends ConsumerWidget {
     controller.dispose();
     if (name == null || name.isEmpty || !context.mounted) return;
     final repo = await ref.read(categoryRepoProvider.future);
-    final id = await repo.insert(Category(name: name, type: type));
+    final id = await repo.insert(Category(name: name, type: widget.type));
     ref.invalidate(categoryRepoProvider);
-    onChanged(id);
+    widget.onChanged(id);
   }
 
   String _label(Category? c, Map<int, String> parents) {
@@ -110,80 +122,97 @@ class CategorySelector extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return FutureBuilder<_CatData>(
-      future: _load(ref),
-      builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
-          return const LinearProgressIndicator(minHeight: 2);
+    final repoAsync = ref.watch(categoryRepoProvider);
+    return repoAsync.when(
+      loading: () => const LinearProgressIndicator(minHeight: 2),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (repo) {
+        if (!identical(repo, _repo)) {
+          _repo = repo;
+          _future = _load(repo);
         }
-        final data = snap.data;
-        final leaves = data?.leaves ?? const <Category>[];
-        if (leaves.isEmpty) {
-          return Row(
-            children: [
-              Expanded(
+        return FutureBuilder<_CatData>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const LinearProgressIndicator(minHeight: 2);
+            }
+            final data = snap.data;
+            final leaves = data?.leaves ?? const <Category>[];
+            if (leaves.isEmpty) {
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.categoryEmpty,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey('categoryCreate'),
+                    onPressed: () => _createCategory(context),
+                    icon: const Icon(Icons.add, size: 16),
+                    label: Text(
+                      tr(context, 'Crear categoría', 'Create category'),
+                    ),
+                  ),
+                ],
+              );
+            }
+            if (widget.autoSelectFirst && widget.selectedId == null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                widget.onChanged(leaves.first.id);
+              });
+            }
+            Category? selected;
+            for (final c in leaves) {
+              if (c.id == widget.selectedId) {
+                selected = c;
+                break;
+              }
+            }
+            final showHint = selected == null;
+            return InkWell(
+              key: const ValueKey('categorySelectorField'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () async {
+                final picked = await showModalBottomSheet<int>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  builder: (_) => _CategoryPickerSheet(
+                    data: data!,
+                    selectedId: widget.selectedId,
+                  ),
+                );
+                if (picked != null) widget.onChanged(picked);
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Categoría', 'Category'),
+                  suffixIcon: const Icon(Icons.arrow_drop_down),
+                ),
                 child: Text(
-                  l10n.categoryEmpty,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  showHint
+                      ? l10n.categoryHint
+                      : _label(selected, data!.parentName),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: showHint
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : null,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                key: const ValueKey('categoryCreate'),
-                onPressed: () => _createCategory(context, ref),
-                icon: const Icon(Icons.add, size: 16),
-                label: Text(tr(context, 'Crear categoría', 'Create category')),
-              ),
-            ],
-          );
-        }
-        if (autoSelectFirst && selectedId == null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            onChanged(leaves.first.id);
-          });
-        }
-        Category? selected;
-        for (final c in leaves) {
-          if (c.id == selectedId) {
-            selected = c;
-            break;
-          }
-        }
-        final showHint = selected == null;
-        return InkWell(
-          key: const ValueKey('categorySelectorField'),
-          borderRadius: BorderRadius.circular(8),
-          onTap: () async {
-            final picked = await showModalBottomSheet<int>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              builder: (_) =>
-                  _CategoryPickerSheet(data: data!, selectedId: selectedId),
             );
-            if (picked != null) onChanged(picked);
           },
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: tr(context, 'Categoría', 'Category'),
-              suffixIcon: const Icon(Icons.arrow_drop_down),
-            ),
-            child: Text(
-              showHint ? l10n.categoryHint : _label(selected, data!.parentName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: showHint
-                    ? Theme.of(context).colorScheme.onSurfaceVariant
-                    : null,
-              ),
-            ),
-          ),
         );
       },
     );

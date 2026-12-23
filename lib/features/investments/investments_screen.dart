@@ -14,6 +14,7 @@ import '../../shared/ui/empty_state.dart';
 import '../../shared/ui/error_state.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/main_nav_bar.dart';
+import '../../shared/state/privacy_provider.dart';
 import 'widgets/investments_settings_section.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/category.dart';
@@ -186,6 +187,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final l = AppLocalizations.of(context);
     final portfolioAsync = ref.watch(portfolioProvider);
     final pricesAsync = ref.watch(latestPricesProvider);
+    final hidden = ref.watch(privacyModeProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l.invTitle),
@@ -273,16 +275,36 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l.invPortfolioValue,
-                        style: TextStyle(
-                          color: app.colors.onHero.withValues(alpha: 0.8),
-                          fontSize: 12,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l.invPortfolioValue,
+                              style: TextStyle(
+                                color: app.colors.onHero.withValues(alpha: 0.8),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const ValueKey('portfolioPrivacyToggle'),
+                            visualDensity: VisualDensity.compact,
+                            icon: Icon(
+                              hidden
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 18,
+                              color: app.colors.onHero.withValues(alpha: 0.9),
+                            ),
+                            onPressed: () =>
+                                ref.read(privacyModeProvider.notifier).state =
+                                    !hidden,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _money(p.marketValueBps),
+                        hidden ? kMaskedAmount : _money(p.marketValueBps),
                         style: TextStyle(
                           color: app.colors.onHero,
                           fontSize: 26,
@@ -292,10 +314,12 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        l.invPortfolioToday(
-                          '${dayPositive ? '+' : ''}${_money(p.dayChangeBps)}',
-                          '${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}',
-                        ),
+                        hidden
+                            ? kMaskedAmount
+                            : l.invPortfolioToday(
+                                '${dayPositive ? '+' : ''}${_money(p.dayChangeBps)}',
+                                '${dayPositive ? '+' : ''}${p.dayChangePct.toStringAsFixed(2)}',
+                              ),
                         style: TextStyle(
                           color: dayPositive
                               ? app.colors.income

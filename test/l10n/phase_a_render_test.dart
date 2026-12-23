@@ -76,8 +76,11 @@ Future<void> _frames(WidgetTester tester, [int n = 10]) async {
   }
 }
 
-Widget _app(Widget child, Locale locale,
-    {List<Override> overrides = const []}) {
+Widget _app(
+  Widget child,
+  Locale locale, {
+  List<Override> overrides = const [],
+}) {
   return ProviderScope(
     overrides: overrides,
     child: wrapL10n(
@@ -92,7 +95,8 @@ void main() {
   group('MainNavBar carga es/en (SC-001)', () {
     testWidgets('ES', (t) async {
       await t.pumpWidget(
-          _app(const MainNavBar(location: '/dashboard'), const Locale('es')));
+        _app(const MainNavBar(location: '/dashboard'), const Locale('es')),
+      );
       await _frames(t);
       expect(find.text('Consumo'), findsOneWidget);
       expect(find.text('Nivel 101'), findsOneWidget);
@@ -101,7 +105,8 @@ void main() {
     });
     testWidgets('EN', (t) async {
       await t.pumpWidget(
-          _app(const MainNavBar(location: '/dashboard'), const Locale('en')));
+        _app(const MainNavBar(location: '/dashboard'), const Locale('en')),
+      );
       await _frames(t);
       expect(find.text('Spending'), findsOneWidget);
       expect(find.text('Level 101'), findsOneWidget);
@@ -146,13 +151,14 @@ void main() {
 
   group('SettingsLanguageScreen — 3 opciones es/en (FR-001)', () {
     Widget lang(Locale locale) => _app(
-          const SettingsLanguageScreen(),
-          locale,
-          overrides: [
-            settingsRepoProvider
-                .overrideWith((ref) async => _FakeSettingsRepo(AppSettings())),
-          ],
-        );
+      const SettingsLanguageScreen(),
+      locale,
+      overrides: [
+        settingsRepoProvider.overrideWith(
+          (ref) async => _FakeSettingsRepo(AppSettings()),
+        ),
+      ],
+    );
 
     testWidgets('ES muestra Auto/Español/English', (t) async {
       await t.pumpWidget(lang(const Locale('es')));
@@ -162,8 +168,9 @@ void main() {
       expect(find.text('Español'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
     });
-    testWidgets('EN muestra Language + Auto(follow system) + endónimos',
-        (t) async {
+    testWidgets('EN muestra Language + Auto(follow system) + endónimos', (
+      t,
+    ) async {
       await t.pumpWidget(lang(const Locale('en')));
       await _frames(t);
       expect(find.text('Language'), findsWidgets);
@@ -174,19 +181,21 @@ void main() {
   });
 
   group('SaldoCard / UtilidadCard es/en', () {
-    Widget saldo(Locale l) => wrapL10n(
-          Scaffold(
-            body: SaldoCard(
-              disponibleFormatted: r'$100',
-              saldoFormatted: r'$200',
-              pendingFormatted: r'$50',
-              deltaFormatted: r'$5',
-              deltaPositive: true,
-            ),
+    Widget saldo(Locale l) => ProviderScope(
+      child: wrapL10n(
+        Scaffold(
+          body: SaldoCard(
+            disponibleFormatted: r'$100',
+            saldoFormatted: r'$200',
+            pendingFormatted: r'$50',
+            deltaFormatted: r'$5',
+            deltaPositive: true,
           ),
-          locale: l,
-          theme: NoovaTheme.lightTheme,
-        );
+        ),
+        locale: l,
+        theme: NoovaTheme.lightTheme,
+      ),
+    );
     testWidgets('SaldoCard ES/EN', (t) async {
       await t.pumpWidget(saldo(const Locale('es')));
       await t.pump();
@@ -202,18 +211,18 @@ void main() {
     });
 
     Widget util(Locale l, {String? ahorro}) => wrapL10n(
-          Scaffold(
-            body: UtilidadCard(
-              ingresos: '1k',
-              gastos: '2k',
-              utilidad: '3k',
-              utilidadPositiva: true,
-              ahorro: ahorro,
-            ),
-          ),
-          locale: l,
-          theme: NoovaTheme.lightTheme,
-        );
+      Scaffold(
+        body: UtilidadCard(
+          ingresos: '1k',
+          gastos: '2k',
+          utilidad: '3k',
+          utilidadPositiva: true,
+          ahorro: ahorro,
+        ),
+      ),
+      locale: l,
+      theme: NoovaTheme.lightTheme,
+    );
     testWidgets('UtilidadCard ES/EN', (t) async {
       await t.pumpWidget(util(const Locale('es'), ahorro: 'X'));
       await t.pump();
@@ -233,33 +242,45 @@ void main() {
 
   group('Widgets compartidos de captura es/en', () {
     testWidgets('AmountInput hint 0.00 y prefijo moneda', (t) async {
-      await t.pumpWidget(wrapL10n(
-        Scaffold(body: AmountInput(onChanged: (_) {})),
-        locale: const Locale('en'),
-        theme: NoovaTheme.lightTheme,
-      ));
+      await t.pumpWidget(
+        wrapL10n(
+          Scaffold(body: AmountInput(onChanged: (_) {})),
+          locale: const Locale('en'),
+          theme: NoovaTheme.lightTheme,
+        ),
+      );
       await t.pump();
       expect(find.text('0.00'), findsOneWidget);
     });
 
     testWidgets('DatePickerField label Fecha/Date', (t) async {
-      await t.pumpWidget(wrapL10n(
-        Scaffold(
+      await t.pumpWidget(
+        wrapL10n(
+          Scaffold(
             body: DatePickerField(
-                value: DateTime(2026, 1, 2), onChanged: (_) {})),
-        locale: const Locale('es'),
-        theme: NoovaTheme.lightTheme,
-      ));
+              value: DateTime(2026, 1, 2),
+              onChanged: (_) {},
+            ),
+          ),
+          locale: const Locale('es'),
+          theme: NoovaTheme.lightTheme,
+        ),
+      );
       await t.pump();
       expect(find.text('Fecha'), findsOneWidget);
 
-      await t.pumpWidget(wrapL10n(
-        Scaffold(
+      await t.pumpWidget(
+        wrapL10n(
+          Scaffold(
             body: DatePickerField(
-                value: DateTime(2026, 1, 2), onChanged: (_) {})),
-        locale: const Locale('en'),
-        theme: NoovaTheme.lightTheme,
-      ));
+              value: DateTime(2026, 1, 2),
+              onChanged: (_) {},
+            ),
+          ),
+          locale: const Locale('en'),
+          theme: NoovaTheme.lightTheme,
+        ),
+      );
       await t.pump();
       expect(find.text('Date'), findsOneWidget);
     });
@@ -275,22 +296,23 @@ void main() {
         (Category(name: 'Food', type: TransactionType.expense)..id = 1),
       ];
       Widget sel(Locale l) => ProviderScope(
-            overrides: [
-              categoryRepoProvider
-                  .overrideWith((ref) async => _FakeCategoryRepo(cats)),
-            ],
-            child: wrapL10n(
-              Scaffold(
-                body: CategorySelector(
-                  type: TransactionType.expense,
-                  autoSelectFirst: false,
-                  onChanged: (_) {},
-                ),
-              ),
-              locale: l,
-              theme: NoovaTheme.lightTheme,
+        overrides: [
+          categoryRepoProvider.overrideWith(
+            (ref) async => _FakeCategoryRepo(cats),
+          ),
+        ],
+        child: wrapL10n(
+          Scaffold(
+            body: CategorySelector(
+              type: TransactionType.expense,
+              autoSelectFirst: false,
+              onChanged: (_) {},
             ),
-          );
+          ),
+          locale: l,
+          theme: NoovaTheme.lightTheme,
+        ),
+      );
       await reset();
       await t.pumpWidget(sel(const Locale('es')));
       await _frames(t);
@@ -302,21 +324,22 @@ void main() {
 
       // Sin categorías → "Sin categorías"/"No categories".
       Widget empty(Locale l) => ProviderScope(
-            overrides: [
-              categoryRepoProvider
-                  .overrideWith((ref) async => _FakeCategoryRepo(const [])),
-            ],
-            child: wrapL10n(
-              Scaffold(
-                body: CategorySelector(
-                  type: TransactionType.expense,
-                  onChanged: (_) {},
-                ),
-              ),
-              locale: l,
-              theme: NoovaTheme.lightTheme,
+        overrides: [
+          categoryRepoProvider.overrideWith(
+            (ref) async => _FakeCategoryRepo(const []),
+          ),
+        ],
+        child: wrapL10n(
+          Scaffold(
+            body: CategorySelector(
+              type: TransactionType.expense,
+              onChanged: (_) {},
             ),
-          );
+          ),
+          locale: l,
+          theme: NoovaTheme.lightTheme,
+        ),
+      );
       await reset();
       await t.pumpWidget(empty(const Locale('es')));
       await _frames(t);
@@ -335,10 +358,12 @@ void main() {
       ];
       return ProviderScope(
         overrides: [
-          categoryRepoProvider
-              .overrideWith((ref) async => _FakeCategoryRepo(cats)),
-          transactionServiceProvider
-              .overrideWith((ref) => _FakeTxnService(ref)),
+          categoryRepoProvider.overrideWith(
+            (ref) async => _FakeCategoryRepo(cats),
+          ),
+          transactionServiceProvider.overrideWith(
+            (ref) => _FakeTxnService(ref),
+          ),
         ],
         child: wrapL10n(
           const Scaffold(body: SingleChildScrollView(child: QuickAddModal())),
@@ -411,15 +436,19 @@ void main() {
     }
 
     Widget dash(Locale l) => ProviderScope(
-          overrides: [
-            dashboardProvider.overrideWith((ref) async => data()),
-            savingsGoalsProvider.overrideWith((ref) async => <SavingsGoal>[]),
-            settingsRepoProvider
-                .overrideWith((ref) async => _FakeSettingsRepo(AppSettings())),
-          ],
-          child: wrapL10n(const DashboardScreen(),
-              locale: l, theme: NoovaTheme.lightTheme),
-        );
+      overrides: [
+        dashboardProvider.overrideWith((ref) async => data()),
+        savingsGoalsProvider.overrideWith((ref) async => <SavingsGoal>[]),
+        settingsRepoProvider.overrideWith(
+          (ref) async => _FakeSettingsRepo(AppSettings()),
+        ),
+      ],
+      child: wrapL10n(
+        const DashboardScreen(),
+        locale: l,
+        theme: NoovaTheme.lightTheme,
+      ),
+    );
 
     testWidgets('ES tooltip/tarjetas', (t) async {
       t.view.physicalSize = const Size(1200, 3200);

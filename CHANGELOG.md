@@ -4,6 +4,13 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.20] - 2026-12-20
+
+### Capturas, barra inferior y privacidad (spec 044)
+- **Regla por comercio (auto-categorización):** al asignar manualmente la categoría de una captura, se guarda/actualiza una **regla comercio → categoría**; las próximas compras de ese comercio se auto-sugieren (visible en "Reglas"). Ya existía el motor de reglas+historial; ahora aprende de tus asignaciones.
+- **Barra inferior que tapaba mensajes:** se hace *opt-out* del edge-to-edge forzado de **Android 15** (`values-v35`/`values-night-v35`, `windowOptOutEdgeToEdgeEnforcement=true`), de modo que la barra de gestos/sistema reserve espacio y no cubra contenido ni snackbars.
+- **Privacidad (ojo):** botón de ojo para **ocultar/mostrar montos** con `••••••` en **"Disponible para gastar"** (inicio) y en **"Valor del portafolio"** (inversiones).
+
 ## [2.1.19] - 2026-12-20
 
 ### Google Wallet — duplicados y nombre del comercio (spec 043)

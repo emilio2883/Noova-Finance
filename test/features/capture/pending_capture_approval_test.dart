@@ -99,6 +99,16 @@ void main() {
       );
       expect(await pendingRepo.countPending(), 0);
 
+      // A merchant → category rule is learned from the manual assignment.
+      final rules = await ruleRepo.getAll();
+      expect(
+        rules.any(
+          (r) =>
+              r.categoryId == 5 && normalizeMerchant(r.pattern) == 'starbucks',
+        ),
+        isTrue,
+      );
+
       // Second time should not duplicate.
       final second = await svc.approve(
         pending,

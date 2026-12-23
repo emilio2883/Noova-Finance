@@ -327,8 +327,37 @@ class NotificationCaptureService {
           : description.trim(),
       importHash: contentHash,
     );
+    // Learn a merchant → category rule when the user assigns the category
+    // manually (spec 044), so future captures of that merchant auto-categorize.
+    final manual =
+        c.suggestedCategoryId == null || c.suggestedCategoryId != categoryId;
+    if (manual) {
+      await _learnMerchantRule(c.merchant, categoryId);
+    }
     await _pending.delete(c.id);
     return true;
+  }
+
+  /// Upserts a merchant rule (pattern = merchant) for the chosen [categoryId].
+  Future<void> _learnMerchantRule(String? merchant, int categoryId) async {
+    final m = (merchant ?? '').trim();
+    final norm = normalizeMerchant(m);
+    if (norm.isEmpty) return;
+    try {
+      final rules = await _rules.getAll();
+      for (final r in rules) {
+        if (normalizeMerchant(r.pattern) == norm) {
+          if (r.categoryId != categoryId) {
+            r.categoryId = categoryId;
+            await _rules.update(r);
+          }
+          return;
+        }
+      }
+      await _rules.insert(
+        MerchantRule(pattern: m, categoryId: categoryId, priority: 10),
+      );
+    } catch (_) {}
   }
 
   Future<void> discard(PendingCapture c) async {

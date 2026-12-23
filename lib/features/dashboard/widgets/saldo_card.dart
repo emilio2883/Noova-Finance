@@ -1,15 +1,19 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_radii.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
+import '../../../core/utils/i18n_lite.dart';
 import '../../../shared/ui/money_text.dart';
+import '../../../shared/state/privacy_provider.dart';
 
 /// Hero card: "Disponible para gastar" (saldo − compromisos pendientes),
-/// with saldo total and delta vs previous quincena below.
-class SaldoCard extends StatelessWidget {
+/// with saldo total and delta vs previous quincena below. Includes an "eye"
+/// toggle that masks the amounts for privacy (spec 044).
+class SaldoCard extends ConsumerWidget {
   final String disponibleFormatted;
   final String saldoFormatted;
   final String pendingFormatted;
@@ -31,10 +35,11 @@ class SaldoCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.app.colors;
     final t = context.app.typography;
     final l10n = AppLocalizations.of(context);
+    final hidden = ref.watch(privacyModeProvider);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       padding: const EdgeInsets.all(22),
@@ -68,24 +73,49 @@ class SaldoCard extends StatelessWidget {
                   ),
                 ),
               ),
+              IconButton(
+                key: const ValueKey('saldoPrivacyToggle'),
+                tooltip: hidden
+                    ? tr(context, 'Mostrar montos', 'Show amounts')
+                    : tr(context, 'Ocultar montos', 'Hide amounts'),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  hidden
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  size: 20,
+                  color: c.onHero.withValues(alpha: 0.9),
+                ),
+                onPressed: () =>
+                    ref.read(privacyModeProvider.notifier).state = !hidden,
+              ),
             ],
           ),
           const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: disponibleValue != null
-                ? MoneyText(
-                    value: disponibleValue!,
-                    size: 40,
-                    color: c.onHero,
-                    weight: FontWeight.w700,
-                  )
-                : Text(
-                    disponibleFormatted,
+            child: hidden
+                ? Text(
+                    kMaskedAmount,
                     maxLines: 1,
                     style: t.moneyHero.copyWith(color: c.onHero, fontSize: 40),
-                  ),
+                  )
+                : (disponibleValue != null
+                      ? MoneyText(
+                          value: disponibleValue!,
+                          size: 40,
+                          color: c.onHero,
+                          weight: FontWeight.w700,
+                        )
+                      : Text(
+                          disponibleFormatted,
+                          maxLines: 1,
+                          style: t.moneyHero.copyWith(
+                            color: c.onHero,
+                            fontSize: 40,
+                          ),
+                        )),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -94,7 +124,7 @@ class SaldoCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                l10n.saldoTotal(saldoFormatted),
+                l10n.saldoTotal(hidden ? kMaskedAmount : saldoFormatted),
                 style: t.caption.copyWith(
                   color: c.onHero.withValues(alpha: 0.85),
                 ),
@@ -115,7 +145,7 @@ class SaldoCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 2),
                     Text(
-                      deltaFormatted,
+                      hidden ? kMaskedAmount : deltaFormatted,
                       style: t.caption.copyWith(color: c.onHero),
                     ),
                   ],
@@ -128,7 +158,7 @@ class SaldoCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              l10n.saldoPending(pendingFormatted),
+              l10n.saldoPending(hidden ? kMaskedAmount : pendingFormatted),
               style: t.caption.copyWith(color: c.onHero.withValues(alpha: 0.7)),
             ),
           ),

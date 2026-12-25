@@ -4,6 +4,13 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.21] - 2026-12-25
+
+### Wallet — capturas que dejaban de aparecer (spec 045)
+- **Fix raíz:** el dedup de capturas era **permanente por contenido** (nativo guardaba `título|texto` en `seen` sin caducidad; en Dart se descartaba por `contentHash` monto+comercio contra *toda* transacción aprobada). Resultado: **un pago nuevo con el mismo monto+comercio que uno anterior nunca aparecía**, y el `seen` sobrevivía a las actualizaciones del APK → parecía que la captura "no funcionaba".
+- **Ahora el dedup es acotado en el tiempo (30 min):** se siguen suprimiendo los *re-posts* de Wallet (mismo pago re-publicado al llegar otro), pero un pago legítimamente repetido en otra fecha **sí se captura**. Cambios en `WalletNotificationListener.kt` (TTL) y `NotificationCaptureService` (`drain`/`approve` con ventana).
+- **Recordatorio operativo:** si el ícono de captura no aparece, revisar en *Ajustes → Captura de pagos* que el interruptor esté **ON** y *Acceso a notificaciones* **concedido** (las actualizaciones por Obtainium a veces revocan el acceso; se re-concede con un toque).
+
 ## [2.1.20] - 2026-12-20
 
 ### Capturas, barra inferior y privacidad (spec 044)

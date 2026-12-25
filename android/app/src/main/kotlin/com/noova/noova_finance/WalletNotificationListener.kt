@@ -11,11 +11,13 @@ import org.json.JSONObject
  * queue (SharedPreferences JSON). Only this package is read; everything stays
  * on device. Dart drains the queue via MethodChannel "noova/wallet_capture".
  *
- * Dedup uses a PERSISTENT "seen" set keyed by the notification key + title +
- * text. The seen set is NOT cleared when the queue is drained, so a notification
- * that Wallet re-posts/updates (same key/content) after an earlier drain is not
- * queued again — otherwise an already-approved capture would reappear each time
- * a new payment notification arrives.
+ * Dedup is TIME-BOUNDED (spec 045): entries in the persistent "seen" set carry a
+ * timestamp and expire after SEEN_TTL_MS. This still suppresses Wallet
+ * re-posting/updating the same payment within seconds/minutes, but does NOT
+ * permanently block a genuinely new payment whose notification text happens to
+ * match an earlier one (same merchant+amount on another occasion) — the old
+ * permanent content dedup made new captures disappear after the first identical
+ * one, and it survived APK updates so the feature seemed "dead".
  */
 class WalletNotificationListener : NotificationListenerService() {
     companion object {
@@ -24,6 +26,7 @@ class WalletNotificationListener : NotificationListenerService() {
         const val KEY_SEEN = "seen_ids"
         const val WALLET_PKG = "com.google.android.apps.walletnfcrel"
         const val MAX_SEEN = 600
+        const val SEEN_TTL_MS = 30L * 60L * 1000L // 30 minutes
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -39,24 +42,37 @@ class WalletNotificationListener : NotificationListenerService() {
 
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
 
-        // Dedup id: notification key + title + text. Wallet re-posts the same
-        // payment when another arrives; the key can change but the title+text
-        // stay the same, so we ALSO dedup on a content-only key (spec 043).
+        // Dedup ids: notification key + title + text, and a content-only id.
+        // Wallet re-posts the same payment (possibly with a new key) when the
+        // next one arrives; we suppress identical content only inside a short
+        // window so a later, genuinely new identical-looking payment is kept.
         val contentId = title.trim() + "|" + text.trim()
         val dedupId = notification.key + "|" + contentId
-        val seen = try {
+        val now = System.currentTimeMillis()
+        val rawSeen = try {
             JSONArray(prefs.getString(KEY_SEEN, "[]"))
         } catch (e: Exception) {
             JSONArray()
         }
-        for (i in 0 until seen.length()) {
-            val s = seen.optString(i)
-            if (s == dedupId || s == contentId) return // already handled earlier
+        val fresh = JSONArray()
+        var recentlySeen = false
+        for (i in 0 until rawSeen.length()) {
+            val entry = rawSeen.optString(i)
+            val sep = entry.indexOf('|')
+            val ts = if (sep > 0) entry.substring(0, sep).toLongOrNull() ?: 0L else 0L
+            if (now - ts > SEEN_TTL_MS) continue // drop expired (also drops old-format entries)
+            fresh.put(entry)
+            val id = if (sep > 0) entry.substring(sep + 1) else entry
+            if (id == dedupId || id == contentId) recentlySeen = true
         }
-        seen.put(dedupId)
-        seen.put(contentId)
-        while (seen.length() > MAX_SEEN) seen.remove(0)
-        prefs.edit().putString(KEY_SEEN, seen.toString()).apply()
+        if (recentlySeen) {
+            prefs.edit().putString(KEY_SEEN, fresh.toString()).apply()
+            return // same notification re-posted/updated within the window
+        }
+        fresh.put("$now|$dedupId")
+        fresh.put("$now|$contentId")
+        while (fresh.length() > MAX_SEEN) fresh.remove(0)
+        prefs.edit().putString(KEY_SEEN, fresh.toString()).apply()
 
         // Append to the deliverable queue (cleared on drain).
         val arr = try {

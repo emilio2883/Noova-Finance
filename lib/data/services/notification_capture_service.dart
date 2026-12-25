@@ -222,7 +222,22 @@ class NotificationCaptureService {
     }
   }
 
-  /// Pulls pending events from the native queue, parses and stores new captures.
+  /// True if an approved transaction with [contentHash] exists within
+  /// [windowMin] minutes of [when] (i.e. the same payment being re-posted),
+  /// NOT merely at any time. A genuinely new payment with the same
+  /// merchant+amount on a later occasion must still be recorded (spec 045).
+  Future<bool> _approvedWithin(
+    String contentHash,
+    DateTime when, {
+    int windowMin = 30,
+  }) async {
+    for (final t in await _txns.getAll()) {
+      if (t.importHash != contentHash) continue;
+      if (t.date.difference(when).inMinutes.abs() <= windowMin) return true;
+    }
+    return false;
+  }
+
   Future<int> drain() async {
     List<dynamic> events;
     try {
@@ -232,13 +247,19 @@ class NotificationCaptureService {
     }
     if (events.isEmpty) return 0;
     await _seedRulesIfEmpty();
-    // Snapshot of already-approved transactions (importHash) and pending
-    // captures, so a re-posted notification is recognised by CONTENT — not by
-    // its (unstable) timestamp (spec 043).
-    final approvedHashes = <String>{};
+    // Dedup is TIME-BOUNDED (spec 045): a re-post of the same payment arrives
+    // within seconds/minutes, so we only skip an approved/pending capture when
+    // its content matches AND it is close in time. This keeps suppressing
+    // re-posts while still capturing a genuinely new payment that happens to
+    // share merchant+amount with an older one (otherwise it never appears).
+    const windowMin = 30;
+    final approvedLatest = <String, DateTime>{};
     for (final t in await _txns.getAll()) {
       final h = t.importHash;
-      if (h != null && h.isNotEmpty) approvedHashes.add(h);
+      if (h == null || h.isEmpty) continue;
+      final when = t.date;
+      final prev = approvedLatest[h];
+      if (prev == null || when.isAfter(prev)) approvedLatest[h] = when;
     }
     final existing = await _pending.getAll();
     var added = 0;
@@ -257,19 +278,22 @@ class NotificationCaptureService {
         amountBps: parsed.amountBps,
         cardLast4: parsed.last4,
       );
-      // Already approved (transaction exists) → never re-add.
-      if (approvedHashes.contains(contentHash)) continue;
-      // Same content still pending, or approved/discarded recently → skip.
-      // Match on amount + card within a short window even if the merchant text
-      // differs (Wallet rewordings), so a re-post never resurfaces (spec 043).
-      final dup = existing.any(
-        (p) =>
-            p.dedupeHash == contentHash ||
-            (p.amountBps != null &&
-                p.amountBps == parsed.amountBps &&
-                p.cardLast4 == parsed.last4 &&
-                p.capturedAt.difference(at).inMinutes.abs() <= 10),
-      );
+      // Already approved recently (same content within the window) → skip.
+      final ap = approvedLatest[contentHash];
+      if (ap != null && ap.difference(at).inMinutes.abs() <= windowMin) {
+        continue;
+      }
+      // Same content still pending, or an amount+card match, close in time.
+      final dup = existing.any((p) {
+        final d = p.capturedAt.difference(at).inMinutes.abs();
+        final sameHash = p.dedupeHash == contentHash && d <= windowMin;
+        final sameAmtCard =
+            p.amountBps != null &&
+            p.amountBps == parsed.amountBps &&
+            p.cardLast4 == parsed.last4 &&
+            d <= windowMin;
+        return sameHash || sameAmtCard;
+      });
       if (dup) continue;
       final cat = await _categorizer.categorize(parsed.merchant);
       final pending = PendingCapture(
@@ -313,7 +337,11 @@ class NotificationCaptureService {
       amountBps: c.amountBps,
       cardLast4: c.cardLast4,
     );
-    if (await _txns.existsByImportHash(contentHash)) {
+    // Only treat it as a duplicate if an approved transaction with the SAME
+    // content exists CLOSE in time (re-post / double-tap). A legitimate new
+    // payment with the same merchant+amount on a later date must still be
+    // recorded (spec 045).
+    if (await _approvedWithin(contentHash, c.capturedAt)) {
       await _pending.delete(c.id);
       return false;
     }

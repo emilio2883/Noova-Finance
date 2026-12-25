@@ -24,6 +24,7 @@ class WalletNotificationListener : NotificationListenerService() {
         const val PREFS = "wallet_capture"
         const val KEY_EVENTS = "events"
         const val KEY_SEEN = "seen_ids"
+        const val KEY_PKGS = "source_packages"
         const val WALLET_PKG = "com.google.android.apps.walletnfcrel"
         const val MAX_SEEN = 600
         const val SEEN_TTL_MS = 30L * 60L * 1000L // 30 minutes
@@ -31,7 +32,16 @@ class WalletNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val notification = sbn ?: return
-        if (notification.packageName != WALLET_PKG) return
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        // Watch-list of source packages (defaults to Google Wallet if unset).
+        val allow = HashSet<String>()
+        try {
+            val arr = JSONArray(prefs.getString(KEY_PKGS, "[]"))
+            for (i in 0 until arr.length()) allow.add(arr.optString(i))
+        } catch (_: Exception) {
+        }
+        if (allow.isEmpty()) allow.add(WALLET_PKG)
+        if (!allow.contains(notification.packageName)) return
         val extras = notification.notification?.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
@@ -39,8 +49,6 @@ class WalletNotificationListener : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT)?.toString()
             ?: ""
         if (title.isBlank() && text.isBlank()) return
-
-        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
 
         // Dedup ids: notification key + title + text, and a content-only id.
         // Wallet re-posts the same payment (possibly with a new key) when the
@@ -84,6 +92,7 @@ class WalletNotificationListener : NotificationListenerService() {
         obj.put("id", dedupId.hashCode().toString())
         obj.put("title", title)
         obj.put("text", text)
+        obj.put("package", notification.packageName)
         obj.put("timestamp", notification.postTime)
         arr.put(obj)
         while (arr.length() > 200) {

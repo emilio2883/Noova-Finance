@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:noova_finance/data/services/capture_sources.dart';
+import 'package:noova_finance/data/services/notification_capture_service.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../../core/utils/decimal_utils.dart';
@@ -62,6 +64,12 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
+    final srcLabel = sourceLabelFor(widget.item.packageName);
+    final type = NotificationCaptureService.parseType(
+      widget.item.rawTitle,
+      widget.item.rawText,
+    );
+    final isIncome = type == TransactionType.income;
     final lowConfidence =
         widget.item.confidence < 0.4 || widget.item.amountBps == null;
     return Card(
@@ -82,11 +90,31 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
                 Expanded(
                   child: Text(
                     widget.item.cardLast4 == null
-                        ? 'Google Wallet'
-                        : 'Google Wallet · ••${widget.item.cardLast4}',
+                        ? srcLabel
+                        : '$srcLabel · ••${widget.item.cardLast4}',
                     style: TextStyle(fontSize: 12, color: c.textSecondary),
                   ),
                 ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (isIncome ? c.income : c.expense).withValues(
+                      alpha: 0.18,
+                    ),
+                    borderRadius: context.app.radii.brXs,
+                  ),
+                  child: Text(
+                    isIncome ? 'Ingreso' : 'Gasto',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: isIncome ? c.income : c.expense,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
                 if (lowConfidence)
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -142,7 +170,7 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
             const SizedBox(height: 8),
             CategorySelector(
               key: ValueKey('captureCategory_${widget.item.id}'),
-              type: TransactionType.expense,
+              type: type,
               selectedId: _categoryId,
               autoSelectFirst: false,
               onChanged: (v) => setState(() => _categoryId = v),

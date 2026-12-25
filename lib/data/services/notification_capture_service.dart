@@ -15,6 +15,7 @@ import '../repositories/transaction_repo.dart';
 import '../seed/default_merchant_rules.dart';
 import '../../features/transaction/providers/transaction_provider.dart';
 import 'merchant_categorizer.dart';
+import 'capture_sources.dart';
 
 class WalletParsed {
   final int? amountBps;
@@ -64,6 +65,32 @@ class NotificationCaptureService {
     } catch (_) {}
   }
 
+  /// Detects income vs expense from a notification body. LATAM banks/wallets
+  /// notify both ("Recibiste/Abono/Te transfirió…" vs "Pagaste/Compra…").
+  /// Defaults to expense when unsure.
+  static TransactionType parseType(String title, String text) {
+    final s = '$title\n$text'.toLowerCase();
+    final income = RegExp(
+      r'(recibiste|recib[ií][oó]|recibidos?|recibidas?|abonos?|abonad[oa]|'
+      r'ingreso|dep[oó]sitos?|pago\s+recibido|cobro\s+recibido|entrada\s+de|'
+      r'te\s+(transfiri[oó]|envi[oó]|deposit[oó])|'
+      r'recebid[oa]s?|recebi|recebeu)',
+      caseSensitive: false,
+    ).hasMatch(s);
+    if (income) return TransactionType.income;
+    return TransactionType.expense;
+  }
+
+  /// Pushes the watch-list of source packages to the native listener so it
+  /// captures notifications from the configured finance apps (spec 046).
+  Future<void> syncSources([List<String>? packages]) async {
+    try {
+      await _channel.invokeMethod('setSourcePackages', {
+        'packages': packages ?? defaultCapturePackages,
+      });
+    } catch (_) {}
+  }
+
   /// Parse a Google Wallet notification into structured fields.
   static WalletParsed parseWalletNotification(String title, String text) {
     final all = '$title\n$text';
@@ -75,7 +102,14 @@ class NotificationCaptureService {
       caseSensitive: false,
     ).firstMatch(all);
     if (l != null) last4 = l.group(1);
-    final currency = all.toUpperCase().contains('PAB') ? 'PAB' : 'USD';
+    final up = all.toUpperCase();
+    final currency = (up.contains('PAB') || all.contains('B/.'))
+        ? 'PAB'
+        : all.contains('R\$')
+        ? 'BRL'
+        : all.contains('S/')
+        ? 'PEN'
+        : 'USD';
     var conf = 0.0;
     if (amountBps != null) conf += 0.6;
     if (merchant != null && merchant.isNotEmpty) conf += 0.3;
@@ -138,7 +172,8 @@ class NotificationCaptureService {
   }
 
   static int? _parseMoneyBps(String s) {
-    final m = RegExp(r'(?:US\$|PAB|USD|\$)\s?([0-9][0-9.,]*)').firstMatch(s);
+    final m = RegExp(r'(?:US\$|USD|PAB|B/\.|R\$|S/|\$)\s?([0-9][0-9.,]*)')
+        .firstMatch(s);
     if (m == null) return null;
     var raw = m.group(1) ?? '';
     raw = raw.replaceAll(' ', '');
@@ -239,6 +274,7 @@ class NotificationCaptureService {
   }
 
   Future<int> drain() async {
+    await syncSources();
     List<dynamic> events;
     try {
       events = await _channel.invokeListMethod<dynamic>('drainQueue') ?? [];
@@ -271,9 +307,11 @@ class NotificationCaptureService {
       final at = ts is int
           ? DateTime.fromMillisecondsSinceEpoch(ts)
           : DateTime.now();
+      final pkg = (raw['package'] ?? 'com.google.android.apps.walletnfcrel')
+          .toString();
       final parsed = parseWalletNotification(title, text);
       final contentHash = walletContentHash(
-        packageName: 'com.google.android.apps.walletnfcrel',
+        packageName: pkg,
         merchant: parsed.merchant,
         amountBps: parsed.amountBps,
         cardLast4: parsed.last4,
@@ -297,7 +335,7 @@ class NotificationCaptureService {
       if (dup) continue;
       final cat = await _categorizer.categorize(parsed.merchant);
       final pending = PendingCapture(
-        packageName: 'com.google.android.apps.walletnfcrel',
+        packageName: pkg,
         rawTitle: title,
         rawText: text,
         merchant: parsed.merchant,
@@ -348,10 +386,10 @@ class NotificationCaptureService {
     await _txnService.insert(
       date: date ?? c.capturedAt,
       amount: DecimalUtils.fromBps(amountBps),
-      type: TransactionType.expense,
+      type: parseType(c.rawTitle, c.rawText),
       categoryId: categoryId,
       description: (description == null || description.trim().isEmpty)
-          ? (c.merchant ?? 'Compra Google Wallet')
+          ? (c.merchant ?? sourceLabelFor(c.packageName))
           : description.trim(),
       importHash: contentHash,
     );

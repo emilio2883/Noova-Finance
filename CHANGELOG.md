@@ -4,6 +4,14 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.22] - 2026-12-26
+
+### Captura multi-fuente LATAM (spec 046 — Fase 0)
+- **Lista de apps configurable:** el listener ya no escucha solo Google Wallet; toma una *lista de paquetes* (semilla LATAM: Yappy, Banco General, Nequi, Daviplata, Mercado Pago, Ualá) y pasa el `packageName` al bridge.
+- **Parser genérico + ingreso/gasto:** detecta el *tipo* (ingreso vs gasto) por palabras ("Recibiste/Abono/Te transfirió…" vs "Pagaste/Compra…") y soporta monedas LATAM (`B/.`, `R$`, `S/`, `$`). Al aprobar se registra con el tipo correcto.
+- **UI:** la captura muestra la *fuente* (Yappy, banco, etc.) y un badge *Ingreso/Gasto*; el selector de categoría usa el tipo detectado.
+- Base *country-agnostic*: sumar un banco/billetera = agregar su paquete al catálogo (o con el futuro "aprender fuente").
+
 ## [2.1.21] - 2026-12-25
 
 ### Wallet — capturas que dejaban de aparecer (spec 045)

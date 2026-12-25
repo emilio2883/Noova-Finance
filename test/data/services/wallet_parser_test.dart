@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noova_finance/data/models/transaction.dart';
+import 'package:noova_finance/data/services/capture_sources.dart';
 import 'package:noova_finance/data/services/notification_capture_service.dart';
 
 void main() {
@@ -104,5 +106,39 @@ void main() {
     );
     expect(h1, h2);
     expect(h1, isNot(h3));
+  });
+
+  group('tipo ingreso/gasto', () {
+    TransactionType t(String s) => NotificationCaptureService.parseType('', s);
+    test('ingresos', () {
+      expect(t('Recibiste \$50.00 de Juan'), TransactionType.income);
+      expect(t('Abono de \$100.00'), TransactionType.income);
+      expect(t('Te transfirió \$20'), TransactionType.income);
+      expect(t('Depósito recibido'), TransactionType.income);
+      expect(t('Pix recebido de Maria'), TransactionType.income);
+    });
+    test('gastos', () {
+      expect(t('Pagaste \$5.00 en Starbucks'), TransactionType.expense);
+      expect(t('Compra en Exxon'), TransactionType.expense);
+      expect(t('Pago con tarjeta'), TransactionType.expense);
+    });
+    test('default gasto', () {
+      expect(t('Hola mundo'), TransactionType.expense);
+    });
+  });
+
+  group('monedas LATAM + fuentes', () {
+    test('B/. (balboa PAB)', () {
+      final p = NotificationCaptureService.parseWalletNotification(
+        'Pago Yappy',
+        'B/.12.50 a Juan',
+      );
+      expect(p.amountBps, 125000);
+      expect(p.currency, 'PAB');
+    });
+    test('label de fuente conocido / fallback', () {
+      expect(sourceLabelFor('com.yappy'), 'Yappy');
+      expect(sourceLabelFor('com.example.bankapp'), 'example.bankapp');
+    });
   });
 }

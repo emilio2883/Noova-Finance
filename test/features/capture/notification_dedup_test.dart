@@ -198,4 +198,44 @@ void main() {
     expect(await svc.drain(), 0);
     expect(await pendingRepo.countPending(), 0);
   });
+
+  test(
+    'pago idéntico en otra fecha SÍ se captura (sin bloqueo permanente)',
+    () async {
+      final pendingRepo = PendingCaptureRepository(isar);
+      final ruleRepo = MerchantRuleRepository(isar);
+      final catRepo = CategoryRepository(isar);
+      final txnRepo = TransactionRepository(isar);
+      final svc = NotificationCaptureService(
+        pendingRepo,
+        ruleRepo,
+        catRepo,
+        txnRepo,
+        container.read(transactionServiceProvider),
+        MerchantCategorizer(ruleRepo, txnRepo),
+      );
+
+      // A) Same merchant+amount approved on Jan 4.
+      events = [
+        walletEvent(
+          'You paid \$5.00 at Starbucks',
+          DateTime(2026, 1, 4, 10, 0),
+        ),
+      ];
+      expect(await svc.drain(), 1);
+      final p = await pendingRepo.getPending();
+      await svc.approve(p.first, amountBps: p.first.amountBps!, categoryId: 1);
+      expect(await pendingRepo.countPending(), 0);
+
+      // B) Same merchant+amount DAYS later → it's a new payment, must be captured.
+      events = [
+        walletEvent(
+          'You paid \$5.00 at Starbucks',
+          DateTime(2026, 1, 9, 18, 30),
+        ),
+      ];
+      expect(await svc.drain(), 1);
+      expect(await pendingRepo.countPending(), 1);
+    },
+  );
 }

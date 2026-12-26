@@ -97,17 +97,21 @@ void main() {
       expect(en.dashViewAnalysisTooltip, 'View analysis');
       expect(es.dashSectionComparativas, 'COMPARATIVOS');
       expect(en.dashSectionComparativas, 'COMPARISONS');
-      expect(es.dashSectionUpcoming, 'PRÓXIMOS PAGOS (7 DÍAS)');
-      expect(en.dashSectionUpcoming, 'UPCOMING PAYMENTS (7 DAYS)');
+      expect(es.dashSectionUpcoming, 'PRÓXIMOS PAGOS (30 DÍAS)');
+      expect(en.dashSectionUpcoming, 'UPCOMING PAYMENTS (30 DAYS)');
       expect(es.dashGlobalBudget, 'Presupuesto global');
       expect(en.dashGlobalBudget, 'Global budget');
       expect(es.dashGlobalBudgetUsed(42), contains('42'));
       expect(es.dashGlobalBudgetUsed(42), contains('presupuesto usado'));
       expect(en.dashGlobalBudgetUsed(42), contains('of budget used'));
-      expect(es.dashBudgetAlert('Comida', 90, 80),
-          contains('Comida: 90% (límite 80%)'));
-      expect(en.dashBudgetAlert('Food', 90, 80),
-          contains('Food: 90% (limit 80%)'));
+      expect(
+        es.dashBudgetAlert('Comida', 90, 80),
+        contains('Comida: 90% (límite 80%)'),
+      );
+      expect(
+        en.dashBudgetAlert('Food', 90, 80),
+        contains('Food: 90% (limit 80%)'),
+      );
       expect(es.dashGoalsTitle, 'Metas de ahorro');
       expect(en.dashGoalsTitle, 'Savings goals');
       expect(es.dashGoalsCount(3), contains('3 metas'));
@@ -123,8 +127,11 @@ void main() {
       expect(es.dashCashInvestments('A', 'B'), contains('Efectivo A'));
       expect(en.dashCashInvestments('A', 'B'), contains('Cash A'));
       both('dashLoadError', es.dashLoadError, en.dashLoadError);
-      both('dashGoalProgress', es.dashGoalProgress('G', 60),
-          en.dashGoalProgress('G', 60));
+      both(
+        'dashGoalProgress',
+        es.dashGoalProgress('G', 60),
+        en.dashGoalProgress('G', 60),
+      );
     });
 
     test('tarjetas saldo/utilidad es/en', () {
@@ -179,8 +186,9 @@ void main() {
 
   group('supportedLocales — solo es/en', () {
     test('el catalogo declara exactamente es y en', () {
-      final codes =
-          AppLocalizations.supportedLocales.map((l) => l.languageCode).toSet();
+      final codes = AppLocalizations.supportedLocales
+          .map((l) => l.languageCode)
+          .toSet();
       expect(codes, {'es', 'en'});
     });
   });

@@ -289,9 +289,22 @@ class LoanDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     LoanDetail detail,
   ) async {
+    final entries = await ref.read(loansListProvider.future);
+    if (entries.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(context, 'Crea primero un préstamo.', 'Create a loan first.'),
+            ),
+          ),
+        );
+      }
+      return;
+    }
     final catRepo = await ref.read(categoryRepoProvider.future);
-    final cats = await catRepo.getLeaves(TransactionType.expense);
-    if (cats.isEmpty) {
+    final leaves = await catRepo.getLeaves(TransactionType.expense);
+    if (leaves.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -307,40 +320,103 @@ class LoanDetailScreen extends ConsumerWidget {
       }
       return;
     }
-    var selected = cats.first;
-    final amount = detail.plan.cuotaVigente;
+    // Pick a "loan/debt" expense category automatically (users shouldn't have
+    // to pick among all categories for a loan payment).
+    Category loanCategory() {
+      for (final c in leaves) {
+        final n = c.name.toLowerCase();
+        if (n.contains('préstamo') ||
+            n.contains('prestamo') ||
+            n.contains('deuda') ||
+            n.contains('cuota') ||
+            n.contains('loan')) {
+          return c;
+        }
+      }
+      return leaves.first;
+    }
+
+    LoanListEntry selected = entries.firstWhere(
+      (e) => e.loan.id == detail.loan.id,
+      orElse: () => entries.first,
+    );
+    final now = DateTime.now();
+    DateTime next = DateTime(
+      now.year,
+      now.month + 1,
+      detail.loan.diaPago.clamp(1, 28),
+    );
+
     if (!context.mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setD) => AlertDialog(
           title: Text(
-            tr(context, 'Crear pago recurrente', 'Create recurring payment'),
+            tr(
+              context,
+              'Pago recurrente de préstamo',
+              'Loan recurring payment',
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              DropdownButtonFormField<LoanListEntry>(
+                value: selected,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Préstamo', 'Loan'),
+                  isDense: true,
+                ),
+                items: [
+                  for (final e in entries)
+                    DropdownMenuItem(value: e, child: Text(e.loan.nombre)),
+                ],
+                onChanged: (v) {
+                  if (v != null) setD(() => selected = v);
+                },
+              ),
+              const SizedBox(height: 10),
               Text(
                 tr(
                   context,
-                  'Cuota: ${MoneyFormat.format(amount)} · día ${detail.loan.diaPago}',
-                  'Payment: ${MoneyFormat.format(amount)} · day ${detail.loan.diaPago}',
+                  'Cuota: ${MoneyFormat.format(selected.plan.cuotaVigente)}',
+                  'Payment: ${MoneyFormat.format(selected.plan.cuotaVigente)}',
                 ),
                 style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 10),
-              DropdownButtonFormField<Category>(
-                value: selected,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'Categoría', 'Category'),
-                  isDense: true,
+              InkWell(
+                key: const ValueKey('loanRecurringDate'),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: ctx2,
+                    initialDate: next,
+                    firstDate: DateTime(now.year, now.month, now.day),
+                    lastDate: DateTime(now.year + 5),
+                  );
+                  if (picked != null) {
+                    setD(
+                      () => next = DateTime(
+                        picked.year,
+                        picked.month,
+                        picked.day,
+                      ),
+                    );
+                  }
+                },
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Próximo pago', 'Next payment'),
+                    isDense: true,
+                    suffixIcon: const Icon(Icons.calendar_today, size: 18),
+                  ),
+                  child: Text(
+                    MaterialLocalizations.of(ctx2).formatMediumDate(next),
+                  ),
                 ),
-                items: [
-                  for (final c in cats)
-                    DropdownMenuItem(value: c, child: Text(c.name)),
-                ],
-                onChanged: (v) => setD(() => selected = v ?? selected),
               ),
             ],
           ),
@@ -359,25 +435,21 @@ class LoanDetailScreen extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
-    final now = DateTime.now();
-    final start = DateTime(
-      now.year,
-      now.month + 1,
-      detail.loan.diaPago.clamp(1, 28),
-    );
     final repo = await ref.read(recurringRepoProvider.future);
     await repo.insert(
       RecurringRule(
-        categoryId: selected.id,
-        amountBps: DecimalUtils.toBps(amount),
+        categoryId: loanCategory().id,
+        amountBps: DecimalUtils.toBps(selected.plan.cuotaVigente),
         frequency: RecurringFrequency.monthly,
         type: TransactionType.expense,
-        activationDay: detail.loan.diaPago.clamp(1, 28),
-        startDate: start,
-        label: 'Cuota ${detail.loan.nombre}',
-        loanId: detail.loan.id,
+        activationDay: next.day,
+        startDate: next,
+        label: 'Cuota ${selected.loan.nombre}',
+        loanId: selected.loan.id,
       ),
     );
+    ref.invalidate(recurringRepoProvider);
+    ref.invalidate(dashboardProvider);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

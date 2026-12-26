@@ -32,7 +32,7 @@
   "dashLoadError": "We couldn't load your dashboard.",
   "dashSectionComparativas": "COMPARISONS",
   "dashSectionInsights": "INSIGHTS",
-  "dashSectionUpcoming": "UPCOMING PAYMENTS (7 DAYS)",
+  "dashSectionUpcoming": "UPCOMING PAYMENTS (30 DAYS)",
   "dashGlobalBudget": "Global budget",
   "dashGlobalBudgetUsed": "{pct}% of budget used",
   "dashBudgetAlert": "{name}: {percent}% (limit {threshold}%)",

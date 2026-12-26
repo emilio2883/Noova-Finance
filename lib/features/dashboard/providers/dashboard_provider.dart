@@ -72,11 +72,12 @@ class BudgetAlert {
   final int percent;
   final int threshold;
   final bool exceeded;
-  BudgetAlert(
-      {required this.name,
-      required this.percent,
-      required this.threshold,
-      required this.exceeded});
+  BudgetAlert({
+    required this.name,
+    required this.percent,
+    required this.threshold,
+    required this.exceeded,
+  });
 }
 
 /// Aggregated dashboard state.
@@ -129,8 +130,9 @@ class DashboardData {
 }
 
 /// Recomputes on every mutation.
-final dashboardProvider =
-    FutureProvider.autoDispose<DashboardData>((ref) async {
+final dashboardProvider = FutureProvider.autoDispose<DashboardData>((
+  ref,
+) async {
   final txnRepo = await ref.watch(transactionRepoProvider.future);
   final catRepo = await ref.watch(categoryRepoProvider.future);
   final allCats = await catRepo.getAll();
@@ -148,10 +150,16 @@ final dashboardProvider =
   final budgetById = <int, Budget>{for (final b in budgets) b.categoryId: b};
 
   // Expense totals per category: month (Inicio) and current quincena (budgets).
-  final spentByCat =
-      SaldoCalculator.gastosPorCategoria(all, monthStart, monthEnd);
+  final spentByCat = SaldoCalculator.gastosPorCategoria(
+    all,
+    monthStart,
+    monthEnd,
+  );
   final spentQuinByCat = SaldoCalculator.gastosPorCategoria(
-      all, QuincenaUtils.quincenaStart(now), QuincenaUtils.quincenaEnd(now));
+    all,
+    QuincenaUtils.quincenaStart(now),
+    QuincenaUtils.quincenaEnd(now),
+  );
 
   Decimal spentFor(Budget b) => b.period == BudgetPeriod.quincena
       ? (spentQuinByCat[b.categoryId] ?? Decimal.zero)
@@ -182,12 +190,14 @@ final dashboardProvider =
       final b = budgetById[child.id];
       final budget = b?.amountPerQuincena ?? Decimal.zero;
       final spentForBudget = b == null ? Decimal.zero : spentFor(b);
-      childSpends.add(ChildSpend(
-        category: child,
-        spent: spent,
-        budget: budget,
-        spentForBudget: spentForBudget,
-      ));
+      childSpends.add(
+        ChildSpend(
+          category: child,
+          spent: spent,
+          budget: budget,
+          spentForBudget: spentForBudget,
+        ),
+      );
       total += spent;
       budgetTotal += budget;
       if (b != null && budget > Decimal.zero) {
@@ -206,12 +216,14 @@ final dashboardProvider =
       globalSpent += spentByCat[p.id] ?? Decimal.zero;
     }
 
-    categorySpending.add(CategorySpend(
-      parent: p,
-      total: total,
-      budget: budgetTotal,
-      children: childSpends,
-    ));
+    categorySpending.add(
+      CategorySpend(
+        parent: p,
+        total: total,
+        budget: budgetTotal,
+        children: childSpends,
+      ),
+    );
   }
 
   // Dynamic ordering: highest spending first.
@@ -220,14 +232,18 @@ final dashboardProvider =
   // Savings goals contributions in the current year (added to utilidad).
   final isar = await ref.watch(isarProvider.future);
   final allContribs = await isar.savingsContributions.where().findAll();
-  final yearContribs = allContribs
-      .where((c) => !c.date.isBefore(yStart) && !c.date.isAfter(yEnd));
+  final yearContribs = allContribs.where(
+    (c) => !c.date.isBefore(yStart) && !c.date.isAfter(yEnd),
+  );
   final ahorroMetasAnio = DecimalUtils.fromBps(
-      yearContribs.fold<int>(0, (a, c) => a + c.amountBps));
+    yearContribs.fold<int>(0, (a, c) => a + c.amountBps),
+  );
 
   // Pending commitments for current quincena + next-7-days agenda.
-  final activeRules =
-      await isar.recurringRules.filter().isActiveEqualTo(true).findAll();
+  final activeRules = await isar.recurringRules
+      .filter()
+      .isActiveEqualTo(true)
+      .findAll();
   final today = DateTime(now.year, now.month, now.day);
   final qEndDay = QuincenaUtils.quincenaEnd(now);
   var pending = Decimal.zero;
@@ -237,25 +253,33 @@ final dashboardProvider =
         r.amount * Decimal.fromInt(_ruleOccurrences(r, today, qEndDay).length);
   }
   final disponible = saldoNow - pending;
-  final prevQEnd =
-      QuincenaUtils.quincenaStart(now).subtract(const Duration(days: 1));
+  final prevQEnd = QuincenaUtils.quincenaStart(now)
+      .subtract(const Duration(days: 1));
   final saldoDelta = saldoNow - SaldoCalculator.saldo(all, prevQEnd);
-  final in7 = today.add(const Duration(days: 7));
+  final in7 = today.add(
+    const Duration(days: 30),
+  ); // 30-day horizon so monthly loan cuotas/recurring show
   final upcoming = <UpcomingPayment>[];
   for (final r in activeRules) {
     for (final d in _ruleOccurrences(r, today, in7)) {
-      upcoming.add(UpcomingPayment(
-        d,
-        r.label ?? nameById[r.categoryId] ?? '—',
-        r.amount,
-        r.type == TransactionType.income,
-      ));
+      upcoming.add(
+        UpcomingPayment(
+          d,
+          r.label ?? nameById[r.categoryId] ?? '—',
+          r.amount,
+          r.type == TransactionType.income,
+        ),
+      );
     }
   }
   upcoming.sort((a, b) => a.date.compareTo(b.date));
 
   final comparatives = buildComparatives(
-      all, {for (final c in allCats) c.id: c}, PeriodView.mes, now);
+    all,
+    {for (final c in allCats) c.id: c},
+    PeriodView.mes,
+    now,
+  );
 
   // Budget threshold alerts — compare spend for the budget's own period.
   final budgetAlerts = <BudgetAlert>[];
@@ -265,12 +289,14 @@ final dashboardProvider =
     final pct =
         (spent.shift(4).toBigInt().toInt() * 100) ~/ b.amountPerQuincenaBps;
     if (pct >= b.alertThreshold && b.alertThreshold > 0) {
-      budgetAlerts.add(BudgetAlert(
-        name: nameById[b.categoryId] ?? '—',
-        percent: pct,
-        threshold: b.alertThreshold,
-        exceeded: pct >= 100,
-      ));
+      budgetAlerts.add(
+        BudgetAlert(
+          name: nameById[b.categoryId] ?? '—',
+          percent: pct,
+          threshold: b.alertThreshold,
+          exceeded: pct >= 100,
+        ),
+      );
     }
   }
 

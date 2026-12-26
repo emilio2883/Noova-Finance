@@ -45,6 +45,16 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                     "drainQueue" -> result.success(drainQueue())
+                    "setSourcePackages" -> {
+                        val pkgs = call.argument<List<String>>("packages") ?: emptyList()
+                        val arr = JSONArray()
+                        for (p in pkgs) arr.put(p)
+                        getSharedPreferences(WalletNotificationListener.PREFS, MODE_PRIVATE)
+                            .edit()
+                            .putString(WalletNotificationListener.KEY_PKGS, arr.toString())
+                            .apply()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -61,6 +71,7 @@ class MainActivity : FlutterFragmentActivity() {
                 out.add(mapOf(
                     "title" to o.optString("title"),
                     "text" to o.optString("text"),
+                    "package" to o.optString("package"),
                     "timestamp" to o.optLong("timestamp")
                 ))
             }

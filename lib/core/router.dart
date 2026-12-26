@@ -17,6 +17,7 @@ import '../features/capture/capture_inbox_screen.dart';
 import '../features/capture/merchant_rules_screen.dart';
 import '../features/capture/capture_disclosure_screen.dart';
 import '../features/capture/capture_sources_screen.dart';
+import '../features/settings/screens/settings_currency_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/goals/goals_screen.dart';
@@ -191,6 +192,10 @@ GoRouter buildRouter() {
       GoRoute(
         path: '/capture/sources',
         builder: (context, state) => const CaptureSourcesScreen(),
+      ),
+      GoRoute(
+        path: '/settings/moneda',
+        builder: (context, state) => const SettingsCurrencyScreen(),
       ),
       GoRoute(
         path: '/settings',

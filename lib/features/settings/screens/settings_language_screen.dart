@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../../core/app_locale.dart';
 import '../../../core/locale_provider.dart';
+import '../../../core/utils/i18n_lite.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
 
 /// Idioma — selector real (Cambio 4 / spec 006). Ofrece exactamente tres
@@ -41,8 +44,10 @@ class SettingsLanguageScreen extends ConsumerWidget {
             groupValue: mode,
             onChanged: (m) => select(m ?? AppLocaleMode.system),
             title: Text(l10n.langModeSystem),
-            secondary:
-                Icon(Icons.brightness_auto_outlined, color: app.colors.primary),
+            secondary: Icon(
+              Icons.brightness_auto_outlined,
+              color: app.colors.primary,
+            ),
           ),
           RadioListTile<AppLocaleMode>(
             key: const ValueKey('lang_option_es'),
@@ -59,6 +64,23 @@ class SettingsLanguageScreen extends ConsumerWidget {
             onChanged: (m) => select(m ?? AppLocaleMode.en),
             title: Text(l10n.langModeEnglish),
             secondary: Icon(Icons.translate, color: app.colors.primary),
+          ),
+          const Divider(height: 24),
+          ListTile(
+            key: const ValueKey('settings_currency_open'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.payments_outlined, color: app.colors.primary),
+            title: Text(tr(context, 'Moneda', 'Currency')),
+            subtitle: Text(
+              tr(
+                context,
+                'Moneda de visualización (LATAM)',
+                'Display currency (LATAM)',
+              ),
+              style: TextStyle(color: app.colors.textSecondary, fontSize: 12),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/moneda'),
           ),
           const SizedBox(height: 12),
           Padding(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../shared/widgets/main_nav_bar.dart';
 import 'widgets/settings_tiles.dart';
 
@@ -45,8 +46,11 @@ class SettingsScreen extends ConsumerWidget {
             key: const ValueKey('settings_group_basicas'),
             icon: Icons.school_outlined,
             title: _tr(context, 'Funciones Básicas', 'Basic features'),
-            subtitle: _tr(context, 'Préstamos, Metas y Suscripciones',
-                'Loans, Goals and Subscriptions'),
+            subtitle: _tr(
+              context,
+              'Préstamos, Metas y Suscripciones',
+              'Loans, Goals and Subscriptions',
+            ),
             onTap: () => context.push('/settings/basicas'),
           ),
           SettingsItemTile(
@@ -54,7 +58,10 @@ class SettingsScreen extends ConsumerWidget {
             icon: Icons.auto_awesome_motion,
             title: _tr(context, 'Funciones Avanzadas', 'Advanced features'),
             subtitle: _tr(
-                context, 'Inversiones y Préstamos', 'Investments and Loans'),
+              context,
+              'Inversiones y Préstamos',
+              'Investments and Loans',
+            ),
             onTap: () => context.push('/settings/avanzadas'),
           ),
           SettingsItemTile(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 
 import 'package:noova_finance/data/migrations/retirement_migration.dart';
+import 'package:noova_finance/data/seed/retirement_catalogs.dart';
 import 'package:noova_finance/data/models/app_settings.dart';
 import 'package:noova_finance/data/models/retirement_holding.dart';
 import 'package:noova_finance/data/models/retirement_product.dart';
@@ -34,12 +35,16 @@ void main() {
 
   tearDown(() => isar.close(deleteFromDisk: true));
 
-  test('migration seeds 7 products and is idempotent', () async {
-    await RetirementMigration.upgrade(isar);
-    expect(await isar.retirementProducts.count(), 7);
-    await RetirementMigration.upgrade(isar);
-    expect(await isar.retirementProducts.count(), 7);
-  });
+  test(
+    'migration seeds the full catalogue (all country packs) and is idempotent',
+    () async {
+      final expected = buildAllRetirementSeed().length;
+      await RetirementMigration.upgrade(isar);
+      expect(await isar.retirementProducts.count(), expected);
+      await RetirementMigration.upgrade(isar);
+      expect(await isar.retirementProducts.count(), expected);
+    },
+  );
 
   test('profile, scenarios and holding persist', () async {
     final profiles = RetirementProfileRepository(isar);
@@ -60,13 +65,17 @@ void main() {
     final scenarios = RetirementScenarioRepository(isar);
     await scenarios.saveAll(id, [
       RetirementScenario(
-          profileId: id, nombre: RetirementScenarioName.base, readiness: 50),
+        profileId: id,
+        nombre: RetirementScenarioName.base,
+        readiness: 50,
+      ),
     ]);
     expect((await scenarios.byProfile(id)).length, 1);
 
     final holdings = RetirementHoldingRepository(isar);
-    await holdings.insert(RetirementHolding(
-        profileId: id, productId: 1, investmentHoldingId: 42));
+    await holdings.insert(
+      RetirementHolding(profileId: id, productId: 1, investmentHoldingId: 42),
+    );
     final loadedHoldings = await holdings.byProfile(id);
     expect(loadedHoldings.length, 1);
     expect(loadedHoldings.first.investmentHoldingId, 42);

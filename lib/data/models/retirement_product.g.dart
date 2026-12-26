@@ -61,34 +61,35 @@ const RetirementProductSchema = CollectionSchema(
     ),
     r'nombre': PropertySchema(id: 9, name: r'nombre', type: IsarType.string),
     r'nota': PropertySchema(id: 10, name: r'nota', type: IsarType.string),
+    r'pais': PropertySchema(id: 11, name: r'pais', type: IsarType.string),
     r'proveedores': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'proveedores',
       type: IsarType.string,
     ),
     r'retornoMaxBps': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'retornoMaxBps',
       type: IsarType.long,
     ),
     r'retornoMinBps': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'retornoMinBps',
       type: IsarType.long,
     ),
     r'retornoTexto': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'retornoTexto',
       type: IsarType.string,
     ),
-    r'riesgo': PropertySchema(id: 15, name: r'riesgo', type: IsarType.long),
+    r'riesgo': PropertySchema(id: 16, name: r'riesgo', type: IsarType.long),
     r'supervisor': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'supervisor',
       type: IsarType.string,
     ),
     r'tipo': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'tipo',
       type: IsarType.string,
       enumMap: _RetirementProducttipoEnumValueMap,
@@ -128,6 +129,7 @@ int _retirementProductEstimateSize(
   bytesCount += 3 + object.minimoTexto.length * 3;
   bytesCount += 3 + object.nombre.length * 3;
   bytesCount += 3 + object.nota.length * 3;
+  bytesCount += 3 + object.pais.length * 3;
   bytesCount += 3 + object.proveedores.length * 3;
   bytesCount += 3 + object.retornoTexto.length * 3;
   bytesCount += 3 + object.supervisor.length * 3;
@@ -152,13 +154,14 @@ void _retirementProductSerialize(
   writer.writeString(offsets[8], object.minimoTexto);
   writer.writeString(offsets[9], object.nombre);
   writer.writeString(offsets[10], object.nota);
-  writer.writeString(offsets[11], object.proveedores);
-  writer.writeLong(offsets[12], object.retornoMaxBps);
-  writer.writeLong(offsets[13], object.retornoMinBps);
-  writer.writeString(offsets[14], object.retornoTexto);
-  writer.writeLong(offsets[15], object.riesgo);
-  writer.writeString(offsets[16], object.supervisor);
-  writer.writeString(offsets[17], object.tipo.name);
+  writer.writeString(offsets[11], object.pais);
+  writer.writeString(offsets[12], object.proveedores);
+  writer.writeLong(offsets[13], object.retornoMaxBps);
+  writer.writeLong(offsets[14], object.retornoMinBps);
+  writer.writeString(offsets[15], object.retornoTexto);
+  writer.writeLong(offsets[16], object.riesgo);
+  writer.writeString(offsets[17], object.supervisor);
+  writer.writeString(offsets[18], object.tipo.name);
 }
 
 RetirementProduct _retirementProductDeserialize(
@@ -182,15 +185,16 @@ RetirementProduct _retirementProductDeserialize(
     minimoTexto: reader.readStringOrNull(offsets[8]) ?? '',
     nombre: reader.readStringOrNull(offsets[9]) ?? '',
     nota: reader.readStringOrNull(offsets[10]) ?? '',
-    proveedores: reader.readStringOrNull(offsets[11]) ?? '',
-    retornoMaxBps: reader.readLongOrNull(offsets[12]) ?? 0,
-    retornoMinBps: reader.readLongOrNull(offsets[13]) ?? 0,
-    retornoTexto: reader.readStringOrNull(offsets[14]) ?? '',
-    riesgo: reader.readLongOrNull(offsets[15]) ?? 3,
-    supervisor: reader.readStringOrNull(offsets[16]) ?? '',
+    pais: reader.readStringOrNull(offsets[11]) ?? 'PA',
+    proveedores: reader.readStringOrNull(offsets[12]) ?? '',
+    retornoMaxBps: reader.readLongOrNull(offsets[13]) ?? 0,
+    retornoMinBps: reader.readLongOrNull(offsets[14]) ?? 0,
+    retornoTexto: reader.readStringOrNull(offsets[15]) ?? '',
+    riesgo: reader.readLongOrNull(offsets[16]) ?? 3,
+    supervisor: reader.readStringOrNull(offsets[17]) ?? '',
     tipo:
         _RetirementProducttipoValueEnumMap[reader.readStringOrNull(
-          offsets[17],
+          offsets[18],
         )] ??
         RetirementProductType.pjp,
   );
@@ -233,18 +237,20 @@ P _retirementProductDeserializeProp<P>(
     case 10:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringOrNull(offset) ?? 'PA') as P;
     case 12:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 13:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 14:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 15:
-      return (reader.readLongOrNull(offset) ?? 3) as P;
-    case 16:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 16:
+      return (reader.readLongOrNull(offset) ?? 3) as P;
     case 17:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 18:
       return (_RetirementProducttipoValueEnumMap[reader.readStringOrNull(
                 offset,
               )] ??
@@ -1597,6 +1603,147 @@ extension RetirementProductQueryFilter
   }
 
   QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'pais',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'pais',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'pais',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'pais',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'pais',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'pais',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'pais',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'pais',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'pais', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
+  paisIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'pais', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterFilterCondition>
   proveedoresEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -2489,6 +2636,20 @@ extension RetirementProductQuerySortBy
   }
 
   QueryBuilder<RetirementProduct, RetirementProduct, QAfterSortBy>
+  sortByPais() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pais', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterSortBy>
+  sortByPaisDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pais', Sort.desc);
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterSortBy>
   sortByProveedores() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'proveedores', Sort.asc);
@@ -2757,6 +2918,20 @@ extension RetirementProductQuerySortThenBy
   }
 
   QueryBuilder<RetirementProduct, RetirementProduct, QAfterSortBy>
+  thenByPais() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pais', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterSortBy>
+  thenByPaisDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'pais', Sort.desc);
+    });
+  }
+
+  QueryBuilder<RetirementProduct, RetirementProduct, QAfterSortBy>
   thenByProveedores() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'proveedores', Sort.asc);
@@ -2941,6 +3116,14 @@ extension RetirementProductQueryWhereDistinct
     });
   }
 
+  QueryBuilder<RetirementProduct, RetirementProduct, QDistinct> distinctByPais({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'pais', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<RetirementProduct, RetirementProduct, QDistinct>
   distinctByProveedores({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -3071,6 +3254,12 @@ extension RetirementProductQueryProperty
   QueryBuilder<RetirementProduct, String, QQueryOperations> notaProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'nota');
+    });
+  }
+
+  QueryBuilder<RetirementProduct, String, QQueryOperations> paisProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'pais');
     });
   }
 

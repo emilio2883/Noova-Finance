@@ -19,6 +19,11 @@ class RetirementProduct {
   Id id = Isar.autoIncrement;
   String nombre = '';
 
+  /// Country this catalog entry belongs to (ISO-2; e.g. 'PA', 'CO', 'MX').
+  /// Lets multiple country catalogs coexist; the UI filters by the user's
+  /// country (derived from their currency).
+  String pais = 'PA';
+
   @Enumerated(EnumType.name)
   RetirementProductType tipo = RetirementProductType.pjp;
 
@@ -44,6 +49,7 @@ class RetirementProduct {
 
   RetirementProduct({
     this.nombre = '',
+    this.pais = 'PA',
     this.tipo = RetirementProductType.pjp,
     this.proveedores = '',
     this.retornoMinBps = 0,

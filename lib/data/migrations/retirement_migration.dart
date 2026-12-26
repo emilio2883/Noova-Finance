@@ -2,7 +2,7 @@ import 'package:isar_community/isar.dart';
 
 import '../models/app_settings.dart';
 import '../models/retirement_product.dart';
-import '../seed/retirement_products_seed.dart';
+import '../seed/retirement_catalogs.dart';
 
 /// App-level migration for the Mi Retiro module (schema V3 → V4).
 ///
@@ -26,7 +26,7 @@ class RetirementMigration {
     }
     final count = await isar.retirementProducts.count();
     if (count == 0) {
-      final seed = buildRetirementSeed();
+      final seed = buildAllRetirementSeed();
       await isar.writeTxn(() => isar.retirementProducts.putAll(seed));
     }
   }

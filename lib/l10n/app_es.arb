@@ -32,7 +32,7 @@
   "dashLoadError": "No pudimos cargar tu dashboard.",
   "dashSectionComparativas": "COMPARATIVOS",
   "dashSectionInsights": "INSIGHTS",
-  "dashSectionUpcoming": "PRÓXIMOS PAGOS (7 DÍAS)",
+  "dashSectionUpcoming": "PRÓXIMOS PAGOS (30 DÍAS)",
   "dashGlobalBudget": "Presupuesto global",
   "dashGlobalBudgetUsed": "{pct}% del presupuesto usado",
   "@dashGlobalBudgetUsed": {

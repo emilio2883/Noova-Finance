@@ -109,7 +109,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashSectionInsights => 'INSIGHTS';
 
   @override
-  String get dashSectionUpcoming => 'PRÓXIMOS PAGOS (7 DÍAS)';
+  String get dashSectionUpcoming => 'PRÓXIMOS PAGOS (30 DÍAS)';
 
   @override
   String get dashGlobalBudget => 'Presupuesto global';

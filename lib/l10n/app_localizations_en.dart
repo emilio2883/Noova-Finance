@@ -107,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashSectionInsights => 'INSIGHTS';
 
   @override
-  String get dashSectionUpcoming => 'UPCOMING PAYMENTS (7 DAYS)';
+  String get dashSectionUpcoming => 'UPCOMING PAYMENTS (30 DAYS)';
 
   @override
   String get dashGlobalBudget => 'Global budget';

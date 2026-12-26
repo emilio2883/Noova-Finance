@@ -4,6 +4,14 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.27] - 2026-12-26
+
+### Préstamos · pago recurrente + mapa de calor (spec 050)
+- **Pago recurrente de préstamo simplificado:** el diálogo ya **no muestra todas las categorías**. Ahora eliges el *préstamo* (solo los préstamos creados) y la *fecha del próximo pago*; la categoría de gasto se asigna sola (busca "Préstamo/Deuda/Cuota").
+- **Fecha de próximo pago:** nuevo selector de fecha (editable) al crear el recurrente; luego puedes cambiarla desde *Recurrentes* (editor), conservando el vínculo con el préstamo.
+- **Sincronización con el mapa de calor:** al crear/editar/borrar un recurrente (incluido el del préstamo) se invalida el dashboard, así el *"Próximos pagos"* del inicio se actualiza.
+- **Ventana ampliada a 30 días:** el mapa de calor de próximos pagos pasa de 7 → *30 días* (etiqueta actualizada ES/EN) para que las cuotas **mensuales** de préstamos y sus cambios de fecha sí aparezcan.
+
 ## [2.1.26] - 2026-12-26
 
 ### Mi Retiro — paquetes por país LATAM (spec 049)

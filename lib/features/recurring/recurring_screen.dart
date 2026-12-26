@@ -148,6 +148,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
     final recRepo = await ref.read(recurringRepoProvider.future);
     r.lastGenerated = occ.first;
     await recRepo.update(r);
+    ref.invalidate(dashboardProvider);
     _reload();
   }
 

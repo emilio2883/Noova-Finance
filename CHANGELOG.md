@@ -4,6 +4,13 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.24] - 2026-12-26
+
+### Multi-moneda para LATAM — Opción A (spec 047)
+- **Moneda por usuario:** nuevo selector *Ajustes → Moneda* con ~17 divisas LATAM (USD, PAB, MXN, COP, ARS, CLP, PEN, BRL, DOP, GTQ, CRC, PYG, UYU, BOB, HNL, NIO, EUR). Se guarda en `AppSettings.defaultCurrency`.
+- **Formato por moneda:** `MoneyFormat` ahora respeta *símbolo* y *decimales* por divisa (CLP/COP/PYG sin centavos), todo *exacto* (Decimal, sin float; regla Art. V). El monto se muestra igual en toda la app (dashboard, listas, hero).
+- **Sin conversión:** solo cambia la presentación (símbolo + decimales); no altera los valores guardados. La moneda por usuario es la base para lanzar en toda LATAM.
+
 ## [2.1.23] - 2026-12-26
 
 ### Captura multi-fuente — "Aprender fuente" (spec 046b)

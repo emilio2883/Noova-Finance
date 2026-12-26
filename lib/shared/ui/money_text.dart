@@ -12,7 +12,7 @@ class MoneyText extends StatelessWidget {
   final Color? color;
   final Color? centsColor;
   final FontWeight weight;
-  final String symbol;
+  final String? symbol;
 
   const MoneyText({
     super.key,
@@ -21,29 +21,32 @@ class MoneyText extends StatelessWidget {
     this.color,
     this.centsColor,
     this.weight = FontWeight.w700,
-    this.symbol = r'$',
+    this.symbol,
   });
 
   @override
   Widget build(BuildContext context) {
     final p = MoneyFormat.richParts(value);
+    final sym = symbol ?? MoneyFormat.symbol;
+    final showCents = MoneyFormat.decimals > 0 && p.cents.isNotEmpty;
     final centsSize = size * 0.6;
     final centsCol = (centsColor ?? color)?.withValues(alpha: 0.72);
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(
-            text: '${p.negative ? '-' : ''}$symbol${p.whole}',
+            text: '${p.negative ? '-' : ''}$sym${p.whole}',
             style: TextStyle(fontSize: size, fontWeight: weight, color: color),
           ),
-          TextSpan(
-            text: '.${p.cents}',
-            style: TextStyle(
-              fontSize: centsSize,
-              fontWeight: weight,
-              color: centsCol,
+          if (showCents)
+            TextSpan(
+              text: '.${p.cents}',
+              style: TextStyle(
+                fontSize: centsSize,
+                fontWeight: weight,
+                color: centsCol,
+              ),
             ),
-          ),
         ],
       ),
       maxLines: 1,

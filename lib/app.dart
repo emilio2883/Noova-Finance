@@ -9,6 +9,8 @@ import 'core/localizations/noova_localizations.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'core/theme_provider.dart';
+import 'core/utils/currency.dart';
+import 'core/utils/money_format.dart';
 import 'shared/ui/splash_gate.dart';
 import 'features/transaction/providers/draft_provider.dart';
 import 'features/capture/capture_providers.dart';
@@ -115,6 +117,11 @@ class _NoovaAppState extends ConsumerState<NoovaApp>
   Widget build(BuildContext context) {
     final mode = ref.watch(themeModeProvider);
     final localeMode = ref.watch(localeModeProvider);
+    // Apply the user's display currency to the central money formatter.
+    final appSettings = ref.watch(appSettingsProvider).valueOrNull;
+    if (appSettings != null) {
+      MoneyFormat.configure(currencyFor(appSettings.defaultCurrency));
+    }
     final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
     final locale = resolveAppLocale(localeMode, systemLocale);
     return MaterialApp.router(

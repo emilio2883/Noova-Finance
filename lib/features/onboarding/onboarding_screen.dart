@@ -18,6 +18,8 @@ import '../../data/providers.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../loans/loans_providers.dart';
 import '../../data/services/sample_data_service.dart';
+import '../../core/utils/currency.dart';
+import '../../core/utils/money_format.dart';
 
 /// First-run guided onboarding (4 pages). Swipe or use the buttons to move
 /// forward; swipe back to return. Animated progress dots, entrance fades and
@@ -38,6 +40,37 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final TextEditingController _nameCtrl = TextEditingController();
   String? _avatarPath;
   int? _expandedFeature;
+  String _currency = 'USD';
+
+  @override
+  void initState() {
+    super.initState();
+    _currency = _guessCurrency();
+  }
+
+  /// Best-effort default currency from the device country (LATAM), USD fallback.
+  String _guessCurrency() {
+    final code = WidgetsBinding.instance.platformDispatcher.locale.countryCode
+        ?.toUpperCase();
+    const map = {
+      'PA': 'PAB',
+      'MX': 'MXN',
+      'CO': 'COP',
+      'AR': 'ARS',
+      'CL': 'CLP',
+      'PE': 'PEN',
+      'BR': 'BRL',
+      'DO': 'DOP',
+      'GT': 'GTQ',
+      'CR': 'CRC',
+      'PY': 'PYG',
+      'UY': 'UYU',
+      'BO': 'BOB',
+      'HN': 'HNL',
+      'NI': 'NIO',
+    };
+    return map[code] ?? 'USD';
+  }
 
   @override
   void dispose() {
@@ -53,11 +86,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     settings.onboardingDone = true;
     final v = _nameCtrl.text.trim();
     settings.userName = v.isEmpty ? null : v;
+    settings.defaultCurrency = _currency;
     settings.avatarPath = (_avatarPath == null || _avatarPath!.isEmpty)
         ? null
         : _avatarPath;
     await repo.update(settings);
     AppFlags.onboardingDone = true;
+    MoneyFormat.configure(currencyFor(_currency));
 
     // Seed a starter tree so a brand-new account can record its first
     // movement immediately. Import users get the Y26 hierarchy (needed by the
@@ -326,6 +361,82 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  Widget _currencySelector(AppTheme app) {
+    return InkWell(
+      key: const ValueKey('onboardCurrency'),
+      borderRadius: app.radii.brMd,
+      onTap: () async {
+        final picked = await showModalBottomSheet<String>(
+          context: context,
+          backgroundColor: app.colors.hero,
+          builder: (ctx) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    _tr('Elige tu moneda', 'Choose your currency'),
+                    style: TextStyle(
+                      color: app.colors.onHero,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                for (final m in kCurrencies)
+                  ListTile(
+                    title: Text(
+                      '${m.code} · ${m.name}',
+                      style: TextStyle(color: app.colors.onHero),
+                    ),
+                    subtitle: Text(
+                      m.symbol,
+                      style: TextStyle(
+                        color: app.colors.onHero.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    trailing: m.code == _currency
+                        ? Icon(Icons.check_circle, color: app.colors.onHero)
+                        : null,
+                    onTap: () => Navigator.pop(ctx, m.code),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (picked != null) setState(() => _currency = picked);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: app.colors.onHero.withValues(alpha: 0.08),
+          borderRadius: app.radii.brMd,
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.payments_outlined, color: app.colors.onHero, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _tr('Moneda', 'Currency'),
+                style: TextStyle(color: app.colors.onHero),
+              ),
+            ),
+            Text(
+              _currency,
+              style: TextStyle(
+                color: app.colors.onHero,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Icon(Icons.unfold_more, color: app.colors.onHero, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _profilePage(AppTheme app) {
     final l10n = AppLocalizations.of(context);
     final hasPhoto =
@@ -386,6 +497,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           ),
+          SizedBox(height: app.spacing.md),
+          _currencySelector(app),
           SizedBox(height: app.spacing.md),
           TextField(
             controller: _nameCtrl,

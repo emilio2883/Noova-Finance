@@ -64,7 +64,9 @@ class _PendingCaptureTileState extends State<PendingCaptureTile> {
   @override
   Widget build(BuildContext context) {
     final c = context.app.colors;
-    final srcLabel = sourceLabelFor(widget.item.packageName);
+    final srcLabel = widget.item.packageName.isEmpty
+        ? tr(context, 'Notificación', 'Notification')
+        : sourceLabelFor(widget.item.packageName);
     final type = NotificationCaptureService.parseType(
       widget.item.rawTitle,
       widget.item.rawText,

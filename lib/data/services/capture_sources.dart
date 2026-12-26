@@ -34,7 +34,7 @@ String sourceLabelFor(String packageName) {
   for (final s in kCaptureSources) {
     if (s.packageName == packageName) return s.label;
   }
-  if (packageName.isEmpty) return 'Notificación';
+  if (packageName.isEmpty) return '';
   final seg = packageName.split('.').where((e) => e.isNotEmpty).toList();
   if (seg.length >= 2) return '${seg[seg.length - 2]}.${seg.last}';
   return packageName;

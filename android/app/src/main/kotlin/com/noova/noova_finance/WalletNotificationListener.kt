@@ -25,6 +25,8 @@ class WalletNotificationListener : NotificationListenerService() {
         const val KEY_EVENTS = "events"
         const val KEY_SEEN = "seen_ids"
         const val KEY_PKGS = "source_packages"
+        const val KEY_CUSTOM_SOURCES = "custom_sources"
+        const val KEY_LEARN_UNTIL = "learn_until"
         const val WALLET_PKG = "com.google.android.apps.walletnfcrel"
         const val MAX_SEEN = 600
         const val SEEN_TTL_MS = 30L * 60L * 1000L // 30 minutes
@@ -41,7 +43,10 @@ class WalletNotificationListener : NotificationListenerService() {
         } catch (_: Exception) {
         }
         if (allow.isEmpty()) allow.add(WALLET_PKG)
-        if (!allow.contains(notification.packageName)) return
+        // "Aprender fuente": while the learn window is open, capture from ANY
+        // package so the user can teach a bank/wallet not in the catalog.
+        val learning = System.currentTimeMillis() < prefs.getLong(KEY_LEARN_UNTIL, 0L)
+        if (!allow.contains(notification.packageName) && !learning) return
         val extras = notification.notification?.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../../core/app_flags.dart';
 import '../../../data/providers.dart';
 import '../../../shared/widgets/main_nav_bar.dart';
@@ -116,46 +117,63 @@ class _WalletCaptureBlock extends ConsumerWidget {
   const _WalletCaptureBlock();
 
   Future<void> _toggle(
-      BuildContext context, WidgetRef ref, bool value, dynamic settings) async {
+    BuildContext context,
+    WidgetRef ref,
+    bool value,
+    dynamic settings,
+  ) async {
     final c = context.app.colors;
     if (value) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(tr(context, 'Divulgación: acceso a notificaciones',
-              'Disclosure: notification access')),
+          title: Text(
+            tr(
+              context,
+              'Divulgación: acceso a notificaciones',
+              'Disclosure: notification access',
+            ),
+          ),
           content: SingleChildScrollView(
             child: Text(
               tr(
-                  context,
-                  'Noova usará el acceso a notificaciones únicamente para leer las '
-                      'notificaciones de Google Wallet al pagar y registrarlas como gastos '
-                      'pendientes de aprobación.\n\n'
-                      '• Solo se leen notificaciones de Google Wallet.\n'
-                      '• Procesamiento 100% local (sin nube).\n'
-                      '• Solo se guardan los últimos 4 dígitos de la tarjeta.\n'
-                      '• Es opcional y puedes desactivarlo/revocar cuando quieras.\n'
-                      '• No se solicitan SMS ni se leen otras apps.',
-                  'Noova will use notification access only to read Google Wallet '
-                      'notifications when you pay and record them as pending expenses '
-                      'for approval.\n\n'
-                      '• Only Google Wallet notifications are read.\n'
-                      '• 100% local processing (no cloud).\n'
-                      '• Only the last 4 digits of the card are stored.\n'
-                      '• It is optional and you can disable/revoke it whenever you want.\n'
-                      '• No SMS are requested and no other apps are read.'),
+                context,
+                'Noova usará el acceso a notificaciones únicamente para leer las '
+                    'notificaciones de Google Wallet al pagar y registrarlas como gastos '
+                    'pendientes de aprobación.\n\n'
+                    '• Solo se leen notificaciones de Google Wallet.\n'
+                    '• Procesamiento 100% local (sin nube).\n'
+                    '• Solo se guardan los últimos 4 dígitos de la tarjeta.\n'
+                    '• Es opcional y puedes desactivarlo/revocar cuando quieras.\n'
+                    '• No se solicitan SMS ni se leen otras apps.',
+                'Noova will use notification access only to read Google Wallet '
+                    'notifications when you pay and record them as pending expenses '
+                    'for approval.\n\n'
+                    '• Only Google Wallet notifications are read.\n'
+                    '• 100% local processing (no cloud).\n'
+                    '• Only the last 4 digits of the card are stored.\n'
+                    '• It is optional and you can disable/revoke it whenever you want.\n'
+                    '• No SMS are requested and no other apps are read.',
+              ),
               style: TextStyle(fontSize: 13, color: c.textSecondary),
             ),
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(tr(context, 'Cancelar', 'Cancel'))),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(tr(context, 'Cancelar', 'Cancel')),
+            ),
             FilledButton(
-                key: const ValueKey('captureDisclosureAccept'),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(tr(context, 'Aceptar y abrir ajustes',
-                    'Accept and open settings'))),
+              key: const ValueKey('captureDisclosureAccept'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(
+                tr(
+                  context,
+                  'Aceptar y abrir ajustes',
+                  'Accept and open settings',
+                ),
+              ),
+            ),
           ],
         ),
       );
@@ -204,8 +222,11 @@ class _WalletCaptureBlock extends ConsumerWidget {
                         color: c.primary.withValues(alpha: 0.14),
                         borderRadius: context.app.radii.brMd,
                       ),
-                      child: Icon(Icons.account_balance_wallet_outlined,
-                          color: c.primary, size: 22),
+                      child: Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: c.primary,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -213,17 +234,23 @@ class _WalletCaptureBlock extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                              tr(context, 'Captura de pagos',
-                                  'Payment capture'),
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w700)),
+                            tr(context, 'Captura de pagos', 'Payment capture'),
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           Text(
-                              tr(
-                                  context,
-                                  'Google Wallet · solo en tu dispositivo',
-                                  'Google Wallet · only on your device'),
-                              style: TextStyle(
-                                  fontSize: 12, color: c.textSecondary)),
+                            tr(
+                              context,
+                              'Google Wallet · solo en tu dispositivo',
+                              'Google Wallet · only on your device',
+                            ),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: c.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -240,13 +267,17 @@ class _WalletCaptureBlock extends ConsumerWidget {
                   runSpacing: 6,
                   children: [
                     _chip(
-                        context,
-                        granted ? 'Permiso concedido' : 'Sin permiso',
-                        granted ? c.success : c.warning),
+                      context,
+                      granted ? 'Permiso concedido' : 'Sin permiso',
+                      granted ? c.success : c.warning,
+                    ),
                     if (pending > 0)
                       _chip(context, '$pending pendientes', c.expense),
-                    _chip(context, enabled ? 'Activo' : 'Inactivo',
-                        enabled ? c.primary : c.textSecondary),
+                    _chip(
+                      context,
+                      enabled ? 'Activo' : 'Inactivo',
+                      enabled ? c.primary : c.textSecondary,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -257,8 +288,9 @@ class _WalletCaptureBlock extends ConsumerWidget {
                     OutlinedButton.icon(
                       key: const ValueKey('settings_capture_open_settings'),
                       onPressed: () async {
-                        final svc = await ref
-                            .read(notificationCaptureServiceProvider.future);
+                        final svc = await ref.read(
+                          notificationCaptureServiceProvider.future,
+                        );
                         await svc.openSettings();
                         ref.invalidate(walletPermissionProvider);
                       },
@@ -278,6 +310,12 @@ class _WalletCaptureBlock extends ConsumerWidget {
                       label: const Text('Reglas'),
                     ),
                     TextButton.icon(
+                      key: const ValueKey('settings_capture_sources'),
+                      onPressed: () => context.push('/capture/sources'),
+                      icon: const Icon(Icons.tune_outlined, size: 16),
+                      label: const Text('Fuentes'),
+                    ),
+                    TextButton.icon(
                       key: const ValueKey('settings_capture_disclosure'),
                       onPressed: () => context.push('/capture/disclosure'),
                       icon: const Icon(Icons.privacy_tip_outlined, size: 16),
@@ -288,9 +326,10 @@ class _WalletCaptureBlock extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text(
                   tr(
-                      context,
-                      'Privacidad: solo se guardan los últimos 4 dígitos. Opt-in y revocable.',
-                      'Privacy: only the last 4 digits are stored. Opt-in and revocable.'),
+                    context,
+                    'Privacidad: solo se guardan los últimos 4 dígitos. Opt-in y revocable.',
+                    'Privacy: only the last 4 digits are stored. Opt-in and revocable.',
+                  ),
                   style: TextStyle(fontSize: 11, color: c.textSecondary),
                 ),
               ],

@@ -4,6 +4,14 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.23] - 2026-12-26
+
+### Captura multi-fuente — "Aprender fuente" (spec 046b)
+- **Aprender cualquier banco/billetera:** nueva pantalla *Ajustes → Captura de pagos → Fuentes*. El botón *"Aprender (60 s)"* abre una ventana nativa en la que se capturan notificaciones de *cualquier* app; haces un pago de prueba en tu banco y luego *guardas* esa fuente.
+- **Fuentes personalizadas persistentes:** las fuentes que agregas se guardan en el dispositivo y se suman a la lista que escucha el listener (catálogo + tus fuentes).
+- **Gestión:** ver/eliminar tus fuentes y ver las incluidas de fábrica.
+- Con esto, cubrir *cualquier* app de LATAM no requiere esperar un release: el usuario la "enseña" una vez.
+
 ## [2.1.22] - 2026-12-26
 
 ### Captura multi-fuente LATAM (spec 046 — Fase 0)

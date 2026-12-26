@@ -81,14 +81,78 @@ class NotificationCaptureService {
     return TransactionType.expense;
   }
 
-  /// Pushes the watch-list of source packages to the native listener so it
-  /// captures notifications from the configured finance apps (spec 046).
+  /// Pushes the watch-list (catalog + user custom sources) to the native
+  /// listener so it captures notifications from the configured apps.
   Future<void> syncSources([List<String>? packages]) async {
     try {
-      await _channel.invokeMethod('setSourcePackages', {
-        'packages': packages ?? defaultCapturePackages,
-      });
+      var list = packages;
+      if (list == null) {
+        final custom = await getCustomSources();
+        list = <String>{
+          ...defaultCapturePackages,
+          ...custom.map((e) => e['package'] ?? '').where((p) => p.isNotEmpty),
+        }.toList();
+      }
+      await _channel.invokeMethod('setSourcePackages', {'packages': list});
     } catch (_) {}
+  }
+
+  /// Opens a native "learn" window (seconds) during which notifications from
+  /// ANY app are captured, so the user can teach a source not in the catalog.
+  Future<void> startLearning([int seconds = 60]) async {
+    try {
+      await _channel.invokeMethod('startLearn', {'seconds': seconds});
+    } catch (_) {}
+  }
+
+  Future<void> stopLearning() async {
+    try {
+      await _channel.invokeMethod('stopLearn');
+    } catch (_) {}
+  }
+
+  /// User-defined sources (package + friendly label), persisted natively.
+  Future<List<Map<String, String>>> getCustomSources() async {
+    try {
+      final raw = await _channel.invokeMethod<String>('getCustomSources');
+      if (raw == null || raw.isEmpty) return [];
+      final list = jsonDecode(raw) as List;
+      return list
+          .map(
+            (e) => {
+              'package': (e['package'] ?? '').toString(),
+              'label': (e['label'] ?? '').toString(),
+            },
+          )
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> setCustomSources(List<Map<String, String>> sources) async {
+    try {
+      await _channel.invokeMethod('setCustomSources', {'sources': sources});
+    } catch (_) {}
+  }
+
+  Future<void> addCustomSource(String package, String label) async {
+    if (package.isEmpty) return;
+    final cur = await getCustomSources();
+    cur.removeWhere((e) => e['package'] == package);
+    cur.add({
+      'package': package,
+      'label': label.trim().isEmpty ? package : label.trim(),
+    });
+    await setCustomSources(cur);
+    await syncSources();
+  }
+
+  Future<void> removeCustomSource(String package) async {
+    final cur = await getCustomSources();
+    cur.removeWhere((e) => e['package'] == package);
+    await setCustomSources(cur);
+    await syncSources();
   }
 
   /// Parse a Google Wallet notification into structured fields.

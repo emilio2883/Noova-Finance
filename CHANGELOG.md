@@ -4,6 +4,13 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.28] - 2026-12-26
+
+### Inicio · filtrar próximos pagos por día (spec 051)
+- En la tarjeta **"Próximos pagos"** del inicio, las celdas del calendario (tira de 7 días) ahora son **tocables**: al tocar un día *con pagos* (celda roja) se **filtra** la lista a los pagos de ese día; al tocarlo de nuevo —o pulsar **"Ver todo"**— se muestra la lista completa.
+- Cada celda muestra el número de día; el día seleccionado se resalta con borde. Los días sin pagos no son tocables.
+- El filtro aplica solo dentro del **período de 7 días** de la tira; sin selección se ve *todo*.
+
 ## [2.1.27] - 2026-12-26
 
 ### Préstamos · pago recurrente + mapa de calor (spec 050)

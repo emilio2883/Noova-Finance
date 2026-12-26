@@ -4,6 +4,18 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.26] - 2026-12-26
+
+### Mi Retiro — paquetes por país LATAM (spec 049)
+- **Catálogo por país (data-driven):** los productos recomendados llevan ahora un país (`pais`). Se siembran *Panamá + Colombia + México + genérico LATAM*. Añadir un país = añadir su *pack* de datos, sin tocar la lógica.
+  - 🇨🇴 CO: Pensión Voluntaria, CDT, FIC conservador/balanceado, Cuenta de ahorro, ETF (supervisor Superfinanciera).
+  - 🇲🇽 MX: PPR, AFORE, CETES, Fondo de deuda, Fondo balanceado, Cuenta de ahorro (supervisores CONSAR/CNBV/Banxico).
+  - 🇵🇦 PA: el catálogo existente (PJP, renta vitalicia, fondos, depósito, ETF).
+  - *Genérico* para otros países (instrumentos neutrales, regulador local) — no muestra productos de Panamá a usuarios de otros países.
+- **Filtrado por moneda del usuario:** `retirementProductsProvider` muestra solo el pack del país según `defaultCurrency` (PAB/USD→PA, MXN→MX, COP→CO, resto→genérico). Ej. un usuario en COP ve el catálogo colombiano; en MXN, el mexicano.
+- El *motor de cálculo* y el perfil no cambian (siguen exactos, sin float).
+- **Nota:** cifras *indicativas*, no asesoría; validar datos fiscales/regulatorios por país antes de publicar.
+
 ## [2.1.25] - 2026-12-26
 
 ### Onboarding con moneda (spec 048)

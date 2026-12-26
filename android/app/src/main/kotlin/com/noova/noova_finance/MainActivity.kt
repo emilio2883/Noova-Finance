@@ -55,6 +55,45 @@ class MainActivity : FlutterFragmentActivity() {
                             .apply()
                         result.success(null)
                     }
+                    "startLearn" -> {
+                        val seconds = (call.argument<Int>("seconds") ?: 60).toLong()
+                        getSharedPreferences(WalletNotificationListener.PREFS, MODE_PRIVATE)
+                            .edit()
+                            .putLong(
+                                WalletNotificationListener.KEY_LEARN_UNTIL,
+                                System.currentTimeMillis() + seconds * 1000L
+                            )
+                            .apply()
+                        result.success(null)
+                    }
+                    "stopLearn" -> {
+                        getSharedPreferences(WalletNotificationListener.PREFS, MODE_PRIVATE)
+                            .edit()
+                            .putLong(WalletNotificationListener.KEY_LEARN_UNTIL, 0L)
+                            .apply()
+                        result.success(null)
+                    }
+                    "getCustomSources" -> {
+                        val s = getSharedPreferences(WalletNotificationListener.PREFS, MODE_PRIVATE)
+                            .getString(WalletNotificationListener.KEY_CUSTOM_SOURCES, "[]") ?: "[]"
+                        result.success(s)
+                    }
+                    "setCustomSources" -> {
+                        val list = call.argument<List<*>>("sources") ?: emptyList<Any>()
+                        val arr = JSONArray()
+                        for (item in list) {
+                            val m = item as? Map<*, *> ?: continue
+                            val o = org.json.JSONObject()
+                            o.put("package", (m["package"] ?: "").toString())
+                            o.put("label", (m["label"] ?: "").toString())
+                            arr.put(o)
+                        }
+                        getSharedPreferences(WalletNotificationListener.PREFS, MODE_PRIVATE)
+                            .edit()
+                            .putString(WalletNotificationListener.KEY_CUSTOM_SOURCES, arr.toString())
+                            .apply()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }

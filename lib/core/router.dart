@@ -16,6 +16,7 @@ import '../features/budgets/budget_strategy_screen.dart';
 import '../features/capture/capture_inbox_screen.dart';
 import '../features/capture/merchant_rules_screen.dart';
 import '../features/capture/capture_disclosure_screen.dart';
+import '../features/capture/capture_sources_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/goals/goals_screen.dart';
@@ -77,10 +78,7 @@ GoRouter buildRouter() {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/lock',
-        builder: (context, state) => const LockGate(),
-      ),
+      GoRoute(path: '/lock', builder: (context, state) => const LockGate()),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
@@ -191,6 +189,10 @@ GoRouter buildRouter() {
         builder: (context, state) => const CaptureDisclosureScreen(),
       ),
       GoRoute(
+        path: '/capture/sources',
+        builder: (context, state) => const CaptureSourcesScreen(),
+      ),
+      GoRoute(
         path: '/settings',
         pageBuilder: (context, state) =>
             const NoTransitionPage(child: SettingsScreen()),
@@ -269,12 +271,13 @@ class LockGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsAsync = ref.watch(settingsRepoProvider);
     return settingsAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
-          body: Center(
-              child: Text(AppLocalizations.of(context).appErrorGeneric('$e')))),
+        body: Center(
+          child: Text(AppLocalizations.of(context).appErrorGeneric('$e')),
+        ),
+      ),
       data: (repo) => FutureBuilder(
         future: repo.get(),
         builder: (context, snap) {
@@ -336,8 +339,10 @@ class LockGate extends ConsumerWidget {
             };
           }
 
-          final lockout =
-              const PinLockout().evaluate(settings!, DateTime.now());
+          final lockout = const PinLockout().evaluate(
+            settings!,
+            DateTime.now(),
+          );
 
           return LockScreen(
             verifyPin: verifyPin,
@@ -345,8 +350,8 @@ class LockGate extends ConsumerWidget {
             initialLockout: lockout,
             onFailure: () async {
               final s = await repo.get();
-              final next =
-                  await PinLockout(repo: repo).recordFailure(s, DateTime.now());
+              final next = await PinLockout(repo: repo)
+                  .recordFailure(s, DateTime.now());
               return const PinLockout().evaluate(next, DateTime.now());
             },
             onSuccess: () async {

@@ -86,17 +86,6 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/idioma'),
           ),
           SettingsItemTile(
-            key: const ValueKey('settings_group_moneda'),
-            icon: Icons.payments_outlined,
-            title: _tr(context, 'Moneda', 'Currency'),
-            subtitle: _tr(
-              context,
-              'Moneda de visualización',
-              'Display currency',
-            ),
-            onTap: () => context.push('/settings/moneda'),
-          ),
-          SettingsItemTile(
             key: const ValueKey('settings_group_acerca'),
             icon: Icons.info_outline,
             title: l10n.settingsGroupAcerca,

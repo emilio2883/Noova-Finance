@@ -4,6 +4,13 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.25] - 2026-12-26
+
+### Onboarding con moneda (spec 048)
+- **El onboarding pide la moneda** en el último paso, con *preselección por país del dispositivo* (mapa LATAM → divisa; fallback USD). Ej.: país PA→PAB, MX→MXN, CO→COP, AR→ARS, CL→CLP, PE→PEN, BR→BRL, etc.
+- La elección se guarda en `AppSettings.defaultCurrency`, se aplica al instante (`MoneyFormat.configure`) y queda para siempre (cambiable luego en Ajustes → Idioma → Moneda).
+- No cambia el número de páginas del onboarding (se integra al paso de perfil), así que no altera la navegación ni los dots.
+
 ## [2.1.24] - 2026-12-26
 
 ### Multi-moneda para LATAM — Opción A (spec 047)

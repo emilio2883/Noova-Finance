@@ -24,6 +24,7 @@ import 'data/models/recurring_rule.dart';
 import 'data/models/transaction.dart';
 import 'data/services/recurring_generator.dart';
 import 'data/services/backup_service.dart';
+import 'data/migrations/loan_categories_migration.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,10 @@ Future<void> main() async {
 
   // Versioned, idempotent data migration (lots backfill). Cheap when current.
   await MigrationRunner.run(isar);
+
+  // Idempotent cleanup: legacy loan-payment mirror transactions move under
+  // the loan's own subcategory (Prestamo → <loan>). No-op when already clean.
+  await LoanCategoriesMigration.upgrade(isar);
 
   // Recurring generation and savings goals are deferred to _postStartup so
   // they never block the first frame (large imported datasets made cold start

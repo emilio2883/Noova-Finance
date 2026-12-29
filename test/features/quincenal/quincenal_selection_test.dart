@@ -83,7 +83,7 @@ void main() {
     );
     await _frames(t);
 
-    await t.longPress(find.text('Comida'));
+    await t.longPress(find.text('Comida').last);
     await t.pump();
     expect(find.text('1 seleccionados'), findsOneWidget);
 

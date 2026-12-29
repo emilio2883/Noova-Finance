@@ -44,6 +44,7 @@ class GoalsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
+          scrollable: true,
           title: Text(goal == null ? l10n.goalsNewGoal : l10n.goalsEditGoal),
           content: Column(
             mainAxisSize: MainAxisSize.min,

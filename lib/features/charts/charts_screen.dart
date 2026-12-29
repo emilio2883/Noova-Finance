@@ -212,24 +212,26 @@ class _DonutCard extends StatelessWidget {
       colors.textSecondary,
     ];
     final byLeaf = SaldoCalculator.gastosPorCategoria(data.txns, start, end);
-    final principals = data.categories.values
-        .where(
-          (c) =>
-              c.isGroup &&
-              c.parentId == null &&
-              c.isActive &&
-              c.type == TransactionType.expense,
-        )
+    final expenseCats = data.categories.values
+        .where((c) => c.isActive && c.type == TransactionType.expense)
+        .toList();
+    final principals = expenseCats
+        .where((c) => c.isGroup && c.parentId == null)
         .toList();
     final totals = <Category, Decimal>{};
     for (final p in principals) {
       var total = byLeaf[p.id] ?? Decimal.zero;
-      for (final ch in data.categories.values.where(
-        (c) => c.parentId == p.id,
-      )) {
+      for (final ch in expenseCats.where((c) => c.parentId == p.id)) {
         total += byLeaf[ch.id] ?? Decimal.zero;
       }
       if (total > Decimal.zero) totals[p] = total;
+    }
+    // Standalone top-level categories (no group) must also be visible.
+    for (final s in expenseCats.where(
+      (c) => !c.isGroup && c.parentId == null,
+    )) {
+      final total = byLeaf[s.id] ?? Decimal.zero;
+      if (total > Decimal.zero) totals[s] = total;
     }
     final entries = totals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));

@@ -20,7 +20,6 @@ import '../../data/services/loan_calculator.dart';
 import '../../data/services/loan_payment_mirror.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 import '../../data/providers.dart';
-import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/models/recurring_rule.dart';
@@ -303,38 +302,6 @@ class LoanDetailScreen extends ConsumerWidget {
       return;
     }
     final catRepo = await ref.read(categoryRepoProvider.future);
-    final leaves = await catRepo.getLeaves(TransactionType.expense);
-    if (leaves.isEmpty) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                context,
-                'Crea primero una categoría de gasto.',
-                'Create an expense category first.',
-              ),
-            ),
-          ),
-        );
-      }
-      return;
-    }
-    // Pick a "loan/debt" expense category automatically (users shouldn't have
-    // to pick among all categories for a loan payment).
-    Category loanCategory() {
-      for (final c in leaves) {
-        final n = c.name.toLowerCase();
-        if (n.contains('préstamo') ||
-            n.contains('prestamo') ||
-            n.contains('deuda') ||
-            n.contains('cuota') ||
-            n.contains('loan')) {
-          return c;
-        }
-      }
-      return leaves.first;
-    }
 
     LoanListEntry selected = entries.firstWhere(
       (e) => e.loan.id == detail.loan.id,
@@ -435,10 +402,13 @@ class LoanDetailScreen extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
+    final loanCategory = await catRepo.ensureLoanSubcategory(
+      selected.loan.nombre,
+    );
     final repo = await ref.read(recurringRepoProvider.future);
     await repo.insert(
       RecurringRule(
-        categoryId: loanCategory().id,
+        categoryId: loanCategory.id,
         amountBps: DecimalUtils.toBps(selected.plan.cuotaVigente),
         frequency: RecurringFrequency.monthly,
         type: TransactionType.expense,
@@ -449,6 +419,7 @@ class LoanDetailScreen extends ConsumerWidget {
       ),
     );
     ref.invalidate(recurringRepoProvider);
+    ref.invalidate(categoryRepoProvider);
     ref.invalidate(dashboardProvider);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

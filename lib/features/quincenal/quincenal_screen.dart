@@ -296,6 +296,19 @@ class _QuincenalScreenState extends ConsumerState<QuincenalScreen> {
       }
       groups.add(_GroupTotal(p, total, kids));
     }
+    // Include standalone categories (no group) so every expense shows up.
+    for (final s in cats.values.where(
+      (k) =>
+          !k.isGroup &&
+          k.parentId == null &&
+          k.isActive &&
+          k.type == TransactionType.expense,
+    )) {
+      final total = byCat[s.id] ?? Decimal.zero;
+      if (total > Decimal.zero) {
+        groups.add(_GroupTotal(s, total, <_ChildTotal>[]));
+      }
+    }
     groups.sort((a, b) => b.total.compareTo(a.total));
     return groups;
   }

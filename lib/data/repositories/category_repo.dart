@@ -262,6 +262,81 @@ class CategoryRepository {
       .sortByOrder()
       .findAll();
 
+  /// Ensures a principal "Prestamo(s)" expense group exists and returns the
+  /// subcategory named after [loanName] under it (creating either if missing).
+  ///
+  /// Loans are modeled as subcategories of the loan group so reports
+  /// ("Gastos por Categorías" / "Consumo") can group every loan payment.
+  Future<Category> ensureLoanSubcategory(String loanName) async {
+    final all = await getAll();
+    final groups = all
+        .where(
+          (c) =>
+              c.isGroup &&
+              c.parentId == null &&
+              c.isActive &&
+              c.type == TransactionType.expense,
+        )
+        .toList();
+
+    Category? group;
+    const preferred = ['Prestamo', 'Préstamo', 'Prestamos', 'Préstamos'];
+    for (final name in preferred) {
+      for (final c in groups) {
+        if (_foldName(c.name) == _foldName(name)) {
+          group = c;
+          break;
+        }
+      }
+      if (group != null) break;
+    }
+    if (group == null) {
+      for (final c in groups) {
+        if (_foldName(c.name).contains('prestamo')) {
+          group = c;
+          break;
+        }
+      }
+    }
+    if (group == null) {
+      final maxOrder = all
+          .where((c) => c.parentId == null)
+          .fold<int>(0, (m, c) => c.order > m ? c.order : m);
+      group =
+          Category(
+              name: 'Prestamo',
+              type: TransactionType.expense,
+              order: maxOrder + 1,
+            )
+            ..isGroup = true
+            ..isVariable = false
+            ..isRecurring = false
+            ..isActive = true;
+      group.id = await insert(group);
+    }
+
+    final target = loanName.trim().isEmpty
+        ? 'Pago de préstamo'
+        : loanName.trim();
+    final children = await getChildren(group.id);
+    for (final ch in children) {
+      if (_foldName(ch.name) == _foldName(target)) return ch;
+    }
+    final sub =
+        Category(
+            name: target,
+            type: TransactionType.expense,
+            parentId: group.id,
+            order: children.length,
+          )
+          ..isGroup = false
+          ..isVariable = false
+          ..isRecurring = true
+          ..isActive = true;
+    sub.id = await insert(sub);
+    return sub;
+  }
+
   /// Active LEAF categories of a type (for the transaction selector).
   /// Excludes principal groups so transactions attach to subcategories.
   Future<List<Category>> getLeaves(TransactionType type) async {

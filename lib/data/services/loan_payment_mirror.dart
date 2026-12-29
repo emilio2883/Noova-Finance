@@ -1,19 +1,19 @@
 import 'package:isar_community/isar.dart';
 
-import '../models/category.dart';
 import '../models/loan.dart';
 import '../models/loan_payment.dart';
 import '../models/transaction.dart';
+import '../repositories/category_repo.dart';
 
 /// Opt-in mirror of [LoanPayment]s into Consumo transactions.
 ///
 /// When enabled (Ajustes → Préstamos → "Registrar pagos como gasto"), every
-/// loan payment is also written as an expense transaction under the
-/// "Pago de Préstamo" category, linked via `importHash = LOANPAY|<paymentId>`
-/// so re-saving a payment updates the same transaction (no duplicates).
+/// loan payment is also written as an expense transaction under the loan's
+/// own subcategory (e.g. Prestamo → Hipoteca Casa), linked via
+/// `importHash = LOANPAY|<paymentId>` so re-saving a payment updates the same
+/// transaction (no duplicates).
 class LoanPaymentMirror {
   static const String hashPrefix = 'LOANPAY|';
-  static const String categoryImportKey = '__loan_payment__';
 
   static Future<void> sync(Isar isar, LoanPayment p) async {
     final amountBps = p.cuotaBps > 0
@@ -25,33 +25,10 @@ class LoanPaymentMirror {
               p.abonoCapitalBps;
     if (amountBps <= 0) return;
 
-    final cats = await isar.categorys.where().findAll();
-    Category? cat;
-    for (final c in cats) {
-      if (c.importKey == categoryImportKey) {
-        cat = c;
-        break;
-      }
-    }
-    if (cat == null) {
-      Category? group;
-      for (final c in cats) {
-        if (c.isGroup && (c.name == 'Prestamos' || c.name == 'Préstamos')) {
-          group = c;
-          break;
-        }
-      }
-      cat = Category(name: 'Pago de Préstamo', type: TransactionType.expense)
-        ..isGroup = false
-        ..isVariable = true
-        ..isActive = true
-        ..order = 950
-        ..importKey = categoryImportKey
-        ..parentId = group?.id;
-      await isar.writeTxn(() => isar.categorys.put(cat!));
-    }
-
     final loan = await isar.loans.get(p.loanId);
+    final cat = await CategoryRepository(isar)
+        .ensureLoanSubcategory(loan?.nombre ?? '');
+
     final description =
         'Pago préstamo${loan?.nombre != null && loan!.nombre.isNotEmpty ? ': ${loan.nombre}' : ''}';
     final hash = '$hashPrefix${p.id}';

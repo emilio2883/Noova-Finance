@@ -4,6 +4,15 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.29] - 2026-12-26
+
+### Crear Meta (teclado) + categorías de préstamos (spec 052)
+- **Crear/editar Meta:** el diálogo ahora es *scrollable*; al abrir el teclado, el contenido se desplaza y los botones **quedan dentro de la tarjeta** (ya no flotan fuera).
+- **Pago recurrente de préstamo → jerarquía correcta:** al crear el recurrente se asegura una categoría principal **"Prestamo"** y el **préstamo se crea como subcategoría** (ej. `Prestamo → Hipoteca Casa`). Si creas otro préstamo, se reutiliza la categoría y se agrega la nueva subcategoría.
+- **Movimientos de pago de préstamo** usan esa subcategoría (antes usaban una categoría suelta "Pago de Préstamo"), por lo que ahora **sí aparecen en "Gastos por Categorías"** y en **Consumo**.
+- **Limpieza de duplicados:** al iniciar, una migración idempotente reasigna los movimientos antiguos de "Pago de Préstamo" a la subcategoría del préstamo y oculta la categoría legacy cuando queda vacía.
+- **Reportes:** "Gastos por Categorías" y la hoja de Consumo ahora también muestran categorías sueltas (sin grupo), para que ningún gasto quede invisible.
+
 ## [2.1.28] - 2026-12-26
 
 ### Inicio · filtrar próximos pagos por día (spec 051)

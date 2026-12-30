@@ -57,6 +57,31 @@ class _HarnessState extends State<_Harness> {
   }
 }
 
+class _TypeHarness extends StatefulWidget {
+  final ValueChanged<int> onSel;
+  const _TypeHarness({required this.onSel});
+
+  @override
+  State<_TypeHarness> createState() => _TypeHarnessState();
+}
+
+class _TypeHarnessState extends State<_TypeHarness> {
+  TransactionType _type = TransactionType.expense;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        CategorySelector(type: _type, onChanged: widget.onSel),
+        ElevatedButton(
+          onPressed: () => setState(() => _type = TransactionType.income),
+          child: const Text('toIncome'),
+        ),
+      ],
+    );
+  }
+}
+
 void main() {
   testWidgets('reconstruir al tipear NO re-dispara el loader del selector', (
     t,
@@ -94,5 +119,32 @@ void main() {
     await t.enterText(find.byType(TextField), 'ab');
     await t.pump();
     expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('cambiar a Ingreso recarga y ofrece categorias de ingreso', (
+    t,
+  ) async {
+    final cats = <Category>[
+      (Category(name: 'Comida', type: TransactionType.expense))..id = 1,
+      (Category(name: 'Salario', type: TransactionType.income))..id = 5,
+    ];
+    int? last;
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          categoryRepoProvider.overrideWith((ref) async => _FakeCatRepo(cats)),
+        ],
+        child: wrapL10n(
+          Scaffold(body: _TypeHarness(onSel: (id) => last = id)),
+          theme: NoovaTheme.lightTheme,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(last, 1); // auto-selects first expense
+
+    await t.tap(find.text('toIncome'));
+    await t.pumpAndSettle();
+    expect(last, 5); // reloaded → first income category selected
   });
 }

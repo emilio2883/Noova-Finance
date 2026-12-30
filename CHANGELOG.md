@@ -4,6 +4,13 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.30] - 2026-12-26
+
+### Recurrentes · categorías de ingreso (spec 053)
+- **Corregido:** al definir una regla recurrente y cambiar el tipo a *Ingreso*, el selector de categoría **seguía mostrando solo categorías de gasto**. El `CategorySelector` cacheaba la carga y no recargaba al cambiar de tipo.
+- Ahora recarga al cambiar **Gasto ↔ Ingreso** y muestra las **categorías/subcategorías del tipo elegido** (ingreso o gasto).
+- En suscripciones, el selector y la creación de categoría también usan el tipo actual.
+
 ## [2.1.29] - 2026-12-26
 
 ### Crear Meta (teclado) + categorías de préstamos (spec 052)

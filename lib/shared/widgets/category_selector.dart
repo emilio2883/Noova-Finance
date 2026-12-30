@@ -122,6 +122,14 @@ class _CategorySelectorState extends ConsumerState<CategorySelector> {
   }
 
   @override
+  void didUpdateWidget(covariant CategorySelector oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.type != widget.type && _repo != null) {
+      _future = _load(_repo!);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final repoAsync = ref.watch(categoryRepoProvider);

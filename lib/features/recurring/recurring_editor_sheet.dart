@@ -12,6 +12,7 @@ import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/amount_input.dart';
 import '../../shared/widgets/category_selector.dart';
+import '../../shared/widgets/day_of_month_field.dart';
 import '../../shared/widgets/date_picker_field.dart';
 import '../dashboard/providers/dashboard_provider.dart';
 
@@ -413,9 +414,6 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
       ('mensual', l10n.commonMonthly),
       ('recurrente', l10n.recurringPeriodRecurring),
     ];
-    final days = _subPeriod == 'quincena'
-        ? const [1, 16]
-        : List<int>.generate(31, (i) => i + 1);
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -476,23 +474,27 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
               ),
               if (_subPeriod != 'manual') ...[
                 SizedBox(height: app.spacing.sm),
-                DropdownButtonFormField<int>(
-                  value: days.contains(_activationDay)
-                      ? _activationDay
-                      : days.first,
-                  decoration: InputDecoration(
-                    labelText: l10n.recurringActivationDay,
-                  ),
-                  items: [
-                    for (final d in days)
-                      DropdownMenuItem(
-                        value: d,
-                        child: Text(l10n.recurringDayN(d)),
+                if (_subPeriod == 'quincena')
+                  SegmentedButton<int>(
+                    segments: [
+                      ButtonSegment(
+                        value: 1,
+                        label: Text(l10n.recurringDayN(1)),
                       ),
-                  ],
-                  onChanged: (v) =>
-                      setState(() => _activationDay = v ?? days.first),
-                ),
+                      ButtonSegment(
+                        value: 16,
+                        label: Text(l10n.recurringDayN(16)),
+                      ),
+                    ],
+                    selected: {_activationDay == 16 ? 16 : 1},
+                    onSelectionChanged: (s) =>
+                        setState(() => _activationDay = s.first),
+                  )
+                else
+                  DayOfMonthField(
+                    value: _activationDay,
+                    onChanged: (d) => setState(() => _activationDay = d),
+                  ),
               ],
               SizedBox(height: app.spacing.sm),
               DatePickerField(
@@ -518,9 +520,6 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     if (widget.isSubscription) {
       return _buildSubscription(app);
     }
-    final days = _frequency == RecurringFrequency.quincenal
-        ? const [1, 16]
-        : List<int>.generate(31, (i) => i + 1);
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -601,23 +600,24 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
                 }),
               ),
               SizedBox(height: app.spacing.sm),
-              DropdownButtonFormField<int>(
-                value: days.contains(_activationDay)
-                    ? _activationDay
-                    : days.first,
-                decoration: InputDecoration(
-                  labelText: l10n.recurringActivationDay,
-                ),
-                items: [
-                  for (final d in days)
-                    DropdownMenuItem(
-                      value: d,
-                      child: Text(l10n.recurringDayN(d)),
+              if (_frequency == RecurringFrequency.quincenal)
+                SegmentedButton<int>(
+                  segments: [
+                    ButtonSegment(value: 1, label: Text(l10n.recurringDayN(1))),
+                    ButtonSegment(
+                      value: 16,
+                      label: Text(l10n.recurringDayN(16)),
                     ),
-                ],
-                onChanged: (v) =>
-                    setState(() => _activationDay = v ?? days.first),
-              ),
+                  ],
+                  selected: {_activationDay == 16 ? 16 : 1},
+                  onSelectionChanged: (s) =>
+                      setState(() => _activationDay = s.first),
+                )
+              else
+                DayOfMonthField(
+                  value: _activationDay,
+                  onChanged: (d) => setState(() => _activationDay = d),
+                ),
               SizedBox(height: app.spacing.sm),
               DatePickerField(
                 value: _startDate,

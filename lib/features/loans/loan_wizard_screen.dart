@@ -12,6 +12,7 @@ import '../../data/models/loan_collateral.dart';
 import '../../data/models/loan_valuation.dart';
 import 'loans_providers.dart';
 import '../../core/utils/i18n_lite.dart';
+import '../../shared/widgets/day_of_month_field.dart';
 
 /// Simplified single-screen "Nuevo préstamo" form (spec 035).
 ///
@@ -32,6 +33,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
   LoanStartMode _mode = LoanStartMode.saldoActual;
   int _base = 360;
   Convencion _conv = Convencion.conv30360;
+  int _diaPagoVal = 1;
 
   late final Map<String, TextEditingController> c = {
     'nombre': TextEditingController(text: 'Préstamo'),
@@ -226,7 +228,7 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
       return;
     }
     final diaPago = _mode == LoanStartMode.saldoActual
-        ? (int.tryParse(c['diaPago']!.text) ?? 1)
+        ? _diaPagoVal
         : vencimiento.day;
     final plazoMeses = _plazoMeses(corte, vencimiento);
     final loan = Loan(
@@ -414,6 +416,10 @@ class _LoanWizardScreenState extends ConsumerState<LoanWizardScreen> {
             _field('saldo', 'Saldo de capital al corte', suffix: 'USD'),
             _dateField('corte', 'Fecha de corte'),
             _dateField('proximo', 'Próximo pago'),
+            DayOfMonthField(
+              value: _diaPagoVal,
+              onChanged: (d) => setState(() => _diaPagoVal = d),
+            ),
             _dateField('culminacion', 'Fecha de culminación'),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,

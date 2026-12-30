@@ -12,6 +12,7 @@ import '../../data/models/condition_segment.dart';
 import '../../data/models/loan.dart';
 import '../../shared/ui/loading_state.dart';
 import '../../shared/widgets/date_picker_field.dart';
+import '../../shared/widgets/day_of_month_field.dart';
 import 'loans_providers.dart';
 import 'widgets/loan_condiciones_tab.dart';
 
@@ -121,7 +122,7 @@ class _LoanEditFormState extends State<LoanEditForm> {
   late final TextEditingController _monto;
   late final TextEditingController _saldoInicial;
   late final TextEditingController _saldoBanco;
-  late final TextEditingController _diaPago;
+  late int _diaPagoVal;
 
   late int _base;
   late Convencion _conv;
@@ -138,25 +139,30 @@ class _LoanEditFormState extends State<LoanEditForm> {
     _nombre = TextEditingController(text: l?.nombre ?? '');
     _banco = TextEditingController(text: l?.banco ?? '');
     _monto = TextEditingController(
-        text: l == null
-            ? ''
-            : DecimalUtils.fromBps(l.principalBps).toStringAsFixed(2));
+      text: l == null
+          ? ''
+          : DecimalUtils.fromBps(l.principalBps).toStringAsFixed(2),
+    );
     _saldoInicial = TextEditingController(
-        text: l?.saldoInicialBps == null
-            ? ''
-            : DecimalUtils.fromBps(l!.saldoInicialBps!).toStringAsFixed(2));
+      text: l?.saldoInicialBps == null
+          ? ''
+          : DecimalUtils.fromBps(l!.saldoInicialBps!).toStringAsFixed(2),
+    );
     _saldoBanco = TextEditingController(
-        text: l?.saldoBancoBps == null
-            ? ''
-            : DecimalUtils.fromBps(l!.saldoBancoBps!).toStringAsFixed(2));
-    _diaPago = TextEditingController(text: '${l?.diaPago ?? 1}');
+      text: l?.saldoBancoBps == null
+          ? ''
+          : DecimalUtils.fromBps(l!.saldoBancoBps!).toStringAsFixed(2),
+    );
+    _diaPagoVal = (l?.diaPago ?? 1).clamp(1, 31);
     _base = l?.baseAnual ?? 360;
     _conv = l?.convencion ?? Convencion.conv30360;
     _modo = l?.modo ?? ModoPrestamo.calc;
-    _emision = l?.fechaEmision ??
+    _emision =
+        l?.fechaEmision ??
         DateTime(DateTime.now().year, DateTime.now().month, 1);
     _hasCulminacion = l?.fechaCulminacion != null;
-    _culminacion = l?.fechaCulminacion ??
+    _culminacion =
+        l?.fechaCulminacion ??
         DateTime(_emision.year + 5, _emision.month, _emision.day);
     _conds = widget.initialConds;
   }
@@ -168,7 +174,6 @@ class _LoanEditFormState extends State<LoanEditForm> {
     _monto.dispose();
     _saldoInicial.dispose();
     _saldoBanco.dispose();
-    _diaPago.dispose();
     super.dispose();
   }
 
@@ -189,9 +194,17 @@ class _LoanEditFormState extends State<LoanEditForm> {
       return;
     }
     if (_hasCulminacion && !_culminacion.isAfter(_emision)) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(tr(context, 'La fecha de culminación debe ser posterior al inicio.',
-          'The end date must be after the start date.'))));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              'La fecha de culminación debe ser posterior al inicio.',
+              'The end date must be after the start date.',
+            ),
+          ),
+        ),
+      );
       return;
     }
     if (_conds.isEmpty ||
@@ -203,19 +216,21 @@ class _LoanEditFormState extends State<LoanEditForm> {
     base
       ..nombre = nombre
       ..banco = _banco.text.trim().isEmpty ? null : _banco.text.trim()
-      ..principalBps =
-          DecimalUtils.toBps(monto < Decimal.zero ? Decimal.zero : monto)
+      ..principalBps = DecimalUtils.toBps(
+        monto < Decimal.zero ? Decimal.zero : monto,
+      )
       ..saldoInicialBps = saldo == null || saldo <= Decimal.zero
           ? null
           : DecimalUtils.toBps(saldo)
       ..saldoBancoBps = _saldoBanco.text.trim().isEmpty
           ? null
           : DecimalUtils.toBps(
-              DecimalUtils.tryParse(_saldoBanco.text) ?? Decimal.zero)
+              DecimalUtils.tryParse(_saldoBanco.text) ?? Decimal.zero,
+            )
       ..saldoBancoFecha = _saldoBanco.text.trim().isEmpty
           ? null
           : DateTime.now()
-      ..diaPago = int.tryParse(_diaPago.text.trim()) ?? 1
+      ..diaPago = _diaPagoVal
       ..baseAnual = _base
       ..convencion = _conv
       ..modo = _modo
@@ -234,13 +249,20 @@ class _LoanEditFormState extends State<LoanEditForm> {
         Text(
           l10n.loansSectionDatos,
           style: TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w700, color: c.textPrimary),
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: c.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
         _text(_nombre, l10n.loansFieldNombre, key: 'loanNombreField'),
         _text(_banco, l10n.loansFieldBanco, key: 'loanBancoField'),
-        _text(_monto, l10n.loansFieldMonto,
-            key: 'loanMontoField', number: true),
+        _text(
+          _monto,
+          l10n.loansFieldMonto,
+          key: 'loanMontoField',
+          number: true,
+        ),
         const SizedBox(height: 6),
         DatePickerField(
           value: _emision,
@@ -254,8 +276,10 @@ class _LoanEditFormState extends State<LoanEditForm> {
                 dense: true,
                 value: _hasCulminacion,
                 controlAffinity: ListTileControlAffinity.leading,
-                title: Text(tr(context, 'Definir fecha de culminación', 'Set end date'),
-                    style: TextStyle(fontSize: 13)),
+                title: Text(
+                  tr(context, 'Definir fecha de culminación', 'Set end date'),
+                  style: TextStyle(fontSize: 13),
+                ),
                 onChanged: (v) => setState(() => _hasCulminacion = v ?? false),
               ),
             ),
@@ -272,29 +296,36 @@ class _LoanEditFormState extends State<LoanEditForm> {
         Row(
           children: [
             Expanded(
-              child: _text(_diaPago, l10n.loansFieldDiaPago,
-                  key: 'loanDiaPagoField', number: true),
+              child: DayOfMonthField(
+                value: _diaPagoVal,
+                onChanged: (d) => setState(() => _diaPagoVal = d),
+                labelText: l10n.loansFieldDiaPago,
+                fieldKey: const ValueKey('loanDiaPagoField'),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: DropdownButtonFormField<int>(
                 value: _base,
                 decoration: InputDecoration(
-                    labelText: l10n.loansFieldBase,
-                    isDense: true,
-                    suffixIcon: _help(
-                        context,
-                        tr(context, 'Base anual', 'Annual basis'),
-                        tr(
-                            context,
-                            'Es el número de días del año que usa el banco para '
-                                'prorratear el interés (360 o 365). Con la misma '
-                                'tasa, base 360 genera un interés diario un poco '
-                                'mayor que 365. Usa el que indique tu contrato.',
-                            'Number of days per year the bank uses to prorate '
-                                'interest (360 or 365). For the same rate, 360 '
-                                'yields slightly higher daily interest. Use the '
-                                'one in your contract.'))),
+                  labelText: l10n.loansFieldBase,
+                  isDense: true,
+                  suffixIcon: _help(
+                    context,
+                    tr(context, 'Base anual', 'Annual basis'),
+                    tr(
+                      context,
+                      'Es el número de días del año que usa el banco para '
+                          'prorratear el interés (360 o 365). Con la misma '
+                          'tasa, base 360 genera un interés diario un poco '
+                          'mayor que 365. Usa el que indique tu contrato.',
+                      'Number of days per year the bank uses to prorate '
+                          'interest (360 or 365). For the same rate, 360 '
+                          'yields slightly higher daily interest. Use the '
+                          'one in your contract.',
+                    ),
+                  ),
+                ),
                 items: const [
                   DropdownMenuItem(value: 360, child: Text('360')),
                   DropdownMenuItem(value: 365, child: Text('365')),
@@ -309,30 +340,36 @@ class _LoanEditFormState extends State<LoanEditForm> {
           value: _conv,
           isExpanded: true,
           decoration: InputDecoration(
-              labelText: l10n.loansFieldConvencion,
-              isDense: true,
-              suffixIcon: _help(
-                  context,
-                  tr(context, 'Convención de días', 'Day-count convention'),
-                  tr(
-                      context,
-                      'Define cómo se cuentan los días entre pagos: 30/360 asume '
-                          'meses de 30 días (interés casi fijo por mes); '
-                          'Actual/360 y Actual/365 usan los días reales del '
-                          'calendario. Cambia el interés de cada cuota.',
-                      'How days between payments are counted: 30/360 assumes '
-                          '30-day months; Actual/360 and Actual/365 use real '
-                          'calendar days. It changes each installment interest.'))),
+            labelText: l10n.loansFieldConvencion,
+            isDense: true,
+            suffixIcon: _help(
+              context,
+              tr(context, 'Convención de días', 'Day-count convention'),
+              tr(
+                context,
+                'Define cómo se cuentan los días entre pagos: 30/360 asume '
+                    'meses de 30 días (interés casi fijo por mes); '
+                    'Actual/360 y Actual/365 usan los días reales del '
+                    'calendario. Cambia el interés de cada cuota.',
+                'How days between payments are counted: 30/360 assumes '
+                    '30-day months; Actual/360 and Actual/365 use real '
+                    'calendar days. It changes each installment interest.',
+              ),
+            ),
+          ),
           items: [
             DropdownMenuItem(
-                value: Convencion.conv30360,
-                child: Text(l10n.loansConvencion30360)),
+              value: Convencion.conv30360,
+              child: Text(l10n.loansConvencion30360),
+            ),
             DropdownMenuItem(
-                value: Convencion.actual360,
-                child: Text(l10n.loansConvencionActual360)),
+              value: Convencion.actual360,
+              child: Text(l10n.loansConvencionActual360),
+            ),
             DropdownMenuItem(
-                value: Convencion.actual365,
-                child: Text(l10n.loansConvencionActual365)),
+              value: Convencion.actual365,
+              child: Text(l10n.loansConvencionActual365),
+            ),
           ],
           onChanged: (v) => setState(() => _conv = v ?? _conv),
         ),
@@ -341,37 +378,59 @@ class _LoanEditFormState extends State<LoanEditForm> {
           value: _modo,
           isExpanded: true,
           decoration: InputDecoration(
-              labelText: l10n.loansFieldModo,
-              isDense: true,
-              suffixIcon: _help(
-                  context,
-                  tr(context, 'Modo de interés', 'Interest mode'),
-                  tr(
-                      context,
-                      'Pago real del interés: usas el interés que cobra el banco '
-                          'en cada pago (reconcilia al centavo). Calculado: la app '
-                          'calcula el interés con la tasa y la convención.',
-                      'Real interest: use the interest charged by the bank on each '
-                          'payment (reconciles to the cent). Calculated: the app '
-                          'computes interest from rate and convention.'))),
+            labelText: l10n.loansFieldModo,
+            isDense: true,
+            suffixIcon: _help(
+              context,
+              tr(context, 'Modo de interés', 'Interest mode'),
+              tr(
+                context,
+                'Pago real del interés: usas el interés que cobra el banco '
+                    'en cada pago (reconcilia al centavo). Calculado: la app '
+                    'calcula el interés con la tasa y la convención.',
+                'Real interest: use the interest charged by the bank on each '
+                    'payment (reconciles to the cent). Calculated: the app '
+                    'computes interest from rate and convention.',
+              ),
+            ),
+          ),
           items: [
             DropdownMenuItem(
-                value: ModoPrestamo.real, child: Text(l10n.loansModoReal)),
+              value: ModoPrestamo.real,
+              child: Text(l10n.loansModoReal),
+            ),
             DropdownMenuItem(
-                value: ModoPrestamo.calc, child: Text(l10n.loansModoCalc)),
+              value: ModoPrestamo.calc,
+              child: Text(l10n.loansModoCalc),
+            ),
           ],
           onChanged: (v) => setState(() => _modo = v ?? _modo),
         ),
         const SizedBox(height: 12),
-        _text(_saldoInicial, l10n.loansFieldSaldoInicial,
-            key: 'loanSaldoInicialField', number: true),
-        _text(_saldoBanco, tr(context, 'Saldo según banco (opcional)', 'Bank balance (optional)'),
-            key: 'loanSaldoBancoField', number: true),
+        _text(
+          _saldoInicial,
+          l10n.loansFieldSaldoInicial,
+          key: 'loanSaldoInicialField',
+          number: true,
+        ),
+        _text(
+          _saldoBanco,
+          tr(
+            context,
+            'Saldo según banco (opcional)',
+            'Bank balance (optional)',
+          ),
+          key: 'loanSaldoBancoField',
+          number: true,
+        ),
         const SizedBox(height: 16),
         Text(
           l10n.loansSectionCondiciones,
           style: TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w700, color: c.textPrimary),
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: c.textPrimary,
+          ),
         ),
         Text(
           l10n.loansSectionCondicionesSub,
@@ -405,8 +464,9 @@ class _LoanEditFormState extends State<LoanEditForm> {
           content: Text(body),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(AppLocalizations.of(context).commonClose)),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.of(context).commonClose),
+            ),
           ],
         ),
       ),

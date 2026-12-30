@@ -4,6 +4,17 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.1.31] - 2026-12-26
+
+### Selector "Día del mes" (spec 054)
+- Nuevo selector reutilizable **"Día del mes"** para elegir el día de recurrencia/pago:
+  - **Atajos**: Día 1 (inicio), Día 15, Último día.
+  - **Vista previa**: "Próximo pago: <fecha>" calculado en vivo.
+  - **Aviso** en 29–31: "En meses sin ese día se usa el último día" (ya es el comportamiento real).
+- Aplicado en **Recurrentes** (reglas de gasto/ingreso y suscripciones) y en **Préstamos** (editar préstamo y asistente), **reemplazando el campo de texto libre** del día de pago.
+- En frecuencia **quincenal** se elige *Día 1* o *Día 16* como opciones claras.
+- La etiqueta pasa de "Día de activación" a **"Día del mes"**.
+
 ## [2.1.30] - 2026-12-26
 
 ### Recurrentes · categorías de ingreso (spec 053)

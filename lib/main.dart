@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/app_flags.dart';
+import 'core/utils/i18n_lite.dart';
 import 'core/router.dart';
 import 'core/services/notification_service.dart';
 import 'l10n/app_localizations.dart';
@@ -29,43 +30,48 @@ import 'data/migrations/loan_categories_migration.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Offline startup: open DB, generate overdue recurring txns (T039),
-  // cache PIN state, init local notifications.
-  final isar = await AppDatabase.instance;
+  try {
+    // Offline startup: open DB, generate overdue recurring txns (T039),
+    // cache PIN state, init local notifications.
+    final isar = await AppDatabase.instance;
 
-  // Versioned, idempotent data migration (lots backfill). Cheap when current.
-  await MigrationRunner.run(isar);
+    // Versioned, idempotent data migration (lots backfill). Cheap when current.
+    await MigrationRunner.run(isar);
 
-  // Idempotent cleanup: legacy loan-payment mirror transactions move under
-  // the loan's own subcategory (Prestamo → <loan>). No-op when already clean.
-  await LoanCategoriesMigration.upgrade(isar);
+    // Idempotent cleanup: legacy loan-payment mirror transactions move under
+    // the loan's own subcategory (Prestamo → <loan>). No-op when already clean.
+    await LoanCategoriesMigration.upgrade(isar);
 
-  // Recurring generation and savings goals are deferred to _postStartup so
-  // they never block the first frame (large imported datasets made cold start
-  // look frozen on Android).
+    // Recurring generation and savings goals are deferred to _postStartup so
+    // they never block the first frame (large imported datasets made cold start
+    // look frozen on Android).
 
-  final settingsRepo = SettingsRepository(isar);
-  final settings = await settingsRepo.get();
-  UnlockState.instance.pinRequired = settings.pinHash?.isNotEmpty ?? false;
-  // Existing users with data should not be forced through onboarding.
-  if (!settings.onboardingDone && await isar.transactions.count() > 0) {
-    settings.onboardingDone = true;
-    await settingsRepo.update(settings);
+    final settingsRepo = SettingsRepository(isar);
+    final settings = await settingsRepo.get();
+    UnlockState.instance.pinRequired = settings.pinHash?.isNotEmpty ?? false;
+    // Existing users with data should not be forced through onboarding.
+    if (!settings.onboardingDone && await isar.transactions.count() > 0) {
+      settings.onboardingDone = true;
+      await settingsRepo.update(settings);
+    }
+    AppFlags.onboardingDone = settings.onboardingDone;
+    AppFlags.investmentsEnabled = settings.investmentsEnabled;
+    AppFlags.voiceEntryEnabled = settings.voiceEntryEnabled;
+    AppFlags.loansEnabled = settings.loansEnabled;
+    AppFlags.retirementEnabled = settings.retirementEnabled;
+
+    await NotificationService.init();
+
+    AppFlags.showSplash = true; // branded launch intro (spec 039)
+
+    runApp(const ProviderScope(child: NoovaApp()));
+
+    // Background, best-effort: never blocks the first frame.
+    unawaited(_postStartup(isar));
+  } catch (e, st) {
+    // Never crash to a blank screen: show a recoverable error instead.
+    runApp(_StartupFailure(error: e, stack: st));
   }
-  AppFlags.onboardingDone = settings.onboardingDone;
-  AppFlags.investmentsEnabled = settings.investmentsEnabled;
-  AppFlags.voiceEntryEnabled = settings.voiceEntryEnabled;
-  AppFlags.loansEnabled = settings.loansEnabled;
-  AppFlags.retirementEnabled = settings.retirementEnabled;
-
-  await NotificationService.init();
-
-  AppFlags.showSplash = true; // branded launch intro (spec 039)
-
-  runApp(const ProviderScope(child: NoovaApp()));
-
-  // Background, best-effort: never blocks the first frame.
-  unawaited(_postStartup(isar));
 }
 
 /// Background startup tasks — auto-backup + reminders, off the UI path.
@@ -162,4 +168,62 @@ DateTime? _nextBillDate(RecurringRule r, DateTime now) {
     }
   }
   return null;
+}
+
+/// Minimal recovery screen shown if startup (DB open / migrations) fails, so
+/// the app never presents a blank/broken window.
+class _StartupFailure extends StatelessWidget {
+  final Object error;
+  final StackTrace stack;
+  const _StartupFailure({required this.error, required this.stack});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 48),
+                const SizedBox(height: 16),
+                Text(
+                  tr(
+                    context,
+                    'No se pudo iniciar Noova Finance',
+                    'Could not start Noova Finance',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    context,
+                    'Cierra y vuelve a abrir la app. Si el problema continúa, '
+                        'reinstala o restaura un respaldo reciente.',
+                    'Close and reopen the app. If the problem persists, '
+                        'reinstall or restore a recent backup.',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '$error',
+                  style: const TextStyle(fontSize: 11),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

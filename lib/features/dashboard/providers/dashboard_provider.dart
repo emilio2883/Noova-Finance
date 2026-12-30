@@ -13,6 +13,7 @@ import '../../../data/models/transaction.dart';
 import '../../../data/providers.dart';
 import '../../../core/utils/decimal_utils.dart';
 import '../../../data/services/saldo_calculator.dart';
+import '../../../data/services/recurring_occurrences.dart';
 
 /// Spending + budget for a subcategory.
 class ChildSpend {
@@ -333,20 +334,5 @@ void refreshDashboard(Ref ref) {
 }
 
 /// Occurrences of [r] within [from, to] (day granularity).
-List<DateTime> _ruleOccurrences(RecurringRule r, DateTime from, DateTime to) {
-  if (!r.isActive) return const [];
-  final res = <DateTime>[];
-  final fromDay = DateTime(from.year, from.month, from.day);
-  var cursor = DateTime(from.year, from.month, 1);
-  while (!cursor.isAfter(to)) {
-    final lastDay = DateTime(cursor.year, cursor.month + 1, 0).day;
-    final day = r.activationDay > lastDay ? lastDay : r.activationDay;
-    final d = DateTime(cursor.year, cursor.month, day);
-    final okStart = !d.isBefore(r.startDate) && !d.isBefore(fromDay);
-    final okEnd =
-        !d.isAfter(to) && (r.endDate == null || !d.isAfter(r.endDate!));
-    if (okStart && okEnd) res.add(d);
-    cursor = DateTime(cursor.year, cursor.month + 1, 1);
-  }
-  return res;
-}
+List<DateTime> _ruleOccurrences(RecurringRule r, DateTime from, DateTime to) =>
+    recurringOccurrences(r, from, to);

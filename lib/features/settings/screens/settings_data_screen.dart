@@ -11,8 +11,11 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../../core/app_flags.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/i18n_lite.dart';
+import '../../../data/services/backup_crypto.dart';
 import '../../../data/models/budget.dart';
 import '../../../data/models/category.dart';
 import '../../../data/models/recurring_rule.dart';
@@ -104,24 +107,32 @@ class SettingsDataScreen extends ConsumerWidget {
               onTap: () => _restore(context, ref),
             ),
             SettingsSectionLabel(l10n.settingsDataSectionTests),
-            Consumer(builder: (ctx, ref2, _) {
-              final s = ref2.watch(appSettingsProvider);
-              final on = s.maybeWhen(
-                  data: (v) => v.sampleDataLoaded, orElse: () => false);
-              return SwitchListTile(
-                key: const ValueKey('settings_item_sample_switch'),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                secondary: const Icon(Icons.science_outlined),
-                title: Text(_tr(
-                    context, 'Cargar datos de ejemplo', 'Load sample data')),
-                subtitle: Text(_tr(
-                    context,
-                    'Actívalo para probar con datos; apágalo para quitarlos',
-                    'Turn on to try with data; turn off to remove it')),
-                value: on,
-                onChanged: (v) => _toggleSample(context, ref2, v),
-              );
-            }),
+            Consumer(
+              builder: (ctx, ref2, _) {
+                final s = ref2.watch(appSettingsProvider);
+                final on = s.maybeWhen(
+                  data: (v) => v.sampleDataLoaded,
+                  orElse: () => false,
+                );
+                return SwitchListTile(
+                  key: const ValueKey('settings_item_sample_switch'),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  secondary: const Icon(Icons.science_outlined),
+                  title: Text(
+                    _tr(context, 'Cargar datos de ejemplo', 'Load sample data'),
+                  ),
+                  subtitle: Text(
+                    _tr(
+                      context,
+                      'Actívalo para probar con datos; apágalo para quitarlos',
+                      'Turn on to try with data; turn off to remove it',
+                    ),
+                  ),
+                  value: on,
+                  onChanged: (v) => _toggleSample(context, ref2, v),
+                );
+              },
+            ),
             SettingsSectionLabel(l10n.settingsDataSectionDanger),
             SettingsItemTile(
               key: const ValueKey('settings_item_reset_data'),
@@ -135,15 +146,19 @@ class SettingsDataScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: Row(
                 children: [
-                  Icon(Icons.lock_outline,
-                      size: 16, color: context.app.colors.textSecondary),
+                  Icon(
+                    Icons.lock_outline,
+                    size: 16,
+                    color: context.app.colors.textSecondary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.settingsDataPrivacyNote,
                       style: TextStyle(
-                          fontSize: 12,
-                          color: context.app.colors.textSecondary),
+                        fontSize: 12,
+                        color: context.app.colors.textSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -194,8 +209,9 @@ class SettingsDataScreen extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                Share.shareXFiles([XFile(file.path)],
-                    text: l10n.settingsDataShareBackupText);
+                Share.shareXFiles([
+                  XFile(file.path),
+                ], text: l10n.settingsDataShareBackupText);
               },
               child: Text(l10n.settingsDataShareButton),
             ),
@@ -204,7 +220,8 @@ class SettingsDataScreen extends ConsumerWidget {
       );
     } catch (e) {
       messenger.showSnackBar(
-          SnackBar(content: Text(l10n.settingsDataErrorExport(e.toString()))));
+        SnackBar(content: Text(l10n.settingsDataErrorExport(e.toString()))),
+      );
     }
   }
 
@@ -217,12 +234,14 @@ class SettingsDataScreen extends ConsumerWidget {
         content: Text(l10n.settingsDataResetBody),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
-                backgroundColor: context.app.colors.expense),
+              backgroundColor: context.app.colors.expense,
+            ),
             child: Text(l10n.settingsDataResetConfirm),
           ),
         ],
@@ -301,9 +320,8 @@ class SettingsDataScreen extends ConsumerWidget {
     ref.invalidate(loansDebtProvider);
     ref.invalidate(dashboardProvider);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsDataResetDone)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.settingsDataResetDone)));
     }
   }
 
@@ -335,9 +353,11 @@ class SettingsDataScreen extends ConsumerWidget {
       final exp = await ref.read(csvExporterProvider.future);
       final f = await exp.saveAndShare(start: range.start, end: range.end);
       _snack(
-          messenger,
-          l10n.settingsDataCsvGenerated(
-              f.path.split(Platform.pathSeparator).last));
+        messenger,
+        l10n.settingsDataCsvGenerated(
+          f.path.split(Platform.pathSeparator).last,
+        ),
+      );
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorExportCsv(e.toString()));
     }
@@ -358,28 +378,138 @@ class SettingsDataScreen extends ConsumerWidget {
         locale: locale,
       );
       _snack(
-          messenger,
-          l10n.settingsDataPdfGenerated(
-              f.path.split(Platform.pathSeparator).last));
+        messenger,
+        l10n.settingsDataPdfGenerated(
+          f.path.split(Platform.pathSeparator).last,
+        ),
+      );
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorExportPdf(e.toString()));
     }
   }
 
+  Future<String?> _askPassword(
+    BuildContext context,
+    ScaffoldMessengerState messenger, {
+    required bool confirm,
+  }) async {
+    final c1 = TextEditingController();
+    final c2 = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          confirm
+              ? tr(context, 'Proteger respaldo', 'Protect backup')
+              : tr(context, 'Contraseña del respaldo', 'Backup password'),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              confirm
+                  ? tr(
+                      context,
+                      'El respaldo se cifrará con esta contraseña. Sin ella no se podrá restaurar.',
+                      'The backup will be encrypted with this password. Without it, it cannot be restored.',
+                    )
+                  : tr(
+                      context,
+                      'Escribe la contraseña con la que se cifró el respaldo.',
+                      'Enter the password used to encrypt the backup.',
+                    ),
+              style: const TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: c1,
+              obscureText: true,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: tr(context, 'Contraseña', 'Password'),
+              ),
+            ),
+            if (confirm) ...[
+              const SizedBox(height: 8),
+              TextField(
+                controller: c2,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: tr(
+                    context,
+                    'Confirmar contraseña',
+                    'Confirm password',
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr(context, 'Cancelar', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr(context, 'Aceptar', 'OK')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return null;
+    if (!context.mounted) return null;
+    final p = c1.text;
+    if (p.length < 4) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              'La contraseña debe tener al menos 4 caracteres.',
+              'Password must be at least 4 characters.',
+            ),
+          ),
+        ),
+      );
+      return null;
+    }
+    if (confirm && p != c2.text) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              'Las contraseñas no coinciden.',
+              'Passwords do not match.',
+            ),
+          ),
+        ),
+      );
+      return null;
+    }
+    return p;
+  }
+
   Future<void> _backup(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final pw = await _askPassword(context, messenger, confirm: true);
+    if (pw == null) return;
     try {
       final svc = await ref.read(backupServiceProvider.future);
-      final f = await svc.exportAndShare();
+      final f = await svc.exportAndShare(password: pw);
       final settingsRepo = await ref.read(settingsRepoProvider.future);
       final settings = await settingsRepo.get();
       settings.lastBackupDate = DateTime.now();
       await settingsRepo.update(settings);
       _snack(
-          messenger,
-          l10n.settingsDataBackupCreated(
-              f.path.split(Platform.pathSeparator).last));
+        messenger,
+        l10n.settingsDataBackupCreated(
+          f.path.split(Platform.pathSeparator).last,
+        ),
+      );
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorBackup(e.toString()));
     }
@@ -403,11 +533,13 @@ class SettingsDataScreen extends ConsumerWidget {
           content: Text(l10n.settingsDataRestoreBody),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.settingsDataRestoreConfirm)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.settingsDataRestoreConfirm),
+            ),
           ],
         ),
       );
@@ -433,7 +565,13 @@ class SettingsDataScreen extends ConsumerWidget {
       }
       var raw = utf8.decode(bytes, allowMalformed: true);
       if (raw.startsWith('\uFEFF')) raw = raw.substring(1);
-      await svc.restoreJson(raw);
+      String? pw;
+      if (BackupCrypto.isEncrypted(raw)) {
+        if (!context.mounted) return;
+        pw = await _askPassword(context, messenger, confirm: false);
+        if (pw == null) return;
+      }
+      await svc.restoreJson(raw, password: pw);
       ref.invalidate(settingsRepoProvider);
       ref.invalidate(categoryRepoProvider);
       ref.invalidate(transactionRepoProvider);
@@ -454,21 +592,27 @@ class SettingsDataScreen extends ConsumerWidget {
       final nHold = await isar2.holdings.count();
       _snack(messenger, l10n.settingsDataRestoreDone);
       _snack(
-          messenger,
-          'Restaurado: $nTx movimientos · $nCat categorías · '
-          '$nGoal metas · $nHold activos');
+        messenger,
+        'Restaurado: $nTx movimientos · $nCat categorías · '
+        '$nGoal metas · $nHold activos',
+      );
       // The PIN is local to the device and is never restored (FR-014).
       _snack(messenger, l10n.settingsDataPinReconfigureAfterRestore);
     } on FormatException {
-      _snack(messenger,
-          'El archivo no es un respaldo válido de Noova Finance (.noova).');
+      _snack(
+        messenger,
+        'El archivo no es un respaldo válido de Noova Finance (.noova).',
+      );
     } catch (e) {
       _snack(messenger, l10n.settingsDataErrorRestore(e.toString()));
     }
   }
 
   Future<void> _toggleSample(
-      BuildContext context, WidgetRef ref, bool value) async {
+    BuildContext context,
+    WidgetRef ref,
+    bool value,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -490,10 +634,15 @@ class SettingsDataScreen extends ConsumerWidget {
         ref.read(investmentsEnabledProvider.notifier).state = true;
         ref.read(voiceEntryEnabledProvider.notifier).state = true;
         ref.read(loansEnabledProvider.notifier).state = true;
-        messenger.showSnackBar(SnackBar(
-            content: Text(added
-                ? l10n.settingsDataSampleLoaded
-                : l10n.settingsDataSampleAlready)));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              added
+                  ? l10n.settingsDataSampleLoaded
+                  : l10n.settingsDataSampleAlready,
+            ),
+          ),
+        );
       } else {
         await isar.writeTxn(() async {
           await isar.transactions.clear();
@@ -532,7 +681,8 @@ class SettingsDataScreen extends ConsumerWidget {
         ref.read(loansEnabledProvider.notifier).state = false;
         ref.read(retirementEnabledProvider.notifier).state = false;
         messenger.showSnackBar(
-            SnackBar(content: Text(l10n.settingsDataSampleCleared)));
+          SnackBar(content: Text(l10n.settingsDataSampleCleared)),
+        );
       }
       ref.invalidate(appSettingsProvider);
       ref.invalidate(settingsRepoProvider);
@@ -558,8 +708,9 @@ class SettingsDataScreen extends ConsumerWidget {
       ref.invalidate(loansDebtProvider);
       ref.invalidate(dashboardProvider);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(l10n.settingsDataSampleErrorLoad(e.toString()))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsDataSampleErrorLoad(e.toString()))),
+      );
     }
   }
 
@@ -589,17 +740,22 @@ class SettingsDataScreen extends ConsumerWidget {
                 last == null || DateTime.now().difference(last).inDays >= 7;
             return Row(
               children: [
-                Icon(Icons.backup_outlined,
-                    size: 18,
-                    color: warn ? app.colors.warning : app.colors.income),
+                Icon(
+                  Icons.backup_outlined,
+                  size: 18,
+                  color: warn ? app.colors.warning : app.colors.income,
+                ),
                 SizedBox(width: app.spacing.sm),
                 Expanded(
-                  child: Text(msg,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: warn
-                              ? app.colors.warning
-                              : app.colors.textSecondary)),
+                  child: Text(
+                    msg,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: warn
+                          ? app.colors.warning
+                          : app.colors.textSecondary,
+                    ),
+                  ),
                 ),
               ],
             );

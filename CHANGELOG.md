@@ -4,6 +4,14 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.2.0] - 2026-12-26
+
+### Quincenal correcto + respaldo cifrado + arranque/Play (spec 055)
+- **Quincenal ahora son dos movimientos al mes (día 1 y día 16).** Antes generaba uno solo (en el día elegido). La lógica de ocurrencias se centralizó (`recurring_occurrences.dart`) y la comparten generador, lista de recurrentes y mapa de calor. En el editor, "Quincenal" muestra "Día 1 y 16 de cada mes".
+- **Respaldo cifrado con contraseña:** los `.noova` se cifran con **AES‑GCM + PBKDF2**; al restaurar se pide la contraseña. Los respaldos antiguos en texto plano siguen siendo compatibles.
+- **Arranque robusto:** si falla abrir la base o una migración, se muestra una pantalla de error con instrucciones (ya no crash/pantalla en blanco).
+- **Play Store:** se declaran permisos `CAMERA` (escáner QR) y `POST_NOTIFICATIONS` (Android 13+); se añade `docs/play-store-readiness.md` (Data safety y justificación de permisos).
+
 ## [2.1.31] - 2026-12-26
 
 ### Selector "Día del mes" (spec 054)

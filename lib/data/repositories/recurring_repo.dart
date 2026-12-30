@@ -42,6 +42,8 @@ class RecurringRepository {
       final nowPeriod = _periodKey(now, r.frequency);
       final lastPeriod = last == null ? null : _periodKey(last, r.frequency);
       if (lastPeriod != null && nowPeriod == lastPeriod) return false;
+      // Quincenal is due from day 1; the generator emits both day 1 and 16.
+      if (r.frequency == RecurringFrequency.quincenal) return true;
       return now.day >= _effectiveDay(now, r.activationDay);
     }).toList();
   }

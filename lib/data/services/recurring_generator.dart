@@ -8,6 +8,7 @@ import '../repositories/loan_payment_repo.dart';
 import '../repositories/loan_repo.dart';
 import '../repositories/recurring_repo.dart';
 import '../repositories/transaction_repo.dart';
+import 'recurring_occurrences.dart';
 
 /// Auto-generates movements for due recurring rules (spec FR-010).
 /// Runs on app startup; generates any overdue occurrences.
@@ -29,93 +30,107 @@ class RecurringGenerator {
     LoanRepository? loanRepo,
     ConditionSegmentRepository? conditionSegmentRepo,
     LoanPaymentRepository? loanPaymentRepo,
-  })  : _loanRepo = loanRepo,
-        _conditionSegmentRepo = conditionSegmentRepo,
-        _loanPaymentRepo = loanPaymentRepo;
+  }) : _loanRepo = loanRepo,
+       _conditionSegmentRepo = conditionSegmentRepo,
+       _loanPaymentRepo = loanPaymentRepo;
 
   /// Generate all due movements as of [now]. Returns count generated.
   Future<int> generateDue({DateTime? now}) async {
     final today = now ?? DateTime.now();
+    final todayDay = DateTime(today.year, today.month, today.day);
+    final monthStart = DateTime(today.year, today.month, 1);
     final dueRules = await _recurringRepo.findDue(today);
     var generated = 0;
 
     for (final rule in dueRules) {
-      final date = _occurrenceDate(rule, today);
-      if (date == null) continue;
+      // Occurrences within the current month that are already reached and not
+      // yet generated. Quincenal rules yield two dates (day 1 and day 16).
+      final occ = recurringOccurrences(rule, monthStart, todayDay)
+          .where(
+            (d) => rule.lastGenerated == null || d.isAfter(rule.lastGenerated!),
+          )
+          .toList();
+      if (occ.isEmpty) continue;
 
-      // Bounds of the current occurrence period (month / quincena).
-      final bounds = _periodBounds(rule, date);
+      for (final date in occ) {
+        // Bounds of this occurrence's period (month / quincena).
+        final bounds = _periodBounds(rule, date);
 
-      // Loan-linked rule: generate a single, idempotent LoanPayment only.
-      if (rule.loanId != null && _loanPaymentRepo != null) {
-        // If a loan repository is wired, only reconcile loans that still exist
-        // and are active (never generate payments for a settled loan).
-        if (_loanRepo != null) {
-          final loan = await _loanRepo.getById(rule.loanId!);
-          if (loan == null || loan.estado == EstadoPrestamo.liquidado) {
-            rule.lastGenerated = date;
-            await _recurringRepo.update(rule);
-            continue;
+        // Loan-linked rule: generate a single, idempotent LoanPayment only.
+        if (rule.loanId != null && _loanPaymentRepo != null) {
+          if (_loanRepo != null) {
+            final loan = await _loanRepo.getById(rule.loanId!);
+            if (loan == null || loan.estado == EstadoPrestamo.liquidado) {
+              rule.lastGenerated = date;
+              await _recurringRepo.update(rule);
+              continue;
+            }
           }
+          final existing = await _loanPaymentRepo.getByRecurring(rule.id);
+          final alreadyThere = existing.any(
+            (p) => !p.fecha.isBefore(bounds.$1) && !p.fecha.isAfter(bounds.$2),
+          );
+          if (!alreadyThere) {
+            final seg = await _segmentAt(rule.loanId!, date);
+            await _loanPaymentRepo.insert(
+              LoanPayment(
+                loanId: rule.loanId!,
+                fecha: date,
+                cuotaBps: rule.amountBps,
+                // 0 = unknown ⇒ the calculator derives the interest by formula.
+                interesRealBps: 0,
+                feciBps: 0,
+                seguroBps: seg?.seguroBps ?? 0,
+                comisionBps: seg?.comisionBps ?? 0,
+                origen: OrigenPago.recurrente,
+                recurringRuleId: rule.id,
+              ),
+            );
+            generated++;
+          }
+          // Advance the rule either way so a restored backup never re-triggers.
+          rule.lastGenerated = date;
+          await _recurringRepo.update(rule);
+          continue;
         }
-        final existing = await _loanPaymentRepo.getByRecurring(rule.id);
-        final alreadyThere = existing.any(
-          (p) => !p.fecha.isBefore(bounds.$1) && !p.fecha.isAfter(bounds.$2),
+
+        // Avoid duplicates across the whole period (not just the exact day),
+        // so a restored backup never re-generates an existing occurrence.
+        final existing = await _transactionRepo.getByDateRange(
+          bounds.$1,
+          bounds.$2,
         );
-        if (!alreadyThere) {
-          final seg = await _segmentAt(rule.loanId!, date);
-          await _loanPaymentRepo.insert(LoanPayment(
-            loanId: rule.loanId!,
-            fecha: date,
-            cuotaBps: rule.amountBps,
-            // 0 = unknown ⇒ the calculator derives the interest by formula.
-            interesRealBps: 0,
-            feciBps: 0,
-            seguroBps: seg?.seguroBps ?? 0,
-            comisionBps: seg?.comisionBps ?? 0,
-            origen: OrigenPago.recurrente,
-            recurringRuleId: rule.id,
-          ));
-          generated++;
+        final alreadyThere = existing.any(
+          (t) =>
+              (t.recurringRuleId == rule.id && t.isRecurring) ||
+              // Safety net: an equal movement (category+type+amount) already
+              // exists in this period (e.g. manual entry or restored backup).
+              (t.categoryId == rule.categoryId &&
+                  t.type == rule.type &&
+                  t.amountBps == rule.amountBps),
+        );
+        if (alreadyThere) {
+          rule.lastGenerated = date;
+          await _recurringRepo.update(rule);
+          continue;
         }
-        // Advance the rule either way so a restored backup never re-triggers.
+
+        await _transactionRepo.insert(
+          Transaction(
+            date: date,
+            amountBps: rule.amountBps,
+            type: rule.type,
+            categoryId: rule.categoryId,
+            description: 'Generado automáticamente (recurrente)',
+            isRecurring: true,
+            recurringRuleId: rule.id,
+          ),
+        );
+
         rule.lastGenerated = date;
         await _recurringRepo.update(rule);
-        continue;
+        generated++;
       }
-
-      // Avoid duplicates across the whole period (not just the exact day),
-      // so a restored backup never re-generates an existing occurrence.
-      final existing =
-          await _transactionRepo.getByDateRange(bounds.$1, bounds.$2);
-      final alreadyThere = existing.any(
-        (t) =>
-            (t.recurringRuleId == rule.id && t.isRecurring) ||
-            // Safety net: an equal movement (category+type+amount) already
-            // exists in this period (e.g. manual entry or restored backup).
-            (t.categoryId == rule.categoryId &&
-                t.type == rule.type &&
-                t.amountBps == rule.amountBps),
-      );
-      if (alreadyThere) {
-        rule.lastGenerated = date;
-        await _recurringRepo.update(rule);
-        continue;
-      }
-
-      await _transactionRepo.insert(Transaction(
-        date: date,
-        amountBps: rule.amountBps,
-        type: rule.type,
-        categoryId: rule.categoryId,
-        description: 'Generado automáticamente (recurrente)',
-        isRecurring: true,
-        recurringRuleId: rule.id,
-      ));
-
-      rule.lastGenerated = date;
-      await _recurringRepo.update(rule);
-      generated++;
     }
     return generated;
   }
@@ -162,19 +177,5 @@ class RecurringGenerator {
       DateTime(date.year, date.month, 16),
       DateTime(date.year, date.month + 1, 0, 23, 59, 59, 999),
     );
-  }
-
-  /// The occurrence date for [rule] in the current period, or null if
-  /// the activation day hasn't been reached yet.
-  DateTime? _occurrenceDate(RecurringRule rule, DateTime now) {
-    final lastDay = DateTime(now.year, now.month + 1, 0).day;
-    final day = rule.activationDay > lastDay ? lastDay : rule.activationDay;
-    if (now.day < day) return null;
-
-    if (rule.frequency == RecurringFrequency.monthly) {
-      return DateTime(now.year, now.month, day);
-    }
-    // quincenal: activationDay 1 -> day 1, activationDay 16 -> day 16
-    return DateTime(now.year, now.month, day);
   }
 }

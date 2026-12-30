@@ -25,6 +25,7 @@ import '../models/retirement_product.dart';
 import '../models/retirement_scenario.dart';
 import '../models/retirement_holding.dart';
 import '../models/transaction.dart';
+import 'backup_crypto.dart';
 
 /// Full local snapshot backup/restore (offline, versioned JSON).
 ///
@@ -431,14 +432,17 @@ class BackupService {
 
   Future<String> exportJson() async => jsonEncode(await _snapshot());
 
-  Future<File> exportAndShare() async {
+  Future<File> exportAndShare({String? password}) async {
     final json = await exportJson();
+    final content = password == null
+        ? json
+        : await BackupCrypto.encrypt(json, password);
     final dir = await getApplicationDocumentsDirectory();
     final now = DateTime.now();
     final name =
         'noova_backup_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.noova';
     final f = File('${dir.path}/$name');
-    await f.writeAsString(json);
+    await f.writeAsString(content);
     await Share.shareXFiles([XFile(f.path)], text: 'Respaldo Noova Finance');
     return f;
   }
@@ -530,8 +534,15 @@ class BackupService {
   /// Full-replace, atomic (single `writeTxn`), parent→child order. Collections
   /// absent from the JSON (e.g. a v1 backup) are restored as empty; settings
   /// fields absent take their [AppSettings] defaults. Money stays exact `int`.
-  Future<void> restoreJson(String json) async {
-    final data = jsonDecode(json) as Map<String, dynamic>;
+  Future<void> restoreJson(String json, {String? password}) async {
+    var payload = json;
+    if (BackupCrypto.isEncrypted(json)) {
+      if (password == null || password.isEmpty) {
+        throw const FormatException('Respaldo cifrado: se requiere contraseña');
+      }
+      payload = await BackupCrypto.decrypt(json, password);
+    }
+    final data = jsonDecode(payload) as Map<String, dynamic>;
     final version = data['schemaVersion'];
     if (version is! int || version < 1) {
       throw const FormatException('Respaldo inválido: schemaVersion ausente');
@@ -911,6 +922,6 @@ class BackupService {
     });
   }
 
-  Future<void> restoreFile(File file) async =>
-      restoreJson(await file.readAsString());
+  Future<void> restoreFile(File file, {String? password}) async =>
+      restoreJson(await file.readAsString(), password: password);
 }

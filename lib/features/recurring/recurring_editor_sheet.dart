@@ -6,6 +6,7 @@ import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
 
 import '../../core/utils/decimal_utils.dart';
+import '../../core/utils/i18n_lite.dart';
 import '../../data/models/category.dart';
 import '../../data/models/recurring_rule.dart';
 import '../../data/models/transaction.dart';
@@ -475,20 +476,18 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
               if (_subPeriod != 'manual') ...[
                 SizedBox(height: app.spacing.sm),
                 if (_subPeriod == 'quincena')
-                  SegmentedButton<int>(
-                    segments: [
-                      ButtonSegment(
-                        value: 1,
-                        label: Text(l10n.recurringDayN(1)),
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Días de pago', 'Payment days'),
+                      isDense: true,
+                    ),
+                    child: Text(
+                      tr(
+                        context,
+                        'Día 1 y 16 de cada mes',
+                        'Day 1 and 16 of each month',
                       ),
-                      ButtonSegment(
-                        value: 16,
-                        label: Text(l10n.recurringDayN(16)),
-                      ),
-                    ],
-                    selected: {_activationDay == 16 ? 16 : 1},
-                    onSelectionChanged: (s) =>
-                        setState(() => _activationDay = s.first),
+                    ),
                   )
                 else
                   DayOfMonthField(
@@ -601,17 +600,18 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
               ),
               SizedBox(height: app.spacing.sm),
               if (_frequency == RecurringFrequency.quincenal)
-                SegmentedButton<int>(
-                  segments: [
-                    ButtonSegment(value: 1, label: Text(l10n.recurringDayN(1))),
-                    ButtonSegment(
-                      value: 16,
-                      label: Text(l10n.recurringDayN(16)),
+                InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Días de pago', 'Payment days'),
+                    isDense: true,
+                  ),
+                  child: Text(
+                    tr(
+                      context,
+                      'Día 1 y 16 de cada mes',
+                      'Day 1 and 16 of each month',
                     ),
-                  ],
-                  selected: {_activationDay == 16 ? 16 : 1},
-                  onSelectionChanged: (s) =>
-                      setState(() => _activationDay = s.first),
+                  ),
                 )
               else
                 DayOfMonthField(

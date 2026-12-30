@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashSectionUpcoming.
   ///
   /// In es, this message translates to:
-  /// **'PRÓXIMOS PAGOS (7 DÍAS)'**
+  /// **'PRÓXIMOS PAGOS (30 DÍAS)'**
   String get dashSectionUpcoming;
 
   /// No description provided for @dashGlobalBudget.

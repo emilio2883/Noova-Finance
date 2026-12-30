@@ -2,7 +2,7 @@ name: noova_finance
 description: "Noova Finance — Personal finance app. Offline-first, dark mode, USD/PAB."
 publish_to: 'none'
 
-version: 2.1.31+141
+version: 2.2.0+142
 
 environment:
   sdk: ^3.14.0
@@ -60,6 +60,7 @@ dependencies:
   printing: ^5.13.4
   # QR / barcode (ML Kit barcode-scanning 17.3.0, 16 KB aligned)
   mobile_scanner: ^7.5.1
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:

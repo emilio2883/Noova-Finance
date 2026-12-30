@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/category.dart';
 import '../../data/models/recurring_rule.dart';
@@ -75,13 +76,15 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     _active = r?.isActive ?? true;
     _categoryId = r?.categoryId ?? widget.initialCategoryId;
     _amountText = r == null ? '' : r.amount.toString();
-    _labelCtrl = TextEditingController(text: r?.label ?? widget.initialLabel ?? '');
+    _labelCtrl = TextEditingController(
+      text: r?.label ?? widget.initialLabel ?? '',
+    );
     _subCtrl = TextEditingController();
     _initialAmountText = r != null
         ? r.amount.toString()
         : (widget.initialAmountBps != null
-            ? DecimalUtils.fromBps(widget.initialAmountBps!).toString()
-            : null);
+              ? DecimalUtils.fromBps(widget.initialAmountBps!).toString()
+              : null);
     if (r == null && widget.initialAmountBps != null) {
       _amountText = DecimalUtils.fromBps(widget.initialAmountBps!).toString();
     }
@@ -106,8 +109,8 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         _subPeriod = !r.isActive
             ? 'manual'
             : (r.frequency == RecurringFrequency.quincenal
-                ? 'quincena'
-                : 'mensual');
+                  ? 'quincena'
+                  : 'mensual');
         _active = r.isActive;
       });
     }
@@ -135,8 +138,10 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     if (!_valid) return;
     setState(() => _saving = true);
     final recRepo = await ref.read(recurringRepoProvider.future);
-    final amountBps =
-        DecimalUtils.tryParse(_amountText)!.shift(4).toBigInt().toInt();
+    final amountBps = DecimalUtils.tryParse(_amountText)!
+        .shift(4)
+        .toBigInt()
+        .toInt();
     final existing = widget.rule;
     final RecurringRule saved;
     if (existing != null) {
@@ -183,8 +188,10 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     setState(() => _saving = true);
     final catRepo = await ref.read(categoryRepoProvider.future);
     final recRepo = await ref.read(recurringRepoProvider.future);
-    final amountBps =
-        DecimalUtils.tryParse(_amountText)!.shift(4).toBigInt().toInt();
+    final amountBps = DecimalUtils.tryParse(_amountText)!
+        .shift(4)
+        .toBigInt()
+        .toInt();
     final freq = _subPeriod == 'quincena'
         ? RecurringFrequency.quincenal
         : RecurringFrequency.monthly;
@@ -226,17 +233,19 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         ..isVariable = true
         ..isActive = true;
       subId = await catRepo.insert(c);
-      await recRepo.insert(RecurringRule(
-        categoryId: subId,
-        amountBps: amountBps,
-        frequency: freq,
-        type: TransactionType.expense,
-        activationDay: day,
-        isActive: active,
-        startDate: _startDate,
-        label: name,
-        isSubscription: true,
-      ));
+      await recRepo.insert(
+        RecurringRule(
+          categoryId: subId,
+          amountBps: amountBps,
+          frequency: freq,
+          type: TransactionType.expense,
+          activationDay: day,
+          isActive: active,
+          startDate: _startDate,
+          label: name,
+          isSubscription: true,
+        ),
+      );
     }
     ref.invalidate(categoryRepoProvider);
     try {
@@ -251,8 +260,9 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
     final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController();
     final repo = await ref.read(categoryRepoProvider.future);
-    final principals =
-        (await repo.getTopLevel(_type)).where((p) => p.isGroup).toList();
+    final principals = (await repo.getTopLevel(_type))
+        .where((p) => p.isGroup)
+        .toList();
     int? parentId;
     if (!mounted) return;
     final name = await showDialog<String>(
@@ -264,22 +274,26 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                  controller: ctrl,
-                  autofocus: true,
-                  decoration: InputDecoration(labelText: l10n.commonName)),
+                controller: ctrl,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l10n.commonName),
+              ),
               const SizedBox(height: 8),
               DropdownButtonFormField<int?>(
                 value: parentId,
-                decoration:
-                    InputDecoration(labelText: l10n.recurringParentCategory),
+                decoration: InputDecoration(
+                  labelText: l10n.recurringParentCategory,
+                ),
                 items: [
                   DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text(l10n.recurringNewParentCategory)),
+                    value: null,
+                    child: Text(l10n.recurringNewParentCategory),
+                  ),
                   for (final p in principals)
                     DropdownMenuItem<int?>(
-                        value: p.id,
-                        child: Text(l10n.recurringSubcategoryOf(p.name))),
+                      value: p.id,
+                      child: Text(l10n.recurringSubcategoryOf(p.name)),
+                    ),
                 ],
                 onChanged: (v) => setSt(() => parentId = v),
               ),
@@ -287,22 +301,21 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-                child: Text(l10n.commonCreate)),
+              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+              child: Text(l10n.commonCreate),
+            ),
           ],
         ),
       ),
     );
     if (name == null || name.isEmpty) return;
-    final id = await repo.insert(Category(
-      name: name,
-      type: _type,
-      isVariable: true,
-      parentId: parentId,
-    ));
+    final id = await repo.insert(
+      Category(name: name, type: _type, isVariable: true, parentId: parentId),
+    );
     ref.invalidate(categoryRepoProvider);
     setState(() => _categoryId = id);
   }
@@ -315,22 +328,25 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
       builder: (ctx) => AlertDialog(
         title: Text(l10n.recurringNewParentCategory),
         content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            decoration: InputDecoration(labelText: l10n.commonName)),
+          controller: ctrl,
+          autofocus: true,
+          decoration: InputDecoration(labelText: l10n.commonName),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-              child: Text(l10n.commonCreate)),
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(l10n.commonCreate),
+          ),
         ],
       ),
     );
     if (name == null || name.isEmpty) return;
     final repo = await ref.read(categoryRepoProvider.future);
-    final c = Category(name: name, type: TransactionType.expense);
+    final c = Category(name: name, type: _type);
     c
       ..isGroup = true
       ..isVariable = false
@@ -341,37 +357,41 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
   }
 
   Widget _amountField(AppTheme app) => Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: app.radii.brMd,
-        ),
-        child: AmountInput(
-          initialValue: _initialAmountText,
-          onChanged: (v) => setState(() => _amountText = v),
-        ),
-      );
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: app.radii.brMd,
+    ),
+    child: AmountInput(
+      initialValue: _initialAmountText,
+      onChanged: (v) => setState(() => _amountText = v),
+    ),
+  );
 
   Widget _subCategoryPicker(AppTheme app) {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder<List<Category>>(
-      future: ref.read(categoryRepoProvider.future).then(
-            (r) => r.getTopLevel(TransactionType.expense),
-          ),
+      future: ref
+          .read(categoryRepoProvider.future)
+          .then((r) => r.getTopLevel(_type)),
       builder: (ctx, snap) {
         final list = snap.data ?? const <Category>[];
-        final validValue =
-            list.any((c) => c.id == _parentId) ? _parentId : null;
+        final validValue = list.any((c) => c.id == _parentId)
+            ? _parentId
+            : null;
         return DropdownButtonFormField<int>(
           value: validValue,
           isExpanded: true,
-          decoration:
-              InputDecoration(labelText: l10n.recurringCategoryExisting),
+          decoration: InputDecoration(
+            labelText: l10n.recurringCategoryExisting,
+          ),
           hint: Text(l10n.recurringSelectCategory),
           items: [
             for (final c in list)
               DropdownMenuItem(value: c.id, child: Text(c.name)),
             DropdownMenuItem(
-                value: -1, child: Text(l10n.recurringNewCategoryEllipsis)),
+              value: -1,
+              child: Text(l10n.recurringNewCategoryEllipsis),
+            ),
           ],
           onChanged: (v) {
             if (v == -1) {
@@ -397,8 +417,9 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         ? const [1, 16]
         : List<int>.generate(31, (i) => i + 1);
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(app.spacing.md),
@@ -407,11 +428,14 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                  widget.rule == null
-                      ? l10n.recurringNewSubscription
-                      : l10n.recurringEditSubscription,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold)),
+                widget.rule == null
+                    ? l10n.recurringNewSubscription
+                    : l10n.recurringEditSubscription,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               SizedBox(height: app.spacing.md),
               _amountField(app),
               SizedBox(height: app.spacing.md),
@@ -429,13 +453,15 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
                 controller: _subCtrl,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                    labelText: l10n.recurringSubscriptionLabel,
-                    hintText: l10n.recurringSubscriptionHint),
+                  labelText: l10n.recurringSubscriptionLabel,
+                  hintText: l10n.recurringSubscriptionHint,
+                ),
               ),
               SizedBox(height: app.spacing.sm),
-              Text(l10n.recurringPeriodicity,
-                  style:
-                      TextStyle(fontSize: 12, color: app.colors.textSecondary)),
+              Text(
+                l10n.recurringPeriodicity,
+                style: TextStyle(fontSize: 12, color: app.colors.textSecondary),
+              ),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
@@ -454,12 +480,15 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
                   value: days.contains(_activationDay)
                       ? _activationDay
                       : days.first,
-                  decoration:
-                      InputDecoration(labelText: l10n.recurringActivationDay),
+                  decoration: InputDecoration(
+                    labelText: l10n.recurringActivationDay,
+                  ),
                   items: [
                     for (final d in days)
                       DropdownMenuItem(
-                          value: d, child: Text(l10n.recurringDayN(d))),
+                        value: d,
+                        child: Text(l10n.recurringDayN(d)),
+                      ),
                   ],
                   onChanged: (v) =>
                       setState(() => _activationDay = v ?? days.first),
@@ -493,8 +522,9 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
         ? const [1, 16]
         : List<int>.generate(31, (i) => i + 1);
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(app.spacing.md),
@@ -503,27 +533,33 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                  widget.rule == null
-                      ? l10n.recurringNewRuleRecurring
-                      : l10n.recurringEditRule,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold)),
+                widget.rule == null
+                    ? l10n.recurringNewRuleRecurring
+                    : l10n.recurringEditRule,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               SizedBox(height: app.spacing.sm),
               TextField(
                 controller: _labelCtrl,
                 decoration: InputDecoration(
-                    labelText: l10n.recurringLabelOptional,
-                    hintText: l10n.recurringLabelHint),
+                  labelText: l10n.recurringLabelOptional,
+                  hintText: l10n.recurringLabelHint,
+                ),
               ),
               SizedBox(height: app.spacing.sm),
               SegmentedButton<TransactionType>(
                 segments: [
                   ButtonSegment(
-                      value: TransactionType.expense,
-                      label: Text(l10n.commonExpense)),
+                    value: TransactionType.expense,
+                    label: Text(l10n.commonExpense),
+                  ),
                   ButtonSegment(
-                      value: TransactionType.income,
-                      label: Text(l10n.commonIncome)),
+                    value: TransactionType.income,
+                    label: Text(l10n.commonIncome),
+                  ),
                 ],
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -548,11 +584,13 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
               SegmentedButton<RecurringFrequency>(
                 segments: [
                   ButtonSegment(
-                      value: RecurringFrequency.quincenal,
-                      label: Text(l10n.commonBiweekly)),
+                    value: RecurringFrequency.quincenal,
+                    label: Text(l10n.commonBiweekly),
+                  ),
                   ButtonSegment(
-                      value: RecurringFrequency.monthly,
-                      label: Text(l10n.commonMonthly)),
+                    value: RecurringFrequency.monthly,
+                    label: Text(l10n.commonMonthly),
+                  ),
                 ],
                 selected: {_frequency},
                 onSelectionChanged: (s) => setState(() {
@@ -564,14 +602,18 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
               ),
               SizedBox(height: app.spacing.sm),
               DropdownButtonFormField<int>(
-                value:
-                    days.contains(_activationDay) ? _activationDay : days.first,
-                decoration:
-                    InputDecoration(labelText: l10n.recurringActivationDay),
+                value: days.contains(_activationDay)
+                    ? _activationDay
+                    : days.first,
+                decoration: InputDecoration(
+                  labelText: l10n.recurringActivationDay,
+                ),
                 items: [
                   for (final d in days)
                     DropdownMenuItem(
-                        value: d, child: Text(l10n.recurringDayN(d))),
+                      value: d,
+                      child: Text(l10n.recurringDayN(d)),
+                    ),
                 ],
                 onChanged: (v) =>
                     setState(() => _activationDay = v ?? days.first),
@@ -585,10 +627,15 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.recurringHasEndDate),
                 value: _endDate != null,
-                onChanged: (v) => setState(() => _endDate = v
-                    ? DateTime(
-                        _startDate.year + 1, _startDate.month, _startDate.day)
-                    : null),
+                onChanged: (v) => setState(
+                  () => _endDate = v
+                      ? DateTime(
+                          _startDate.year + 1,
+                          _startDate.month,
+                          _startDate.day,
+                        )
+                      : null,
+                ),
               ),
               if (_endDate != null)
                 DatePickerField(

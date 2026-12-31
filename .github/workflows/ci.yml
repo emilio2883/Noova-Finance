@@ -42,4 +42,11 @@ jobs:
       - name: Analyze (gate)
         run: flutter analyze
       - name: Tests (gate)
-        run: flutter test --reporter compact
+        run: flutter test --reporter compact --coverage
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: ignore

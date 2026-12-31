@@ -122,6 +122,25 @@ class _CategorySelectorState extends ConsumerState<CategorySelector> {
     return (p == null || p.isEmpty) ? c.name : '$p › ${c.name}';
   }
 
+  /// Loading placeholder with the SAME height as the real field, so switching
+  /// type (Gasto/Ingreso) does not collapse the selector to a 2px bar and make
+  /// the whole sheet jump ("temblor").
+  Widget _loadingField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: tr(context, 'Categoría', 'Category'),
+        suffixIcon: const Icon(Icons.arrow_drop_down),
+      ),
+      child: Text(
+        l10n.categoryHint,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+    );
+  }
+
   @override
   void didUpdateWidget(covariant CategorySelector oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -136,7 +155,7 @@ class _CategorySelectorState extends ConsumerState<CategorySelector> {
     final l10n = AppLocalizations.of(context);
     final repoAsync = ref.watch(categoryRepoProvider);
     return repoAsync.when(
-      loading: () => const LinearProgressIndicator(minHeight: 2),
+      loading: () => _loadingField(context),
       error: (_, __) => const SizedBox.shrink(),
       data: (repo) {
         if (!identical(repo, _repo)) {
@@ -147,7 +166,7 @@ class _CategorySelectorState extends ConsumerState<CategorySelector> {
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState == ConnectionState.waiting) {
-              return const LinearProgressIndicator(minHeight: 2);
+              return _loadingField(context);
             }
             final data = snap.data;
             final leaves = data?.leaves ?? const <Category>[];

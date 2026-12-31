@@ -170,15 +170,18 @@ class _TransactionDetailScreenState
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => RecurringEditorSheet(
-        initialType: _type,
-        initialCategoryId: _categoryId,
-        initialAmountBps: amountBps,
-        initialStartDate: _date,
-        initialLabel: _descCtrl.text.trim().isEmpty
-            ? null
-            : _descCtrl.text.trim(),
-        onSaved: (rule) => created = rule,
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.sizeOf(ctx).height * 0.92,
+        child: RecurringEditorSheet(
+          initialType: _type,
+          initialCategoryId: _categoryId,
+          initialAmountBps: amountBps,
+          initialStartDate: _date,
+          initialLabel: _descCtrl.text.trim().isEmpty
+              ? null
+              : _descCtrl.text.trim(),
+          onSaved: (rule) => created = rule,
+        ),
       ),
     );
     final rule = created;

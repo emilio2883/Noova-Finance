@@ -4,6 +4,12 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.2.2] - 2026-12-26
+
+### Editor de recurrentes: temblor al tocar Gasto/Ingreso (spec 058)
+- **Causa real:** al cambiar de tipo (Gasto ↔ Ingreso) el selector de categoría recargaba y mostraba una **barra de progreso de 2 px** y luego el campo completo (~56 px); ese salto de altura hacía que toda la tarjeta "saltara" (temblor).
+- **Fix:** mientras recarga, el selector muestra un **esqueleto del campo con la misma altura** (sin barra que colapse). Además el *bottom sheet* del editor ahora tiene **altura fija** (el contenido hace scroll dentro) en todos los puntos de apertura (Recurrentes, Suscripciones, detalle de movimiento, voz).
+
 ## [2.2.1] - 2026-12-26
 
 ### Editor de recurrentes: se elimina el "temblor" (spec 056)

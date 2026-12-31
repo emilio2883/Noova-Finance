@@ -61,7 +61,10 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => RecurringEditorSheet(rule: rule),
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.sizeOf(ctx).height * 0.92,
+        child: RecurringEditorSheet(rule: rule),
+      ),
     );
     if (ok == true) {
       ref.invalidate(dashboardProvider);

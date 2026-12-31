@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
+
 import '../../core/utils/decimal_utils.dart';
 import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
@@ -22,7 +23,10 @@ String _norm(String s) {
 
 /// Routes a parsed VoiceCommand to the right creation flow.
 Future<void> showVoiceCreate(
-    BuildContext context, WidgetRef ref, VoiceCommand cmd) async {
+  BuildContext context,
+  WidgetRef ref,
+  VoiceCommand cmd,
+) async {
   switch (cmd.intent) {
     case VoiceIntent.category:
       return _createCategory(context, ref, cmd, false);
@@ -40,7 +44,11 @@ Future<void> showVoiceCreate(
 }
 
 Future<void> _createCategory(
-    BuildContext context, WidgetRef ref, VoiceCommand cmd, bool sub) async {
+  BuildContext context,
+  WidgetRef ref,
+  VoiceCommand cmd,
+  bool sub,
+) async {
   final l10n = AppLocalizations.of(context);
   final repo = await ref.read(categoryRepoProvider.future);
   final all = await repo.getAll();
@@ -64,18 +72,21 @@ Future<void> _createCategory(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                  controller: nameCtrl,
-                  autofocus: true,
-                  decoration: InputDecoration(labelText: l10n.commonName)),
+                controller: nameCtrl,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l10n.commonName),
+              ),
               const SizedBox(height: 8),
               SegmentedButton<TransactionType>(
                 segments: [
                   ButtonSegment(
-                      value: TransactionType.expense,
-                      label: Text(l10n.commonExpense)),
+                    value: TransactionType.expense,
+                    label: Text(l10n.commonExpense),
+                  ),
                   ButtonSegment(
-                      value: TransactionType.income,
-                      label: Text(l10n.commonIncome)),
+                    value: TransactionType.income,
+                    label: Text(l10n.commonIncome),
+                  ),
                 ],
                 selected: {type},
                 onSelectionChanged: (s) => setSt(() => type = s.first),
@@ -83,11 +94,13 @@ Future<void> _createCategory(
               if (sub) ...[
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
-                  value:
-                      principals.any((p) => p.id == parentId) ? parentId : null,
+                  value: principals.any((p) => p.id == parentId)
+                      ? parentId
+                      : null,
                   isExpanded: true,
-                  decoration:
-                      InputDecoration(labelText: l10n.voiceParentCategory),
+                  decoration: InputDecoration(
+                    labelText: l10n.voiceParentCategory,
+                  ),
                   items: [
                     for (final p in principals)
                       DropdownMenuItem(value: p.id, child: Text(p.name)),
@@ -99,11 +112,13 @@ Future<void> _createCategory(
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.commonCreate)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonCreate),
+            ),
           ],
         );
       },
@@ -121,9 +136,13 @@ Future<void> _createCategory(
   await repo.insert(cat);
   ref.invalidate(categoryRepoProvider);
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
         content: Text(
-            sub ? l10n.voiceSubcategoryCreated : l10n.voiceCategoryCreated)));
+          sub ? l10n.voiceSubcategoryCreated : l10n.voiceCategoryCreated,
+        ),
+      ),
+    );
   }
 }
 
@@ -134,7 +153,10 @@ BudgetPeriod _budgetPeriod(String p) {
 }
 
 Future<void> _createBudget(
-    BuildContext context, WidgetRef ref, VoiceCommand cmd) async {
+  BuildContext context,
+  WidgetRef ref,
+  VoiceCommand cmd,
+) async {
   final l10n = AppLocalizations.of(context);
   final catRepo = await ref.read(categoryRepoProvider.future);
   final budgetRepo = await ref.read(budgetRepoProvider.future);
@@ -142,7 +164,8 @@ Future<void> _createBudget(
   if (leaves.isEmpty) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.voiceFirstCreateExpenseCategory)));
+        SnackBar(content: Text(l10n.voiceFirstCreateExpenseCategory)),
+      );
     }
     return;
   }
@@ -164,50 +187,63 @@ Future<void> _createBudget(
     (BudgetPeriod.recurrente, l10n.voicePeriodRecurring),
   ];
   final amtCtrl = TextEditingController(
-      text: cmd.amountBps != null
-          ? DecimalUtils.fromBps(cmd.amountBps!).toStringAsFixed(2)
-          : '');
+    text: cmd.amountBps != null
+        ? DecimalUtils.fromBps(cmd.amountBps!).toStringAsFixed(2)
+        : '',
+  );
   if (!context.mounted) return;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
         title: Text(l10n.voiceNewBudget),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<int>(
-            value: catId,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.commonSubcategory),
-            items: [
-              for (final c in leaves)
-                DropdownMenuItem(value: c.id, child: Text(c.name)),
-            ],
-            onChanged: (v) => setSt(() => catId = v),
-          ),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, children: [
-            for (final p in periodOptions)
-              ChoiceChip(
-                label: Text(p.$2),
-                selected: period == p.$1,
-                onSelected: (_) => setSt(() => period = p.$1),
-              ),
-          ]),
-          const SizedBox(height: 8),
-          TextField(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<int>(
+              value: catId,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.commonSubcategory),
+              items: [
+                for (final c in leaves)
+                  DropdownMenuItem(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (v) => setSt(() => catId = v),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final p in periodOptions)
+                  ChoiceChip(
+                    label: Text(p.$2),
+                    selected: period == p.$1,
+                    onSelected: (_) => setSt(() => period = p.$1),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
               controller: amtCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(
-                  labelText: l10n.commonAmount, prefixText: r'$ ')),
-        ]),
+                labelText: l10n.commonAmount,
+                prefixText: r'$ ',
+              ),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonCreate)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonCreate),
+          ),
         ],
       ),
     ),
@@ -223,10 +259,13 @@ Future<void> _createBudget(
       ..isActive = true;
     await budgetRepo.update(existing);
   } else {
-    await budgetRepo.insert(Budget(
+    await budgetRepo.insert(
+      Budget(
         categoryId: catId!,
         amountPerQuincenaBps: amt.shift(4).toBigInt().toInt(),
-        period: period));
+        period: period,
+      ),
+    );
   }
   ref.invalidate(dashboardProvider);
   if (context.mounted) {
@@ -242,14 +281,18 @@ GoalPeriod _goalPeriod(String p) {
 }
 
 Future<void> _createGoal(
-    BuildContext context, WidgetRef ref, VoiceCommand cmd) async {
+  BuildContext context,
+  WidgetRef ref,
+  VoiceCommand cmd,
+) async {
   final l10n = AppLocalizations.of(context);
   final repo = await ref.read(savingsGoalRepoProvider.future);
   final nameCtrl = TextEditingController(text: cmd.name ?? '');
   final amtCtrl = TextEditingController(
-      text: cmd.amountBps != null
-          ? DecimalUtils.fromBps(cmd.amountBps!).toStringAsFixed(2)
-          : '');
+    text: cmd.amountBps != null
+        ? DecimalUtils.fromBps(cmd.amountBps!).toStringAsFixed(2)
+        : '',
+  );
   var period = _goalPeriod(cmd.period);
   final periodOptions = <(GoalPeriod, String)>[
     (GoalPeriod.manual, l10n.voicePeriodManual),
@@ -263,34 +306,47 @@ Future<void> _createGoal(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) => AlertDialog(
         title: Text(l10n.voiceNewGoal),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
               controller: nameCtrl,
-              decoration: InputDecoration(labelText: l10n.voiceGoalName)),
-          const SizedBox(height: 8),
-          TextField(
+              decoration: InputDecoration(labelText: l10n.voiceGoalName),
+            ),
+            const SizedBox(height: 8),
+            TextField(
               controller: amtCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                  labelText: l10n.voiceGoalTarget, prefixText: r'$ ')),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, children: [
-            for (final p in periodOptions)
-              ChoiceChip(
-                label: Text(p.$2),
-                selected: period == p.$1,
-                onSelected: (_) => setSt(() => period = p.$1),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-          ]),
-        ]),
+              decoration: InputDecoration(
+                labelText: l10n.voiceGoalTarget,
+                prefixText: r'$ ',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final p in periodOptions)
+                  ChoiceChip(
+                    label: Text(p.$2),
+                    selected: period == p.$1,
+                    onSelected: (_) => setSt(() => period = p.$1),
+                  ),
+              ],
+            ),
+          ],
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.commonCreate)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonCreate),
+          ),
         ],
       ),
     ),
@@ -299,12 +355,14 @@ Future<void> _createGoal(
   final name = nameCtrl.text.trim();
   final amt = DecimalUtils.tryParse(amtCtrl.text);
   if (name.isEmpty || amt == null || amt <= Decimal.zero) return;
-  await repo.insert(SavingsGoal(
-    name: name,
-    targetBps: amt.shift(4).toBigInt().toInt(),
-    period: period,
-    isRecurring: period != GoalPeriod.manual,
-  ));
+  await repo.insert(
+    SavingsGoal(
+      name: name,
+      targetBps: amt.shift(4).toBigInt().toInt(),
+      period: period,
+      isRecurring: period != GoalPeriod.manual,
+    ),
+  );
   ref.invalidate(dashboardProvider);
   if (context.mounted) {
     ScaffoldMessenger.of(context)
@@ -313,16 +371,22 @@ Future<void> _createGoal(
 }
 
 Future<void> _createSubscription(
-    BuildContext context, WidgetRef ref, VoiceCommand cmd) async {
+  BuildContext context,
+  WidgetRef ref,
+  VoiceCommand cmd,
+) async {
   await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => RecurringEditorSheet(
-      isSubscription: true,
-      initialName: cmd.name,
-      initialAmountBps: cmd.amountBps,
-      initialPeriod: cmd.period == 'quincena' ? 'quincena' : 'mensual',
+    builder: (ctx) => SizedBox(
+      height: MediaQuery.sizeOf(ctx).height * 0.92,
+      child: RecurringEditorSheet(
+        isSubscription: true,
+        initialName: cmd.name,
+        initialAmountBps: cmd.amountBps,
+        initialPeriod: cmd.period == 'quincena' ? 'quincena' : 'mensual',
+      ),
     ),
   );
 }

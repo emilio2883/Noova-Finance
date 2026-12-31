@@ -364,6 +364,7 @@ class _RecurringEditorSheetState extends ConsumerState<RecurringEditorSheet> {
       borderRadius: app.radii.brMd,
     ),
     child: AmountInput(
+      autoFocus: false,
       initialValue: _initialAmountText,
       onChanged: (v) => setState(() => _amountText = v),
     ),

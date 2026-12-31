@@ -9,7 +9,16 @@ class AmountInput extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final String? initialValue;
 
-  const AmountInput({super.key, required this.onChanged, this.initialValue});
+  /// Auto-focus on mount. Disable inside bottom sheets where the keyboard
+  /// popping up (viewInsets) makes the sheet jitter while tapping controls.
+  final bool autoFocus;
+
+  const AmountInput({
+    super.key,
+    required this.onChanged,
+    this.initialValue,
+    this.autoFocus = true,
+  });
 
   @override
   State<AmountInput> createState() => _AmountInputState();
@@ -24,7 +33,7 @@ class _AmountInputState extends State<AmountInput> {
     super.initState();
     if (widget.initialValue != null && widget.initialValue!.isNotEmpty) {
       _controller.text = widget.initialValue!;
-    } else {
+    } else if (widget.autoFocus) {
       _focusNode.requestFocus();
     }
   }

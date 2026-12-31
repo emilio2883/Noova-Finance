@@ -47,3 +47,9 @@ Regla: mover código **sin cambiar comportamiento**, un archivo por PR, con test
 ## Orden sugerido
 1) cobertura en CI (hecho) · 2) extraer 2–3 archivos god con tests · 3) unificar l10n de a poco ·
 4) `Clock` inyectable · 5) lints incrementales · 6) upgrades de dependencias por lotes.
+
+## Progreso
+- [x] Cobertura en CI (spec 057).
+- [x] `dashboard_screen`: extraído `UpcomingPaymentsCard` → `features/dashboard/widgets/upcoming_payments_card.dart` (833→617 LOC, spec 059).
+- [ ] `quincenal_screen` (siguiente): extraer `_groupExpenses` y tarjetas a `features/quincenal/widgets/*`.
+

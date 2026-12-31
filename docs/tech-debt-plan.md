@@ -51,5 +51,6 @@ Regla: mover código **sin cambiar comportamiento**, un archivo por PR, con test
 ## Progreso
 - [x] Cobertura en CI (spec 057).
 - [x] `dashboard_screen`: extraído `UpcomingPaymentsCard` → `features/dashboard/widgets/upcoming_payments_card.dart` (833→617 LOC, spec 059).
-- [ ] `quincenal_screen` (siguiente): extraer `_groupExpenses` y tarjetas a `features/quincenal/widgets/*`.
+- [x] `quincenal_screen`: extraído `MovementsSection` → `features/quincenal/widgets/movements_section.dart` (1251→905 LOC, spec 061).
+- [ ] `quincenal_screen` (resto): extraer `_groupExpenses`/breakdowns (`_GroupedExpenses`, `_CompareCard`) cuando convenga.
 

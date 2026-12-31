@@ -76,7 +76,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => RecurringEditorSheet(rule: rule, isSubscription: true),
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.sizeOf(ctx).height * 0.92,
+        child: RecurringEditorSheet(rule: rule, isSubscription: true),
+      ),
     );
     if (ok == true) {
       ref.invalidate(dashboardProvider);

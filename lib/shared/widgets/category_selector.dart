@@ -68,6 +68,7 @@ class CategorySelector extends ConsumerStatefulWidget {
 class _CategorySelectorState extends ConsumerState<CategorySelector> {
   Future<_CatData>? _future;
   CategoryRepository? _repo;
+  bool _autoSelected = false;
 
   Future<_CatData> _load(CategoryRepository repo) async {
     final leaves = await repo.getActive(widget.type);
@@ -125,6 +126,7 @@ class _CategorySelectorState extends ConsumerState<CategorySelector> {
   void didUpdateWidget(covariant CategorySelector oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.type != widget.type && _repo != null) {
+      _autoSelected = false;
       _future = _load(_repo!);
     }
   }
@@ -172,9 +174,12 @@ class _CategorySelectorState extends ConsumerState<CategorySelector> {
                 ],
               );
             }
-            if (widget.autoSelectFirst && widget.selectedId == null) {
+            if (widget.autoSelectFirst &&
+                widget.selectedId == null &&
+                !_autoSelected) {
+              _autoSelected = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                widget.onChanged(leaves.first.id);
+                if (mounted) widget.onChanged(leaves.first.id);
               });
             }
             Category? selected;

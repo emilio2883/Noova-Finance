@@ -4,6 +4,12 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.2.1] - 2026-12-26
+
+### Editor de recurrentes: se elimina el "temblor" (spec 056)
+- Al tocar botones/opciones del editor de reglas el contenido temblaba. Causa: el `AmountInput` **auto-enfocaba** al abrir (abría teclado y reajustaba el sheet por `viewInsets`), y el selector de categoría podía re-disparar el auto‑select en cada rebuild.
+- Ahora el monto **no roba el foco** dentro del sheet (`AmountInput(autoFocus:false)`) y el auto-select del selector de categoría se ejecuta **una sola vez** (se resetea al cambiar de tipo).
+
 ## [2.2.0] - 2026-12-26
 
 ### Quincenal correcto + respaldo cifrado + arranque/Play (spec 055)

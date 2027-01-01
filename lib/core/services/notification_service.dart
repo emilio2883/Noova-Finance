@@ -36,14 +36,15 @@ class NotificationService {
   static Future<void> init() async {
     if (_initialized) return;
     tzdata.initializeTimeZones();
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const iosSettings = DarwinInitializationSettings();
     const settings = InitializationSettings(
       android: androidSettings,
       iOS: iosSettings,
     );
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
     _initialized = true;
   }
 
@@ -51,8 +52,10 @@ class NotificationService {
   static Future<bool> requestPermission() async {
     if (!_initialized) await init();
     try {
-      final impl = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final impl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       final granted = await impl?.requestNotificationsPermission();
       return granted ?? true;
     } catch (_) {
@@ -68,14 +71,13 @@ class NotificationService {
     required AppLocalizations l10n,
     required String title,
     required String body,
-  }) =>
-      NotificationContent(
-        channelId: 'noova_channel',
-        channelName: 'Noova Finance',
-        channelDescription: l10n.notifChannelBudgetDesc,
-        title: title,
-        body: body,
-      );
+  }) => NotificationContent(
+    channelId: 'noova_channel',
+    channelName: 'Noova Finance',
+    channelDescription: l10n.notifChannelBudgetDesc,
+    title: title,
+    body: body,
+  );
 
   /// Daily registration reminder (channel + visible body from the catalog).
   static NotificationContent dailyReminderContent(AppLocalizations l10n) =>
@@ -92,28 +94,26 @@ class NotificationService {
     required AppLocalizations l10n,
     required String title,
     required String body,
-  }) =>
-      NotificationContent(
-        channelId: 'noova_nav',
-        channelName: l10n.notifMonthlyChannelName,
-        channelDescription: l10n.notifMonthlyChannelDesc,
-        title: title,
-        body: body,
-      );
+  }) => NotificationContent(
+    channelId: 'noova_nav',
+    channelName: l10n.notifMonthlyChannelName,
+    channelDescription: l10n.notifMonthlyChannelDesc,
+    title: title,
+    body: body,
+  );
 
   /// Bill/subscription reminder channel + caller-supplied texts.
   static NotificationContent billReminderContent({
     required AppLocalizations l10n,
     required String title,
     required String body,
-  }) =>
-      NotificationContent(
-        channelId: 'noova_bills',
-        channelName: l10n.notifBillsChannelName,
-        channelDescription: l10n.notifBillsChannelDesc,
-        title: title,
-        body: body,
-      );
+  }) => NotificationContent(
+    channelId: 'noova_bills',
+    channelName: l10n.notifBillsChannelName,
+    channelDescription: l10n.notifBillsChannelDesc,
+    title: title,
+    body: body,
+  );
 
   // --- Scheduling --------------------------------------------------------
 
@@ -138,7 +138,12 @@ class NotificationService {
       android: androidDetails,
       iOS: iosDetails,
     );
-    await _plugin.show(id, content.title, content.body, details);
+    await _plugin.show(
+      id: id,
+      title: content.title,
+      body: content.body,
+      notificationDetails: details,
+    );
   }
 
   /// Schedule a daily reminder at [hour]:[minute].
@@ -168,15 +173,13 @@ class NotificationService {
       iOS: iosDetails,
     );
     await _plugin.zonedSchedule(
-      1000,
-      content.title,
-      content.body,
-      tz.TZDateTime.from(scheduled, tz.local),
-      details,
+      id: 1000,
+      title: content.title,
+      body: content.body,
+      scheduledDate: tz.TZDateTime.from(scheduled, tz.local),
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time, // repeats daily
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -196,8 +199,11 @@ class NotificationService {
     if (!scheduled.isAfter(now)) {
       scheduled = DateTime(now.year, now.month + 1, day, hour, minute);
     }
-    final content =
-        monthlyReminderContent(l10n: l10n, title: title, body: body);
+    final content = monthlyReminderContent(
+      l10n: l10n,
+      title: title,
+      body: body,
+    );
     final androidDetails = AndroidNotificationDetails(
       content.channelId,
       content.channelName,
@@ -206,24 +212,24 @@ class NotificationService {
       priority: Priority.defaultPriority,
     );
     const iosDetails = DarwinNotificationDetails();
-    final details =
-        NotificationDetails(android: androidDetails, iOS: iosDetails);
+    final details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
     await _plugin.zonedSchedule(
-      id,
-      content.title,
-      content.body,
-      tz.TZDateTime.from(scheduled, tz.local),
-      details,
+      id: id,
+      title: content.title,
+      body: content.body,
+      scheduledDate: tz.TZDateTime.from(scheduled, tz.local),
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
   /// Cancel all scheduled reminders.
   static Future<void> cancelReminders() async {
-    await _plugin.cancel(1000);
+    await _plugin.cancel(id: 1000);
   }
 
   /// Schedule a single bill/subscription reminder at [when] (unique [id]).
@@ -245,17 +251,17 @@ class NotificationService {
       priority: Priority.high,
     );
     const iosDetails = DarwinNotificationDetails();
-    final details =
-        NotificationDetails(android: androidDetails, iOS: iosDetails);
+    final details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
     await _plugin.zonedSchedule(
-      id,
-      content.title,
-      content.body,
-      tz.TZDateTime.from(when, tz.local),
-      details,
+      id: id,
+      title: content.title,
+      body: content.body,
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 }

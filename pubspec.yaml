@@ -57,7 +57,6 @@ dependencies:
 
   # PDF export
   pdf: ^3.11.1
-  printing: ^5.13.4
   # QR / barcode (ML Kit barcode-scanning 17.3.0, 16 KB aligned)
   mobile_scanner: ^7.5.1
   cryptography: ^2.9.0

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:noova_finance/l10n/app_localizations.dart';
 import 'package:noova_finance/theme/app_theme.dart';
+
 import '../../data/providers.dart';
 
 /// Right-side header: "Hola, {name}!" + avatar (photo or initial).
@@ -30,40 +31,46 @@ class ProfileGreeting extends ConsumerWidget {
           final initial = hasName ? trimmed.substring(0, 1).toUpperCase() : 'U';
           final hasPhoto =
               avatar != null && avatar.isNotEmpty && File(avatar).existsSync();
-          return Row(mainAxisSize: MainAxisSize.min, children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
-              child: Text(
-                l10n.profileGreeting(display),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Text(
+                  l10n.profileGreeting(display),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: c.onHero,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Semantics(
-              button: true,
-              label: l10n.profileTitle,
-              child: GestureDetector(
-                onTap: () => _editProfile(context, ref),
-                child: CircleAvatar(
-                  radius: 24,
-                  backgroundColor: c.primary,
-                  backgroundImage:
-                      hasPhoto ? FileImage(File(avatar)) : null,
-                  child: hasPhoto
-                      ? null
-                      : Text(initial,
-                          style: TextStyle(
-                              color: c.textOnPrimary,
-                              fontWeight: FontWeight.bold)),
+                    fontSize: 14,
+                  ),
                 ),
               ),
-            ),
-          ]);
+              const SizedBox(width: 8),
+              Semantics(
+                button: true,
+                label: l10n.profileTitle,
+                child: GestureDetector(
+                  onTap: () => _editProfile(context, ref),
+                  child: CircleAvatar(
+                    radius: 24,
+                    backgroundColor: c.primary,
+                    backgroundImage: hasPhoto ? FileImage(File(avatar)) : null,
+                    child: hasPhoto
+                        ? null
+                        : Text(
+                            initial,
+                            style: TextStyle(
+                              color: c.textOnPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          );
         },
       ),
       orElse: () => const SizedBox.shrink(),
@@ -89,18 +96,21 @@ class ProfileGreeting extends ConsumerWidget {
                 label: l10n.profileNamePrompt,
                 textField: true,
                 child: TextField(
-                    controller: ctrl,
-                    decoration:
-                        InputDecoration(labelText: l10n.profileNamePrompt)),
+                  controller: ctrl,
+                  decoration: InputDecoration(
+                    labelText: l10n.profileNamePrompt,
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   TextButton.icon(
                     onPressed: () async {
-                      final res = await FilePicker.platform
-                          .pickFiles(type: FileType.image);
-                      final p = res?.files.single.path;
+                      final res = await FilePicker.pickFiles(
+                        type: FileType.image,
+                      );
+                      final p = res.isNotEmpty ? res.single.path : null;
                       if (p != null) setSt(() => pickedPath = p);
                     },
                     icon: const Icon(Icons.photo),
@@ -117,11 +127,13 @@ class ProfileGreeting extends ConsumerWidget {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.commonCancel)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.commonSave)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.commonSave),
+            ),
           ],
         ),
       ),
@@ -129,8 +141,9 @@ class ProfileGreeting extends ConsumerWidget {
     if (ok == true) {
       final v = ctrl.text.trim();
       s.userName = v.isEmpty ? null : v;
-      s.avatarPath =
-          (pickedPath == null || pickedPath!.isEmpty) ? null : pickedPath;
+      s.avatarPath = (pickedPath == null || pickedPath!.isEmpty)
+          ? null
+          : pickedPath;
       await repo.update(s);
       ref.invalidate(settingsRepoProvider);
     }

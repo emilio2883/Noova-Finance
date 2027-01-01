@@ -209,9 +209,12 @@ class SettingsDataScreen extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                Share.shareXFiles([
-                  XFile(file.path),
-                ], text: l10n.settingsDataShareBackupText);
+                SharePlus.instance.share(
+                  ShareParams(
+                    files: [XFile(file.path)],
+                    text: l10n.settingsDataShareBackupText,
+                  ),
+                );
               },
               child: Text(l10n.settingsDataShareButton),
             ),
@@ -519,12 +522,9 @@ class SettingsDataScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final picked = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withReadStream: true,
-      );
-      if (picked == null || picked.files.isEmpty) return;
-      final chosen = picked.files.single;
+      final picked = await FilePicker.pickFiles(type: FileType.any);
+      if (picked.isEmpty) return;
+      final chosen = picked.single;
       if (!context.mounted) return;
       final ok = await showDialog<bool>(
         context: context,
@@ -545,20 +545,10 @@ class SettingsDataScreen extends ConsumerWidget {
       );
       if (ok != true) return;
       final svc = await ref.read(backupServiceProvider.future);
-      // Prefer reading from path (more reliable than withData on Android).
-      List<int>? bytes = chosen.bytes;
-      if (bytes == null && chosen.path != null) {
-        try {
-          bytes = await File(chosen.path!).readAsBytes();
-        } catch (_) {}
-      }
-      if (bytes == null && chosen.readStream != null) {
-        final acc = <int>[];
-        await for (final chunk in chosen.readStream!) {
-          acc.addAll(chunk);
-        }
-        bytes = acc;
-      }
+      List<int>? bytes;
+      try {
+        bytes = await chosen.readAsBytes();
+      } catch (_) {}
       if (bytes == null) {
         _snack(messenger, l10n.settingsDataReadFileError);
         return;

@@ -30,7 +30,8 @@ class CsvExporter {
     final byId = {for (final c in cats) c.id: c};
     final sb = StringBuffer();
     sb.writeln(
-        'fecha,tipo,categoria,subcategoria,monto,descripcion,recurrente');
+      'fecha,tipo,categoria,subcategoria,monto,descripcion,recurrente',
+    );
     final sorted = [...txns]..sort((a, b) => a.date.compareTo(b.date));
     for (final t in sorted) {
       final cat = byId[t.categoryId];
@@ -44,15 +45,17 @@ class CsvExporter {
           categoria = cat.name;
         }
       }
-      sb.writeln([
-        _date(t.date),
-        _esc(t.type == TransactionType.income ? 'Ingreso' : 'Gasto'),
-        _esc(categoria),
-        _esc(subcategoria),
-        (t.amountBps / 10000).toStringAsFixed(2),
-        _esc(t.description ?? ''),
-        t.isRecurring ? 'Sí' : 'No',
-      ].join(','));
+      sb.writeln(
+        [
+          _date(t.date),
+          _esc(t.type == TransactionType.income ? 'Ingreso' : 'Gasto'),
+          _esc(categoria),
+          _esc(subcategoria),
+          (t.amountBps / 10000).toStringAsFixed(2),
+          _esc(t.description ?? ''),
+          t.isRecurring ? 'Sí' : 'No',
+        ].join(','),
+      );
     }
     return sb.toString();
   }
@@ -62,9 +65,11 @@ class CsvExporter {
     if (start != null || end != null) {
       txns = txns.where((t) {
         final afterStart = start == null || !t.date.isBefore(start);
-        final beforeEnd = end == null ||
+        final beforeEnd =
+            end == null ||
             !t.date.isAfter(
-                DateTime(end.year, end.month, end.day, 23, 59, 59, 999));
+              DateTime(end.year, end.month, end.day, 23, 59, 59, 999),
+            );
         return afterStart && beforeEnd;
       }).toList();
     }
@@ -79,8 +84,9 @@ class CsvExporter {
         'noova_transacciones_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.csv';
     final f = File('${dir.path}/$name');
     await f.writeAsString(csv);
-    await Share.shareXFiles([XFile(f.path)],
-        text: 'Transacciones Noova Finance');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(f.path)], text: 'Transacciones Noova Finance'),
+    );
     return f;
   }
 }

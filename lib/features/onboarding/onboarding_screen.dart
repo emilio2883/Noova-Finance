@@ -479,10 +479,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Center(
             child: GestureDetector(
               onTap: () async {
-                final res = await FilePicker.platform.pickFiles(
-                  type: FileType.image,
-                );
-                final p = res?.files.single.path;
+                final res = await FilePicker.pickFiles(type: FileType.image);
+                final p = res.isNotEmpty ? res.single.path : null;
                 if (p != null) setState(() => _avatarPath = p);
               },
               child: CircleAvatar(

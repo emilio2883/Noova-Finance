@@ -59,7 +59,7 @@ void main() {
       t.view.resetDevicePixelRatio();
     });
     final txn = Transaction(
-      date: DateTime(2026, 12, 19),
+      date: DateTime.now(),
       amountBps: 500000,
       type: TransactionType.expense,
       categoryId: 1,

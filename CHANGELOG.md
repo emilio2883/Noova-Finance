@@ -4,6 +4,20 @@ Todos los cambios notables de Noova Finance se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.3.0] - 2026-01-01
+
+### Deuda técnica + actualización de dependencias (specs 057–062)
+- Cobertura en CI (`--coverage` + artifact) y plan en `docs/tech-debt-plan.md`.
+- Refactors de archivos "god": `UpcomingPaymentsCard` extraído de `dashboard_screen` (833→617) y `MovementsSection` de `quincenal_screen` (1251→905).
+- Fixes de tests: `loansDebtProvider` aislado (Isar sin HTTP mockeado); `quincenal_selection_test` ya no depende de la fecha.
+
+### Majors actualizados
+- `permission_handler` 11→13 · `fl_chart` 0.69→1.3 · `go_router` 14→18.
+- `flutter_local_notifications` 17→23 + `timezone` 0.11 (API con parámetros nombrados).
+- Clúster XLSX: `syncfusion_flutter_xlsio` 29→36, `archive` 3→4, `xml` 6→7; se elimina `excel` (fixture de test pasa a syncfusion).
+- `flutter_secure_storage` 9→**10** (ruta segura con `migrateOnAlgorithmChange`+`migrateWithBackup`; **v11 se hará en un release posterior** para no perder el pepper del PIN), `share_plus` 10→13, `file_picker` 8→13.
+- Eliminadas dependencias sin uso: `printing`, `excel`.
+
 ## [2.2.2] - 2026-12-26
 
 ### Editor de recurrentes: temblor al tocar Gasto/Ingreso (spec 058)

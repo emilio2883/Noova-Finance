@@ -59,7 +59,7 @@ void main() {
       t.view.resetDevicePixelRatio();
     });
     final txn = Transaction(
-      date: DateTime(2026, 12, 19),
+      date: DateTime.now(),
       amountBps: 500000,
       type: TransactionType.expense,
       categoryId: 1,
@@ -82,6 +82,11 @@ void main() {
       ),
     );
     await _frames(t);
+    // Wait until the list actually renders the category (CI slower w/ coverage).
+    for (var i = 0; i < 200 && find.text('Comida').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Comida'), findsWidgets);
 
     await t.longPress(find.text('Comida').last);
     await t.pump();

@@ -1,7 +1,8 @@
 import 'package:decimal/decimal.dart';
-import 'package:excel/excel.dart' as x;
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
+
 import 'dart:io';
 
 import 'package:noova_finance/data/models/app_settings.dart';
@@ -47,40 +48,40 @@ void main() {
   });
 
   /// Builds a small workbook mimicking the real structure.
-  List<int> buildWorkbook() {
-    final excel = x.Excel.createExcel();
-    // Accessing by name auto-creates the sheet (Sheet1 also exists; the
-    // importer filters sheets by the Y\d\d pattern so it is ignored).
-    final sheet = excel['Y26'];
+  Future<List<int>> buildWorkbook() async {
+    final wb = xls.Workbook();
+    final sheet = wb.worksheets[0];
+    sheet.name = 'Y26';
 
     // Row 1: months
-    sheet.updateCell(x.CellIndex.indexByString('B1'), 'Enero');
+    sheet.getRangeByName('B1').setText('Enero');
     // Row 2: quincena headers
-    sheet.updateCell(x.CellIndex.indexByString('B2'), '1-15');
-    sheet.updateCell(x.CellIndex.indexByString('C2'), '15-30');
+    sheet.getRangeByName('B2').setText('1-15');
+    sheet.getRangeByName('C2').setText('15-30');
 
     // Row 3: Saldo Inicial
-    sheet.updateCell(x.CellIndex.indexByString('A3'), 'Saldo Inicial');
-    sheet.updateCell(x.CellIndex.indexByString('B3'), 1000.0);
+    sheet.getRangeByName('A3').setText('Saldo Inicial');
+    sheet.getRangeByName('B3').setNumber(1000.0);
 
     // Row 4: Salario (income)
-    sheet.updateCell(x.CellIndex.indexByString('A4'), 'Salario');
-    sheet.updateCell(x.CellIndex.indexByString('B4'), 2800.0);
+    sheet.getRangeByName('A4').setText('Salario');
+    sheet.getRangeByName('B4').setNumber(2800.0);
 
     // Row 5: Restaurante (expense, negative in Excel)
-    sheet.updateCell(x.CellIndex.indexByString('A5'), 'Restaurante');
-    sheet.updateCell(x.CellIndex.indexByString('B5'), -150.50);
+    sheet.getRangeByName('A5').setText('Restaurante');
+    sheet.getRangeByName('B5').setNumber(-150.50);
 
     // Row 6: group row (must be skipped)
-    sheet.updateCell(x.CellIndex.indexByString('A6'), 'Alimentos');
-    sheet.updateCell(x.CellIndex.indexByString('B6'), -150.50);
+    sheet.getRangeByName('A6').setText('Alimentos');
+    sheet.getRangeByName('B6').setNumber(-150.50);
 
-    final bytes = excel.save()!;
+    final bytes = await wb.save();
+    wb.dispose();
     return bytes;
   }
 
   test('imports income and expense rows with correct types', () async {
-    final result = await importer.importBytes(buildWorkbook());
+    final result = await importer.importBytes(await buildWorkbook());
     expect(result.success, isTrue);
     expect(result.imported, 2); // Salario + Restaurante (Alimentos skipped)
 
@@ -106,7 +107,7 @@ void main() {
   });
 
   test('group rows are skipped (no double counting)', () async {
-    final result = await importer.importBytes(buildWorkbook());
+    final result = await importer.importBytes(await buildWorkbook());
     expect(result.imported, 2);
     // No transaction with the Alimentos category directly from the group row
     final alimentosCat = await catRepo.getByImportKey('Alimentos');
@@ -114,7 +115,7 @@ void main() {
   });
 
   test('import is idempotent: re-import creates no duplicates', () async {
-    final bytes = buildWorkbook();
+    final bytes = await buildWorkbook();
     final first = await importer.importBytes(bytes);
     expect(first.imported, 2);
 
@@ -127,12 +128,12 @@ void main() {
   });
 
   test('captures opening balance from Saldo Inicial', () async {
-    final result = await importer.importBytes(buildWorkbook());
+    final result = await importer.importBytes(await buildWorkbook());
     expect(result.openingBalance, Decimal.parse('1000.0'));
   });
 
   test('preview no escribe y importPlan carga el plan transformado', () async {
-    final bytes = buildWorkbook();
+    final bytes = await buildWorkbook();
     final preview = await importer.preview(bytes, sourceName: 'test.xlsx');
 
     // Staging: nothing written to the DB yet.
@@ -141,8 +142,9 @@ void main() {
     expect(preview.openingBalance, Decimal.parse('1000.0'));
 
     // Transform: user changes Restaurante from expense to income.
-    final restaurante =
-        preview.categories.firstWhere((c) => c.name == 'Restaurante');
+    final restaurante = preview.categories.firstWhere(
+      (c) => c.name == 'Restaurante',
+    );
     restaurante.type = TransactionType.income;
 
     final result = await importer.importPlan(preview);
@@ -157,38 +159,47 @@ void main() {
   });
 
   test('rechaza archivos sin hojas Ynn', () async {
-    final excel = x.Excel.createExcel();
-    excel['Sheet1'].updateCell(x.CellIndex.indexByString('A1'), 'sin formato');
-    final result = await importer.importBytes(excel.save()!);
+    final wb = xls.Workbook();
+    wb.worksheets[0].getRangeByName('A1').setText('sin formato');
+    final bytes = await wb.save();
+    wb.dispose();
+    final result = await importer.importBytes(bytes);
     expect(result.success, isFalse);
     expect(result.error, contains('Ynn'));
   });
 
   test(
-      'subcategoría cambiada a tipo opuesto al grupo se desvincula al importar',
-      () async {
-    final excel = x.Excel.createExcel();
-    final sheet = excel['Y26'];
-    sheet.updateCell(x.CellIndex.indexByString('B1'), 'Enero');
-    sheet.updateCell(x.CellIndex.indexByString('B2'), '1-15');
-    sheet.updateCell(x.CellIndex.indexByString('C2'), '15-30');
-    sheet.updateCell(x.CellIndex.indexByString('A3'), 'Casa');
-    sheet.updateCell(x.CellIndex.indexByString('B3'), -50.0);
-    sheet.updateCell(x.CellIndex.indexByString('A4'), 'Mascotas');
-    sheet.updateCell(x.CellIndex.indexByString('B4'), -25.0);
+    'subcategoría cambiada a tipo opuesto al grupo se desvincula al importar',
+    () async {
+      final wb = xls.Workbook();
+      final sheet = wb.worksheets[0];
+      sheet.name = 'Y26';
+      sheet.getRangeByName('B1').setText('Enero');
+      sheet.getRangeByName('B2').setText('1-15');
+      sheet.getRangeByName('C2').setText('15-30');
+      sheet.getRangeByName('A3').setText('Casa');
+      sheet.getRangeByName('B3').setNumber(-50.0);
+      sheet.getRangeByName('A4').setText('Mascotas');
+      sheet.getRangeByName('B4').setNumber(-25.0);
 
-    final preview =
-        await importer.preview(excel.save()!, sourceName: 'tipos.xlsx');
-    final mascotas = preview.categories.firstWhere((c) => c.name == 'Mascotas');
-    // User changes it to income while still visually under the expense group.
-    mascotas.type = TransactionType.income;
+      final preview = await importer.preview(
+        await wb.save(),
+        sourceName: 'tipos.xlsx',
+      );
+      wb.dispose();
+      final mascotas = preview.categories.firstWhere(
+        (c) => c.name == 'Mascotas',
+      );
+      // User changes it to income while still visually under the expense group.
+      mascotas.type = TransactionType.income;
 
-    final result = await importer.importPlan(preview);
-    expect(result.success, isTrue);
+      final result = await importer.importPlan(preview);
+      expect(result.success, isTrue);
 
-    final cat = await catRepo.getByImportKey('Mascotas');
-    expect(cat, isNotNull);
-    expect(cat!.type, TransactionType.income);
-    expect(cat.parentId, isNull); // cannot hang under an expense group
-  });
+      final cat = await catRepo.getByImportKey('Mascotas');
+      expect(cat, isNotNull);
+      expect(cat!.type, TransactionType.income);
+      expect(cat.parentId, isNull); // cannot hang under an expense group
+    },
+  );
 }

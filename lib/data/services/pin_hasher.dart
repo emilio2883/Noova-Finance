@@ -44,7 +44,15 @@ abstract class PepperStore {
 /// (Android Keystore / EncryptedSharedPreferences). The pepper never lives in
 /// Isar nor in the backup — only here, keyed by `kid` (ADR-011 §D2).
 class SecurePepperStore implements PepperStore {
-  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+  // v10 migrates data encrypted with the pre-v10 Android ciphers; enable the
+  // algorithm-change + backup migration so the existing pepper stays readable
+  // (direct 9->11 would drop old algorithms and lose the pepper). See spec 062.
+  static const FlutterSecureStorage _storage = FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      migrateOnAlgorithmChange: true,
+      migrateWithBackup: true,
+    ),
+  );
   static const String _prefix = 'noova.pin.pepper.';
 
   const SecurePepperStore();
@@ -179,8 +187,13 @@ class PinHasher {
       if (pepper.length != pepperBytes) return false;
     }
 
-    final dk =
-        await _deriveOffIsolate(pin, p.salt, p.iterations, p.kid, pepper);
+    final dk = await _deriveOffIsolate(
+      pin,
+      p.salt,
+      p.iterations,
+      p.kid,
+      pepper,
+    );
     return constantTimeEquals(dk, p.dk);
   }
 
@@ -192,9 +205,7 @@ class PinHasher {
     List<int>? pepper,
   ) {
     // Runs the (≥250ms) KDF off the UI isolate.
-    return Isolate.run(
-      () => deriveSync(pin, salt, iterations, kid, pepper),
-    );
+    return Isolate.run(() => deriveSync(pin, salt, iterations, kid, pepper));
   }
 
   /// Pure, synchronous derivation (exposed for vector tests and reuse).

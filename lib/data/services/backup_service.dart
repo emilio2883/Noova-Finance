@@ -443,7 +443,9 @@ class BackupService {
         'noova_backup_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.noova';
     final f = File('${dir.path}/$name');
     await f.writeAsString(content);
-    await Share.shareXFiles([XFile(f.path)], text: 'Respaldo Noova Finance');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(f.path)], text: 'Respaldo Noova Finance'),
+    );
     return f;
   }
 

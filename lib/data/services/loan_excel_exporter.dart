@@ -100,7 +100,9 @@ class LoanExcelExporter {
         'prestamo_${safeName}_${stamp.year}${stamp.month.toString().padLeft(2, '0')}${stamp.day.toString().padLeft(2, '0')}.xlsx';
     final file = File('${dir.path}/$name');
     await file.writeAsBytes(bytes);
-    await Share.shareXFiles([XFile(file.path)], text: loan.nombre);
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], text: loan.nombre),
+    );
     return file;
   }
 

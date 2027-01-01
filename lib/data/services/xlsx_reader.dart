@@ -24,14 +24,7 @@ class XlsxReader {
         }
       }
       if (file == null) return null;
-      final content = file.content;
-      if (content is Uint8List) {
-        return utf8.decode(content, allowMalformed: true);
-      }
-      if (content is List<int>) {
-        return utf8.decode(content, allowMalformed: true);
-      }
-      return content.toString();
+      return utf8.decode(file.content, allowMalformed: true);
     }
 
     // Shared strings
@@ -88,7 +81,9 @@ class XlsxReader {
   }
 
   static Map<int, Map<int, dynamic>> _parseSheet(
-      String xml, List<String> sharedStrings) {
+    String xml,
+    List<String> sharedStrings,
+  ) {
     final doc = XmlDocument.parse(xml);
     final rows = <int, Map<int, dynamic>>{};
     var autoRow = 0;
